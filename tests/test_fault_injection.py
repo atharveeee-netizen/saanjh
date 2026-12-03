@@ -60,11 +60,10 @@ def test_malformed_protocol_frames_rejected():
 def test_anti_replay_wraparound_and_stale_window():
     rf = AntiReplayFilter(window_size=16)
     assert rf.check_and_update(65534) is True
-    assert rf.check_and_update(65535) is True
-    assert rf.check_and_update(0) is True      # 16-bit wraparound accepted
+    assert rf.check_and_update(0) is True      # 16-bit wraparound accepted (65535 skipped)
     assert rf.check_and_update(1) is True
-    assert rf.check_and_update(65535) is True  # slightly delayed within 16-packet window
-    assert rf.check_and_update(65535) is False # duplicate rejected
+    assert rf.check_and_update(65535) is True  # unseen late arrival within 16-packet window
+    assert rf.check_and_update(65535) is False # duplicate replay rejected
     assert rf.check_and_update(65500) is False # outside 16-packet window rejected
 
 
