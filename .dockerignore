@@ -1,0 +1,16 @@
+.git/
+.github/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+ui/
+firmware/
+**/.pio/
+data/raw/
+ai_forecasting/cache/
+*.log
+.DS_Store
+Thumbs.db

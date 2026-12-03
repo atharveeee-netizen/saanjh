@@ -141,3 +141,14 @@ jobs:
       - name: Run Playwright e2e tests
         working-directory: ui
         run: npm run test:e2e -- --workers=1 --retries=1
+
+  container:
+    name: Validate Docker Compose config
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        run: docker compose config -q
