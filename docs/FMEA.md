@@ -1,0 +1,57 @@
+# Failure Mode and Effects Analysis (FMEA)
+
+**Status:** engineering review, 3 December 2026  
+**Scope:** SAANJH <=12 V DC bench prototype (RAK4631 node + CM4 gateway) and simulated DT-level operation (smart-meter essential band + 100 kWh second-life community battery).  
+**Safety boundary:** the prototype hardware is <=12 V DC only. Production deployment with mains switching or a utility community BESS requires certified equipment, BMS integration, and licensed installation (see [`docs/LIMITATIONS.md`](LIMITATIONS.md) and [`docs/HARDWARE.md`](HARDWARE.md)).
+
+> **Calibration note on RPN:** Severity (`S`), Occurrence (`O`), and Detection (`D`) scores (1–10 scale, `RPN = S * O * D`) below are **qualitative engineering rankings** used to prioritise controls and test coverage. They are **not** empirical field failure rates or MTBF predictions.
+
+## 1. Scoring scale (qualitative)
+
+| Score | Severity (S) | Occurrence (O) | Detection (D) |
+|---|---|---|---|
+| 1–3 | Minor inconvenience or log gap; no loss of essential supply | Rare in simulation or bench logic | Caught automatically in milliseconds/seconds by hardware, CRC, or supervisor |
+| 4–6 | Degraded flexibility or temporary curtailment of non-essential loads | Occasional under RF loss, weather extremes, or hardware wear | Caught within one 15-minute dispatch block or daily health check |
+| 7–8 | Unexpected outage, missed event, or incorrect curtailment on multiple homes | Plausible in unvalidated field environments without pilot controls | Requires scheduled audit, manual inspection, or periodic monitoring |
+| 9–10 | Safety hazard, battery over-discharge past protective floor, or prolonged blackout | Likely without hard interlocks or fail-safe defaults | Silent failure with no telemetry alarm |
+
+## 2. System FMEA register
+
+| ID | Subsystem | Failure mode | Local & system effect | S | O | D | RPN | Mitigation in design | Evidence / test | Residual risk |
+|---|---|---|---|---:|---:|---:|---:|---|---|---|
+| **FM-01** | Node hardware | MCU brown-out, firmware crash, or power loss on RAK4631 | Coil de-energises; NC relay path drops load directly back to grid | 3 | 4 | 1 | 12 | Relay NC contact wired as grid path; IRLZ44N gate has 10 kOhm pull-down to GND (`config.h`, `HARDWARE.md`) | Logic verified in `node_controller.cpp`; **physical bench timing BENCH-PENDING** | Low for supply safety; node flexibility temporarily lost |
+| **FM-02** | Node firmware | Gateway or corrupted radio packet commands discharge below 70.0% SoC | Household backup battery drained before a real grid blackout | 8 | 3 | 1 | 24 | Independent dual check: `SafetySupervisor.check()` at gateway + `NodeController::apply_command()` & `tick()` on node refuse/stop at `soc <= 70.0%` | `tests/test_gateway_safety.py`, `test_native/test_controller.cpp` (34 native tests) | Very low in logic; depends on INA226 calibration on bench |
+| **FM-03** | Node sensor | INA226 I2C disconnect, blown shunt fuse, or corrupt bus reading | Node cannot estimate battery SoC or current safely | 7 | 3 | 1 | 21 | `SAANJH_ALLOW_NO_SENSOR=0` default; `tick()` sees `!sensor_ok`, calls `stop()` (`FaultStop`), sets `F_FAULT`, returns load to grid | `node_controller.cpp`, `test_native/test_controller.cpp` | Low; no temperature sensor on prototype (`R_TEMP_VALID` noted in `LIMITATIONS.md`) |
+| **FM-04** | Node consent | Household presses opt-out button during power cycle or active event | Home wants immediate withdrawal from flexibility | 6 | 4 | 1 | 24 | 1.5 s hold (`PIN_BUTTON`) latches opt-out, calls `stop()` immediately, persists `/saanjh.cfg` in LittleFS with magic + CRC | `main.cpp`, `node_controller.cpp`, `test_native/test_controller.cpp` | Low; physical button debounce/endurance is bench-pending |
+| **FM-05** | LoRa RF link | Packet loss, RF interference, or gateway crash mid-discharge | Node misses `C_CANCEL` and stays on battery indefinitely | 7 | 5 | 2 | 70 | Node clamps `duration_s` to `SAANJH_COMMAND_MAX_DURATION_S` (3600 s) and enforces wrap-safe `deadline_ms_` expiry (`Completed` -> grid); duplicate commands do not extend deadline | `node_controller.cpp`, `test_native/test_controller.cpp`, `tests/test_gateway_replay.py` | Moderate in high-noise 865 MHz ISM environments (`robustness.json` tests up to 20% loss) |
+| **FM-06** | LoRa RF security | Spoofed or replayed `C_DISCHARGE` frame injected on 865.0625 MHz | Unauthorised discharge attempt within 70–100% SoC window | 6 | 4 | 6 | 144 | CRC-16/CCITT-FALSE catches corruption; node reserve/opt-out/max-duration caps limit blast radius; exploratory HMAC/anti-replay in `gateway/protocol.py` not yet wired into frame | `tests/test_gateway_protocol.py`, `tests/test_enhanced_features.py`, `docs/SECURITY.md` | **High priority for pilot**: requires frame MIC + per-node keys before field deployment |
+| **FM-07** | Gateway comms | Backhaul (4G/cloud) drops during evening deficit window | Gateway loses day-ahead cloud forecast updates | 4 | 6 | 2 | 48 | Gateway executes dispatch locally from DT meter feed and stores logs in local SQLite/CSV; uses `assumed_event_blocks` (8 blocks = 2 h) fallback | `gateway/service.py`, `docs/architecture/failure_modes.mmd` | Low; peak-shaving aggressiveness falls back to conservative reserve |
+| **FM-08** | Smart meter / HES | Load-limit profile command delayed or unacknowledged by RDSS meter | Expected curtailment relief does not materialise in block `t` | 7 | 5 | 3 | 105 | Dispatcher keeps community battery reserve for essential floor; only falls back to smallest fair single-home rotation if DT limit breached (`dispatcher.py`) | `simulation/dispatcher.py`, `docs/architecture/failure_modes.mmd` | Moderate; meter profile persistence across comms loss must be verified per meter vendor in Stage A pilot |
+| **FM-09** | Smart meter / Load | Refrigerator or pump motor inrush current trips the essential band | False disconnection of a compliant low-income household | 6 | 5 | 4 | 120 | `essential_band.grace_s` (30 s trip delay in `config/saanjh.yaml`) absorbs motor start-up transients | `simulation/mechanisms/`, `config/saanjh.yaml` | Moderate; exact delay profile depends on RDSS smart meter firmware |
+| **FM-10** | Community BESS | Thermal stress (>40 °C ambient), BMS contactor trip, or cell fade | Sudden loss of 40 kW / 100 kWh community storage at evening peak | 8 | 3 | 2 | 48 | Piecewise power derating (`derate_start_c: 40`, `derate_per_c: 0.03`), fade tracking (`fade_per_efc: 0.0002`), and BMS isolation drops battery from plan so essential band carries gap | `simulation/models/`, `config/saanjh.yaml`, `docs/architecture/failure_modes.mmd` | Moderate; requires certified outdoor enclosure & fire suppression in field (`config/economics.yaml`) |
+| **FM-11** | Feeder / Phase | Severe single-phase (R-Y-B) imbalance trips LT breaker under 95% DT aggregate load | All 3 phases lose supply despite aggregate kW being below DT rating | 8 | 5 | 4 | 160 | Exploratory `ThreePhaseUnbalanceAnalyzer` models phase-selective essential-band capping (`simulation/phase_unbalance.py`) | `tests/test_enhanced_features.py` | **High**: annual `results.json` assumes balanced feeder (`docs/LIMITATIONS.md`); Stage A pilot requires 3-phase DT metering |
+| **FM-12** | Data / Logging | Gateway SD card corruption, unclosed SQLite handle, or disk full | Loss of M&V logs, settlement records, and safety audit trail | 5 | 4 | 3 | 60 | Atomic `live_summary.json` rewrite every 10 s; dual CSV + SQLite logging (`gateway/service.py`); backup/integrity tooling (`gateway/backup.py`) | `tests/test_gateway_live.py`, `docs/OPERATIONS.md` | Low once automated `PRAGMA integrity_check` backup schedule is active |
+| **FM-13** | Forecasting | Forecast error under-reserves battery during evening peak-shaving | Peak shaving drains energy needed for later deficit window | 6 | 6 | 3 | 108 | Conformalized Quantile Regression (`ConformalQuantileCalibrator`) enforces empirical >=80% coverage; `BatteryPlanner` reserve floor and `full_reserve` fallback protect essentials | `ai_forecasting/models.py`, `tests/test_enhanced_features.py`, `simulation/results/forecast_decision_value.csv` | Moderate; `results.json` forecast section notes raw intervals cover 68–69% before conformal adjustment |
+| **FM-14** | Operations / Social | Household bypasses smart meter limit or local operator favours affluent homes | Feeder overloads again or low-income homes lose fair rotation | 7 | 4 | 5 | 140 | Tamper/neutral-bypass flags from RDSS meter; transparent DT queue and Gini/segment reporting (`EQUITY.md`); named grievance hotline and independent analyst blinding (`PILOT_PROTOCOL.md`) | `docs/EQUITY.md`, `docs/PILOT_PROTOCOL.md` | Moderate; requires DISCOM enforcement and community governance |
+
+## 3. Top ten risks and verification links
+
+| Rank | ID | Risk summary | RPN | Primary automated check | Remaining physical / field gap |
+|---:|---|---|---:|---|---|
+| 1 | FM-11 | Three-phase feeder imbalance tripping before aggregate overload | 160 | `tests/test_enhanced_features.py::test_three_phase_unbalance_analysis` | Integrate per-phase currents into live DT meter reader and annual runner |
+| 2 | FM-06 | Unauthenticated LoRa frame injection on 865.0625 MHz | 144 | `tests/test_enhanced_features.py::test_hmac_authentication_and_verification` | Wire HMAC/MIC and monotonic sequence window into RAK4631 C++ frame & key store |
+| 3 | FM-14 | Elite capture, tampering, or unfair manual overrides in field | 140 | `tests/test_results_consistency.py` (segment metrics & Gini) | Stage A blinded evaluation and community grievance log (`docs/PILOT_PROTOCOL.md`) |
+| 4 | FM-09 | Motor/fridge inrush tripping essential band prematurely | 120 | `tests/test_mechanisms.py` | Confirm `grace_s = 30` behaviour on target RDSS meter firmware |
+| 5 | FM-13 | Under-covered quantile interval draining battery reserve on peak shave | 108 | `tests/test_enhanced_features.py::test_conformal_quantile_calibrator` | Evaluate CQR online calibration across 365-day `ai_forecasting/evaluate.py` |
+| 6 | FM-08 | Delayed RDSS smart-meter head-end command execution | 105 | `simulation/robustness.py` (`robustness.json`) | Measure real DLMS/COSEM round-trip latency with partner DISCOM HES |
+| 7 | FM-05 | Missed cancel command under high LoRa packet loss | 70 | `tests/test_gateway_replay.py`, `test_native/test_controller.cpp` | Range/RSSI/SNR sweep on physical RAK4631 + CM4 HAT (`docs/HARDWARE.md`) |
+| 8 | FM-12 | SQLite database corruption on abrupt power loss | 60 | `tests/test_gateway_live.py` (atomic summary snapshot) | Automated backup/restore schedule (`gateway/backup.py`) on field gateway |
+| 9 | FM-07 | Cellular backhaul outage between DT gateway and cloud | 48 | `gateway/service.py` local dispatch loop | End-to-end 24 h offline gateway soak test |
+| 10 | FM-10 | Community BESS thermal derating / BMS trip at >40 °C | 48 | `tests/test_physics.py` | Physical certified BESS BMS telemetry integration (CAN/Modbus) |
+
+## 4. Related documents
+
+* [`docs/LIMITATIONS.md`](LIMITATIONS.md) — authoritative boundaries of what is proven vs bench-pending.
+* [`docs/SECURITY.md`](SECURITY.md) — threat model and cryptographic upgrade path for FM-06.
+* [`docs/HARDWARE.md`](HARDWARE.md) — bench checklist required to move FM-01..FM-05 from logic-tested to bench-validated.
+* [`docs/architecture/failure_modes.mmd`](architecture/failure_modes.mmd) — visual failure-mode propagation chart.
