@@ -38,9 +38,10 @@ charging) running, instead of the whole feeder being load-shed. It combines:
   obligations on DISCOMs. Maharashtra's initial target is 1.5% of peak load; Rajasthan's is
   0.25%. Rajasthan's draft regulations create an aggregator registration route and mandate
   open protocols such as OpenADR, IEEE 2030.5 and OCPP.
-- Existing Indian DR pilots target affluent loads: JVVNL Jaipur raises AC setpoints by 1 °C
-  for ~2,000 homes (~1 MW expected); BSES Yamuna's automated DR cut participating homes'
-  peak demand by 17–20%. SAANJH is different: it protects essential supply for everyone.
+- Existing Indian DR pilots target participating affluent/commercial loads: JVVNL Jaipur raises AC setpoints by 1 °C
+  for ~2,000 homes (~1 MW expected); BSES Yamuna runs automated demand response for enrolled
+  consumers in Delhi (earlier drafts cited a 17–20% figure that lacked a primary source in this
+  repository and has been removed). SAANJH is different: it protects essential supply for everyone.
 - As of 30 June 2026, ~5.53 crore consumer smart meters and ~18.5 lakh DT meters were
   installed under RDSS (7.24 crore smart meters in total nationally). Time-of-Day tariffs
   apply once a consumer has a smart meter (solar hours 10–20% cheaper, peak 10–20% dearer).

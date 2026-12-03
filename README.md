@@ -112,6 +112,17 @@ Prototype Phase submission.
 |---|---|
 | `docs/WRITEUP.md` | The submission write-up |
 | `docs/PROJECT_BRIEF.md` | Facts, sources and ground rules every change follows |
+| `docs/EVIDENCE_INDEX.md` | Claim-to-file map, verification path and unsupported-claims guard |
+| `docs/RELATED_WORK.md` | Desk review of 17 Indian and international precedents |
+| `docs/RELIABILITY_METRICS.md` | SAIDI/SAIFI/ASAI, essential-supply availability and Gini definitions |
+| `docs/PILOT_PROTOCOL.md` | Stage A matched-DT pilot design, consent and endpoints |
+| `docs/POLICY_ALIGNMENT.md` | Electricity Act, RDSS, state DFPO status, DPDP Act 2023 and standards map |
+| `docs/EQUITY.md` | Segment availability, Gini trade-off, safeguards and cost incidence |
+| `docs/FMEA.md` | Failure modes, qualitative RPN register and test links |
+| `docs/SECURITY.md` | Threat model, CRC/HMAC controls, production roadmap and DPDP governance |
+| `docs/CARBON.md` | Operational & embodied emissions boundary and measurement equations |
+| `docs/FAQ.md` | 28 reviewer and judge questions with honest answers |
+| `docs/EXECUTION_PLAN.md` | Tier 1–3 delivery campaign, gates and commit sequence |
 | `docs/HARDWARE.md` | Prototype pin maps, wiring, radio config and bench checklist |
 | `docs/BOM.md` | Prototype bill of materials with rough prices |
 | `docs/DEMO.md` | Five-minute demo script and failure recovery |

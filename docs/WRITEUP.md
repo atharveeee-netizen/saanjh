@@ -326,16 +326,18 @@ in `ui/`. They include:
 
 ![Household messages with SMS length checks](figures/ui_messages.png)
 
-## 10. How this differs from existing Indian pilots
+## 10. How this differs from existing programmes
 
-| | JVVNL Jaipur ADR | BSES Yamuna ADR | Peer-to-peer trading (India Energy Stack) | SAANJH |
+| Programme or standard | Who takes part | Mechanism | Reported outcome | What SAANJH adds |
 |---|---|---|---|---|
-| Who takes part | ~2,000 AC homes (~1 MW expected) | Participating homes | Prosumers with rooftop PV | Every home on a DT |
-| What changes | AC setpoint +1 °C | Automated load control (17–20% peak cut) | Energy traded between homes | Essential supply kept on during shortfalls |
-| Who benefits | DISCOM peak | DISCOM peak | Prosumers | Homes that would otherwise be shed, most of them low-income |
+| **JVVNL Jaipur ADR** (Business Standard, 22 Jun 2026) | ~2,000 air-conditioned homes (~1 MW expected) | Raise AC setpoint by 1 °C during peak events | Utility-scale residential ADR pilot | Protects essential loads for **every** home on the DT, including homes without ACs or inverters |
+| **BSES Yamuna ADR** (Delhi) | Participating residential & commercial consumers | Automated control of enrolled loads at peak | Automated load control (no single % claimed without primary evaluation source) | Adds a guaranteed 500–1,000 W essential-supply floor and shared community storage |
+| **BRPL Kilokari / Perinjanam BESS** | Distribution feeders / community microgrids | Utility or community battery storage | Peak management and local resilience | Pairs second-life DT storage with smart-meter banding and OpenADR 2.0b dispatch |
+| **Eskom smart-meter load limiting** (South Africa) | Smart-metered residential consumers | Power limit (60 A → 10 A) before load shedding | Limits replace full blackouts for metered homes | Adds a DT community battery, inverter reserve sharing, and fairness tracking |
+| **Peer-to-peer trading (India Energy Stack)** | Prosumers with rooftop PV | Energy traded between prosumers | Price-based local balancing | Covers non-prosumer low-income renters with zero upfront hardware |
+| **SAANJH (this project)** | Every home on a 100 kVA DT | Smart-meter essential band + shared second-life BESS + fail-safe inverter relays | **Simulated:** 59% → 98% essential availability on peri-urban DT (30 seeds); control path logic-tested | Universal DT coverage, equity metrics (Gini, segment gain), fail-safe 70% reserve, and honest evidence boundaries |
 
-SAANJH complements these programmes. AC setpoint control is one of its appliance-flex
-options, and its DT-level reports could feed the same flexibility portfolio.
+SAANJH complements rather than replaces ADMS/DERMS and utility DR programmes: AC setpoint control is one of its appliance-flex options, and DT-level OpenADR 2.0b reports feed the DISCOM's demand-flexibility portfolio obligation. See [`docs/RELATED_WORK.md`](RELATED_WORK.md) for the full 17-entry comparison matrix.
 
 ## 11. Pilot plan
 

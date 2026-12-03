@@ -1,6 +1,8 @@
 # Submission checklist — Prototype Phase
 
-**Deadline: 7 December 2026, 23:59 IST. Portal: YouNoodle.**
+**Working deadline: 7 December 2026, 23:59 IST. Portal: YouNoodle.**
+> **Portal schedule check:** Official public competition schedules have listed the Prototype Phase ending 22 November 2026 and top teams announced 6 December 2026. Verify live portal status before relying on the working 7 December assumption; the repository remains kept submission-ready regardless.
+
 Round 1 is cleared; this checklist covers the Prototype Phase package for the
 Schneider Electric Yuva Yodha 2026 submission, track *Grid Reliability &
 Renewable Intermittency*.
@@ -41,6 +43,9 @@ Legend: ✅ done, ⚠️ partial, ⬜ not started.
 | Architecture diagrams | `docs/architecture/*.svg` | Mermaid + SVG |
 | BOM | `docs/BOM.md` | Rough prices, labelled |
 | Limitations | `docs/LIMITATIONS.md` | Do not hide this |
+| Evidence index & FAQ | `docs/EVIDENCE_INDEX.md`, `docs/FAQ.md` | Claim-to-file map and 28 reviewer questions |
+| Related work, pilot & policy | `docs/RELATED_WORK.md`, `docs/PILOT_PROTOCOL.md`, `docs/POLICY_ALIGNMENT.md`, `docs/EQUITY.md` | Prior art, Stage A protocol, DFPO/DPDP and equity |
+| Assurance & metrics | `docs/FMEA.md`, `docs/SECURITY.md`, `docs/CARBON.md`, `docs/RELIABILITY_METRICS.md` | Risk register, threat model, carbon boundary and metric definitions |
 | Replay evidence | `gateway/data/replay_summary.json` | Labelled seeded replay |
 | Test evidence | CI run + `pytest -q` + `pio test -e native` | Screenshot or log |
 
