@@ -232,7 +232,7 @@ sections unchanged.
   * `--check` compares file sets and hashes without writing;
   * `--source` and `--dest` for tests.
 * Add a `ui` job to `.github/workflows/ci.yml`:
-  * Node 20, `npm ci`;
+  * Node 22, `npm ci`;
   * copy data with Python or shell;
   * `npm run typecheck`, `npm run build`;
   * install Chromium and run `npm run test:e2e`.
@@ -432,7 +432,7 @@ update every reference in the same commit.
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
 | Portal deadline already passed | Medium | High | Verify YouNoodle first; keep the repo submission-ready regardless |
-| UI dependencies fail to install | Medium | Medium | Pin Node 20; commit `package-lock.json`; CI uses `npm ci` |
+| UI dependencies fail to install | Medium | Medium | Pin Node 22; commit `package-lock.json`; CI uses `npm ci` |
 | Playwright is flaky in CI | Medium | Medium | One worker, retries 1, explicit waits, screenshots on failure |
 | New docs make unsourced claims | Medium | High | Evidence index; cite or mark "verify"; no invented numbers |
 | Test count references drift | High | Low | Search for `95` and `34` before the final commit |
@@ -477,6 +477,7 @@ The campaign is done when:
 | 3 Dec 2026 | T3-B | done | `4e253a4` | `ui/src/household/Ussd.tsx`, `i18n.ts`, links |
 | 3 Dec 2026 | T3-C | done | `c821660` | `ui/src/console/WhatIf.tsx`, formula in `RELIABILITY_METRICS.md` |
 | 3 Dec 2026 | T3-D | done | `7d93622` | `OperatorApp.tsx` USSD note & print slip action |
-| 3 Dec 2026 | T1-D (final) | done | `final` | Updated test counts (114 Python / 34 native), docs links & tracker |
+| 3 Dec 2026 | T1-D (final) | done | `25b0ee4` | Updated test counts (114 Python / 34 native), docs links & tracker |
+| 3 Dec 2026 | CI UI fix | done | — | Regenerated `ui/package-lock.json` (`playwright-core@1.57.0` peer) and pinned Node 22 in CI |
 
-Note: Node.js/npm is not installed locally on this Windows host; `ui` typecheck, Vite build, and Playwright e2e tests run in the GitHub Actions `ui` job on push.
+Note: Node.js/npm was not preinstalled on this Windows host; `npm ci`, `npm run typecheck`, `npm run build`, and all 15 Playwright e2e tests were verified locally via portable Node v22.23.5 in addition to the GitHub Actions `ui` job.
