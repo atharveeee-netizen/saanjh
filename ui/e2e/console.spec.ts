@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 const SCREENS: [string, string][] = [
   ["#overview", "Single-line diagram"], ["#events", "Events"], ["#forecast", "Forecast"],
   ["#households", "Households"], ["#reports", "report"], ["#fleet", "Transformers"],
-  ["#design", "Design system"], ["#blueprint", "Service blueprint"], ["#operator", "SAANJH"],
+  ["#portfolio", "DFPO"], ["#design", "Design system"], ["#blueprint", "Service blueprint"], ["#operator", "SAANJH"],
   ["#messages", "Household messages"], ["#status", "500 W"],
 ];
 

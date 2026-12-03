@@ -1,23 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
+import { useFleet } from "../data/fleet";
 import { useReplay } from "../data/replay";
 import { EmptyState, ErrorState, Panel, Skeleton, Sparkline, StatusBadge } from "../design/data";
 import { fmt, fmtDate } from "../design/format";
 import { Button } from "../design/primitives";
 
-interface FleetRow {
-  dt_id: string; name: string; location_label: string; homes: number; rating_kva: number; segment_mix: string;
-  risk_p90_kwh: number; risk_p50_kwh: number; p_any: number; forecast_p50: number[]; drillable: boolean;
-  outage_hours_year: number;
-}
-
 export default function Fleet() {
   const { setDtId } = useReplay();
   const nav = useNavigate();
-  const q = useQuery({ queryKey: ["fleet"], queryFn: () => fetch("./data/fleet.json").then((r) => {
-    if (!r.ok) throw new Error("fleet.json is missing. Run python backend/export.py.");
-    return r.json() as Promise<{ date: string; label: string; rows: FleetRow[] }>;
-  }) });
+  const q = useFleet();
   if (q.error) return <ErrorState title="Fleet view did not load" body={(q.error as Error).message} />;
   if (!q.data) return <Skeleton className="h-96" />;
   const rows = [...q.data.rows].sort((a, b) => b.risk_p90_kwh - a.risk_p90_kwh);
