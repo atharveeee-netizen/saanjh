@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { BatteryCharging, CalendarClock, ClipboardList, Cloud, CloudOff, IndianRupee, PhoneCall, Wrench } from "lucide-react";
+import { BatteryCharging, CalendarClock, ClipboardList, Cloud, CloudOff, FileText, IndianRupee, PhoneCall, Wrench } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, pickEvent } from "../data/api";
@@ -109,7 +109,15 @@ function Enrol({ lang, onSaved }: { lang: Lang; onSaved: () => void }) {
       <Field id="op-meter" label={t(lang, "meter_no")}>
         <input id="op-meter" inputMode="numeric" className={input} placeholder="e.g. 4291 0063 77" />
       </Field>
-      <Button type="submit" variant="primary" className="min-h-[48px]">{t(lang, "save_enrol")}</Button>
+      <p className="rounded-ctl border border-rule bg-sunken px-3 py-2 text-xs text-muted">
+        Feature-phone fallback: households without a smartphone can check status or opt out anytime via USSD <b className="text-ink">*123#</b> or SMS <b className="text-ink">STOP</b>.
+      </p>
+      <div className="flex flex-col gap-2">
+        <Button type="submit" variant="primary" className="min-h-[48px]">{t(lang, "save_enrol")}</Button>
+        <Button type="button" variant="secondary" icon={<FileText size={16} />} className="min-h-[44px]" onClick={() => window.print()}>
+          Print enrolment slip
+        </Button>
+      </div>
     </form>
   );
 }
@@ -199,7 +207,10 @@ export default function OperatorApp() {
     <div className="flex min-h-full flex-col items-center gap-4 px-4 py-6">
       <div className="flex w-full max-w-[392px] flex-wrap items-center justify-between gap-2">
         <Link to="/" className="text-sm text-accent hover:underline">← Operator console</Link>
-        <Link to="/household/messages" className="text-sm text-accent hover:underline">Household messages →</Link>
+        <div className="flex gap-3 text-sm">
+          <Link to="/household/ussd" className="text-accent hover:underline">*123# USSD</Link>
+          <Link to="/household/messages" className="text-accent hover:underline">Household messages →</Link>
+        </div>
       </div>
       <PhoneFrame label="Local operator app (360 px). Works offline and syncs later.">
         <div className={cx("flex flex-col", lang !== "en" && "font-deva")} lang={lang}>
