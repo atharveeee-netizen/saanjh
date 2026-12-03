@@ -1,0 +1,1152 @@
+{
+  "components": {
+    "schemas": {
+      "ClockSetting": {
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "dt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dt Id"
+          },
+          "speed": {
+            "default": 60.0,
+            "description": "simulated minutes per real minute",
+            "title": "Speed",
+            "type": "number"
+          },
+          "start_time": {
+            "default": "17:00",
+            "title": "Start Time",
+            "type": "string"
+          }
+        },
+        "title": "ClockSetting",
+        "type": "object"
+      },
+      "DT": {
+        "properties": {
+          "circle": {
+            "title": "Circle",
+            "type": "string"
+          },
+          "division": {
+            "title": "Division",
+            "type": "string"
+          },
+          "feeder_11kv": {
+            "title": "Feeder 11Kv",
+            "type": "string"
+          },
+          "homes": {
+            "title": "Homes",
+            "type": "integer"
+          },
+          "homes_by_segment": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Homes By Segment",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "location_label": {
+            "title": "Location Label",
+            "type": "string"
+          },
+          "lt_feeders": {
+            "title": "Lt Feeders",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rating_kva": {
+            "title": "Rating Kva",
+            "type": "number"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "subdivision": {
+            "title": "Subdivision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "location_label",
+          "rating_kva",
+          "homes",
+          "homes_by_segment",
+          "lt_feeders",
+          "feeder_11kv",
+          "circle",
+          "division",
+          "subdivision",
+          "scenario",
+          "label"
+        ],
+        "title": "DT",
+        "type": "object"
+      },
+      "DTState": {
+        "properties": {
+          "active_event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Event Id"
+          },
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "battery_kw": {
+            "description": "+ discharge, - charge",
+            "title": "Battery Kw",
+            "type": "number"
+          },
+          "battery_soc_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery Soc Pct"
+          },
+          "block": {
+            "title": "Block",
+            "type": "integer"
+          },
+          "data_age_min": {
+            "title": "Data Age Min",
+            "type": "integer"
+          },
+          "dt_id": {
+            "title": "Dt Id",
+            "type": "string"
+          },
+          "homes_on_band": {
+            "title": "Homes On Band",
+            "type": "integer"
+          },
+          "homes_shed": {
+            "title": "Homes Shed",
+            "type": "integer"
+          },
+          "homes_total": {
+            "title": "Homes Total",
+            "type": "integer"
+          },
+          "loading_pct": {
+            "title": "Loading Pct",
+            "type": "number"
+          },
+          "net_kw": {
+            "title": "Net Kw",
+            "type": "number"
+          },
+          "phase_current_a": {
+            "$ref": "#/components/schemas/PhaseReading"
+          },
+          "supply_limit_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supply Limit Kw"
+          },
+          "tail_voltage_v": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tail Voltage V"
+          }
+        },
+        "required": [
+          "dt_id",
+          "at",
+          "block",
+          "loading_pct",
+          "net_kw",
+          "phase_current_a",
+          "tail_voltage_v",
+          "battery_soc_pct",
+          "battery_kw",
+          "homes_total",
+          "homes_on_band",
+          "homes_shed",
+          "active_event_id",
+          "supply_limit_kw",
+          "data_age_min"
+        ],
+        "title": "DTState",
+        "type": "object"
+      },
+      "EventModify": {
+        "properties": {
+          "band_floor_w": {
+            "anyOf": [
+              {
+                "enum": [
+                  300,
+                  500,
+                  750,
+                  1000
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band Floor W"
+          },
+          "battery_reserve_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery Reserve Kwh"
+          },
+          "exclude_homes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Exclude Homes",
+            "type": "array"
+          },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "title": "EventModify",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "OperatorNote": {
+        "properties": {
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          },
+          "operator": {
+            "default": "SDO duty engineer",
+            "title": "Operator",
+            "type": "string"
+          }
+        },
+        "title": "OperatorNote",
+        "type": "object"
+      },
+      "PhaseReading": {
+        "properties": {
+          "b": {
+            "title": "B",
+            "type": "number"
+          },
+          "r": {
+            "title": "R",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "r",
+          "y",
+          "b"
+        ],
+        "title": "PhaseReading",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Essential-supply layer for distribution transformers. Replay of simulated operations.",
+    "title": "SAANJH API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/dts": {
+      "get": {
+        "operationId": "list_dts_api_dts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DT"
+                  },
+                  "title": "Response List Dts Api Dts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Dts"
+      }
+    },
+    "/api/dts/{dt_id}": {
+      "get": {
+        "operationId": "get_dt_api_dts__dt_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dt_id",
+            "required": true,
+            "schema": {
+              "title": "Dt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DT"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Dt"
+      }
+    },
+    "/api/dts/{dt_id}/days": {
+      "get": {
+        "operationId": "list_days_api_dts__dt_id__days_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dt_id",
+            "required": true,
+            "schema": {
+              "title": "Dt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Days"
+      }
+    },
+    "/api/dts/{dt_id}/forecast": {
+      "get": {
+        "operationId": "forecast_api_dts__dt_id__forecast_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dt_id",
+            "required": true,
+            "schema": {
+              "title": "Dt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Forecast"
+      }
+    },
+    "/api/dts/{dt_id}/state": {
+      "get": {
+        "operationId": "dt_state_api_dts__dt_id__state_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dt_id",
+            "required": true,
+            "schema": {
+              "title": "Dt Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "ISO time; default = replay clock",
+            "in": "query",
+            "name": "at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO time; default = replay clock",
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DTState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dt State"
+      }
+    },
+    "/api/dts/{dt_id}/timeseries": {
+      "get": {
+        "description": "Per-block series for a replay day. ``from``/``to`` are block indices (0-95).",
+        "operationId": "timeseries_api_dts__dt_id__timeseries_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dt_id",
+            "required": true,
+            "schema": {
+              "title": "Dt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Timeseries"
+      }
+    },
+    "/api/events": {
+      "get": {
+        "operationId": "list_events_api_events_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dt_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Events"
+      }
+    },
+    "/api/events/{event_id}": {
+      "get": {
+        "operationId": "get_event_api_events__event_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Event"
+      }
+    },
+    "/api/events/{event_id}/approve": {
+      "post": {
+        "operationId": "approve_api_events__event_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperatorNote",
+                "default": {
+                  "note": "",
+                  "operator": "SDO duty engineer"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve"
+      }
+    },
+    "/api/events/{event_id}/cancel": {
+      "post": {
+        "operationId": "cancel_api_events__event_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperatorNote",
+                "default": {
+                  "note": "",
+                  "operator": "SDO duty engineer"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel"
+      }
+    },
+    "/api/events/{event_id}/modify": {
+      "post": {
+        "operationId": "modify_api_events__event_id__modify_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventModify"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Modify"
+      }
+    },
+    "/api/households": {
+      "get": {
+        "operationId": "households_api_households_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dt_id",
+            "required": true,
+            "schema": {
+              "title": "Dt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "segment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Segment"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Households"
+      }
+    },
+    "/api/households/{household_id}": {
+      "get": {
+        "operationId": "household_api_households__household_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "household_id",
+            "required": true,
+            "schema": {
+              "title": "Household Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Household"
+      }
+    },
+    "/api/meta": {
+      "get": {
+        "operationId": "meta_api_meta_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Meta"
+      }
+    },
+    "/api/protocol/samples": {
+      "get": {
+        "operationId": "protocol_samples_api_protocol_samples_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Protocol Samples"
+      }
+    },
+    "/api/reports/monthly": {
+      "get": {
+        "operationId": "monthly_report_api_reports_monthly_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dt_id",
+            "required": true,
+            "schema": {
+              "title": "Dt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Monthly Report"
+      }
+    },
+    "/api/sim/clock": {
+      "get": {
+        "operationId": "get_clock_api_sim_clock_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Clock"
+      },
+      "post": {
+        "operationId": "set_clock_api_sim_clock_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClockSetting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Clock"
+      }
+    }
+  }
+}

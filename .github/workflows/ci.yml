@@ -35,6 +35,9 @@ jobs:
       - name: Check that docs match results.json
         run: python scripts/render_results.py --check
 
+      - name: Check OpenAPI schema
+        run: python scripts/export_openapi.py --check
+
       - name: Regenerate replay evidence and re-validate
         run: |
           python -m gateway.service --mode replay --nodes 3 --hours 6 \

@@ -79,6 +79,7 @@ def main(argv=None) -> int:
     run("docs match results.json", [PY, "scripts/render_results.py", "--check"])
     run("sync UI replay data", [PY, "scripts/sync_ui_data.py"])
     run("verify UI replay data sync", [PY, "scripts/sync_ui_data.py", "--check"])
+    run("OpenAPI schema matches API", [PY, "scripts/export_openapi.py", "--check"])
 
     if args.firmware:
         pio = platformio()
