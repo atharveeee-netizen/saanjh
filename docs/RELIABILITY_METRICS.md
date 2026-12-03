@@ -220,7 +220,27 @@ cd firmware/rak4631_node
 pio test -e native
 ```
 
-## 8. Related documents
+## 8. Illustrative UI what-if formula
+
+The interactive calculator in `ui/src/console/WhatIf.tsx` displays an explicit **illustrative
+energy balance** (not a replacement for the 30-seed simulation):
+
+```
+E_ess           = N_homes * (band_W / 1000) * 0.5 * T_shortfall
+E_gap           = 0.35 * E_ess
+E_cb            = C_cb * 0.80 * 0.85
+E_inv           = round(N_homes * 0.09 * adoption) * (1.8 * 0.30 * 0.80)
+E_unserved      = max(0, E_gap - (E_cb + E_inv))
+Served_fraction = (E_ess - E_unserved) / E_ess
+```
+
+Here `0.5` is the evening coincidence factor, `0.35` is the shortfall depth midpoint, `0.80`
+and `0.85` are the community battery usable DoD and round-trip efficiency, and
+`1.8 * 0.30 * 0.80` kWh is the energy available per enrolled household inverter above the
+70.0% reserve. For full annual figures, always quote `simulation/results/results.json` and
+`simulation/results/low_income.json`.
+
+## 9. Related documents
 
 * `docs/EVIDENCE_INDEX.md` - claim-to-file map.
 * `docs/LIMITATIONS.md` - what the metrics do not prove.

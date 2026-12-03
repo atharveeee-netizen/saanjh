@@ -17,6 +17,7 @@ const NAV = [
   { to: "/reports", label: "Reports", Icon: FileText, key: "r" },
   { to: "/fleet", label: "Transformers", Icon: BarChart3, key: "t" },
   { to: "/portfolio", label: "Portfolio", Icon: Gauge, key: "p" },
+  { to: "/what-if", label: "What-if", Icon: FileText, key: "w" },
   { to: "/settings", label: "Settings", Icon: SettingsIcon, key: "s" },
 ];
 

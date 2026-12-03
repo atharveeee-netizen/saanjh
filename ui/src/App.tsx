@@ -8,6 +8,7 @@ import Households from "./console/Households";
 import Reports from "./console/Reports";
 import Fleet from "./console/Fleet";
 import Portfolio from "./console/Portfolio";
+import WhatIf from "./console/WhatIf";
 import Settings from "./console/Settings";
 import DesignPage from "./pages/DesignPage";
 import ServiceBlueprint from "./pages/ServiceBlueprint";
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="reports" element={<Reports />} />
         <Route path="fleet" element={<Fleet />} />
         <Route path="portfolio" element={<Portfolio />} />
+        <Route path="what-if" element={<WhatIf />} />
         <Route path="settings" element={<Settings />} />
       </Route>
       <Route path="design" element={<DesignPage />} />

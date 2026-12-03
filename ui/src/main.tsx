@@ -11,7 +11,7 @@ import "./index.css";
 // #token in the address chooses the starting screen, e.g. #events, #operator, #design.
 const START: Record<string, string> = {
   overview: "/", events: "/events", forecast: "/forecast", households: "/households", reports: "/reports",
-  fleet: "/fleet", portfolio: "/portfolio", settings: "/settings", design: "/design", blueprint: "/design/service-blueprint",
+  fleet: "/fleet", portfolio: "/portfolio", whatif: "/what-if", settings: "/settings", design: "/design", blueprint: "/design/service-blueprint",
   operator: "/operator", messages: "/household/messages", status: "/household/status", ussd: "/household/ussd",
 };
 const token = window.location.hash.replace(/^#/, "");
