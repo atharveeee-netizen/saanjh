@@ -139,7 +139,10 @@ export default function Messages() {
           </ol>
         </Panel>
       </div>
-      <p className="text-sm"><Link to="/household/status" className="text-accent hover:underline">Open the household status page →</Link></p>
+      <p className="flex flex-wrap gap-4 text-sm">
+        <Link to="/household/status" className="text-accent hover:underline">Open the household status page →</Link>
+        <Link to="/household/ussd" className="text-accent hover:underline">Try *123# USSD menu →</Link>
+      </p>
     </div>
   );
 }

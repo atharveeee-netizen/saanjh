@@ -29,6 +29,7 @@ const en: Dict = {
   home_on: "Your home is on.", essentials_until: "Essentials only until", what_fits: "What fits in your band",
   battery_kept: "Your inverter battery is kept above 70% for your own backup.", credits: "Credits",
   low_income: "Low-income", middle: "Middle", affluent: "Affluent", select: "Select",
+  ussd_menu: "USSD fallback",
 };
 const hi: Dict = {
   today: "आज", enrol: "नामांकन", install: "इंस्टॉल", battery: "बैटरी", payouts: "भुगतान",
@@ -50,6 +51,7 @@ const hi: Dict = {
   home_on: "आपके घर में बिजली है।", essentials_until: "तक सिर्फ़ ज़रूरी उपकरण", what_fits: "आपकी सीमा में क्या चल सकता है",
   battery_kept: "आपकी इन्वर्टर बैटरी आपके अपने बैकअप के लिए 70% से ऊपर रखी जाती है।", credits: "क्रेडिट",
   low_income: "कम आय", middle: "मध्यम", affluent: "संपन्न", select: "चुनें",
+  ussd_menu: "USSD मेनू",
 };
 const mr: Dict = {
   today: "आज", enrol: "नोंदणी", install: "बसवणे", battery: "बॅटरी", payouts: "देयके",
@@ -71,6 +73,7 @@ const mr: Dict = {
   home_on: "तुमच्या घरी वीज सुरू आहे.", essentials_until: "पर्यंत फक्त आवश्यक उपकरणे", what_fits: "तुमच्या मर्यादेत काय चालेल",
   battery_kept: "तुमची इन्व्हर्टर बॅटरी तुमच्या स्वतःच्या बॅकअपसाठी 70% च्या वर ठेवली जाते.", credits: "क्रेडिट",
   low_income: "कमी उत्पन्न", middle: "मध्यम", affluent: "संपन्न", select: "निवडा",
+  ussd_menu: "USSD मेनू",
 };
 const DICTS: Record<Lang, Dict> = { en, hi, mr };
 export const t = (lang: Lang, key: string) => DICTS[lang][key] ?? en[key] ?? key;

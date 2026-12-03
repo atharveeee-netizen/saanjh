@@ -12,7 +12,7 @@ import "./index.css";
 const START: Record<string, string> = {
   overview: "/", events: "/events", forecast: "/forecast", households: "/households", reports: "/reports",
   fleet: "/fleet", portfolio: "/portfolio", settings: "/settings", design: "/design", blueprint: "/design/service-blueprint",
-  operator: "/operator", messages: "/household/messages", status: "/household/status",
+  operator: "/operator", messages: "/household/messages", status: "/household/status", ussd: "/household/ussd",
 };
 const token = window.location.hash.replace(/^#/, "");
 const initial = START[token] ?? "/";

@@ -14,6 +14,7 @@ import ServiceBlueprint from "./pages/ServiceBlueprint";
 import OperatorApp from "./operator/OperatorApp";
 import Messages from "./household/Messages";
 import StatusPage from "./household/StatusPage";
+import Ussd from "./household/Ussd";
 
 export default function App() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
       <Route path="operator/*" element={<OperatorApp />} />
       <Route path="household/messages" element={<Messages />} />
       <Route path="household/status" element={<StatusPage />} />
+      <Route path="household/ussd" element={<Ussd />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
