@@ -460,6 +460,23 @@ The campaign is done when:
 
 ## 11. Status log
 
-| Date | Workstream | State | Commit | CI |
+| Date | Workstream | State | Commit | Notes |
 |---|---|---|---|---|
-| 3 Dec 2026 | Plan | in progress | - | - |
+| 3 Dec 2026 | Plan | done | `bc3b475` | `docs/EXECUTION_PLAN.md` |
+| 3 Dec 2026 | T1-A | done | `82f5583` | `RELATED_WORK.md`, `EVIDENCE_INDEX.md`, `RELIABILITY_METRICS.md` |
+| 3 Dec 2026 | T1-B | done | `2ab8804` | `PILOT_PROTOCOL.md`, `POLICY_ALIGNMENT.md`, `EQUITY.md` |
+| 3 Dec 2026 | T1-C | done | `6d1c7e9` | `FMEA.md`, `SECURITY.md`, `CARBON.md`, `FAQ.md` |
+| 3 Dec 2026 | T1-D (narrative) | done | `5164857` | `WRITEUP.md` §10, `PROJECT_BRIEF.md`, `README.md`, `SUBMISSION_CHECKLIST.md` |
+| 3 Dec 2026 | T2-A | done | `d70e3a1` | `sync_ui_data.py`, UI CI job, `run_all.py` sync |
+| 3 Dec 2026 | T2-B | done | `b74a216` | `docs/API.md`, `export_openapi.py`, `docs/openapi.json` |
+| 3 Dec 2026 | T2-C | done | `036d024` | `gateway/openadr.py`, `tests/test_openadr.py` |
+| 3 Dec 2026 | T2-D | done | `a4c38a9` | `gateway/backup.py`, `tests/test_backup.py`, `docs/OPERATIONS.md` |
+| 3 Dec 2026 | T2-E | done | `c601075`, `0a8a123` | `tests/test_fault_injection.py`, `tests/test_soak.py` |
+| 3 Dec 2026 | T2-F | done | `9301462` | `Dockerfile`, `docker-compose.yml`, `.dockerignore`, CI compose check |
+| 3 Dec 2026 | T3-A | done | `36050d8` | `ui/src/data/fleet.ts`, `Portfolio.tsx`, `Fleet.tsx` refactor |
+| 3 Dec 2026 | T3-B | done | `4e253a4` | `ui/src/household/Ussd.tsx`, `i18n.ts`, links |
+| 3 Dec 2026 | T3-C | done | `c821660` | `ui/src/console/WhatIf.tsx`, formula in `RELIABILITY_METRICS.md` |
+| 3 Dec 2026 | T3-D | done | `7d93622` | `OperatorApp.tsx` USSD note & print slip action |
+| 3 Dec 2026 | T1-D (final) | done | `final` | Updated test counts (114 Python / 34 native), docs links & tracker |
+
+Note: Node.js/npm is not installed locally on this Windows host; `ui` typecheck, Vite build, and Playwright e2e tests run in the GitHub Actions `ui` job on push.

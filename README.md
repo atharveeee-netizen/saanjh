@@ -48,7 +48,8 @@ streamlit run dashboard/app.py           # evidence console at http://localhost:
 
 `run_all.py --quick` validates every result bundle, regenerates the six-hour
 hardware-in-the-loop replay, re-validates it, checks that the docs match
-`results.json`, and runs the test suite. The expected result is **95 passed**.
+`results.json`, syncs `backend/data` into `ui/public/data`, validates `docs/openapi.json`,
+and runs the test suite. The expected result is **114 passed**.
 
 The React console remains available as a secondary UI:
 
@@ -122,6 +123,8 @@ Prototype Phase submission.
 | `docs/SECURITY.md` | Threat model, CRC/HMAC controls, production roadmap and DPDP governance |
 | `docs/CARBON.md` | Operational & embodied emissions boundary and measurement equations |
 | `docs/FAQ.md` | 28 reviewer and judge questions with honest answers |
+| `docs/API.md` | FastAPI replay endpoints, OpenAPI schema (`docs/openapi.json`) and OpenADR plan |
+| `docs/OPERATIONS.md` | Daily checks, SQLite backup/restore drill and container runbook |
 | `docs/EXECUTION_PLAN.md` | Tier 1–3 delivery campaign, gates and commit sequence |
 | `docs/HARDWARE.md` | Prototype pin maps, wiring, radio config and bench checklist |
 | `docs/BOM.md` | Prototype bill of materials with rough prices |
@@ -155,7 +158,7 @@ only). Details and limitations: [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
 ## What this does and does not prove
 
-The control logic and safety interlocks are tested: 95 Python tests and 34
+The control logic and safety interlocks are tested: 114 Python tests and 34
 native C++ tests, including the exact 70.0% reserve boundary and the fail-safe
 relay state. The system-level benefit is **simulated** on inputs calibrated to
 NASA POWER, Prayas eMARC and Prayas ESMI. The hardware is a **≤12 V DC bench

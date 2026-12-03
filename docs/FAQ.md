@@ -102,7 +102,7 @@ No, and it does not have to: the smart meter (via RDSS cellular/RF-mesh HES) han
 The CM4 gateway keeps dispatching autonomously from local DT meter readings and its last approved plan, logging every event to local SQLite and CSV until backhaul recovers (`docs/architecture/failure_modes.mmd`).
 
 **26. How fast can someone reproduce all checks on a fresh laptop?**  
-About one minute: `python scripts/run_all.py --quick` regenerates JSON schemas, runs the 6-hour gateway replay, re-validates all 7 result bundles + gateway summary, checks that every markdown number matches `results.json`, and runs the full `pytest` suite (`95 passed` at baseline).
+About one minute: `python scripts/run_all.py --quick` regenerates JSON schemas, runs the 6-hour gateway replay, re-validates all 7 result bundles + gateway summary, checks that every markdown number matches `results.json`, syncs UI replay data, checks `docs/openapi.json`, and runs the full `pytest` suite (`114 passed`).
 
 **27. Why are there both a Streamlit dashboard and a React UI?**  
 The **Streamlit console** (`dashboard/app.py`) is the primary Phase 1 evidence viewer covering all 7 analytical and HIL gateway tabs directly from committed simulation/gateway artifacts. The **React console** (`ui/`) demonstrates the DISCOM operator workflow, local SHG agent app, and multi-language household SMS/USSD interfaces (`docs/WRITEUP.md`).

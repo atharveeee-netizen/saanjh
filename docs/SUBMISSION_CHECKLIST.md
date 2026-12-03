@@ -23,7 +23,7 @@ the worst possible moment.
 | 7 | LoRa driver and protocol | `gateway/lora_driver.py`, `gateway/protocol.py`, `firmware/rak4631_node/` | ✅ |
 | 8 | Dashboard: KPI, live node, DISCOM view | `dashboard/app.py`, seven tabs | ✅ |
 | 9 | Ownership, O&M, BOM, limitations | `docs/OWNERSHIP_MODEL.md`, `docs/BOM.md`, `docs/LIMITATIONS.md` | ✅ |
-| 10 | Tests and fresh-clone runnability | 95 Python tests, 34 native C++ tests, CI quickstart job | ✅ |
+| 10 | Tests and fresh-clone runnability | 114 Python tests, 34 native C++ tests, CI python/firmware/quickstart/ui/container jobs | ✅ |
 | 11 | 2–3 RAK4631 nodes with battery, dummy load, relay | `firmware/rak4631_node/`, `docs/HARDWARE.md` | ⚠️ builds, not bench-validated |
 | 12 | ~10 s telemetry, command listen, relay transfer, 70% refusal, opt-out | firmware + 34 native tests | ⚠️ logic tested, not bench-validated |
 | 13 | CM4 + SX1262 Python gateway: CSV/SQLite, Streamlit, 154 kW replay | `gateway/`, `gateway/data/`, dashboard tab 6 | ✅ replay; ⚠️ live pending |
@@ -46,6 +46,7 @@ Legend: ✅ done, ⚠️ partial, ⬜ not started.
 | Evidence index & FAQ | `docs/EVIDENCE_INDEX.md`, `docs/FAQ.md` | Claim-to-file map and 28 reviewer questions |
 | Related work, pilot & policy | `docs/RELATED_WORK.md`, `docs/PILOT_PROTOCOL.md`, `docs/POLICY_ALIGNMENT.md`, `docs/EQUITY.md` | Prior art, Stage A protocol, DFPO/DPDP and equity |
 | Assurance & metrics | `docs/FMEA.md`, `docs/SECURITY.md`, `docs/CARBON.md`, `docs/RELIABILITY_METRICS.md` | Risk register, threat model, carbon boundary and metric definitions |
+| API & operations | `docs/API.md`, `docs/openapi.json`, `docs/OPERATIONS.md`, `docker-compose.yml` | Endpoint reference, OpenAPI schema, SQLite backup/restore & container config |
 | Replay evidence | `gateway/data/replay_summary.json` | Labelled seeded replay |
 | Test evidence | CI run + `pytest -q` + `pio test -e native` | Screenshot or log |
 
@@ -100,7 +101,7 @@ streamlit run dashboard/app.py
 Acceptance gates:
 
 * `run_all.py --quick` ends `All requested stages completed.`
-* `pytest -q` reports **95 passed**.
+* `pytest -q` reports **114 passed**.
 * `pio test -e native` reports **34 tests, 0 failures**.
 * All three firmware images link, each under 6% RAM and 15% flash.
 * Dashboard renders seven tabs with no exception.

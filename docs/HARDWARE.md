@@ -96,7 +96,7 @@ these constants.
 | Frame header | `53 4A` magic, version 1, type, node id (6 B) |
 
 Frames are 19 B telemetry, 17 B command, 14 B ACK, with CRC-16/CCITT-FALSE.
-The three golden frames in `tests/test_protocol.py` and
+The three golden frames in `tests/test_gateway_protocol.py` and
 `firmware/rak4631_node/test/test_native/test_protocol.cpp` are byte-identical
 across Python and C++.
 

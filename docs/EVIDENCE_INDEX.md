@@ -112,11 +112,17 @@ on the legacy number. This is an audit of an old claim, not a new headline.
 | Dashboard renders headlessly | `tests/test_dashboard.py` | `pytest tests/test_dashboard.py -q` | TESTED |
 | Docs match `results.json` | `scripts/render_results.py --check` | `python scripts/render_results.py --check` | TESTED |
 | Three firmware images link | `firmware/rak4631_node/platformio.ini` | `pio run -e node101 -e node102 -e node103` | TESTED |
-| Python suite | `tests/` | `pytest -q` | 95 passed at baseline `54e9bae` |
-| Native suite | `firmware/rak4631_node/test/` | `pio test -e native` | 34 passed at baseline `54e9bae` |
+| UI replay data sync | `scripts/sync_ui_data.py`, `tests/test_ui_data_sync.py` | `python scripts/sync_ui_data.py --check` | TESTED |
+| OpenAPI schema parity | `scripts/export_openapi.py`, `docs/openapi.json`, `tests/test_openapi.py` | `python scripts/export_openapi.py --check` | TESTED |
+| OpenADR 2.0b XML round-trip & validation | `gateway/openadr.py`, `tests/test_openadr.py` | `pytest tests/test_openadr.py -q` | TESTED |
+| SQLite online backup, verify & atomic restore | `gateway/backup.py`, `tests/test_backup.py` | `pytest tests/test_backup.py -q` | TESTED |
+| Fault injection & 12-hour soak invariants | `tests/test_fault_injection.py`, `tests/test_soak.py` | `pytest tests/test_fault_injection.py tests/test_soak.py -q` | TESTED |
+| Container deployment config | `Dockerfile`, `docker-compose.yml` | `docker compose config -q` | TESTED |
+| Python suite | `tests/` | `pytest -q` | 114 passed |
+| Native suite | `firmware/rak4631_node/test/` | `pio test -e native` | 34 passed |
 
-The final test counts after the Tier 2 work are recorded in `docs/LIMITATIONS.md` and
-`docs/SUBMISSION_CHECKLIST.md`. Do not quote the baseline count after those files change.
+The current test counts are recorded here, in `docs/LIMITATIONS.md`, `README.md`,
+`docs/SUBMISSION_CHECKLIST.md`, and `.spec/Tracker.md`.
 
 ## 5. Hardware evidence status
 
