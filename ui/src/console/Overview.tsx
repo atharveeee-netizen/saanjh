@@ -58,7 +58,11 @@ function NextWindow({ events }: { events: DEvent[] }) {
   }
   const lc = eventLifecycle(next, date, block);
   const win = day.blocks.filter((b) => b.event_id === next.id);
-  const p50 = Math.max(0, ...win.map((b) => b.deficit_p50_kw ?? 0));
+  // P50 of the gap is 0 whenever a shortfall is forecast in less than half the samples, so show
+  // the chance of a shortfall and the expected gap instead (older bundles fall back to P50).
+  const prob = Math.max(0, ...win.map((b) => b.deficit_prob ?? 0));
+  const hasProb = win.some((b) => b.deficit_prob != null);
+  const mean = Math.max(0, ...win.map((b) => b.deficit_mean_kw ?? b.deficit_p50_kw ?? 0));
   const p90 = Math.max(0, ...win.map((b) => b.deficit_p90_kw ?? 0));
   const canApprove = lc.canAct && next.status !== "approved";
   const approve = () => act.mutate({ dtId: dt.id, ev: next, kind: "approve" }, {
@@ -77,8 +81,11 @@ function NextWindow({ events }: { events: DEvent[] }) {
           <p className="text-sm text-muted">{fmtDate(next.date)} · {next.id}</p>
         </div>
         {next.feeder_open && <FeederOpenNote />}
-        <div className="grid grid-cols-3 gap-3">
-          <Reading label="Gap, forecast P50" value={fmt.num1(p50)} unit="kW" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {hasProb
+            ? <Reading label="Shortfall chance (forecast)" value={fmt.num1(prob * 100)} unit="%" />
+            : <Reading label="Gap, forecast P50" value={fmt.num1(mean)} unit="kW" />}
+          <Reading label="Gap, forecast mean" value={fmt.num1(mean)} unit="kW" />
           <Reading label="Gap, forecast P90" value={fmt.num1(p90)} unit="kW" />
           <Reading label="Gap, measured peak" value={fmt.num1(next.peak_gap_kw)} unit="kW" />
         </div>

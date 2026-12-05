@@ -15,6 +15,7 @@ export interface Block {
   feeder_kw?: number[]; feeder_banded?: number[]; feeder_shed?: number[];
   event_id: string | null; forecast_p10_kw: number | null; forecast_p50_kw: number | null;
   forecast_p90_kw: number | null; deficit_p50_kw: number | null; deficit_p90_kw: number | null;
+  deficit_mean_kw?: number | null; deficit_prob?: number | null; measured_gap_kw?: number | null;
   // CONTRACT.md additions (optional until the WS-B export lands).
   imbalance_pct?: number; neutral_a?: number; feeder_open?: boolean; meter_trips?: number;
   phase_a_gross?: [number, number, number];
