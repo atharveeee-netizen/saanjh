@@ -23,7 +23,7 @@ the worst possible moment.
 | 7 | LoRa driver and protocol | `gateway/lora_driver.py`, `gateway/protocol.py`, `firmware/rak4631_node/` | ✅ |
 | 8 | Dashboard: KPI, live node, DISCOM view | `dashboard/app.py`, seven tabs | ✅ |
 | 9 | Ownership, O&M, BOM, limitations | `docs/OWNERSHIP_MODEL.md`, `docs/BOM.md`, `docs/LIMITATIONS.md` | ✅ |
-| 10 | Tests and fresh-clone runnability | 114 Python tests, 34 native C++ tests, CI python/firmware/quickstart/ui/container jobs | ✅ |
+| 10 | Tests and fresh-clone runnability | 117 Python tests, 34 native C++ tests, 15 Playwright E2E tests, CI python/firmware/quickstart/ui/container jobs | ✅ |
 | 11 | 2–3 RAK4631 nodes with battery, dummy load, relay | `firmware/rak4631_node/`, `docs/HARDWARE.md` | ⚠️ builds, not bench-validated |
 | 12 | ~10 s telemetry, command listen, relay transfer, 70% refusal, opt-out | firmware + 34 native tests | ⚠️ logic tested, not bench-validated |
 | 13 | CM4 + SX1262 Python gateway: CSV/SQLite, Streamlit, 154 kW replay | `gateway/`, `gateway/data/`, dashboard tab 6 | ✅ replay; ⚠️ live pending |
@@ -101,8 +101,9 @@ streamlit run dashboard/app.py
 Acceptance gates:
 
 * `run_all.py --quick` ends `All requested stages completed.`
-* `pytest -q` reports **114 passed**.
+* `pytest -q` reports **117 passed**.
 * `pio test -e native` reports **34 tests, 0 failures**.
+* `npm run typecheck && npm run build && npm run test:e2e` inside `ui/` reports **15 passed**.
 * All three firmware images link, each under 6% RAM and 15% flash.
 * Dashboard renders seven tabs with no exception.
 * `python scripts/render_results.py --check` exits 0.

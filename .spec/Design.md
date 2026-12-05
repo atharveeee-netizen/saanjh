@@ -1,28 +1,39 @@
 # Design & Human Interface Guidelines — SAANJH
 
 **Project:** SAANJH  
-**Scope:** Streamlit Evidence Console, React Operator/Field Console, and Multilingual Messaging  
+**Scope:** React 18 Operator/Field/Household Design System (`ui/`) and Streamlit 7-Tab Evidence Console (`dashboard/`)
 
 ---
 
-## 1. Visual Token Hierarchy & Palette
-- **Primary / Grid Normal (Green):** `#3DCD58` (Healthy feeders, high availability, active supply).
-- **Warning / Essential Band (Amber):** `#F2A900` (Load-capped households, evening deficit, reserve hold).
-- **Critical / Shedding (Red):** `#D64545` (Full disconnection, battery fault, reserve violation).
-- **Telemetry / Inverter (Blue):** `#3B82F6` (Active inverter discharge, smart meter signals).
-- **Background / Neutral (Dark):** `#0D1117` / `#161B22` (High-contrast industrial SCADA dark theme).
+## 1. React Design System Tokens (`ui/src/design/tokens.css`, `DesignPage.tsx`)
 
-## 2. Evidence Console Layout (Streamlit)
-- **Persistent Header:** Headline availability KPI (98% vs 59%), SAIDI reduction (240h $\rightarrow$ 10.8h), Unserved energy, DT peak loading.
-- **Tab 1 — Reliability Scorecard:** Baseline vs SAANJH comparative bars, Gini fairness coefficient.
-- **Tab 2 — Energy Reconciliation:** Delivered vs unmet energy conservation checks ($P_{\text{battery}} + P_{\text{deferred}} = P_{\text{delivered}}$).
-- **Tab 3 — Low-Income Economics:** Unit costs per preserved household-hour, payback period curves.
-- **Tab 4 — Overload & Robustness:** Transformer thermal stress profiles and packet loss tolerance curves (0%, 5%, 20%).
-- **Tab 5 — India Calibration:** eMARC load shape validation, ESMI outage distributions, NASA POWER solar insolation.
-- **Tab 6 — HIL Gateway:** Live/replay node telemetry table, real-time SoC meters, packet loss and ACK metrics.
-- **Tab 7 — DISCOM Dispatch Decisions:** Traceable audit trail explaining every 15-minute load-shedding or curtailment decision.
+The React suite defaults to a light **engineering drawing sheet** aesthetic with an explicit night-shift dark toggle persisted in `localStorage` (`saanjh.theme`):
 
-## 3. Household Accessibility
-- **Communication Channels:** Automated WhatsApp template messages, SMS fallbacks, and IVR voice broadcasts.
-- **Supported Languages:** English, Hindi (हिन्दी), Marathi (मराठी).
-- **No-App Requirement:** Low-income households do not need a smartphone or app; critical status is pushed via standard SMS/IVR.
+- **Light Sheet Default:** Canvas `#F3F4F1`, Raised panels `#FFFFFF`, Sunken wells `#E8EAE6`, Primary ink `#1D2421`, Primary accent `#1B5E8C` (trustworthy utility blue).
+- **Night-Shift Mode (`[data-theme="dark"]`):** Canvas `#141917`, Raised panels `#1B211F`, Sunken wells `#222926`, Primary ink `#E9ECEA`.
+- **Semantic Status (always paired with icon + text):**
+  - `Normal / OK`: `#2F7A4F`
+  - `Watch / Banded / Stale`: `#B4690E`
+  - `Alarm / Shed / Error`: `#B3261E`
+  - `Offline`: `#6B7470`
+- **Colour-Blind-Safe Chart Series:** Baseline `#C24D1D`, Net `#1B5E8C`, Battery `#2F7A4F`, PV `#9C6A00`, Forecast wash translucent blue.
+
+## 2. React Application Surfaces (`ui/src/`)
+
+- **Operator Console (`Shell.tsx`):**
+  - `Overview` (`/#overview`): Interactive SVG single-line diagram (`SingleLineDiagram.tsx`), 24h uPlot time series with brush zoom, replay scrubber, phase current bars, tail-end voltage, and event plan actions (`ModifyPlanDialog`).
+  - `Events` (`/#events`) & `EventDetail`: Full-year filterable event table, 6-step workflow stepper, M&V reconciliation, operator audit log.
+  - `Forecast` (`/#forecast`): P10–P90 demand/deficit bands, reserve plan steps, accuracy (`MASE`, `MAE`, coverage) & decision-value comparison.
+  - `Households` (`/#households`): Anonymised DT consumer table, formula-safe CSV export, drawer with 96-block load vs band overlay.
+  - `Reports` (`/#reports`): 12-month reliability and flexibility summary.
+  - `Fleet` (`/#fleet`) & `Portfolio` (`/#portfolio`): Sub-division 4 transformer risk ranking and sortable DFPO aggregation metrics.
+  - `WhatIf` (`/#whatif`): Interactive first-order energy-balance explorer (labelled illustrative, linking back to 30-seed simulation).
+  - `Settings` (`/#settings`): Static vs API URL switcher, delayed-meter demo toggle, local action reset, keyboard shortcut reference (`g o/e/f/h/r/t/p/w/s`).
+- **Field & Household Mobile Surfaces (`PhoneFrame`, 360 px):**
+  - `OperatorApp` (`/#operator`): Offline-capable 5-tab SHG app (`Today`, `Enrol` with printable slip & `*123#` note, `Install` safety checklist, `Battery`, `Payouts`).
+  - `Messages` (`/#messages`), `StatusPage` (`/#status`), and `Ussd` (`/#ussd`): Feature-phone `*123#` menu, SMS `STOP` opt-out, 160-char GSM length indicator, English / Hindi (हिन्दी) / Marathi (मराठी) machine-translation switch with explicit review note (`REVIEW_NOTE`).
+- **System Docs Views:** `DesignPage` (`/#design`) and `ServiceBlueprint` (`/#blueprint`).
+
+## 3. Streamlit 7-Tab Evidence Console (`dashboard/app.py`)
+
+Interactive verification dashboard displaying headline KPIs (with P10–P90 intervals) and 7 dedicated tabs: **1. Reliability**, **2. Energy balance**, **3. Low-income economics**, **4. Overload & robustness**, **5. India calibration**, **6. HIL gateway**, and **7. DISCOM dispatch** (plus sidebar safety invariants switching cleanly between `live_summary.json` and `replay_summary.json`).

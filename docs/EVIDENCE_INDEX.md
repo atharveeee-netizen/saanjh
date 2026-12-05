@@ -118,8 +118,9 @@ on the legacy number. This is an audit of an old claim, not a new headline.
 | SQLite online backup, verify & atomic restore | `gateway/backup.py`, `tests/test_backup.py` | `pytest tests/test_backup.py -q` | TESTED |
 | Fault injection & 12-hour soak invariants | `tests/test_fault_injection.py`, `tests/test_soak.py` | `pytest tests/test_fault_injection.py tests/test_soak.py -q` | TESTED |
 | Container deployment config | `Dockerfile`, `docker-compose.yml` | `docker compose config -q` | TESTED |
-| Python suite | `tests/` | `pytest -q` | 114 passed |
+| Python suite | `tests/` | `pytest -q` | 117 passed |
 | Native suite | `firmware/rak4631_node/test/` | `pio test -e native` | 34 passed |
+| React UI build & E2E suite | `ui/e2e/console.spec.ts` | `cd ui && npm run typecheck && npm run build && npm run test:e2e` | 15 passed |
 
 The current test counts are recorded here, in `docs/LIMITATIONS.md`, `README.md`,
 `docs/SUBMISSION_CHECKLIST.md`, and `.spec/Tracker.md`.
