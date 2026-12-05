@@ -367,9 +367,10 @@ static void handle_frame(const uint8_t* raw, size_t len) {
   apply_relay();
   if (status == ACK_REFUSED_REPLAY) {
     Serial.printf("RX replay refused seq=%u\n", cmd.seq);
-  } else {
-    persist_seq_floors();
   }
+  // Writes only when the window moved past the saved floor, so a replayed frame
+  // costs no flash write; a fresh-start refusal still saves the new window.
+  persist_seq_floors();
   send_ack(cmd.seq, cmd.command_id, status);
   send_telemetry();
 }
@@ -458,6 +459,11 @@ void setup() {
 
   if (!set_key_hex(SAANJH_LORA_KEY_HEX)) {
     Serial.println("KEY invalid: no frame can be sent or accepted");
+  } else if (key_is_dev_key() && !SAANJH_ALLOW_DEV_KEY) {
+    // Someone exported the public dev key as SAANJH_LORA_KEY_HEX: refuse to run the
+    // radio protocol with it (every encode/decode fails "no key").
+    clear_key();
+    Serial.println("KEY is the public development key: refused in a deployment image");
   } else if (SAANJH_LORA_KEY_IS_DEV) {
     Serial.println("KEY public development key: NOT for deployment");
   }
@@ -466,6 +472,10 @@ void setup() {
   controller.begin(millis(), g_soc_pct, opted_out);
   if (g_cmd_floor_valid) {
     controller.restore_seq_floor(g_cmd_seq_floor);
+  } else {
+    // No saved floor (first boot, LittleFS failure): fresh-start handshake.
+    controller.require_fresh_start();
+    Serial.println("SEQ no saved floor: discharge refused until the gateway syncs");
   }
   g_telemetry_seq = g_tel_seq_floor == 0 ? 1 : g_tel_seq_floor;
   persist_seq_floors();

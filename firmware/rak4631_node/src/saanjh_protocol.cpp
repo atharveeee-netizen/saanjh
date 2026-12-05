@@ -103,6 +103,12 @@ bool set_key_hex(const char* hex) {
 
 bool key_is_set() { return g_key_len > 0; }
 
+bool key_is_dev_key() {
+  static const char kDev[] = "SAANJH-DEV-KEY-DO-NOT-DEPLOY-000";
+  return g_key_len == sizeof(kDev) - 1 &&
+         ct_equal(g_key, reinterpret_cast<const uint8_t*>(kDev), g_key_len);
+}
+
 void clear_key() {
   memset(g_key, 0, sizeof(g_key));
   g_key_len = 0;

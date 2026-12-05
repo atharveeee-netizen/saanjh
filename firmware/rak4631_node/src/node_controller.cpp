@@ -20,6 +20,7 @@ void NodeController::begin(uint32_t now_ms, float soc_pct, bool opted_out) {
   over_active_ = false;
   soc_min_ = soc_pct;
   have_seq_ = false;
+  fresh_start_ = false;
   last_seq_ = 0;
   seq_bitmap_ = 0;
 }
@@ -61,6 +62,7 @@ bool NodeController::accept_seq(uint16_t seq) {
 
 void NodeController::restore_seq_floor(uint16_t floor) {
   have_seq_ = true;
+  fresh_start_ = false;
   last_seq_ = floor;
   seq_bitmap_ = ~0ULL;
 }
@@ -84,6 +86,12 @@ uint8_t NodeController::apply_command(const Command& cmd, uint32_t now_ms,
   }
   if (!accept_seq(cmd.seq)) {
     return ACK_REFUSED_REPLAY;
+  }
+  if (fresh_start_) {
+    fresh_start_ = false;
+    if (!cmd.cancel()) {
+      return ACK_REFUSED_REPLAY;
+    }
   }
   note_gateway_contact(now_ms);
 

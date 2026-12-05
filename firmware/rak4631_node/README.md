@@ -77,10 +77,13 @@ connect the 12 V battery to the RAK4631 3V3 pin.
 
 ## Build and upload
 
-PlatformIO is pinned in `platformio.ini`. One image per node:
+PlatformIO is pinned in `platformio.ini`. One image per node. The node images
+take the network key from the environment and **do not build without it** (see
+[Network key](#network-key-and-protocol-v2)):
 
 ```bash
 cd firmware/rak4631_node
+export SAANJH_LORA_KEY_HEX=<hex>   # same value as SAANJH_LORA_KEY on the gateway
 pio run -e node101 -t upload
 pio run -e node102 -t upload
 pio run -e node103 -t upload
@@ -172,11 +175,32 @@ the deployment key (hex, 16–64 bytes) and give the gateway the same value in
 `SAANJH_LORA_KEY`:
 
 ```bash
-PLATFORMIO_BUILD_FLAGS='-DSAANJH_LORA_KEY_HEX=\"<hex>\"' pio run -e node101 -t upload
+export SAANJH_LORA_KEY_HEX=$(python -c "import secrets; print(secrets.token_hex(32))")
+pio run -e node101 -t upload      # node102, node103 with the same key
 ```
 
-Without it the build uses a public development key and prints a warning. The
-SHA-256/HMAC code in `src/saanjh_hmac.cpp` is self-contained; see the NOTICE in
+`platformio.ini` passes it to the compiler as
+`'-DSAANJH_LORA_KEY_HEX="${sysenv.SAANJH_LORA_KEY_HEX}"'`. If the variable is unset,
+empty or not 32–128 hex digits, the build stops at a `static_assert` in
+`include/config.h`; a build with no `SAANJH_LORA_KEY_HEX` define at all stops at
+an `#error`. There is no silent fallback. Only `env:native` and `env:bench1` set
+`-DSAANJH_ALLOW_DEV_KEY=1` and get the public development key; a node image that is
+given the dev key explicitly refuses it at boot (`KEY is the public development
+key`) and sends or accepts nothing. CI builds the node images with a throwaway key.
+
+Rotate the key before the 16-bit sequence numbers wrap, see the key-rotation
+procedure in [`docs/SECURITY.md`](../../docs/SECURITY.md).
+
+**Anti-replay state.** The node saves its command and telemetry seq floors to
+LittleFS (every 256 seqs). After a reboot it refuses every command seq at or below
+the saved floor. With **no** saved floor (first boot, LittleFS failure) it runs a
+fresh-start handshake: the first fresh authenticated command only sets the window,
+and if that command is a discharge it is refused with `ACK_REFUSED_REPLAY`. The
+gateway sends a cancel when it first hears a node, so this costs nothing in normal
+operation. The serial log shows `SEQ no saved floor`. `env:bench1` keeps no floor
+and does not run the handshake (it only speaks the public dev key).
+
+The SHA-256/HMAC code in `src/saanjh_hmac.cpp` is self-contained; see the NOTICE in
 `include/saanjh_hmac.h`.
 
 The nRF52 hardware watchdog (8 s) is started at the end of `setup()` and fed

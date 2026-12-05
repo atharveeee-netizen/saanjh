@@ -75,9 +75,21 @@ jobs:
           python -m pip install --upgrade pip
           pip install platformio
 
-      - name: Build all three node images
+      # Node images need SAANJH_LORA_KEY_HEX (config.h stops the build without it).
+      # CI uses a throwaway key that is neither the dev key nor any deployed key.
+      - name: Build all three node images (throwaway CI key)
         working-directory: firmware/rak4631_node
+        env:
+          SAANJH_LORA_KEY_HEX: c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1
         run: pio run -e node101 -e node102 -e node103
+
+      - name: A node image must not build without a key
+        working-directory: firmware/rak4631_node
+        run: |
+          if pio run -e node101 > nokey.log 2>&1; then
+            echo "::error::node101 built without SAANJH_LORA_KEY_HEX"; exit 1
+          fi
+          grep -q "SAANJH_LORA_KEY_HEX must be" nokey.log
 
       - name: Build the one-board bench demonstrator image
         working-directory: firmware/rak4631_node

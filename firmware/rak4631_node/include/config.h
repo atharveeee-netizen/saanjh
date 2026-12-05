@@ -20,21 +20,34 @@
 
 #define SAANJH_FW_VERSION "2.0.0"
 
-// Protocol v2 network key (hex, 16..64 bytes). Set it per node at build time, e.g.
-//   PLATFORMIO_BUILD_FLAGS='-DSAANJH_LORA_KEY_HEX=\"<hex>\"' pio run -e node101
-// and export the same value as SAANJH_LORA_KEY on the gateway. The default below is
-// the PUBLIC development key (ASCII "SAANJH-DEV-KEY-DO-NOT-DEPLOY-000", also
-// gateway.protocol.DEV_KEY); it exists for native tests and bench bring-up only, and
-// the live gateway refuses it unless started with --insecure-dev.
+// Protocol v2 network key (hex, 16..64 bytes = 32..128 hex digits). Deployment images
+// (env:node101..103) take it from the build environment:
+//   export SAANJH_LORA_KEY_HEX=<hex>      # same value as SAANJH_LORA_KEY on the gateway
+//   pio run -e node101
+// platformio.ini passes it as -DSAANJH_LORA_KEY_HEX="${sysenv.SAANJH_LORA_KEY_HEX}".
+// A build with no key, or an empty or too short one, stops with #error/static_assert:
+// there is no silent fallback. Only builds that opt in with -DSAANJH_ALLOW_DEV_KEY=1
+// (env:native and env:bench1, never a node env) get the PUBLIC development key below
+// (ASCII "SAANJH-DEV-KEY-DO-NOT-DEPLOY-000", also gateway.protocol.DEV_KEY), which the
+// live gateway refuses unless started with --insecure-dev.
+#ifndef SAANJH_ALLOW_DEV_KEY
+#define SAANJH_ALLOW_DEV_KEY 0
+#endif
 #ifndef SAANJH_LORA_KEY_HEX
+#if SAANJH_ALLOW_DEV_KEY
 #define SAANJH_LORA_KEY_HEX \
   "5341414e4a482d4445562d4b45592d444f2d4e4f542d4445504c4f592d303030"
 #define SAANJH_LORA_KEY_IS_DEV 1
-#if !defined(SAANJH_NATIVE_TEST)
-#warning "SAANJH_LORA_KEY_HEX not set: building with the PUBLIC development key"
+#else
+#error "SAANJH_LORA_KEY_HEX is not set: export SAANJH_LORA_KEY_HEX=<hex> before 'pio run -e nodeNNN' (see firmware/rak4631_node/README.md). Only env:native/env:bench1 may use the public dev key (SAANJH_ALLOW_DEV_KEY=1)."
 #endif
 #else
 #define SAANJH_LORA_KEY_IS_DEV 0
+// sizeof a string literal counts the NUL: 32..128 hex digits => 33..129. An unset
+// ${sysenv.SAANJH_LORA_KEY_HEX} expands to "" and stops the build here.
+static_assert(sizeof(SAANJH_LORA_KEY_HEX) >= 33 && sizeof(SAANJH_LORA_KEY_HEX) <= 129,
+              "SAANJH_LORA_KEY_HEX must be 32..128 hex digits (16..64 bytes); is the "
+              "SAANJH_LORA_KEY_HEX environment variable set?");
 #endif
 
 // Anti-replay window for command seq numbers (must be <= 64: one uint64_t bitmap).

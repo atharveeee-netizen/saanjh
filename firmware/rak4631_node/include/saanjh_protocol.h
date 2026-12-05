@@ -84,6 +84,9 @@ uint16_t crc16(const uint8_t* data, size_t len);
 bool set_key(const uint8_t* key, size_t len);
 bool set_key_hex(const char* hex);
 bool key_is_set();
+// True if the key in use is the public development key (gateway.protocol.DEV_KEY).
+// Deployment images refuse it at boot even when it is passed in explicitly.
+bool key_is_dev_key();
 void clear_key();
 void compute_mac(const uint8_t* data, size_t len, uint8_t out[MAC_LEN]);
 
