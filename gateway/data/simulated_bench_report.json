@@ -1,0 +1,305 @@
+{
+  "mode": "simulated_bench_model",
+  "hardware_connected": false,
+  "evidence_class": "SIMULATED + NATIVE C++ TEST + SEEDED REPLAY (NOT HARDWARE MEASUREMENTS)",
+  "notice": "All numbers in this file come from SAANJH Python gateway/node models, C++ native unit tests, and mathematical battery/RF link-budget equations. Live hardware telemetry (gateway/data/live_summary.json) remains absent and physical bench measurements remain BENCH-PENDING.",
+  "hil_replay_snapshot": {
+    "telemetry_sent": 6480,
+    "telemetry_received": 6343,
+    "packet_success_pct": 97.89,
+    "commands_sent": 11,
+    "commands_delivered": 11,
+    "command_success_pct": 100.0,
+    "acks_received": 11,
+    "mean_command_latency_ms": 139.9,
+    "p95_command_latency_ms": 203.2,
+    "soc_min_pct": 70.0,
+    "reserve_breaches": 0,
+    "battery_energy_delivered_kwh": 1.379
+  },
+  "checks": [
+    {
+      "check_id": 1,
+      "name": "No battery / under-voltage fails safe",
+      "evidence_class": "SIMULATED + NATIVE C++ TEST (NOT HARDWARE DATA)",
+      "simulated_inputs": {
+        "test_voltage_mv": 9000,
+        "firmware_min_mv": 10500,
+        "sensor_present": false
+      },
+      "gateway_guard_allowed": false,
+      "gateway_guard_reason": "SoC 0.0% at/below 70% reserve",
+      "node_ack_code": 1,
+      "relay_energised": false,
+      "native_cpp_tests": [
+        "test_refuses_without_sensor",
+        "test_fault_stop_during_tick",
+        "test_low_voltage_is_implausible"
+      ],
+      "physical_bench_status": "BENCH-PENDING"
+    },
+    {
+      "check_id": 2,
+      "name": "Charged pack (SoC > 70%) accepts command",
+      "evidence_class": "SIMULATED + NATIVE C++ TEST (NOT HARDWARE DATA)",
+      "simulated_inputs": {
+        "soc_pct": 90.0,
+        "battery_v": 13.42,
+        "load_w": 36.0
+      },
+      "packet_roundtrip": {
+        "frame_bytes": 17,
+        "crc_valid": true,
+        "decoded_node_id": 101,
+        "decoded_duration_s": 1200,
+        "decoded_cancel": false
+      },
+      "gateway_guard_allowed": true,
+      "gateway_guard_reason": "ok",
+      "ack_code": 0,
+      "relay_energised": true,
+      "reserve_ok_flag": true,
+      "native_cpp_tests": [
+        "test_accepts_above_reserve"
+      ],
+      "physical_bench_status": "BENCH-PENDING"
+    },
+    {
+      "check_id": 3,
+      "name": "Relay transfers load to battery and tracks SoC",
+      "evidence_class": "SIMULATED + SEEDED HIL REPLAY (NOT HARDWARE DATA)",
+      "simulated_inputs": {
+        "pack_capacity_wh": 76.8,
+        "dummy_load_w": 36.0,
+        "duration_s": 1200,
+        "efficiency_eta": 0.9
+      },
+      "start_soc_pct": 90.0,
+      "end_soc_pct": 73.17,
+      "start_v": 13.42,
+      "end_v": 13.12,
+      "discharged_wh": 11.9,
+      "trace_samples": [
+        {
+          "elapsed_s": 10,
+          "soc_pct": 89.86,
+          "battery_v": 13.42,
+          "relay_energised": true,
+          "discharged_wh": 0.1
+        },
+        {
+          "elapsed_s": 300,
+          "soc_pct": 85.66,
+          "battery_v": 13.34,
+          "relay_energised": true,
+          "discharged_wh": 3.0
+        },
+        {
+          "elapsed_s": 600,
+          "soc_pct": 81.32,
+          "battery_v": 13.26,
+          "relay_energised": true,
+          "discharged_wh": 6.0
+        },
+        {
+          "elapsed_s": 900,
+          "soc_pct": 76.98,
+          "battery_v": 13.19,
+          "relay_energised": true,
+          "discharged_wh": 9.0
+        },
+        {
+          "elapsed_s": 1200,
+          "soc_pct": 73.17,
+          "battery_v": 13.12,
+          "relay_energised": false,
+          "discharged_wh": 11.9
+        }
+      ],
+      "native_cpp_tests": [
+        "test_accepts_above_reserve",
+        "test_coulomb_counting_discharge",
+        "test_cancel_opens_relay"
+      ],
+      "physical_bench_status": "BENCH-PENDING"
+    },
+    {
+      "check_id": 4,
+      "name": "Consent opt-out drops relay and blocks re-dispatch",
+      "evidence_class": "SIMULATED LOGIC + NATIVE C++ TEST (FLASH PERSISTENCE BENCH-PENDING)",
+      "relay_before_opt_out": true,
+      "relay_after_opt_out": false,
+      "gateway_guard_allowed": false,
+      "gateway_guard_reason": "opted out",
+      "ack_on_new_command_at_100pct": 2,
+      "opted_out_flag_set": true,
+      "native_cpp_tests": [
+        "test_opt_out_stops_immediately",
+        "test_refuses_opted_out_even_at_full_soc"
+      ],
+      "physical_bench_status": "BENCH-PENDING (LittleFS flash persistence across real MCU power cycle requires hardware)"
+    },
+    {
+      "check_id": 5,
+      "name": "Command expiry opens relay without gateway intervention",
+      "evidence_class": "SIMULATED + NATIVE C++ TEST (NOT HARDWARE DATA)",
+      "command_duration_s": 60,
+      "firmware_max_duration_clamp_s": 3600,
+      "relay_at_50s": true,
+      "relay_at_60s": false,
+      "last_ack_code": 3,
+      "native_cpp_tests": [
+        "test_expiry_stops_and_reports_completed",
+        "test_duration_is_clamped"
+      ],
+      "physical_bench_status": "BENCH-PENDING"
+    },
+    {
+      "check_id": 6,
+      "name": "70.0% SoC reserve boundary strictly refused",
+      "evidence_class": "SIMULATED + NATIVE C++ TEST + SEEDED REPLAY (NOT HARDWARE DATA)",
+      "boundary_sweep": [
+        {
+          "soc_pct": 72.0,
+          "gateway_allowed": true,
+          "gateway_reason": "ok",
+          "node_ack_code": 0,
+          "relay_energised": true
+        },
+        {
+          "soc_pct": 70.1,
+          "gateway_allowed": true,
+          "gateway_reason": "ok",
+          "node_ack_code": 0,
+          "relay_energised": true
+        },
+        {
+          "soc_pct": 70.0,
+          "gateway_allowed": false,
+          "gateway_reason": "SoC 70.0% at/below 70% reserve",
+          "node_ack_code": 1,
+          "relay_energised": false
+        },
+        {
+          "soc_pct": 69.9,
+          "gateway_allowed": false,
+          "gateway_reason": "SoC 69.9% at/below 70% reserve",
+          "node_ack_code": 1,
+          "relay_energised": false
+        }
+      ],
+      "native_cpp_tests": [
+        "test_refuses_exactly_at_reserve",
+        "test_refuses_below_reserve",
+        "test_reserve_stop_during_tick",
+        "test_reserve_ok_boundary"
+      ],
+      "physical_bench_status": "BENCH-PENDING"
+    },
+    {
+      "check_id": 7,
+      "name": "865.0625 MHz LoRa SF9 link-budget model (RSSI / CNR)",
+      "evidence_class": "SIMULATED RF PATH-LOSS MODEL (NOT HARDWARE MEASUREMENT)",
+      "model_note": "Theoretical pre-demodulation carrier-to-noise ratio above -117.03 dBm thermal noise floor (6 dB receiver NF). Physical SX1262 packet SNR readouts saturate near +10 to +15 dB at short range.",
+      "radio_params": {
+        "freq_mhz": 865.0625,
+        "tx_power_dbm": 14.0,
+        "bw_khz": 125.0,
+        "sf": 9,
+        "cr": "4/5",
+        "fspl_1m_db": 31.19,
+        "thermal_noise_floor_dbm": -117.03,
+        "sf9_snr_demod_limit_db": -12.5,
+        "theoretical_sensitivity_dbm": -129.53
+      },
+      "distance_profiles": [
+        {
+          "distance_m": 10,
+          "los_suburban_n2_5": {
+            "path_loss_db": 56.19,
+            "simulated_rssi_dbm": -42.19,
+            "theoretical_cnr_db": 74.84,
+            "fade_margin_db": 87.34,
+            "link_viable": true
+          },
+          "dense_urban_n3_2": {
+            "path_loss_db": 63.19,
+            "simulated_rssi_dbm": -49.19,
+            "theoretical_cnr_db": 67.84,
+            "fade_margin_db": 80.34,
+            "link_viable": true
+          }
+        },
+        {
+          "distance_m": 50,
+          "los_suburban_n2_5": {
+            "path_loss_db": 73.66,
+            "simulated_rssi_dbm": -59.66,
+            "theoretical_cnr_db": 57.37,
+            "fade_margin_db": 69.87,
+            "link_viable": true
+          },
+          "dense_urban_n3_2": {
+            "path_loss_db": 85.56,
+            "simulated_rssi_dbm": -71.56,
+            "theoretical_cnr_db": 45.48,
+            "fade_margin_db": 57.98,
+            "link_viable": true
+          }
+        },
+        {
+          "distance_m": 100,
+          "los_suburban_n2_5": {
+            "path_loss_db": 81.19,
+            "simulated_rssi_dbm": -67.19,
+            "theoretical_cnr_db": 49.84,
+            "fade_margin_db": 62.34,
+            "link_viable": true
+          },
+          "dense_urban_n3_2": {
+            "path_loss_db": 95.19,
+            "simulated_rssi_dbm": -81.19,
+            "theoretical_cnr_db": 35.84,
+            "fade_margin_db": 48.34,
+            "link_viable": true
+          }
+        },
+        {
+          "distance_m": 250,
+          "los_suburban_n2_5": {
+            "path_loss_db": 91.14,
+            "simulated_rssi_dbm": -77.14,
+            "theoretical_cnr_db": 39.89,
+            "fade_margin_db": 52.39,
+            "link_viable": true
+          },
+          "dense_urban_n3_2": {
+            "path_loss_db": 107.92,
+            "simulated_rssi_dbm": -93.92,
+            "theoretical_cnr_db": 23.11,
+            "fade_margin_db": 35.61,
+            "link_viable": true
+          }
+        },
+        {
+          "distance_m": 500,
+          "los_suburban_n2_5": {
+            "path_loss_db": 98.66,
+            "simulated_rssi_dbm": -84.66,
+            "theoretical_cnr_db": 32.37,
+            "fade_margin_db": 44.87,
+            "link_viable": true
+          },
+          "dense_urban_n3_2": {
+            "path_loss_db": 117.56,
+            "simulated_rssi_dbm": -103.56,
+            "theoretical_cnr_db": 13.48,
+            "fade_margin_db": 25.98,
+            "link_viable": true
+          }
+        }
+      ],
+      "physical_bench_status": "BENCH-PENDING (physical RSSI/SNR over real antennas and walls requires hardware)"
+    }
+  ]
+}

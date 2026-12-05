@@ -60,7 +60,8 @@ explains why the project reports both absolute and relative equity.
 | `robustness.json` | Packet loss and node dropout | SIMULATED | 1 | 20% loss + 10% dropout: 97.97% availability, 49.3% command delivery | `tests/test_contracts.py` |
 | `calibration.json` | Are the Indian load and weather shapes plausible? | REAL + CALIBRATED + SIMULATED | 1 | eMARC checks pass; NASA 1,696 kWh/m2; PV yield 1,225 kWh/kWp | `tests/test_contracts.py` |
 | `allocation_calibration.json` | Shortfall allocation calibration | SIMULATED / CALIBRATED | 1 | Used to calibrate the annual deficit | `tests/test_contracts.py` |
-| `gateway/data/replay_summary.json` | Does the control path work end to end? | SEEDED REPLAY | fixed seed 7 | 97.89% telemetry, 97.06% commands, 154.2 ms mean latency, 70.0% SoC floor, 0 reserve breaches | `tests/test_gateway_replay.py` |
+| `gateway/data/replay_summary.json` | Does the control path work end to end? | SEEDED REPLAY | fixed seed 7 | 97.89% telemetry, 100.0% commands (11/11), 139.9 ms mean latency, 70.0% SoC floor, 0 reserve breaches | `tests/test_gateway_replay.py` |
+| `gateway/data/simulated_bench_report.json` | Simulated 7-step bench & RF link-budget verification | SIMULATED + NATIVE C++ TEST (not hardware) | 1 (`scripts/simulate_bench.py`) | 7/7 checks simulated: fail-safe cutoff, `11.9 Wh` 76.8 Wh pack trace, opt-out, 60 s expiry, 70.0% cutoff, RF margin `+25.98 dB` @ 500 m (`n=3.2`) | `scripts/simulate_bench.py --check` |
 
 ### 3.1 Low-income adoption points
 
@@ -132,11 +133,11 @@ The current test counts are recorded here, in `docs/LIMITATIONS.md`, `README.md`
 | Three RAK4631 images build | TESTED | CI firmware job; local `pio run` |
 | RAM / flash footprint | TESTED | 14,328 B RAM (5.8%), 121,740 B flash (14.9%) |
 | Protocol and controller logic | TESTED | 34 native tests |
-| Physical relay transfer | BENCH-PENDING | `docs/HARDWARE.md` evidence table |
-| 70.0% refusal on a real pack | BENCH-PENDING | same |
-| Opt-out survives a real power cycle | BENCH-PENDING | same |
-| Command expiry opens the relay on hardware | BENCH-PENDING | same |
-| RSSI / SNR at range | BENCH-PENDING | same |
+| Physical relay transfer | BENCH-PENDING (simulated equivalent in `simulated_bench_report.json`) | `docs/HARDWARE.md` evidence table |
+| 70.0% refusal on a real pack | BENCH-PENDING (simulated sweep & C++ test pass) | same |
+| Opt-out survives a real power cycle | BENCH-PENDING (logic simulated & C++ tested) | same |
+| Command expiry opens the relay on hardware | BENCH-PENDING (simulated & C++ tested) | same |
+| RSSI / SNR at range | BENCH-PENDING (mathematical path-loss model in `simulated_bench_report.json`) | same |
 | Live radio summary | NOT PRESENT | `gateway/data/live_summary.json` does not exist |
 | Bench photo / video evidence | NOT PRESENT | to be recorded by the team |
 

@@ -285,7 +285,7 @@ docker compose up --build
 ```
 
 - **Fail-Safe by Construction:** The relay's **Normally Closed (NC)** contact carries the grid/dummy-load path. Reset, brown-out, MCU crash, INA226 sensor failure, `70.0%` SoC boundary, or push-button opt-out immediately returns power to grid.
-- **Honest Bench Status (`BENCH-PENDING`):** Firmware builds (`node101..node103`) and 34 native unit tests pass; no live physical radio log (`gateway/data/live_summary.json`) is committed yet. Hardware bring-up verification is tracked in [`docs/HARDWARE.md`](docs/HARDWARE.md) and [`docs/BOM.md`](docs/BOM.md).
+- **Honest Bench Status (`BENCH-PENDING`):** Firmware builds (`node101..node103`) and 34 native unit tests pass, and [`gateway/data/simulated_bench_report.json`](gateway/data/simulated_bench_report.json) (`scripts/simulate_bench.py`) documents simulated/mathematical model outputs (`NOT hardware data`) across all 7 bench scenarios; no live physical radio log (`gateway/data/live_summary.json`) is committed yet. Hardware bring-up verification is tracked in [`docs/HARDWARE.md`](docs/HARDWARE.md) and [`docs/BOM.md`](docs/BOM.md).
 
 ---
 

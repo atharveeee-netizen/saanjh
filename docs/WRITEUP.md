@@ -389,14 +389,16 @@ session and a crashed run still leaves the last snapshot instead of nothing.
 flash (14.9%). Thirty-four native C++ tests cover the CRC check value and golden frames,
 bad-magic/CRC/short-frame rejection, the exact 70.0% boundary, opt-out refusal, expiry,
 duplicates, coulomb counting and OCV interpolation. A six-hour, three-node replay sends
-6,480 telemetry frames and receives 6,343 (**97.89%**), delivers 33 of 34 commands
-(**97.06%**), acknowledges with a mean latency of **154.2 ms** (p95 **220.5 ms**), and
-holds the SoC floor at **70.0%** with zero reserve breaches.
+6,480 telemetry frames and receives 6,343 (**97.89%**), delivers 11 of 11 commands
+(**100.0%**), acknowledges with a mean latency of **139.9 ms** (p95 **203.2 ms**), and
+holds the SoC floor at **70.0%** with zero reserve breaches. All seven bench checks are
+also evaluated mathematically and with software models in
+`gateway/data/simulated_bench_report.json` (`scripts/simulate_bench.py`), explicitly
+labelled as simulated rather than physical bench measurements.
 
 **What is not verified.** No node has been assembled or measured on a bench yet, so
-`gateway/data/live_summary.json` does not exist and `docs/HARDWARE.md` has an empty
-evidence table. Every committed gateway number is a seeded replay, not a radio
-measurement. The replay also commands at most about 1.1 kW against a 154 kW feeder, so it
+`gateway/data/live_summary.json` does not exist and `docs/HARDWARE.md` retains
+`BENCH-PENDING` physical columns alongside the simulated verification column. Every committed gateway number is simulated or a seeded replay, not a live radio measurement. The replay also commands at most about 1.1 kW against a 154 kW feeder, so it
 exercises the control path, not the system benefit. Wiring, pin maps, the radio
 configuration and the seven-step bench checklist are in `docs/HARDWARE.md`; the BOM and
 the five-minute demo script are in `docs/BOM.md` and `docs/DEMO.md`.

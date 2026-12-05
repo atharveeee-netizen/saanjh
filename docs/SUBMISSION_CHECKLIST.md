@@ -24,9 +24,9 @@ the worst possible moment.
 | 8 | Dashboard: KPI, live node, DISCOM view | `dashboard/app.py`, seven tabs | ✅ |
 | 9 | Ownership, O&M, BOM, limitations | `docs/OWNERSHIP_MODEL.md`, `docs/BOM.md`, `docs/LIMITATIONS.md` | ✅ |
 | 10 | Tests and fresh-clone runnability | 117 Python tests, 34 native C++ tests, 15 Playwright E2E tests, CI python/firmware/quickstart/ui/container jobs | ✅ |
-| 11 | 2–3 RAK4631 nodes with battery, dummy load, relay | `firmware/rak4631_node/`, `docs/HARDWARE.md` | ⚠️ builds, not bench-validated |
-| 12 | ~10 s telemetry, command listen, relay transfer, 70% refusal, opt-out | firmware + 34 native tests | ⚠️ logic tested, not bench-validated |
-| 13 | CM4 + SX1262 Python gateway: CSV/SQLite, Streamlit, 154 kW replay | `gateway/`, `gateway/data/`, dashboard tab 6 | ✅ replay; ⚠️ live pending |
+| 11 | 2–3 RAK4631 nodes with battery, dummy load, relay | `firmware/rak4631_node/`, `docs/HARDWARE.md`, `gateway/data/simulated_bench_report.json` | ⚠️ builds & simulated model; bench pending |
+| 12 | ~10 s telemetry, command listen, relay transfer, 70% refusal, opt-out | firmware + 34 native tests + `scripts/simulate_bench.py` | ⚠️ logic & simulated bench tested; hardware pending |
+| 13 | CM4 + SX1262 Python gateway: CSV/SQLite, Streamlit, 154 kW replay | `gateway/`, `gateway/data/`, dashboard tab 6 | ✅ replay + simulated model; ⚠️ live pending |
 | 14 | Demo video | `docs/DEMO.md` script | ⬜ record |
 
 Legend: ✅ done, ⚠️ partial, ⬜ not started.
