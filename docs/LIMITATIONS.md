@@ -5,8 +5,9 @@ transformer (DT) during a supply shortfall, instead of switching the whole feede
 This document says how far the evidence goes, so reviewers do not have to find the gaps
 themselves.
 
-The short version: **the control logic is unit-tested and runs on a one-board bench
-demonstrator; the system benefit is simulated on calibrated inputs; the control-path
+The short version: **the control logic is unit-tested, and the one-board bench
+demonstrator has so far run only as a host (loopback) build, not on the MCU; the system
+benefit is simulated on calibrated inputs; the control-path
 bench build (radio link, battery, relay, current sensor) is pending; nothing is
 field-proven.**
 
@@ -20,9 +21,9 @@ from `simulation/results/results.json` by `scripts/render_results.py`.
 |---|---|---|
 | SAANJH raises essential-supply availability and cuts outage hours on two simulated DTs, against today's practice and against per-home rotation | **SIMULATED**, calibrated inputs, 30 seeds | `simulation/results/results.json` → `annual`; README results block |
 | Most of the gain comes from the community battery, not from coordination | **SIMULATED** (`saanjh_no_battery` policy) | same |
-| 11 kV feeder-open events are outside any DT-level scheme | **SIMULATED**, with an assumed feeder-open share | `annual.scenarios.*.feeder_trip_model` |
+| 11 kV feeder-open events are outside any DT-level scheme | **SIMULATED**: regime B opens the feeder for every shortfall event (share 1.0); intermediate shares are assumed and appear only in the sensitivity sweep | `annual.scenarios.*.regimes`, `feeder_trip_model` |
 | The 70% reserve is enforced by the node and by the gateway | **TESTED**: 72 native C++ tests and Python safety tests; firmware-enforced on an *estimated* SoC (OCV + coulomb counting) | `firmware/rak4631_node/test/`, `tests/test_gateway_safety.py` |
-| Commands are authenticated and replays refused | **TESTED** (protocol v2, HMAC-SHA256 truncated to 4 bytes, sequence window) | `tests/test_remediation.py -k GW03`, native HMAC/replay tests |
+| Commands are authenticated and replays refused | **TESTED** (protocol v2, HMAC-SHA256 truncated to 4 bytes, sequence window). Authenticated, **not encrypted**; see the security limits below | `tests/test_remediation.py -k GW03`, native HMAC/replay tests |
 | A three-node LoRa control path delivers telemetry and commands | **SEEDED SOFTWARE REPLAY** (no hardware); latency and loss are seeded draws | `gateway/data/replay_summary.json` |
 | The production decoder, anti-replay, reserve stop, opt-out and heartbeat run on the real MCU | **BENCH-PENDING**: `env:bench1` builds and passes 7/7 in loopback on the host; it has not yet been flashed and run on the board | [`firmware/rak4631_node/BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md) |
 | The relay returns the load to grid on reset, fault, opt-out, expiry or gateway silence | **TESTED in logic**; **BENCH-PENDING** on hardware | `src/node_controller.cpp`, [`HARDWARE.md`](HARDWARE.md) |
@@ -87,12 +88,34 @@ These are covered in [`OPERATIONS.md`](OPERATIONS.md#8-operating-model-from-sldc
 * **Synthetic households.** Appliances, ownership and behaviour come from a parameterised
   fleet, not from metered homes. The segment split below "middle" is an assumption.
 * **Outage calibration is aggregate.** Prayas ESMI gives category averages. The share of
-  outages caused by supply shortfall (0.5) and the share of shortfall events that open the
-  whole 11 kV feeder are assumptions, varied in sensitivity runs.
+  outages caused by supply shortfall (0.5) is an assumption, varied in sensitivity runs.
+  The two regimes bracket the feeder-open share: 0 in regime A, 1.0 in regime B (every
+  shortfall event opens the 11 kV feeder). How often a real DISCOM would keep the feeder
+  on is unknown; intermediate shares appear only in the sensitivity sweep.
 * **Weather.** NASA POWER reanalysis for one year (Lucknow 2023), resampled within the
   month for seeds ≥ 1. One year cannot show inter-annual variation.
 * **Behaviour under the band.** Households are assumed to switch off heavy appliances
   when capped. Trips are counted as outage time when they do not.
+
+## What the tests do not cover
+
+The test suites are listed in [`EVIDENCE_INDEX.md`](EVIDENCE_INDEX.md). These parts have
+no end-to-end test, or none at all:
+
+* **PyPSA validator.** Only a smoke test (`tests/test_remediation.py::test_T4_pypsa_validator_smoke`)
+  checks that the power flow runs and behaves physically on a few blocks. The full
+  `validate_annual` run over the exported replay days is not tested; it needs the
+  year-long timeseries.
+* **Forecasting pipeline end to end.** Training (`ai_forecasting/train_real_model.py`),
+  evaluation (`ai_forecasting/evaluate.py`) and the forecast files the exporter reads are
+  not run by any test. Tests cover the one-step forecaster's calendar features and the
+  forecast blocks rendered into the docs, not the models' training.
+* **Firmware drivers on hardware.** The INA226 driver and the SX1262 radio path are
+  compiled, but the native tests stub them. Neither has run against a real chip.
+* **UI in API mode.** The Playwright suite runs the console on the bundled static data.
+  The API mode (`VITE_API_URL` against the FastAPI backend), including the operator
+  app's real upload and server acknowledgement, has no end-to-end test. The API itself
+  is tested separately (`tests/test_api.py`).
 
 ## Forecasting limits
 
@@ -119,6 +142,14 @@ These are covered in [`OPERATIONS.md`](OPERATIONS.md#8-operating-model-from-sldc
   unconfirmed (see [`POLICY_ALIGNMENT.md`](POLICY_ALIGNMENT.md)).
 * **Compensation for capped homes is a modelled cost line.** It is not a tariff. The rate
   per capped hour and per trip has no regulatory basis yet.
+* **Battery prices moved up in 2026.** The new-LFP pack price in `config/economics.yaml`
+  was sourced from BloombergNEF's 2025 battery price survey. BNEF's 2026 survey (published
+  1 December 2026) reports the first annual rise since 2022: the average pack price rose
+  about 5% in real terms, and stationary-storage rack prices rose most sharply (about 23%).
+  LFP packs remain the cheapest chemistry. A dearer new pack makes every battery option's
+  NPV worse and narrows the gap to second-life packs. See
+  [`DATA_SOURCES.md`](DATA_SOURCES.md) for the figures and the economics blocks for the
+  sensitivity to this price.
 * **VoLL is reported separately.** It is not DISCOM cash.
 * **Public-good framing.** The case is the cost per household-hour of essential supply
   preserved, compared with other reliability spending. It is not an investment return.
@@ -138,9 +169,20 @@ These are covered in [`OPERATIONS.md`](OPERATIONS.md#8-operating-model-from-sldc
 ## Communications and security
 
 * **Authenticated, not encrypted.** Protocol v2 adds a 4-byte truncated HMAC-SHA256 and a
-  sequence window. Frames are readable over the air. The network uses one static key,
-  supplied at build time (`SAANJH_LORA_KEY_HEX`) and at gateway start (`SAANJH_LORA_KEY`).
-  There is no key rotation, secure boot or signed firmware.
+  sequence window. Anyone in range can read every frame: node IDs, SoC, load, opt-out
+  state and commands. Only forging and replaying are prevented.
+* **One static key per deployment.** Every node and the gateway share one key, supplied
+  at build time (`SAANJH_LORA_KEY_HEX`) and at gateway start (`SAANJH_LORA_KEY`). Anyone
+  who reads the key out of one node's flash can command every node on that network.
+  There are no per-node keys, no secure boot and no signed firmware.
+* **Key rotation is manual and must happen before the sequence number wraps.** The
+  anti-replay window runs on a 16-bit sequence number. Once it wraps, old frames would be
+  accepted again under the same key, so the key must be rotated (all nodes re-flashed
+  or re-keyed) before then. The procedure is in [`SECURITY.md`](SECURITY.md).
+* **A node with no saved replay floor is exposed until its first command.** The
+  anti-replay floor is kept in flash. A new or wiped node starts with none, so a recorded
+  command from the same network would be accepted until the node has seen one fresh
+  command from the gateway.
 * **OpenADR signatures are not verified.** The adapter parses XML with defusedxml but does
   not check XML signatures.
 * **API.** Write routes need a bearer token (`SAANJH_API_TOKEN`). There is no user
@@ -149,9 +191,18 @@ These are covered in [`OPERATIONS.md`](OPERATIONS.md#8-operating-model-from-sldc
 
 ## Regulatory and commercial
 
-* **Radio.** India's 865–867 MHz exemption (DoT G.S.R. 564(E)) is a power limit (1 W
-  transmitter power, 4 W ERP, 200 kHz carrier bandwidth), not a duty-cycle limit. The
-  node transmits at 14 dBm. The deployment has not been type-approved.
+* **Radio.** The licence exemption is the DoT's *Use of Low Power Equipment in the
+  Frequency Band 865-868 MHz for Short Range Devices (Exemption from Licence) Rules,
+  2021* (G.S.R. 853(E), Gazette of India, 10 December 2021). These rules superseded the
+  2005 RFID rules (G.S.R. 564(E)) that earlier drafts cited, and they **do** set duty-cycle
+  limits. For non-specific short-range devices (telemetry, telecommand) the limit is
+  25 mW e.r.p. with a 1% duty cycle (or frequency hopping). For sensors and actuators
+  (Table II, which names electricity sensors and controlling devices) it is 500 mW e.r.p.
+  with adaptive power control, a duty cycle of at most 2.5% (10% for network access
+  points such as the gateway) and at most 200 kHz bandwidth. The node transmits at 14 dBm
+  (about 25 mW conducted, more e.r.p. with antenna gain) and has no adaptive power
+  control yet. Its duty cycle, and the category it falls under, have not been measured or
+  confirmed; see [`HARDWARE.md`](HARDWARE.md). The deployment has not been type-approved.
 * **Load limiting needs SERC approval.** Section 56 of the Electricity Act provides for
   disconnection for non-payment. We found no provision that covers remotely capping a
   paying consumer, so treat SERC approval as required.

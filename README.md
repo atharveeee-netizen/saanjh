@@ -350,6 +350,12 @@ See [`docs/HARDWARE.md`](docs/HARDWARE.md) and [`docs/BOM.md`](docs/BOM.md).
 - **Tested:** the control logic (70% reserve, opt-out, expiry, heartbeat, protocol v2
   authentication and anti-replay, fail-safe gateway) in Python, C++ and the browser.
 - **Seeded software replay:** the gateway packet path, with no hardware.
+- **Security limits:** radio frames are authenticated (truncated HMAC, anti-replay), not
+  encrypted, so anyone in range can read them. One static key covers a whole deployment;
+  it has to be rotated before the 16-bit sequence number wraps (procedure in
+  [`docs/SECURITY.md`](docs/SECURITY.md)). A node with no saved replay floor accepts a
+  replayed command until it has seen its first fresh one. See
+  [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md#communications-and-security).
 - **Pending:**
   - the control-path bench;
   - a DISCOM partner and an AMISP latency trial;
