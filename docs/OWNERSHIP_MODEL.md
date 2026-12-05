@@ -60,12 +60,21 @@ Reading the numbers:
 - The **community battery** is most of the cost. The essential band and the inverter
   relays are cheap but, on a low-income DT, they cannot close deep shortfalls on their
   own (see the sensitivity table in the README).
-- The DISCOM's **cash** benefits (energy it can still sell during shortfalls, flexibility
-  credit toward its demand-flexibility obligation) do not repay the battery on their
-  own. SAANJH is a reliability service with a cost. It should be judged by what it
+- The DISCOM's **cash** benefits do not repay the battery. These are the margin on
+  energy it can still sell during shortfalls, net of the purchase cost, and any
+  flexibility credit toward a demand-flexibility obligation. **The NPV is negative and the
+  scheme never pays back as a DISCOM asset**, with or without the DFPO credit (see the
+  block above). Uttar Pradesh, the modelled state, has no DFPO, and a DT battery may not
+  count toward one where it exists (see [`POLICY_ALIGNMENT.md`](POLICY_ALIGNMENT.md#25-demand-flexibility-obligations)).
+  SAANJH is a reliability service with a cost, a **public good** like other reliability
+  spending. It should be judged by what it
   costs per household-hour of essential supply, against what families pay today to get
   the same hour from their own inverters, and against what a utility battery costs per
   kW.
+- **Capped households are compensated** in the model: a payment per hour held at the
+  essential band and per meter trip (`band_compensation_per_home_hour`,
+  `meter_trip_compensation_per_trip` in `config/economics.yaml`). These are modelled cost
+  lines, not an approved tariff. Their rates are assumptions for the SERC to set.
 - Lending a household's lead-acid inverter battery is expensive per kWh because of
   battery wear. Compensation is set above wear plus charging losses, so no lending
   household loses money. This is why SAANJH uses inverter relays only during
@@ -124,7 +133,7 @@ Highest DISCOM NPV without an outside grant: **A. DISCOM-owned**.
 | Owns | Battery, gateway and nodes across many DTs |
 | Operates locally | The aggregator's field staff, or subcontracted local operators |
 | Maintains | The aggregator, under a service-level agreement on availability |
-| Cash flows | The DISCOM pays an availability fee per kW-month; the aggregator registers under the state's demand-flexibility regulations (as Rajasthan's draft rules provide) |
+| Cash flows | The DISCOM pays an availability fee per kW-month; the aggregator registers under the state's demand-flexibility regulations where they provide an aggregator route |
 | Risks | Highest cost of capital; the aggregator chases the most profitable DTs, which may not be the poorest |
 
 ## Recommendation
@@ -139,6 +148,52 @@ A community-owned battery (B) only beats it when an outside capital grant covers
 the cost. That is worth pursuing where a state or CSR scheme exists, but it moves cost
 rather than removing it. `tests/test_economics.py` checks that this recommendation still
 matches the computed numbers.
+
+## Funding: why this is a public-good case
+
+No ownership model makes the battery pay for itself. The realistic funding routes:
+
+| Route | Fits SAANJH? | Note |
+|---|---|---|
+| DISCOM capex in the regulated asset base | Yes, with SERC approval | Needs the SERC to accept a reliability asset with no cash payback |
+| VGF for BESS (Ministry of Power, PSDF) | **No**, not for a single DT battery | VGF supports storage awarded through tariff-based competitive bidding by states and NTPC ([pv magazine India](https://www.pv-magazine-india.com/2025/06/10/power-ministry-announces-inr-5400-crore-viability-gap-funding-to-support-30-gwh-bess-development)). A DT battery would have to be bundled into a state tender. |
+| Multilateral grant or loan | Yes, as a pilot | Tata Power-DDL's DT-level BESS pilot used an ADB grant ([ADB](https://www.adb.org/news/adb-tata-power-sign-deal-enhance-delhi-s-power-distribution-through-grid-enhancements-and)) |
+| CSR or state grant | Yes | Moves cost rather than removing it |
+| DFPO incentive | Partly, where a DFPO exists | Rajasthan: ₹0.20 crore per MW above target ([Energetica India](https://www.energetica-india.net/news/rerc-issues-dfdsm-regulations-2026-with-fy-29-30-targets-bans-diesel-gensets)). Whether a DT battery counts is unconfirmed. |
+
+Whoever funds it must also meet the CEA BESS safety regulations (Chapter XA) and get SERC
+approval for meter-based load limiting. See
+[`POLICY_ALIGNMENT.md`](POLICY_ALIGNMENT.md#211-load-limiting-is-not-a-disconnection-ground).
+
+## Local operators: existing SHG models
+
+The local operator role should build on programmes that already pay women from
+self-help groups (SHGs) to do electricity work:
+
+- **Vidyut Sakhi (Uttar Pradesh).** Women from SHGs collect electricity bills door to door
+  for a per-bill commission. CEEW reports that more than 30,000 women were onboarded
+  statewide by FY25, about half of them active. Press reports put the active number at
+  over 16,000 ([CEEW](https://www.ceew.in/publications/women-empowerment-in-rural-up-lessons-from-vidyut-sakhis);
+  [Free Press Journal](https://www.freepressjournal.in/uttar-pradesh/ups-16000-vidyut-sakhis-collect-153-crore-electricity-bills-earn-454-crore-through-commissions)).
+  A SAANJH operator could be a Vidyut Sakhi with an added enrolment and complaints role,
+  paid per enrolment and per month.
+- **DAY-NRLM and Kudumbashree.** DAY-NRLM organises SHGs nationally. Kudumbashree is
+  Kerala's State Rural Livelihoods Mission and a National Resource Organisation for
+  enterprise support under DAY-NRLM
+  ([Kudumbashree, DAY-NRLM](https://www.kudumbashree.org/pages/68)). Either could host a
+  SAANJH operator enterprise covering several DTs.
+
+The operator handles enrolment with the consent script, the per-event household list,
+complaints and first-line checks. They never handle money owed by the household and never
+label households by income (see [`EQUITY.md`](EQUITY.md)).
+
+## Renters and households without a roof
+
+Rooftop-solar subsidies do not reach renters. PM Surya Ghar requires the applicant to own
+a house with a suitable roof ([myScheme](https://www.myscheme.gov.in/schemes/pmsgmb);
+[The Wire](https://m.thewire.in/article/energy/rooftop-solar-scheme-access)). SAANJH's
+essential band and community battery need no roof, no ownership and no upfront payment.
+Enrolment is by meter, and the band and battery serve whoever lives behind that meter, so tenants are covered on the same terms as owners.
 
 ## What moves the DISCOM's numbers most
 

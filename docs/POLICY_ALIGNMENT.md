@@ -1,6 +1,6 @@
 # Policy alignment
 
-**Status:** desk review, 3 December 2026
+**Status:** desk review, updated 5 December 2026
 **Purpose:** show how SAANJH fits India's electricity framework, what regulatory
 accommodations it needs, and where the gaps are. This is not legal advice. Before a pilot,
 the host DISCOM and the state commission must confirm every point.
@@ -19,14 +19,16 @@ SAANJH aligns with four existing policy directions:
 4. **Data protection and consumer consent.** It minimises data, uses local-language
    consent, and gives households an opt-out and a grievance route.
 
-It needs four accommodations:
+It needs five accommodations:
 
 * allow a DT-level essential-supply service and a community battery in the DISCOM's asset
   base or a regulated availability contract;
 * approve a meter load-limit profile and the data access needed to verify service;
 * allow compensation to inverter households for battery wear and charging loss;
 * recognise the flexibility toward the state's demand-flexibility obligation, with a
-  transparent measurement and verification method.
+  transparent measurement and verification method;
+* approve meter-based load limiting itself. It is not a disconnection ground under the
+  Electricity Act or the Supply Code (section 2.11), so the SERC has to approve it.
 
 ## 2. The Indian electricity framework
 
@@ -62,30 +64,48 @@ is the main funding route for the smart meters SAANJH depends on.
 capability, profile management and data access are the critical dependencies. A DT with
 meters that cannot hold a profile is not ready for the service.
 
-### 2.4 Smart Meter National Programme
+### 2.4 Smart-meter rollout status
 
-The programme targets a national smart-meter rollout. The repository's project brief
-records about 5.53 crore consumer smart meters and about 18.5 lakh DT meters installed as
-of 30 June 2026, against a larger sanctioned target. Those figures are a snapshot; verify
-them against the latest RDSS dashboard before citing them in a filing.
+A Parliament reply put the national smart-meter count at 7.24 crore on 30 June 2026. Of
+these, about 5.73 crore were installed under RDSS. RDSS has sanctioned about 20.3 crore
+meters (about 19.8 crore consumer meters, plus DT and feeder meters). Scope differs between
+sources (RDSS only or all programmes; consumer, DT and feeder meters), so expect roughly
+5.5–5.7 crore *consumer* meters under RDSS in mid-2026, about 29% of the target. Source:
+[T&D India, Parliament reply](https://www.tndindia.com/indias-smart-meter-population-at-7-24-crore-parliament/amp/);
+[Energetica India, February 2026](https://www.energetica-india.net/news/indias-smart-meter-deployment-touches-528-crore-under-rdss).
 
-**Implication:** the addressable base is large but uneven. A pilot should select a DT with
-high meter penetration and a meter model that supports load limiting.
+The meters are installed and run by Advanced Metering Infrastructure Service Providers
+(AMISPs). Under DBFOOT/TOTEX contracts the AMISP owns and operates the meters and the
+head-end system and is paid per meter per month, for example in
+[Tripura's RDSS RFP](https://www.tsecl.in/PDF/AGM%20DP&C%20AGT%20BID%2018-10-2022.pdf) and
+[APDCL's AMISP contract](https://www.apdcl.org/website/docs/tender/AMISP-Contract-APDCL-Pkg-1_dbfoot_01092021_2021_22.pdf).
+
+**Implication:**
+- The addressable base is large but uneven.
+- Pushing band profiles in bulk, with a latency guarantee, is probably outside the
+  existing AMISP scope. It needs a **change request** to the AMISP contract: the
+  service, the latency SLA and the data access.
+- A pilot should select a DT with high meter penetration and a meter model that supports
+  load limiting.
 
 ### 2.5 Demand-flexibility obligations
 
 Several states have introduced demand-flexibility or demand-response obligations on
 DISCOMs:
 
-| State | Published direction | Status |
-|---|---|---|
-| Maharashtra | 2024 framework; initial target reported at 1.5% of peak load | Verify with MERC |
-| Karnataka | Framework reported in October 2025 | Verify with KERC |
-| Rajasthan | February 2026 framework; target reported at 0.25% of peak; draft regulations create an aggregator registration route and name open protocols including OpenADR, IEEE 2030.5 and OCPP | Verify with RERC |
-| Uttar Pradesh | No published DER aggregation framework identified in this desk review | Verify with UPERC |
-| Delhi | Automated DR pilots; no published DFPO identified in this desk review | Verify with DERC |
-| Tamil Nadu | No published DFPO identified in this desk review | Verify with TNERC |
-| Kerala | Community battery pilots; no published DFPO identified in this desk review | Verify with KSERC |
+| State | Status (December 2026) | Key figures | Source |
+|---|---|---|---|
+| Rajasthan | **Final.** RERC Demand Flexibility and DSM Regulations, 2026, finalised in April 2026 | DFPO as a share of the previous year's peak: 0.25% in FY 2026-27 (a preparatory year with no disincentive), 1% in FY 2027-28, 1.5% in FY 2028-29, 2% in FY 2029-30. Incentive of ₹0.20 crore per MW above target, and the same penalty per MW below. A proposed 20% BESS mandate was not adopted. Commentary treats storage as a supply-side measure. | [SolarQuarter, 20 April 2026](https://solarquarter.com/2026/04/20/rajasthan-finalizes-demand-flexibility-dsm-regulations-2026-to-strengthen-power-grid-efficiency/); [Energetica India](https://www.energetica-india.net/news/rerc-issues-dfdsm-regulations-2026-with-fy-29-30-targets-bans-diesel-gensets); [Down To Earth](https://www.downtoearth.org.in/energy/rajasthans-new-demand-flexibility-rules-explained-how-shifting-electricity-use-could-unlock-more-solar-power) |
+| Karnataka | **Notified.** KERC Framework for Demand Flexibility and DSM Regulations, 2026, notified in March 2026 | Reported target: flexibility equal to 0.5% of peak demand from FY 2026-27; DISCOMs must set up DF/DSM cells | [SolarQuarter, 24 March 2026](https://solarquarter.com/2026/03/24/kerc-introduces-demand-flexibility-and-dsm-regulations-2026-to-improve-power-efficiency-in-karnataka/); [Mercom](https://mercomindia.com/karnataka-notifies-framework-for-demand-flexibility-and-demand-side-management) |
+| Maharashtra | **Draft (2024).** We found no final notification. | The draft explanatory memorandum proposes a cascaded DFPO of 3% of the previous year's peak in year 1, rising to 7% in year 5, with ±₹0.20 crore per MW. These are draft figures and may change. | [MERC draft regulations](https://merc.gov.in/wp-content/uploads/2024/08/Draft-Demand-Flexibility-DSM-Regulations-2024-2.pdf); [MERC explanatory memorandum](https://merc.gov.in/wp-content/uploads/2024/08/EM_Demand-Flexibility-DSM-Regulations-2024-2.pdf) |
+| Uttar Pradesh (modelled state) | We found no notified UPERC demand-flexibility regulation | The DFPO credit in SAANJH's economics does not apply in UP today, so the no-DFPO NPV is the relevant case | Verify with UPERC |
+| Delhi | Automated DR pilots; no DFPO found | — | Verify with DERC |
+| Tamil Nadu, Kerala | No DFPO found | — | Verify with TNERC, KSERC |
+
+**Does a DT battery count toward a DFPO?** Not confirmed. The Rajasthan regulations target
+demand-side flexibility, and commentary on them treats storage as a supply-side measure.
+SAANJH's economics therefore report the NPV with and without the DFPO credit. Only the
+flexibility from the essential band and household relays is clearly demand-side.
 
 The table is a starting point, not a legal opinion. State rules change. The pilot host
 must confirm the current regulation, the eligible technologies, the measurement method
@@ -142,10 +162,81 @@ Critical Information Infrastructure Protection Centre (NCIIPC) has a role for cr
 infrastructure. A production SAANJH deployment would be part of the DISCOM's attack
 surface.
 
-**Implication:** the current prototype has CRC integrity and exploratory HMAC/anti-replay
-primitives, not a production authentication and key-management design. A production pilot
-needs a security review, per-node keys, signed firmware, TLS backhaul and incident
-response. See `docs/SECURITY.md`.
+**Implication:** the prototype authenticates LoRa frames (protocol v2: 4-byte truncated
+HMAC-SHA256 and a sequence window), and its API write routes need a bearer token. It has
+no encryption, no per-node keys, no key rotation and no signed firmware. A production
+pilot needs a security review, per-node keys, signed firmware, a TLS backhaul and
+incident response. See [`SECURITY.md`](SECURITY.md).
+
+### 2.11 Load limiting is not a disconnection ground
+
+Section 56 of the Electricity Act lets a licensee disconnect a consumer who does not pay,
+after 15 days' written notice
+([Electricity Act, s. 56](https://lawgist.in/electricity-act-2003/56)). State Supply Codes
+add safety and theft grounds. We found no provision in the Act that covers remotely
+limiting a paying consumer's load during a shortfall. An IS 16444 meter enforces a limit
+by tripping its contactor (see [`OPERATIONS.md`](OPERATIONS.md#83-safety-and-engineering-conditions)),
+so a household above the band is in effect disconnected until it reconnects.
+
+**Implication:** meter-based load limiting needs explicit **SERC approval**: either an
+amendment to the Supply Code or an approved pilot order. The approval should set the
+band, the notice, the compensation and the grievance route. Until then, SAANJH is a
+proposal, not something a DISCOM can switch on.
+
+### 2.12 Advance notice of planned outages
+
+The Electricity (Rights of Consumers) Rules, 2020 expect licensees to tell consumers about
+scheduled outages in advance, by SMS or other electronic means
+([PIB, 31 December 2020](https://pib.gov.in/PressReleasePage.aspx?PRID=1682384);
+[Gazette text](https://merc.gov.in/wp-content/uploads/2022/07/1.-Gazette_Electricity-Rights-of-Consumers-Rules-2020-1.pdf)).
+SAANJH's day-ahead SMS (band, window, STOP opt-out) is designed to meet that expectation
+for planned shortfall events. The exact clause and any state rules must be checked
+before a pilot.
+
+### 2.13 Battery safety: CEA regulations, Chapter XA
+
+The CEA amended the (Measures relating to Safety and Electric Supply) Regulations in 2026.
+A new Chapter XA covers battery energy storage systems: design, fire safety, two-fault
+tolerance and audits. Secondary sources report that it applies above 650 V and starts on
+1 April 2027. We have not confirmed either point in the gazette text
+([Mercom](https://www.mercomindia.com/cea-notifies-rules-on-safety-framework-for-battery-energy-storage-systems);
+[Energetica India](https://energetica-india.net/news/cea-issues-2026-bess-safety-rules-mandates-two-fault-tolerance-and-fire-audits-from-april-2027);
+[CEA draft, 2025](https://cea.nic.in/wp-content/uploads/notification/2025/06/_____________2025__.pdf)).
+
+**Implication:** whether a 100 kWh DT battery falls inside Chapter XA depends on its
+system voltage. Many commercial LFP racks of this size run above 650 V DC. The pilot
+should assume Chapter XA applies and budget for its fire safety, siting and audit
+requirements.
+
+### 2.14 Viability gap funding covers utility-scale tenders only
+
+The Ministry of Power's VGF scheme for BESS, funded from the PSDF (₹5,400 crore for 30 GWh
+in its second tranche, June 2025), supports storage awarded through tariff-based
+competitive bidding by states and NTPC, at ₹18 lakh per MWh
+([pv magazine India, June 2025](https://www.pv-magazine-india.com/2025/06/10/power-ministry-announces-inr-5400-crore-viability-gap-funding-to-support-30-gwh-bess-development);
+[MNRE scheme page](https://mnre.gov.in/en/document/viability-gap-funding-vgf-scheme-for-development-of-battery-energy-storage-systems-bess-supported-through-power-system-development-fund-psdf/)).
+
+**Implication:** a single 100 kWh DT battery is not eligible on its own. It would need to
+be part of an aggregated state tender or funded another way (DISCOM capex, CSR, a state
+grant or multilateral finance, as in Tata Power-DDL's ADB-funded pilot).
+
+### 2.15 Uttar Pradesh: the prepaid smart-meter rollback
+
+In May 2026, after protests (many led by women) over unexpected cuts when prepaid balances
+ran low and over billing complaints, the UP government withdrew mandatory prepaid mode.
+Domestic smart meters were switched to postpaid, zero-balance disconnections were
+suspended and refunds were announced
+([Business Today, 5 May 2026](https://www.businesstoday.in/india/story/up-smart-electricity-meters-postpaid-mode-after-consumer-complaints-529732-2026-05-05);
+[Outlook Business](https://www.outlookbusiness.com/economy-and-policy/up-govt-scraps-smart-prepaid-meter-system-shifts-all-consumers-to-postpaid-mode)).
+
+**Implication:** in the modelled state, households have just experienced the smart meter
+as a device that cuts them off. A meter-enforced band will meet the same distrust. SAANJH
+must:
+- explain the band before enrolment (see the consent script in
+  [`EQUITY.md`](EQUITY.md#consent-script));
+- never link the band to payment status;
+- compensate capped homes;
+- publish who was capped in each event.
 
 ## 3. How SAANJH aligns
 
@@ -156,7 +247,7 @@ response. See `docs/SECURITY.md`.
 | Smart metering | Uses the RDSS meter's load-limit function; no new meter per home | `docs/METHODOLOGY.md` |
 | Loss reduction | Not a loss-reduction programme; any loss effect is incidental and not claimed | `docs/LIMITATIONS.md` |
 | Consumer rights | Consent, opt-out, grievance, local language, USSD/SMS | `docs/EQUITY.md`, `docs/SERVICE_BLUEPRINT.md` |
-| Demand flexibility | Aggregates battery, relays and band; OpenADR 2.0b adapter | `gateway/openadr.py` (Tier 2) |
+| Demand flexibility | Aggregates battery, relays and band; OpenADR 2.0b adapter | `gateway/openadr.py` |
 | Data protection | Data minimisation, retention, access control, anonymisation | `docs/SECURITY.md`, `docs/PILOT_PROTOCOL.md` |
 | Interoperability | OpenADR 2.0b, DLMS/COSEM, OCPP, MQTT/TLS | section 6 |
 | Equity | No upfront cost for low-income; Gini and segment reporting | `docs/EQUITY.md` |
@@ -196,8 +287,15 @@ loss. The payment should be:
 * not a disincentive to enrol;
 * auditable.
 
-The base-case compensation is about Rs 20.6 per kWh lent (wear plus charging loss), from
-`config/economics.yaml`. The pilot should test willingness to accept and the actual wear.
+The compensation rate is a margin over wear plus charging loss (`compensation_margin` in
+`config/economics.yaml`). The pilot should test willingness to accept and the actual
+wear.
+
+**Capped households should be paid too.** A home held at the essential band, or tripped
+by its meter, bears a cost even without an inverter. The economics include a modelled
+cost line for this: `band_compensation_per_home_hour` and
+`meter_trip_compensation_per_trip` in `config/economics.yaml`. The rates are assumptions
+with no regulatory basis yet. The SERC approval (section 2.11) should set them.
 
 ### 4.4 Recognise flexibility toward the obligation
 
@@ -216,7 +314,8 @@ shaving.
 
 ## 5. What the pilot must prove to regulators
 
-1. The meter profile holds through a communication outage.
+1. The meter profile holds through a communication outage, and the HES can push it to
+   every meter on the DT within 15 minutes.
 2. The reserve is enforced at the node and the gateway.
 3. The relay returns to grid on fault, reset, opt-out and expiry.
 4. Households understand the band and can opt out.
@@ -224,14 +323,16 @@ shaving.
 6. The cost per household-hour is within the modelled range.
 7. The data needed for measurement and verification is available and accurate.
 8. A cyber-security review has been completed for the field design.
-9. The battery installation meets the DISCOM's safety and fire requirements.
+9. The battery installation meets the CEA Chapter XA safety requirements, its inverter
+   locks out when the feeder is dead (anti-islanding), and a protection coordination
+   study has been done.
 10. The grievance route works and complaints are closed within the published time.
 
 ## 6. Standards map
 
 | Standard | What it covers | SAANJH status |
 |---|---|---|
-| **OpenADR 2.0b** (IEC 62746-10-1) | Demand-response signals between a VTN and a VEN | Adapter implemented in Tier 2; XML over HTTP/TLS; not yet certified |
+| **OpenADR 2.0b** (IEC 62746-10-1) | Demand-response signals between a VTN and a VEN | Adapter implemented (defusedxml parsing; XML signatures not verified); not certified. Tata Power-DDL has used OpenADR 2.0b since 2015 (see [`RELATED_WORK.md`](RELATED_WORK.md)) |
 | **IEEE 2030.5** | Smart-energy profile for DER communication | Not implemented; a possible future adapter; not adopted in this submission |
 | **DLMS/COSEM** (IS 15959 series) | Meter data model and communication | Assumed for the DISCOM meter; the pilot must confirm the meter's profile support |
 | **OCPP 1.6 / 2.0.1** | EV charging point communication | Not used in Stage A; a future extension for EV charging |
@@ -286,7 +387,9 @@ additional adapter. Claiming both without code would be dishonest.
 | Gap | Why it matters | Mitigation |
 |---|---|---|
 | No explicit essential-supply obligation | A DISCOM may not have a legal duty to provide a band | Frame as a reliability service under existing consumer-rights and performance standards |
-| DFPO rules vary and some are draft | The flexibility revenue may not be bankable | Use a conservative value; do not count it as certain |
+| DFPO rules vary, UP has none, and storage may not count | The flexibility revenue may not be bankable | Report the NPV without the DFPO credit; do not count it as certain |
+| Load limiting is not an approved supply action | A DISCOM cannot switch it on without the SERC | Seek a pilot order (section 2.11) |
+| Distrust of smart meters after the UP prepaid rollback | Households may refuse or protest | Consent script, no link to payment, compensation, published event lists |
 | Smart-meter penetration is uneven | The band depends on the meter | Select a high-penetration DT; fallback to a relay/actuator |
 | Meter load-limit capability varies | Some meters cannot hold a profile | Test before enrolment; publish the compatible models |
 | Battery ownership is unresolved | Capex and safety responsibility | Use a DISCOM-owned or community-owned model with a clear contract |
@@ -330,6 +433,14 @@ A successful policy outcome is not "SAANJH is approved everywhere". It is:
 * DERC: https://www.derc.gov.in/
 * TNERC: https://www.tnerc.gov.in/
 * KSERC: https://www.kseb.in/
+* RERC DF/DSM Regulations 2026: https://solarquarter.com/2026/04/20/rajasthan-finalizes-demand-flexibility-dsm-regulations-2026-to-strengthen-power-grid-efficiency/
+* KERC DF/DSM Regulations 2026: https://solarquarter.com/2026/03/24/kerc-introduces-demand-flexibility-and-dsm-regulations-2026-to-improve-power-efficiency-in-karnataka/
+* MERC draft DF/DSM Regulations 2024 (explanatory memorandum): https://merc.gov.in/wp-content/uploads/2024/08/EM_Demand-Flexibility-DSM-Regulations-2024-2.pdf
+* UP prepaid rollback: https://www.businesstoday.in/india/story/up-smart-electricity-meters-postpaid-mode-after-consumer-complaints-529732-2026-05-05
+* CEA BESS safety (Chapter XA): https://www.mercomindia.com/cea-notifies-rules-on-safety-framework-for-battery-energy-storage-systems
+* VGF for BESS: https://www.pv-magazine-india.com/2025/06/10/power-ministry-announces-inr-5400-crore-viability-gap-funding-to-support-30-gwh-bess-development
+* Smart-meter count (Parliament reply): https://www.tndindia.com/indias-smart-meter-population-at-7-24-crore-parliament/amp/
+* Electricity Act s. 56: https://lawgist.in/electricity-act-2003/56
 * `docs/PILOT_PROTOCOL.md` - the pilot design.
 * `docs/EQUITY.md` - equity safeguards.
 * `docs/SECURITY.md` - security and data protection.
