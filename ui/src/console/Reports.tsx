@@ -1,10 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
+import { Download } from "lucide-react";
 import { useState } from "react";
-import { api } from "../data/api";
+import { api, ReliabilityBlock, SYNC_HINT } from "../data/api";
+import { useMeta } from "../data/hooks";
+import { downloadCsv } from "../design/csv";
 import { useReplay } from "../data/replay";
-import { ErrorState, Panel, Reading, Skeleton } from "../design/data";
+import { EmptyState, ErrorState, Panel, Reading, Skeleton } from "../design/data";
 import { fmt, monthName } from "../design/format";
-import { Tabs } from "../design/primitives";
+import { Button, Tabs } from "../design/primitives";
 import { Table } from "../design/Table";
 
 function MonthlyBars({ months, a, b, labelA, labelB, unit, summary }:
@@ -55,11 +58,61 @@ function MonthlyBars({ months, a, b, labelA, labelB, unit, summary }:
   );
 }
 
+const isRel = (x: unknown): x is ReliabilityBlock =>
+  typeof x === "object" && x !== null && typeof (x as ReliabilityBlock).saifi === "number" && typeof (x as ReliabilityBlock).saidi_min === "number";
+
+/** `reliability_indices` is one block per case (baseline, SAANJH); also accept a single block. */
+export function reliabilityCases(raw: unknown): { name: string; r: ReliabilityBlock }[] {
+  if (isRel(raw)) return [{ name: "SAANJH", r: raw }];
+  if (typeof raw !== "object" || raw === null) return [];
+  const names: Record<string, string> = { baseline: "Baseline (feeder-level shedding)", saanjh: "SAANJH" };
+  return Object.entries(raw as Record<string, unknown>).filter(([, v]) => isRel(v))
+    .map(([k, v]) => ({ name: names[k] ?? k, r: v as ReliabilityBlock }));
+}
+
+function ReliabilityIndices({ raw, dtId }: { raw: unknown; dtId: string }) {
+  const cases = reliabilityCases(raw);
+  if (!cases.length) {
+    return <EmptyState title="Reliability indices are not in this data bundle"
+      body={`SAIFI, SAIDI and CAIDI per LT feeder come from the remediation export (reports.json → reliability_indices). ${SYNC_HINT}`} />;
+  }
+  const feederRows = cases.flatMap(({ name, r }) => (r.by_lt_feeder ?? []).map((f) => ({ case: name, feeder: `LT-${f.feeder}`, saifi: f.saifi, saidi_min: f.saidi_min })));
+  const summaryRows = cases.map(({ name, r }) => ({ case: name, saifi: r.saifi, saidi_min: r.saidi_min, caidi_min: r.caidi_min,
+    planned_min: r.planned_min ?? null, unplanned_min: r.unplanned_min ?? null, label: r.label ?? "SIMULATED" }));
+  return (
+    <div className="flex flex-col gap-4" data-testid="reliability-indices">
+      <p className="max-w-prose text-sm text-muted">Per consumer, per year (IEEE 1366 definitions). SAIFI counts interruptions, SAIDI and CAIDI are in minutes. Planned = scheduled load shedding; unplanned = faults and unscheduled outages. <b>{summaryRows[0].label}</b>.</p>
+      <Table caption="Reliability indices" data={summaryRows} density="compact"
+        columns={[
+          { header: "Case", accessorKey: "case" },
+          { header: "SAIFI", accessorKey: "saifi", meta: { align: "right" }, cell: (c) => fmt.num1(c.getValue() as number) },
+          { header: "SAIDI (min)", accessorKey: "saidi_min", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
+          { header: "CAIDI (min)", accessorKey: "caidi_min", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
+          { header: "Planned (min)", accessorKey: "planned_min", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number | null) },
+          { header: "Unplanned (min)", accessorKey: "unplanned_min", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number | null) },
+        ]} />
+      {feederRows.length > 0 && (
+        <Table caption="Reliability indices by LT feeder" data={feederRows} density="compact"
+          columns={[
+            { header: "Case", accessorKey: "case" },
+            { header: "LT feeder", accessorKey: "feeder" },
+            { header: "SAIFI", accessorKey: "saifi", meta: { align: "right" }, cell: (c) => fmt.num1(c.getValue() as number) },
+            { header: "SAIDI (min)", accessorKey: "saidi_min", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
+          ]} />
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" icon={<Download size={14} />} onClick={() => downloadCsv(`${dtId}-reliability.csv`, ["case", "saifi", "saidi_min", "caidi_min", "planned_min", "unplanned_min", "label"], summaryRows)}>Export indices (CSV)</Button>
+        {feederRows.length > 0 && <Button size="sm" icon={<Download size={14} />} onClick={() => downloadCsv(`${dtId}-reliability-by-feeder.csv`, ["case", "feeder", "saifi", "saidi_min"], feederRows)}>Export by LT feeder (CSV)</Button>}
+      </div>
+    </div>
+  );
+}
+
 export default function Reports() {
   const { dt } = useReplay();
   const [tab, setTab] = useState("reliability");
   const rq = useQuery({ queryKey: ["report", dt?.id], queryFn: () => api.report(dt!.id), enabled: !!dt });
-  const meta = useQuery({ queryKey: ["meta"], queryFn: api.meta });
+  const meta = useMeta();
   if (rq.error) return <ErrorState title="Report did not load" body={(rq.error as Error).message} />;
   if (!rq.data || !meta.data || !dt) return <Skeleton className="h-96" />;
   const r = rq.data;
@@ -102,6 +155,7 @@ export default function Reports() {
                     { header: "Home-hours on band", accessorKey: "banded_home_hours", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
                   ]} />
               </div>) },
+            { value: "indices", label: "SAIFI / SAIDI", content: <ReliabilityIndices raw={r.reliability_indices} dtId={dt.id} /> },
             { value: "dfpo", label: "Demand flexibility (DFPO)", content: (
               <div className="flex flex-col gap-4">
                 <MonthlyBars months={months} a={r.months.map((m) => m.community_battery_kwh)} b={r.months.map((m) => m.demand_flexibility_kwh)}
