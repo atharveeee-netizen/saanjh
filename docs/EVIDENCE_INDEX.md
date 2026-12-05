@@ -4,7 +4,9 @@
 label that applies and the command that reproduces it. If a claim is not in this index,
 do not quote it.
 
-**Last verified:** verified on the remediation branch; see `remediation/verify_report.txt`.
+**Last verified:** see [`remediation/VERIFY_REPORT.md`](../remediation/VERIFY_REPORT.md), the committed
+output of `WRITE_MD=1 remediation/verify.sh .` on the final remediation commit. It names the
+commit it verified; if that is not the commit you are reading, re-run the script.
 **Repository:** `https://github.com/atharveeee-netizen/saanjh`
 
 ## 1. Labels
