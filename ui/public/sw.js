@@ -43,10 +43,15 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
-/** The freshest copy first (runtime cache of this version), then the precache. */
+/**
+ * The freshest copy first (runtime cache of this version), then the precache.
+ * ignoreVary: the preview/static server answers with "Vary: Origin", and fonts and module scripts are
+ * requested in CORS mode (with an Origin header) while the precache stored them without one; honouring
+ * Vary would make every offline font/script lookup miss.
+ */
+const MATCH = { ignoreSearch: true, ignoreVary: true };
 async function fromCache(req) {
-  return (await (await caches.open(RUNTIME)).match(req, { ignoreSearch: true }))
-    || (await caches.match(req, { ignoreSearch: true }));
+  return (await (await caches.open(RUNTIME)).match(req, MATCH)) || (await caches.match(req, MATCH));
 }
 
 self.addEventListener("fetch", (event) => {
@@ -64,7 +69,7 @@ self.addEventListener("fetch", (event) => {
       try {
         return await fetch(req);
       } catch {
-        return (await caches.match("./index.html", { ignoreSearch: true })) || (await caches.match("./", { ignoreSearch: true })) || Response.error();
+        return (await caches.match("./index.html", MATCH)) || (await caches.match("./", MATCH)) || Response.error();
       }
     })());
     return;

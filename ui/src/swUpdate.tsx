@@ -16,12 +16,15 @@ function track(reg: ServiceWorkerRegistration) {
     // Only an *update* needs a prompt: with no controller this is the first install.
     if (w && navigator.serviceWorker.controller) { waiting = w; emit(); }
   };
-  offer(reg.waiting);
-  reg.addEventListener("updatefound", () => {
-    const w = reg.installing;
+  const watch = (w: ServiceWorker | null) => {
     if (!w) return;
-    w.addEventListener("statechange", () => { if (w.state === "installed") offer(w); });
-  });
+    if (w.state === "installed") offer(w);
+    else w.addEventListener("statechange", () => { if (w.state === "installed") offer(w); });
+  };
+  offer(reg.waiting);
+  // An update may already be installing when the page registers (the navigation itself triggers the check).
+  watch(reg.installing);
+  reg.addEventListener("updatefound", () => watch(reg.installing));
 }
 
 export function registerServiceWorker() {
