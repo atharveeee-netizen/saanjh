@@ -8,7 +8,7 @@ export function PhoneFrame({ children, label, className }: { children: React.Rea
         <div className="hidden h-5 items-center justify-center bg-sunken sm:flex" aria-hidden>
           <span className="h-1.5 w-16 rounded-full bg-rule" />
         </div>
-        <div className="max-h-[720px] overflow-y-auto">{children}</div>
+        <div className="max-h-[720px] overflow-y-auto" tabIndex={0} role="region" aria-label={`${label}, scrollable`}>{children}</div>
       </div>
       <figcaption className="text-xs text-muted">{label}</figcaption>
     </figure>
@@ -21,7 +21,7 @@ export function LangSwitch<T extends string>({ value, onChange, options }:
     <div role="radiogroup" aria-label="Language" className="inline-flex rounded-ctl border border-rule bg-raised p-0.5">
       {options.map((o) => (
         <button key={o.value} role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
-          className={cx("min-h-[36px] rounded-ctl px-3 text-sm font-deva", value === o.value ? "bg-accent font-semibold text-accent-ink" : "text-muted")}>
+          lang={o.value} className={cx("min-h-[36px] rounded-ctl px-3 text-sm font-deva", value === o.value ? "bg-accent font-semibold text-accent-ink" : "text-muted")}>
           {o.label}
         </button>
       ))}
