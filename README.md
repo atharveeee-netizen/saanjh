@@ -13,7 +13,7 @@
 When a state runs short of power in the evening, DISCOMs switch off whole feeders in rotation and every home on them loses everything. **SAANJH** keeps every home's essential loads (lights, fans, refrigerator, phone charging) powered instead. It uses the smart meters DISCOMs are already installing to apply gentle essential bands (`1000 W -> 750 W -> 500 W`), shares a second-life community battery at the distribution transformer (DT), borrows spare energy strictly above a hardware-enforced **70% SoC floor** from homes with inverters via LoRa P2P relays, and schedules reserve each evening with probabilistic forecasting. Built for the **Schneider Electric Yuva Yodha 2026** hackathon (*Grid Reliability & Renewable Intermittency*).
 
 <!-- results:headline:start -->
-On the simulated peri-urban low-income DT (250 homes), homes kept their essential supply during 98% of supply-shortfall time with SAANJH, against 59% under today's rotational load shedding, and full disconnection fell from 240 to 10.8 hours per home per year (mean of 30 Monte Carlo runs). On the simulated mixed urban DT (200 homes), homes kept their essential supply during 100% of supply-shortfall time with SAANJH, against 62% under today's rotational load shedding, and full disconnection fell from 78 to 0.7 hours per home per year (mean of 30 Monte Carlo runs). Most of the gain comes from the shared community battery: without it, essential-supply availability is 76% on the peri-urban low-income DT and 82% on the mixed urban DT.
+On the simulated peri-urban low-income DT (250 homes), essential supply was kept during 34% of shortfall time under today's practice (LT-feeder rotation), 39% with per-home rotation at the same smart-meter granularity SAANJH uses, 41% with SAANJH without its community battery and 53% with SAANJH: most of the gain comes from the community battery (+11 points, against +2 from coordination and +6 from granularity). Full disconnection was 261 → 239 → 229 → 186 hours per home per year, of which 184 h are 11 kV feeder-open events that no DT-level scheme can touch; SAANJH's smart-meter trips added 0.1 h. If the DISCOM keeps the feeder on and trims per transformer (no feeder-open events), the same four numbers are 59% → 71% → 75% → 98%. On the simulated mixed urban DT (200 homes), essential supply was kept during 39% of shortfall time under today's practice (LT-feeder rotation), 45% with per-home rotation at the same smart-meter granularity SAANJH uses, 49% with SAANJH without its community battery and 58% with SAANJH: most of the gain comes from the community battery (+9 points, against +4 from coordination and +6 from granularity). Full disconnection was 63 → 57 → 52 → 43 hours per home per year, of which 43 h are 11 kV feeder-open events that no DT-level scheme can touch; SAANJH's smart-meter trips added 0.0 h. If the DISCOM keeps the feeder on and trims per transformer (no feeder-open events), the same four numbers are 62% → 74% → 82% → 100%. All outage hours are shortfall outages only: fault outages are excluded (the model attributes deficit_share = 50% of ESMI outage minutes to supply shortfall), and 50% of shortfall events are assumed to open the whole 11 kV feeder [ASSUMPTION]. Mean of 30 Monte Carlo runs; SIMULATED on inputs calibrated to real data.
 <!-- results:headline:end -->
 
 <p align="center">
@@ -132,16 +132,21 @@ flowchart LR
 ### Annual DT Simulation (30 Monte Carlo Seeds · Calibrated to NASA POWER, eMARC & ESMI)
 
 <!-- results:readme_results:start -->
-*SIMULATED on inputs calibrated to real data. Mean of 30 Monte Carlo runs over one year (Lucknow 2023 weather). Full tables, ranges and sensitivity: [docs/WRITEUP.md](docs/WRITEUP.md).*
+*SIMULATED on inputs calibrated to real data. Mean of 30 Monte Carlo runs over one year (Lucknow 2023 weather, resampled within month for seeds ≥ 1). Shortfall outages only; fault outages are not modelled. Columns: today's practice (LT-feeder rotation) → per-home rotation → SAANJH without battery → SAANJH. Full tables, ranges and sensitivity: [docs/WRITEUP.md](docs/WRITEUP.md).*
 
-| Metric | Peri-urban low-income DT: baseline → SAANJH | Mixed urban DT: baseline → SAANJH |
+| Metric | Peri-urban low-income DT | Mixed urban DT |
 |---|---:|---:|
-| Essential-supply availability in deficit windows | 59% → 98% | 62% → 100% |
-| Outage hours per home per year | 240.3 → 10.8 | 78.0 → 0.7 |
-| Energy not served (kWh/year) | 11,457 → 527 | 3,019 → 36 |
-| Hours on essential band per home per year | 0.0 → 1.2 | 0.0 → 0.2 |
-| Net cost per home per month (DISCOM-owned) | Rs 103 | Rs 138 |
-| Cost per household-hour of essential supply preserved | Rs 9 | Rs 35 |
+| Essential-supply availability in shortfall windows | 34% → 39% → 41% → 53% | 39% → 45% → 49% → 58% |
+| Outage hours per home per year | 260.7 → 238.7 → 228.7 → 185.6 | 63.3 → 57.0 → 52.4 → 43.3 |
+| …of which 11 kV feeder open | 184.0 → 184.0 → 184.0 → 184.0 | 43.1 → 43.1 → 43.1 → 43.1 |
+| Meter-trip hours per home per year | 0.00 → 0.00 → 1.20 → 0.07 | 0.00 → 0.00 → 0.45 → 0.01 |
+| Energy not served (kWh/year) | 12,375 → 11,423 → 11,060 → 8,834 | 2,648 → 2,429 → 2,258 → 1,819 |
+| Hours on essential band per home per year | 0.0 → 0.0 → 3.2 → 0.2 | 0.0 → 0.0 → 1.7 → 0.0 |
+| DT peak loading | 88% → 88% → 88% → 88% | 83% → 83% → 83% → 85% |
+| DISCOM NPV, 10 years (with / without DFPO credit) | −Rs 16,82,972 / −Rs 22,72,851 | −Rs 16,89,576 / −Rs 22,79,454 |
+| Payback incl. battery replacement | does not pay back | does not pay back |
+| Net cost per home per month (DISCOM-owned) | Rs 90 | Rs 112 |
+| Cost per household-hour of essential supply preserved | Rs 23 | Rs 112 |
 <!-- results:readme_results:end -->
 
 ### Automated Code, HIL Gateway & Firmware Verification Summary

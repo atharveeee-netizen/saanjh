@@ -16,7 +16,14 @@
   },
   "lt_feeders": 4,
   "scenario": "peri_urban_low_income",
-  "label": "SIMULATED on inputs calibrated to real data"
+  "label": "SIMULATED on inputs calibrated to real data",
+  "battery_usable_kwh": 80.0,
+  "battery_power_kw": 40.0,
+  "battery_capacity_kwh": 100.0,
+  "dispatch_loading_limit_pct": 90.0,
+  "cea_monitor_pct": 80.0,
+  "cea_augment_pct": 90.0,
+  "feeder_open_share": 0.5
  },
  {
   "id": "DT-0187",
@@ -35,6 +42,13 @@
   },
   "lt_feeders": 4,
   "scenario": "mixed_urban",
-  "label": "SIMULATED on inputs calibrated to real data"
+  "label": "SIMULATED on inputs calibrated to real data",
+  "battery_usable_kwh": 80.0,
+  "battery_power_kw": 40.0,
+  "battery_capacity_kwh": 100.0,
+  "dispatch_loading_limit_pct": 90.0,
+  "cea_monitor_pct": 80.0,
+  "cea_augment_pct": 90.0,
+  "feeder_open_share": 0.5
  }
 ]

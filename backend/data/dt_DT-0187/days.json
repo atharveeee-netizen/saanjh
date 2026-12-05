@@ -1,84 +1,77 @@
 [
  {
-  "date": "2023-01-10",
-  "day_type": "cloudy",
+  "date": "2023-02-07",
+  "day_type": "clear",
   "season": "winter",
-  "deficit_kwh": 42.0,
+  "deficit_kwh": 21.8,
   "featured": false,
-  "events": []
+  "events": [
+   "EV-0187-0207-1845"
+  ]
  },
  {
   "date": "2023-03-26",
   "day_type": "clear",
   "season": "spring",
-  "deficit_kwh": 32.7,
+  "deficit_kwh": 68.0,
   "featured": false,
   "events": [
-   "EV-0187-0326-0530"
+   "EV-0187-0326-1845"
   ]
  },
  {
   "date": "2023-03-30",
   "day_type": "clear",
   "season": "spring",
-  "deficit_kwh": 51.6,
+  "deficit_kwh": 126.5,
   "featured": false,
   "events": [
-   "EV-0187-0330-1900"
+   "EV-0187-0330-2015"
   ]
  },
  {
-  "date": "2023-04-09",
+  "date": "2023-04-03",
   "day_type": "clear",
   "season": "summer",
-  "deficit_kwh": 34.4,
+  "deficit_kwh": 214.6,
   "featured": false,
   "events": [
-   "EV-0187-0409-2000"
-  ]
- },
- {
-  "date": "2023-05-15",
-  "day_type": "heatwave",
-  "season": "summer",
-  "deficit_kwh": 80.0,
-  "featured": true,
-  "events": [
-   "EV-0187-0515-1530"
+   "EV-0187-0403-1930",
+   "EV-0187-0403-2145"
   ]
  },
  {
   "date": "2023-06-11",
   "day_type": "heatwave",
   "season": "summer",
-  "deficit_kwh": 87.6,
-  "featured": false,
+  "deficit_kwh": 198.5,
+  "featured": true,
   "events": [
-   "EV-0187-0611-0145"
+   "EV-0187-0611-0215"
   ]
  },
  {
-  "date": "2023-07-03",
+  "date": "2023-06-23",
+  "day_type": "heatwave",
+  "season": "summer",
+  "deficit_kwh": 96.2,
+  "featured": false,
+  "events": [
+   "EV-0187-0623-2230"
+  ]
+ },
+ {
+  "date": "2023-07-06",
   "day_type": "monsoon",
   "season": "monsoon",
-  "deficit_kwh": 89.2,
+  "deficit_kwh": 199.6,
   "featured": false,
   "events": [
-   "EV-0187-0703-1845"
+   "EV-0187-0706-2015"
   ]
  },
  {
-  "date": "2023-07-10",
-  "day_type": "monsoon",
-  "season": "monsoon",
-  "deficit_kwh": 30.0,
-  "featured": false,
-  "events": [
-   "EV-0187-0710-2130"
-  ]
- },
- {
-  "date": "2023-07-11",
+  "date": "2023-07-07",
   "day_type": "monsoon",
   "season": "monsoon",
   "deficit_kwh": 0.0,
@@ -86,13 +79,23 @@
   "events": []
  },
  {
-  "date": "2023-10-04",
-  "day_type": "clear",
-  "season": "post_monsoon",
-  "deficit_kwh": 17.3,
+  "date": "2023-09-10",
+  "day_type": "monsoon",
+  "season": "monsoon",
+  "deficit_kwh": 60.4,
   "featured": false,
   "events": [
-   "EV-0187-1004-1915"
+   "EV-0187-0910-2145"
+  ]
+ },
+ {
+  "date": "2023-12-30",
+  "day_type": "cloudy",
+  "season": "winter",
+  "deficit_kwh": 66.2,
+  "featured": false,
+  "events": [
+   "EV-0187-1230-0615"
   ]
  }
 ]
