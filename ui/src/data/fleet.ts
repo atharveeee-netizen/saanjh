@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { API, apiJson } from "./api";
+import { api, SYNC_HINT } from "./api";
 
 export interface FleetRow {
   dt_id: string;
@@ -11,9 +11,11 @@ export interface FleetRow {
   risk_p90_kwh: number;
   risk_p50_kwh: number;
   p_any: number;
+  /** Hourly P50 forecast of net DT load for the forecast date (24 values, kW). */
   forecast_p50: number[];
   drillable: boolean;
   outage_hours_year: number | null;
+  feeder_11kv?: string;
 }
 
 export interface FleetBundle {
@@ -22,15 +24,19 @@ export interface FleetBundle {
   rows: FleetRow[];
 }
 
+function isFleet(x: unknown): x is FleetBundle {
+  return typeof x === "object" && x !== null && Array.isArray((x as FleetBundle).rows)
+    && (x as FleetBundle).rows.every((r) => typeof r?.dt_id === "string" && Array.isArray(r.forecast_p50));
+}
+
 export function useFleet() {
   return useQuery({
     queryKey: ["fleet"],
-    queryFn: () =>
-      API
-        ? apiJson<FleetBundle>("/api/fleet")
-        : fetch("./data/fleet.json").then((r) => {
-            if (!r.ok) throw new Error("fleet.json is missing. Run python backend/export.py.");
-            return r.json() as Promise<FleetBundle>;
-          }),
+    queryFn: async () => {
+      let d: unknown;
+      try { d = await api.fleet(); } catch { throw new Error(`fleet.json is missing. ${SYNC_HINT}`); }
+      if (!isFleet(d)) throw new Error(`fleet.json has an unexpected shape. ${SYNC_HINT}`);
+      return d;
+    },
   });
 }
