@@ -26,8 +26,45 @@ export function bandListText(lang: Lang, bandW = BAND_W) {
   return `${bandW} W fits: 2 fans + 3 LED bulbs + fridge + phone charging ≈ 350 W. A cooler or mixer may trip the meter.`;
 }
 
-/** Message after a smart-meter trip under the essential band (the meter reconnects by itself). */
-export function tripText(lang: Lang, offItem: string, bandW = BAND_W) {
+/**
+ * What to switch off to get back under the band: the smallest single optional appliance that is enough;
+ * otherwise optional appliances biggest first, then essential ones, until the total fits. Empty when it fits.
+ */
+export function switchOffPlan(on: Record<string, boolean>, bandW = BAND_W): Appliance[] {
+  const running = APPLIANCES.filter((a) => on[a.key]);
+  let used = running.reduce((s, a) => s + a.w, 0);
+  if (used <= bandW) return [];
+  const over = used - bandW;
+  const optional = running.filter((a) => !a.essential);
+  const single = optional.filter((a) => a.w >= over).sort((a, b) => a.w - b.w)[0];
+  if (single) return [single];
+  const order = [...optional.sort((a, b) => b.w - a.w), ...running.filter((a) => a.essential).sort((a, b) => b.w - a.w)];
+  const off: Appliance[] = [];
+  for (const a of order) {
+    if (used <= bandW) break;
+    off.push(a);
+    used -= a.w;
+  }
+  return off;
+}
+
+/** "कूलर और मिक्सी" / "Cooler and mixer". */
+export function applianceList(items: Appliance[], lang: Lang) {
+  const names = items.map((a) => a[lang]);
+  const and = lang === "hi" ? " और " : lang === "mr" ? " आणि " : " and ";
+  return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")}${and}${names[names.length - 1]}`;
+}
+
+/**
+ * Meter-trip message. "after": the meter has tripped (SMS/chat after the event). "if": before any trip,
+ * on the status page: conditional wording ("अगर … तो …"), never claiming a trip that has not happened.
+ */
+export function tripText(lang: Lang, offItem: string, bandW = BAND_W, mode: "after" | "if" = "after") {
+  if (mode === "if") {
+    if (lang === "hi") return `अगर इस्तेमाल ${bandW}W से ज़्यादा हुआ तो मीटर बंद (ट्रिप) हो जाएगा। तब ${offItem} बंद करें। 5 मिनट में बिजली अपने आप लौट आएगी।`;
+    if (lang === "mr") return `वापर ${bandW}W पेक्षा जास्त झाला तर मीटर बंद (ट्रिप) होईल. तेव्हा ${offItem} बंद करा. 5 मिनिटांत वीज आपोआप परत येईल.`;
+    return `If use goes above ${bandW} W, the meter trips. Then turn off the ${offItem.toLowerCase()}. Power returns automatically in 5 min.`;
+  }
   if (lang === "hi") return `आपका मीटर बंद (ट्रिप) हुआ क्योंकि इस्तेमाल ${bandW}W से ज़्यादा हुआ। ${offItem} बंद करें। 5 मिनट में बिजली अपने आप लौट आएगी।`;
   if (lang === "mr") return `तुमचा मीटर बंद (ट्रिप) झाला कारण वापर ${bandW}W पेक्षा जास्त झाला. ${offItem} बंद करा. 5 मिनिटांत वीज आपोआप परत येईल.`;
   return `Your meter tripped because use went above ${bandW} W. Turn off the ${offItem.toLowerCase()}. Power returns automatically in 5 min.`;
