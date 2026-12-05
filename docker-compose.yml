@@ -4,8 +4,12 @@ services:
       context: .
       dockerfile: Dockerfile
     command: ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      # Write routes need a bearer token; passed through from the host, never committed.
+      - SAANJH_API_TOKEN
+      - SAANJH_API_INSECURE_DEV
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"   # localhost only; put a TLS reverse proxy in front to expose it
     volumes:
       - ./backend/data:/app/backend/data:ro
       - ./simulation/results:/app/simulation/results:ro
@@ -24,7 +28,7 @@ services:
       dockerfile: Dockerfile
     command: ["streamlit", "run", "dashboard/app.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--server.headless", "true"]
     ports:
-      - "8501:8501"
+      - "127.0.0.1:8501:8501"   # localhost only
     volumes:
       - ./simulation/results:/app/simulation/results:ro
       - ./gateway/data:/app/gateway/data:ro
