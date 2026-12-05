@@ -1,9 +1,9 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import Shell from "./console/Shell";
-import { Skeleton } from "./design/data";
 import { LEGACY } from "./routes";
 
+// The console shell is lazy too: the household and operator pages never load it.
+const Shell = lazy(() => import("./console/Shell"));
 const Overview = lazy(() => import("./console/Overview"));
 const Events = lazy(() => import("./console/Events"));
 const EventDetail = lazy(() => import("./console/EventDetail"));
@@ -28,12 +28,12 @@ function LegacyOrHome() {
   return <Navigate to={target ?? "/"} replace />;
 }
 
-const page = (el: React.ReactNode) => <Suspense fallback={<Skeleton className="m-4 h-96" />}>{el}</Suspense>;
+const page = (el: React.ReactNode) => <Suspense fallback={<div aria-busy="true" className="m-4 h-96 animate-pulse rounded-panel bg-sunken" />}>{el}</Suspense>;
 
 export default function App() {
   return (
     <Routes>
-      <Route element={<Shell />}>
+      <Route element={page(<Shell />)}>
         <Route index element={page(<Overview />)} />
         <Route path="events" element={page(<Events />)} />
         <Route path="events/:id" element={page(<EventDetail />)} />

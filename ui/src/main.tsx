@@ -4,7 +4,8 @@ import ReactDOM from "react-dom/client";
 import { HashRouter } from "react-router-dom";
 import App from "./App";
 import { ReplayProvider } from "./data/replay";
-import { ToastProvider, TooltipProvider } from "./design/primitives";
+import { ToastProvider } from "./design/providers";
+import { registerServiceWorker, UpdateBanner } from "./swUpdate";
 import { legacyHashTarget } from "./routes";
 import "./fonts";
 import "./index.css";
@@ -23,23 +24,18 @@ const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, r
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <QueryClientProvider client={qc}>
-      <TooltipProvider>
         <ToastProvider>
           <HashRouter>
             <ReplayProvider>
               <App />
+              <UpdateBanner />
             </ReplayProvider>
           </HashRouter>
         </ToastProvider>
-      </TooltipProvider>
     </QueryClientProvider>
   </React.StrictMode>,
 );
 
 // Offline support for the SHG operator app: production builds only (the dev server must not be cached),
 // and never in the single-file artifact build.
-if (import.meta.env.PROD && import.meta.env.MODE !== "artifact" && "serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => { /* offline support unavailable; app still works online */ });
-  });
-}
+if (import.meta.env.PROD && import.meta.env.MODE !== "artifact") registerServiceWorker();

@@ -16,12 +16,15 @@ export interface FleetRow {
   drillable: boolean;
   outage_hours_year: number | null;
   feeder_11kv?: string;
+  /** "seed0_replay" | "mean_30_seeds" (FR-B). */
+  basis?: string;
 }
 
 export interface FleetBundle {
   date: string;
   label: string;
   rows: FleetRow[];
+  basis?: string;
 }
 
 function isFleet(x: unknown): x is FleetBundle {

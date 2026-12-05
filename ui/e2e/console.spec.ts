@@ -33,7 +33,7 @@ for (const [hash, text, number] of SCREENS) {
 
 test("approve a deficit plan", async ({ page }) => {
   await page.goto("/#/");
-  await page.evaluate(() => localStorage.removeItem("saanjh.actions.v1"));
+  await page.evaluate(() => { localStorage.removeItem("saanjh.actions.v1"); localStorage.setItem("saanjh.operator", "A. Verma, JE-0423"); });
   await page.reload();
   const approve = page.getByRole("button", { name: "Approve plan" });
   await expect(approve).toBeVisible({ timeout: 20_000 });

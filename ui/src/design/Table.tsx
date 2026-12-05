@@ -3,7 +3,7 @@ import {
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useState } from "react";
-import { cx } from "./primitives";
+import { cx } from "./cx";
 
 export type Density = "comfortable" | "compact";
 
@@ -19,7 +19,7 @@ export function Table<T>({ data, columns, density = "comfortable", onRowClick, s
   });
   const pad = density === "compact" ? "py-1" : "py-2";
   return (
-    <div className="overflow-auto" style={{ maxHeight }}>
+    <div className="overflow-auto" style={{ maxHeight }} tabIndex={0} role="region" aria-label={caption}>
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="sticky top-0 z-10 bg-sunken">

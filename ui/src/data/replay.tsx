@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { api, Day, DayInfo, DT } from "./api";
+import { useActionsSync } from "./hooks";
 
 interface Replay {
   dts: DT[];
@@ -35,6 +36,7 @@ function writePref(key: string, v: string) {
 }
 
 export function ReplayProvider({ children }: { children: React.ReactNode }) {
+  useActionsSync();
   const dtsQ = useQuery({ queryKey: ["dts"], queryFn: api.dts });
   const [dtId, setDtIdState] = useState<string | null>(readPref("saanjh.dt"));
   const dts = dtsQ.data ?? [];

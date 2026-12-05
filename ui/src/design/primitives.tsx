@@ -6,11 +6,10 @@ import * as RSwitch from "@radix-ui/react-switch";
 import * as RTabs from "@radix-ui/react-tabs";
 import * as RTooltip from "@radix-ui/react-tooltip";
 import * as RToggleGroup from "@radix-ui/react-toggle-group";
-import * as RToast from "@radix-ui/react-toast";
 import { Check, ChevronDown, ChevronRight, Loader2, X } from "lucide-react";
-import React, { createContext, useCallback, useContext, useRef, useState } from "react";
+import React, { useRef } from "react";
 
-const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+import { cx } from "./cx";
 export { cx };
 
 type Variant = "primary" | "secondary" | "quiet" | "destructive";
@@ -138,7 +137,9 @@ export function Toggle({ id, label, checked, onCheckedChange }:
 
 export function Tooltip({ content, children }: { content: React.ReactNode; children: React.ReactNode }) {
   return (
-    <RTooltip.Root delayDuration={300}>
+    // Each tooltip has its own provider so the entry chunk does not need Radix Tooltip at the root.
+    <RTooltip.Provider delayDuration={300}>
+    <RTooltip.Root>
       <RTooltip.Trigger asChild>{children}</RTooltip.Trigger>
       <RTooltip.Portal>
         <RTooltip.Content sideOffset={6} className="z-50 max-w-xs rounded-ctl bg-ink px-2 py-1 text-xs text-surface shadow-float">
@@ -146,6 +147,7 @@ export function Tooltip({ content, children }: { content: React.ReactNode; child
         </RTooltip.Content>
       </RTooltip.Portal>
     </RTooltip.Root>
+    </RTooltip.Provider>
   );
 }
 
@@ -194,7 +196,8 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
               <RDialog.Title className="text-md font-semibold">{title}</RDialog.Title>
               {description && <RDialog.Description className="mt-1 text-sm text-muted">{description}</RDialog.Description>}
             </div>
-            <RDialog.Close asChild><IconButton label="Close"><X size={16} /></IconButton></RDialog.Close>
+            {/* No tooltip on Close: it gets focus when the dialog opens, and an open tooltip would eat the first Escape. */}
+            <RDialog.Close aria-label="Close" className="inline-flex h-8 w-8 items-center justify-center rounded-ctl text-muted hover:bg-sunken hover:text-ink"><X size={16} aria-hidden /></RDialog.Close>
           </div>
           <div className="overflow-y-auto px-5 py-4">{children}</div>
           {footer && <div className="flex justify-end gap-2 border-t border-rule px-5 py-3">{footer}</div>}
@@ -217,7 +220,7 @@ export function Drawer({ open, onOpenChange, title, subtitle, children }:
               <RDialog.Title className="text-md font-semibold">{title}</RDialog.Title>
               {subtitle && <RDialog.Description className="mt-0.5 text-sm text-muted">{subtitle}</RDialog.Description>}
             </div>
-            <RDialog.Close asChild><IconButton label="Close panel"><X size={16} /></IconButton></RDialog.Close>
+            <RDialog.Close aria-label="Close panel" className="inline-flex h-8 w-8 items-center justify-center rounded-ctl text-muted hover:bg-sunken hover:text-ink"><X size={16} aria-hidden /></RDialog.Close>
           </div>
           <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
         </RDialog.Content>
@@ -268,32 +271,6 @@ export function Kbd({ keys }: { keys: string[] }) {
   );
 }
 
-type ToastItem = { id: number; title: string; body?: string; tone?: "ok" | "warn" | "alarm" };
-const ToastCtx = createContext<(t: Omit<ToastItem, "id">) => void>(() => {});
-export const useToast = () => useContext(ToastCtx);
-
-export function ToastProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<ToastItem[]>([]);
-  const push = useCallback((t: Omit<ToastItem, "id">) => setItems((x) => [...x, { ...t, id: Date.now() + Math.random() }]), []);
-  return (
-    <ToastCtx.Provider value={push}>
-      <RToast.Provider swipeDirection="right" duration={5000}>
-        {children}
-        {items.map((t) => (
-          <RToast.Root key={t.id} onOpenChange={(o) => !o && setItems((x) => x.filter((y) => y.id !== t.id))}
-            className={cx("flex items-start gap-3 rounded-ctl border border-rule border-l-4 bg-raised px-4 py-3 shadow-float",
-              t.tone === "alarm" ? "border-l-alarm" : t.tone === "warn" ? "border-l-warn" : "border-l-ok")}>
-            <div className="flex-1">
-              <RToast.Title className="text-base font-semibold">{t.title}</RToast.Title>
-              {t.body && <RToast.Description className="text-sm text-muted">{t.body}</RToast.Description>}
-            </div>
-            <RToast.Close aria-label="Dismiss" className="text-muted hover:text-ink"><X size={14} /></RToast.Close>
-          </RToast.Root>
-        ))}
-        <RToast.Viewport className="fixed bottom-4 right-4 z-[60] flex w-[min(380px,calc(100vw-32px))] flex-col gap-2 outline-none" />
-      </RToast.Provider>
-    </ToastCtx.Provider>
-  );
-}
-
+export { ToastProvider, useToast } from "./providers";
+/** Tooltips carry their own provider (see Tooltip), so nothing needs mounting at the root. */
 export const TooltipProvider = RTooltip.Provider;

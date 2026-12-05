@@ -7,35 +7,44 @@ import { useReplay } from "../data/replay";
 import { Button, cx } from "../design/primitives";
 import { Lang, LANGS, rupees, t } from "../i18n";
 import { LangSwitch, PhoneFrame } from "../pages/PhoneFrame";
-import { APPLIANCES, BAND_W, bandListText, tripText } from "./appliances";
+import { applianceList, APPLIANCES, BAND_W, bandListText, switchOffPlan, tripText } from "./appliances";
+import { household, offBand, useHousehold } from "./householdState";
 
 type Pending = null | "stop" | "start" | "b750" | "out";
 type Done = null | "stop" | "start" | "b750" | "out";
 
 export default function StatusPage() {
-  const { day } = useReplay();
+  const { day, dt } = useReplay();
   const [lang, setLang] = useState<Lang>("hi");
-  const [hasInverter, setHasInverter] = useState(true);
+  // Shared with the USSD menu and the SMS view: a STOP sent there shows here, and the other way round.
+  const hh = useHousehold();
+  const hasInverter = hh.home === "inv";
+  const optedOut = hasInverter ? hh.invOptedOut : hh.noinvBand === "out";
+  const band = !hasInverter && hh.noinvBand === 750 ? 750 : BAND_W;
+  const outOfBand = offBand(hh);
   const [on, setOn] = useState<Record<string, boolean>>({ fan: true, light: true, fridge: true, phone: true });
   const [pending, setPending] = useState<Pending>(null);
   const [done, setDone] = useState<Done>(null);
-  const [optedOut, setOptedOut] = useState(false);
-  const [band, setBand] = useState(BAND_W);
   const evQ = useEvents();
   const meta = useMeta();
   const ev = pickEvent(evQ.data ?? [], day?.date);
   const until = ev ? eventEndLabel(ev) : "20:30";
   const used = APPLIANCES.filter((a) => on[a.key]).reduce((s, a) => s + a.w, 0);
   const over = used > band;
-  const biggest = APPLIANCES.filter((a) => on[a.key] && !a.essential).sort((a, b) => b.w - a.w)[0];
+  // Advice that actually gets under the band (greedy), not just "turn off the biggest thing".
+  const offPlan = switchOffPlan(on, band);
   const deva = lang !== "en" ? "font-deva" : "";
-  // Compensation for capped homes (WS-B economics). The amount is not in the data yet: show "₹—".
-  const comp = meta.data?.household_compensation_month_rs as number | undefined;
-  const switchHome = (inv: boolean) => { setHasInverter(inv); setPending(null); setDone(null); setOptedOut(false); setBand(BAND_W); };
+  // Modelled compensation for capped homes, from the economics export. Unknown: the amount line is hidden (never "₹—").
+  const compRaw = meta.data?.household_compensation_month_rs;
+  const comp = typeof compRaw === "number" && Number.isFinite(compRaw) ? compRaw : null;
+  // The rate from config/economics.yaml (₹ per home-hour on the band), exported in meta.economics.
+  const rateRaw = meta.data?.economics?.scenarios?.[dt?.scenario ?? ""]?.reliability_only?.household?.band_compensation_per_home_hour;
+  const rate = typeof rateRaw === "number" && Number.isFinite(rateRaw) ? rateRaw : null;
+  const switchHome = (inv: boolean) => { household.setHome(inv ? "inv" : "noinv"); setPending(null); setDone(null); };
   const confirm = () => {
-    if (pending === "stop" || pending === "out") setOptedOut(true);
-    if (pending === "start") { setOptedOut(false); setBand(BAND_W); }
-    if (pending === "b750") setBand(750);
+    if (pending === "stop" || pending === "out") household.stop();
+    if (pending === "start") household.start();
+    if (pending === "b750") household.setBand(750);
     setDone(pending);
     setPending(null);
   };
@@ -83,10 +92,18 @@ export default function StatusPage() {
               {used} W / {band} W {over ? (lang === "en" ? "– too much, the meter may trip" : lang === "hi" ? "– ज़्यादा है, मीटर बंद हो सकता है" : "– जास्त आहे, मीटर बंद होऊ शकतो") : "✓"}
             </p>
           </section>
-          <section className={cx("rounded-panel border p-4", over ? "border-alarm" : "border-rule")} aria-live="polite">
-            <h2 className="text-base font-semibold">{t(lang, "trip_title")}</h2>
-            <p className="mt-1 text-base">{tripText(lang, biggest ? biggest[lang] : APPLIANCES.find((a) => a.key === "cooler")![lang], band)}</p>
-          </section>
+          {outOfBand ? (
+            <section className="rounded-panel border border-alarm p-4" data-testid="trip-box">
+              <p className="text-base">{t(lang, "choice_out_done")}</p>
+            </section>
+          ) : (
+            <section className={cx("rounded-panel border p-4", over ? "border-alarm" : "border-rule")} aria-live="polite" data-testid="trip-box">
+              <h2 className="text-base font-semibold">{t(lang, "trip_title")}</h2>
+              <p className="mt-1 text-base">
+                {over ? tripText(lang, applianceList(offPlan, lang), band, "if") : t(lang, "within_band")}
+              </p>
+            </section>
+          )}
 
           {hasInverter ? (
             <>
@@ -120,10 +137,20 @@ export default function StatusPage() {
             </>
           ) : (
             <>
-              <section className="rounded-panel border border-rule p-4">
-                <p className="text-base">{t(lang, "compensation")}: <b className="num">{rupees(comp)}</b></p>
-                <p className="mt-1 text-sm text-muted">{t(lang, "compensation_note")}</p>
-              </section>
+              {!optedOut && (
+                <section className="rounded-panel border border-rule p-4" data-testid="compensation">
+                  <p className="text-base">{t(lang, "compensation")}</p>
+                  {comp != null && <p className="mt-1 text-base" data-testid="compensation-amount">{t(lang, "compensation_amount")}: <b className="num">{rupees(comp)}</b> ({t(lang, "example_data")})</p>}
+                  {comp == null && rate != null && (
+                    <p className="mt-1 text-base" data-testid="compensation-rate">
+                      {lang === "en" ? <>Modelled rate: <b className="num">{rupees(rate)}</b> per hour on the band</>
+                        : lang === "hi" ? <>अनुमानित दर: सीमा पर हर घंटे <b className="num">{rupees(rate)}</b></>
+                        : <>अंदाजे दर: मर्यादेवर प्रत्येक तासाला <b className="num">{rupees(rate)}</b></>}
+                    </p>
+                  )}
+                  <p className="mt-1 text-sm text-muted">{t(lang, "compensation_note")}</p>
+                </section>
+              )}
               <section className="rounded-panel border border-rule p-4" data-testid="choice-section">
                 <h2 className="text-base font-semibold">{t(lang, "choice_title")}</h2>
                 {done ? <p className="mt-1 text-base font-semibold" role="status">{doneText}</p>
@@ -137,6 +164,7 @@ export default function StatusPage() {
                     </div>
                   ) : (
                     <div className="mt-2 flex flex-col gap-2">
+                      {!optedOut && <p className="text-sm" data-testid="stop-noinv-warning">{t(lang, "stop_noinv_warning")}</p>}
                       {band !== 750 && !optedOut && <Button variant="secondary" onClick={() => setPending("b750")}>{t(lang, "choice_750")}</Button>}
                       {!optedOut && <Button variant="secondary" onClick={() => setPending("out")}>{t(lang, "choice_out")}</Button>}
                       {(optedOut || band === 750) && <Button variant="primary" onClick={() => setPending("start")}>{t(lang, "start_button")}</Button>}

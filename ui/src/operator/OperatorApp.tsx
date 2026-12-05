@@ -76,19 +76,55 @@ function Today({ lang }: { lang: Lang }) {
   );
 }
 
+/** Smart meter numbers are printed digit groups; 8–12 digits once spaces and dashes are removed. */
+export function validMeterNo(raw: string) {
+  const d = raw.replace(/[\s-]/g, "");
+  return /^\d{8,12}$/.test(d) ? d : null;
+}
+
+function FilePick({ id, label, accept, capture, file, onFile, lang }:
+  { id: string; label: string; accept: string; capture?: "environment"; file: File | null; onFile: (f: File | null) => void; lang: Lang }) {
+  return (
+    <Field id={id} label={label}>
+      <input id={id} type="file" accept={accept} capture={capture} className="text-sm" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
+      {file && <span className="text-sm text-muted" data-testid={`${id}-attached`}>{t(lang, "attached")}: {file.name} ({Math.round(file.size / 1024)} KB)</span>}
+    </Field>
+  );
+}
+
 function Enrol({ lang, enqueue }: { lang: Lang; enqueue: Enqueue }) {
   const toast = useToast();
   const [consent, setConsent] = useState(false);
   const [inverter, setInverter] = useState<"" | "yes" | "no">("");
+  const [tenure, setTenure] = useState<"" | "owner" | "tenant">("");
+  const [ownerConsent, setOwnerConsent] = useState(false);
+  const [ownerContact, setOwnerContact] = useState("");
   const [critical, setCritical] = useState(false);
   const [reason, setReason] = useState("");
   const [meter, setMeter] = useState("");
-  const reset = () => { setConsent(false); setInverter(""); setCritical(false); setReason(""); setMeter(""); };
+  const [meterTouched, setMeterTouched] = useState(false);
+  const [audio, setAudio] = useState<File | null>(null);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [formKey, setFormKey] = useState(0);
+  const meterNo = validMeterNo(meter);
+  const needOwner = tenure === "tenant" && inverter === "yes";
+  const reset = () => {
+    setConsent(false); setInverter(""); setTenure(""); setOwnerConsent(false); setOwnerContact(""); setCritical(false); setReason("");
+    setMeter(""); setMeterTouched(false); setAudio(null); setPhoto(null); setFormKey((k) => k + 1);
+  };
   return (
-    <form className="flex flex-col gap-4" data-testid="enrol-form" onSubmit={async (e) => {
+    <form key={formKey} className="flex flex-col gap-4" data-testid="enrol-form" noValidate onSubmit={async (e) => {
       e.preventDefault();
       if (!consent) { toast({ title: t(lang, "consent"), body: t(lang, "consent_read"), tone: "warn" }); return; }
-      await enqueue("enrol", { meter, inverter: inverter === "yes", critical, reason, consent_language: lang });
+      if (!meterNo) { setMeterTouched(true); toast({ title: t(lang, "meter_no"), body: t(lang, "meter_invalid"), tone: "warn" }); return; }
+      if (needOwner && !ownerConsent) { toast({ title: t(lang, "tenure"), body: t(lang, "owner_needed"), tone: "warn" }); return; }
+      // The consent recording and the nameplate photo are queued as Blobs in IndexedDB with the enrolment.
+      await enqueue("enrol", {
+        meter: meterNo, inverter: inverter === "yes", tenure: tenure || null,
+        owner_consent: tenure === "tenant" ? ownerConsent : null, owner_contact: tenure === "tenant" ? ownerContact.trim() || null : null,
+        critical, reason, consent_language: lang,
+        ...(audio ? { consent_audio: audio } : {}), ...(photo && inverter === "yes" ? { nameplate_photo: photo } : {}),
+      });
       reset();
       toast({ title: t(lang, "enrolled"), body: t(lang, "enrolled_body") });
     }}>
@@ -96,7 +132,7 @@ function Enrol({ lang, enqueue }: { lang: Lang; enqueue: Enqueue }) {
         <legend className="px-1 text-base font-semibold">{t(lang, "consent")}</legend>
         <details className="rounded-ctl bg-sunken p-3" open>
           <summary className="cursor-pointer text-base font-semibold">{t(lang, "consent_script_title")}</summary>
-          <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5 text-base">
+          <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5 text-base" data-testid="consent-script">
             {consentScript(lang).map((line) => <li key={line}>{line}</li>)}
           </ol>
         </details>
@@ -104,16 +140,38 @@ function Enrol({ lang, enqueue }: { lang: Lang; enqueue: Enqueue }) {
           <input id="op-consent" type="checkbox" className="h-6 w-6 shrink-0" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
           {t(lang, "consent_read")}
         </label>
-        <Field id="op-consent-audio" label={t(lang, "record_consent")}>
-          <input id="op-consent-audio" type="file" accept="audio/*" className="text-sm" />
-        </Field>
+        <FilePick id="op-consent-audio" label={t(lang, "record_consent")} accept="audio/*" file={audio} onFile={setAudio} lang={lang} />
       </fieldset>
-      <Field id="op-meter" label={t(lang, "meter_no")}>
-        <input id="op-meter" inputMode="numeric" className={input} placeholder="4291 0063 77" value={meter} onChange={(e) => setMeter(e.target.value)} />
+      <Field id="op-meter" label={t(lang, "meter_no")} hint={meterTouched && !meterNo ? undefined : "8–12 digits"}>
+        <input id="op-meter" inputMode="numeric" autoComplete="off" className={cx(input, meterTouched && !meterNo && "border-alarm")} placeholder="4291 0063 77"
+          value={meter} onChange={(e) => setMeter(e.target.value)} onBlur={() => setMeterTouched(true)}
+          aria-invalid={meterTouched && !meterNo} aria-describedby={meterTouched && !meterNo ? "op-meter-error" : "op-meter-hint"} />
+        {meterTouched && !meterNo && <p id="op-meter-error" className="text-sm text-alarm" role="alert">{t(lang, "meter_invalid")}</p>}
       </Field>
       <Field id="op-tariff" label={t(lang, "tariff")} hint={t(lang, "tariff_hint")}>
         <input id="op-tariff" readOnly aria-readonly="true" aria-describedby="op-tariff-hint" className={cx(input, "bg-sunken text-muted")} value={t(lang, "tariff_pending")} />
       </Field>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-base font-semibold">{t(lang, "tenure")}</legend>
+        <div className="flex gap-3">
+          {(["owner", "tenant"] as const).map((v) => (
+            <label key={v} className={cx("flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-ctl border text-base", tenure === v ? "border-accent bg-accent-wash font-semibold" : "border-rule")}>
+              <input type="radio" name="op-tenure" value={v} checked={tenure === v} onChange={() => setTenure(v)} />{t(lang, v)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {tenure === "tenant" && (
+        <div className="flex flex-col gap-2 rounded-ctl border border-rule p-3">
+          <label className="flex min-h-[48px] items-center gap-3 text-base">
+            <input id="op-owner-consent" type="checkbox" className="h-6 w-6 shrink-0" checked={ownerConsent} onChange={(e) => setOwnerConsent(e.target.checked)} />
+            {t(lang, "owner_consent")}
+          </label>
+          <Field id="op-owner-contact" label={t(lang, "owner_contact")}>
+            <input id="op-owner-contact" className={input} value={ownerContact} onChange={(e) => setOwnerContact(e.target.value)} />
+          </Field>
+        </div>
+      )}
       <fieldset className="flex flex-col gap-2">
         <legend className="text-base font-semibold">{t(lang, "has_inverter")}</legend>
         <div className="flex gap-3">
@@ -124,12 +182,11 @@ function Enrol({ lang, enqueue }: { lang: Lang; enqueue: Enqueue }) {
           ))}
         </div>
       </fieldset>
-      {inverter === "no" && <p className="rounded-ctl border border-rule bg-sunken px-3 py-2 text-base">{t(lang, "no_inverter_note")}</p>}
+      {inverter === "no" && <p className="rounded-ctl border border-rule bg-sunken px-3 py-2 text-base">{t(lang, "no_inverter_note")} {t(lang, "stop_noinv_warning")}</p>}
       {inverter === "yes" && (
-        <Field id="op-nameplate" label={t(lang, "nameplate")}>
-          <input id="op-nameplate" type="file" accept="image/*" capture="environment" className="text-sm" />
-        </Field>
+        <FilePick id="op-nameplate" label={t(lang, "nameplate")} accept="image/*" capture="environment" file={photo} onFile={setPhoto} lang={lang} />
       )}
+      {needOwner && !ownerConsent && <p className="text-sm text-warn" role="note">{t(lang, "owner_needed")}</p>}
       <label className="flex min-h-[48px] items-center gap-3 text-base">
         <input id="op-critical" type="checkbox" className="h-6 w-6" checked={critical} onChange={(e) => setCritical(e.target.checked)} />
         {t(lang, "critical")}
@@ -174,6 +231,7 @@ function Install({ lang, enqueue }: { lang: Lang; enqueue: Enqueue }) {
   const toast = useToast();
   const steps = ["step_isolate", "step_nc", "step_wire", "step_test", "step_photo"];
   const [done, setDone] = useState<boolean[]>(steps.map(() => false));
+  const [photo, setPhoto] = useState<File | null>(null);
   const next = done.findIndex((d) => !d);
   return (
     <div className="flex flex-col gap-3">
@@ -187,12 +245,21 @@ function Install({ lang, enqueue }: { lang: Lang; enqueue: Enqueue }) {
               <span><span className="num mr-1 text-muted">{i + 1}.</span>{t(lang, s)}</span>
             </label>
             {(s === "step_wire" || s === "step_nc") && <WiringDiagram lang={lang} />}
-            {s === "step_photo" && i === next && <input type="file" accept="image/*" capture="environment" className="ml-9 mt-1 text-sm" aria-label={t(lang, "step_photo")} />}
+            {s === "step_photo" && (i === next || photo) && (
+              <span className="ml-9 mt-1 flex flex-col gap-1">
+                <input type="file" accept="image/*" capture="environment" className="text-sm" aria-label={t(lang, "step_photo")} onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
+                {photo && <span className="text-sm text-muted">{t(lang, "attached")}: {photo.name}</span>}
+              </span>
+            )}
           </li>
         ))}
       </ol>
       <Button variant="primary" className="min-h-[48px]" disabled={next !== -1}
-        onClick={async () => { await enqueue("install", { steps: steps.length }); setDone(steps.map(() => false)); toast({ title: t(lang, "install_done"), body: t(lang, "enrolled_body") }); }}>
+        onClick={async () => {
+          await enqueue("install", { steps: steps.length, ...(photo ? { installation_photo: photo } : {}) });
+          setDone(steps.map(() => false)); setPhoto(null);
+          toast({ title: t(lang, "install_done"), body: t(lang, "enrolled_body") });
+        }}>
         {t(lang, "record_install")}
       </Button>
     </div>
@@ -227,13 +294,19 @@ function Payouts({ lang }: { lang: Lang }) {
   const metaQ = useMeta();
   // Credits are for inverter owners only (they lend battery energy).
   const lenders = (hhQ.data ?? []).filter((h) => h.has_inverter && h.credits_year_rs > 0).sort((a, b) => b.credits_year_rs - a.credits_year_rs);
-  const fee = metaQ.data?.economics?.scenarios?.[dt?.scenario ?? ""]?.reliability_only?.local_operator?.monthly_fee as number | undefined;
+  const num = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
+  const eco = metaQ.data?.economics?.scenarios?.[dt?.scenario ?? ""]?.reliability_only;
+  const fee = num(eco?.local_operator?.monthly_fee);
+  // Per-enrolment honorarium from the economics export (FR-B); the line is hidden until it is there.
+  const perEnrol = num(metaQ.data?.operator_honorarium_per_enrolment_rs ?? eco?.operator_honorarium_per_enrolment_rs ?? eco?.local_operator?.honorarium_per_enrolment_rs);
   return (
     <div className="flex flex-col gap-3" data-testid="payouts">
-      <div className="rounded-panel border border-rule p-4">
-        <p className="text-sm text-muted">{t(lang, "operator_fee")}</p>
-        <p className="num text-xl font-semibold">{rupees(fee)}</p>
-      </div>
+      {(fee != null || perEnrol != null) && (
+        <div className="flex flex-col gap-2 rounded-panel border border-rule p-4">
+          {fee != null && <div><p className="text-sm text-muted">{t(lang, "operator_fee")}</p><p className="num text-xl font-semibold">{rupees(fee)}</p></div>}
+          {perEnrol != null && <div data-testid="honorarium"><p className="text-sm text-muted">{t(lang, "honorarium")}</p><p className="num text-xl font-semibold">{rupees(perEnrol)}</p></div>}
+        </div>
+      )}
       <h2 className="text-base font-semibold">{t(lang, "credits_month")}</h2>
       <ul className="flex flex-col divide-y divide-[var(--rule)] rounded-panel border border-rule">
         {lenders.slice(0, 12).map((h) => (
@@ -253,12 +326,13 @@ function SyncBadge({ lang, q }: { lang: Lang; q: ReturnType<typeof useOfflineQue
   const label = q.state === "offline" ? `${t(lang, "offline")} · ${n} ${t(lang, "waiting_sync")}`
     : q.state === "syncing" ? t(lang, "syncing")
     : q.state === "synced" ? t(lang, "synced")
+    : q.state === "sent-local" ? t(lang, "sent_local")
     : `${n} ${t(lang, "waiting_sync")}`;
   return (
-    <button onClick={() => void q.sync()} disabled={!q.online || !n} data-testid="sync-badge" data-state={q.state} data-queued={n}
-      className="flex min-h-[36px] items-center gap-1 text-xs" aria-live="polite"
-      title={q.error ?? undefined}>
-      {q.state === "synced" ? <Cloud size={14} className="text-ok" aria-hidden />
+    <button onClick={() => void q.sync()} disabled={!q.online || !n} data-testid="sync-badge" data-state={q.state} data-queued={n} data-sent={q.sent.length}
+      className="flex min-h-[36px] items-center gap-1 text-left text-xs" aria-live="polite"
+      title={q.error ?? (q.demo ? t(lang, "sent_local") : undefined)}>
+      {q.state === "synced" || q.state === "sent-local" ? <Cloud size={14} className="text-ok" aria-hidden />
         : q.state === "syncing" ? <Loader2 size={14} className="animate-spin" aria-hidden />
         : q.state === "offline" ? <CloudOff size={14} className="text-warn" aria-hidden />
         : <RefreshCw size={14} className="text-warn" aria-hidden />}
@@ -297,6 +371,17 @@ export default function OperatorApp() {
             {tab === "install" && <Install lang={lang} enqueue={q.enqueue} />}
             {tab === "battery" && <Battery lang={lang} />}
             {tab === "payouts" && <Payouts lang={lang} />}
+            {q.sent.length > 0 && (
+              <details className="mt-4 rounded-ctl border border-rule p-3 text-sm" data-testid="sent-log">
+                <summary className="cursor-pointer font-semibold">{t(lang, "sent_log")} ({q.sent.length})</summary>
+                {q.demo && <p className="mt-1 text-xs text-muted">{t(lang, "sent_local")}</p>}
+                <ul className="mt-2 flex flex-col gap-1">
+                  {[...q.sent].reverse().slice(0, 20).map((it) => (
+                    <li key={it.id} className="flex justify-between gap-2"><span>{it.kind}</span><span className="num text-xs text-muted">{it.sent?.slice(0, 16).replace("T", " ")}</span></li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
           <nav aria-label={lang === "en" ? "Operator sections" : lang === "hi" ? "ऑपरेटर के हिस्से" : "ऑपरेटर विभाग"} className="sticky bottom-0 grid grid-cols-5 border-t border-rule bg-raised">
             {TABS.map(({ key, Icon }) => (

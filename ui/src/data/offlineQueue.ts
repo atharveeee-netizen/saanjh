@@ -3,36 +3,72 @@ import { API, apiHeaders } from "./api";
 import { idb } from "./idb";
 
 export type QueueKind = "enrol" | "install" | "call";
-export interface QueuedItem { id: string; kind: QueueKind; created: string; payload: Record<string, unknown> }
+/**
+ * A queued operator action. Payload values may be Blobs (consent recording, nameplate or installation
+ * photo): IndexedDB stores them as they are, so they survive a reload while offline.
+ */
+export interface QueuedItem { id: string; kind: QueueKind; created: string; payload: Record<string, unknown>; sent?: string }
 
 const KEY = "operator-queue";
+const SENT = "operator-sent";
 
 export async function readQueue(): Promise<QueuedItem[]> {
   try { return (await idb.get<QueuedItem[]>(KEY)) ?? []; } catch { return []; }
+}
+export async function readSent(): Promise<QueuedItem[]> {
+  try { return (await idb.get<QueuedItem[]>(SENT)) ?? []; } catch { return []; }
 }
 async function writeQueue(items: QueuedItem[]) {
   await idb.set(KEY, items);
 }
 
-/** Upload queued items. Static demo has no server: the upload is simulated once the browser is online. */
-async function upload(items: QueuedItem[]) {
-  if (API) {
-    const r = await fetch(`${API}/api/operator/sync`, { method: "POST", headers: apiHeaders(), body: JSON.stringify(items) });
-    if (!r.ok) throw new Error(`Sync failed (HTTP ${r.status}).`);
-    return;
-  }
-  await new Promise((r) => setTimeout(r, 600));
+/** Bundled-data demo: there is no server, so "sent" only means moved to this phone's sent log. */
+export const DEMO_SYNC = !API;
+export const DEMO_SYNC_LABEL = "Demo – no server; kept in local sent log";
+
+function blobToBase64(b: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).replace(/^data:[^,]*,/, ""));
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(b);
+  });
 }
 
-export type SyncState = "offline" | "pending" | "syncing" | "synced" | "error";
+/**
+ * Upload queued items. API mode: JSON to /api/operator/sync (the API takes a JSON list); Blobs go inline as
+ * {name, type, size, base64}. Only IDs the server lists in `accepted` count as synced. Bundled-data mode:
+ * no server; nothing leaves the phone.
+ */
+async function upload(items: QueuedItem[]): Promise<string[]> {
+  if (API) {
+    const body = await Promise.all(items.map(async (it) => ({
+      id: it.id, kind: it.kind, created: it.created,
+      payload: Object.fromEntries(await Promise.all(Object.entries(it.payload).map(async ([k, v]) => (v instanceof Blob
+        ? [k, { name: v instanceof File ? v.name : k, type: v.type, size: v.size, base64: await blobToBase64(v) }]
+        : [k, v])))),
+    })));
+    const r = await fetch(`${API}/api/operator/sync`, { method: "POST", headers: apiHeaders(), body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(`Sync failed (HTTP ${r.status}).`);
+    const ack = await r.json().catch(() => null) as { accepted?: string[] } | null;
+    if (!Array.isArray(ack?.accepted)) throw new Error("The server did not acknowledge the items; they stay queued.");
+    return ack!.accepted;
+  }
+  await new Promise((r) => setTimeout(r, 600));
+  return items.map((i) => i.id);
+}
+
+export type SyncState = "offline" | "pending" | "syncing" | "synced" | "sent-local" | "error";
 
 /**
  * The operator app's sync status comes from navigator.onLine and the real IndexedDB queue.
- * It only reports "synced" when the browser is online and the queue is empty.
+ * API mode reports "synced" only after the server acknowledged every item; the bundled demo reports
+ * "sent-local" (kept in the local sent log), never "synced".
  */
 export function useOfflineQueue() {
   const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
   const [items, setItems] = useState<QueuedItem[]>([]);
+  const [sent, setSent] = useState<QueuedItem[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +76,7 @@ export function useOfflineQueue() {
 
   useEffect(() => {
     let alive = true;
-    readQueue().then((q) => { if (alive) { setItems(q); setLoaded(true); } });
+    Promise.all([readQueue(), readSent()]).then(([q, s]) => { if (alive) { setItems(q); setSent(s); setLoaded(true); } });
     const on = () => setOnline(true), off = () => setOnline(false);
     window.addEventListener("online", on);
     window.addEventListener("offline", off);
@@ -53,12 +89,17 @@ export function useOfflineQueue() {
     if (!q.length) return;
     busy.current = true; setSyncing(true); setError(null);
     try {
-      await upload(q);
-      // Keep anything queued while the upload was running.
+      const acked = new Set(await upload(q));
+      const now = new Date().toISOString();
+      // Keep anything queued while the upload was running, and anything the server did not acknowledge.
       const after = await readQueue();
-      const rest = after.filter((x) => !q.some((y) => y.id === x.id));
+      const done = q.filter((x) => acked.has(x.id)).map((x) => ({ ...x, sent: now }));
+      const rest = after.filter((x) => !done.some((y) => y.id === x.id));
+      const log = [...(await readSent()), ...done];
+      await idb.set(SENT, log);
       await writeQueue(rest);
-      setItems(rest);
+      setItems(rest); setSent(log);
+      if (rest.some((x) => q.some((y) => y.id === x.id))) setError("The server did not acknowledge every item; they stay queued.");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -76,6 +117,7 @@ export function useOfflineQueue() {
     return item;
   }, []);
 
-  const state: SyncState = !online ? "offline" : syncing ? "syncing" : error && items.length ? "error" : items.length ? "pending" : "synced";
-  return { online, items, loaded, state, error, enqueue, sync };
+  const state: SyncState = !online ? "offline" : syncing ? "syncing" : error && items.length ? "error" : items.length ? "pending"
+    : DEMO_SYNC ? "sent-local" : "synced";
+  return { online, items, sent, loaded, state, error, enqueue, sync, demo: DEMO_SYNC };
 }

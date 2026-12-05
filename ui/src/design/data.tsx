@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2, CircleSlash, Clock3, OctagonAlert, RefreshCw, Check } from "lucide-react";
 import React from "react";
-import { cx } from "./primitives";
+import { cx } from "./cx";
 
 export type Status = "ok" | "warn" | "alarm" | "offline" | "stale";
 const STATUS: Record<Status, { cls: string; Icon: typeof CheckCircle2; word: string }> = {
@@ -21,7 +21,7 @@ export function StatusBadge({ status, label }: { status: Status; label?: string 
 }
 
 export function Reading({ label, value, unit, delta, at, status, size = "md" }:
-  { label: string; value: React.ReactNode; unit?: string; delta?: React.ReactNode; at?: string;
+  { label: React.ReactNode; value: React.ReactNode; unit?: string; delta?: React.ReactNode; at?: string;
     status?: Status; size?: "md" | "lg" }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
