@@ -118,3 +118,18 @@
 #ifndef SAANJH_ALLOW_NO_SENSOR
 #define SAANJH_ALLOW_NO_SENSOR 0
 #endif
+
+// One-board bench demonstrator (env:bench1 only; see BENCH_ONE_BOARD.md). USB serial
+// replaces LoRa, SoC is injected from the console, relay state is mirrored on the
+// LEDs. It must never be combined with a deployment key or the sensor bypass.
+#ifndef SAANJH_BENCH_ONE_BOARD
+#define SAANJH_BENCH_ONE_BOARD 0
+#endif
+#if SAANJH_BENCH_ONE_BOARD
+#if !SAANJH_LORA_KEY_IS_DEV
+#error "SAANJH_BENCH_ONE_BOARD builds must use the public development key only"
+#endif
+#if SAANJH_ALLOW_NO_SENSOR
+#error "SAANJH_BENCH_ONE_BOARD uses an injected SoC; do not also set SAANJH_ALLOW_NO_SENSOR"
+#endif
+#endif

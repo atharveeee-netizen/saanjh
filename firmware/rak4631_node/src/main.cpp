@@ -1,3 +1,6 @@
+// Production node firmware (env:node101..103). The one-board bench image
+// (env:bench1, -DSAANJH_BENCH_ONE_BOARD=1) uses src/main_bench.cpp instead.
+#if !defined(SAANJH_BENCH_ONE_BOARD) || !SAANJH_BENCH_ONE_BOARD
 #include <Arduino.h>
 #include <SPI.h>
 #include <Wire.h>
@@ -535,3 +538,5 @@ void loop() {
 
   led_tick();
 }
+
+#endif  // !SAANJH_BENCH_ONE_BOARD

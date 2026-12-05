@@ -25,7 +25,10 @@ constexpr uint8_t F_OPTED_OUT = 1 << 1;
 constexpr uint8_t F_RELAY_ENERGISED = 1 << 2;
 constexpr uint8_t F_FAULT = 1 << 3;
 
-constexpr uint16_t R_TEMP_VALID = 1 << 0;
+// Telemetry `reserved` field bits (gateway/protocol.py R_* mirror these).
+constexpr uint16_t R_TEMP_VALID = 1 << 0;    // temp_c is a real sensor reading
+constexpr uint16_t R_SOC_INJECTED = 1 << 1;  // soc_pct is bench-injected, not measured
+                                             // (env:bench1 only; never set in node envs)
 
 constexpr uint8_t C_DISCHARGE = 1 << 0;
 constexpr uint8_t C_CANCEL = 1 << 1;

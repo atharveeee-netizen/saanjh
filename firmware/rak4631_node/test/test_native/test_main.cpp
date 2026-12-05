@@ -61,6 +61,24 @@ void test_coulomb_counting_charge();
 void test_rest_correction_moves_towards_ocv();
 void test_soc_is_clamped();
 
+void test_bench_injected_soc_set_clamps();
+void test_bench_injected_soc_drains_only_with_relay_on();
+void test_bench_injected_soc_rate_validation();
+void test_bench_injected_soc_never_negative();
+void test_bench_led_mode_mapping();
+void test_bench_led_pins();
+void test_bench_parse_hex_frame();
+void test_bench_parse_commands();
+void test_bench_line_assembler();
+void test_bench_tmp117_conversion();
+void test_bench_node_accepts_signed_command_and_marks_injected();
+void test_bench_node_replay_and_forgery_refused();
+void test_bench_node_reserve_stop_live();
+void test_bench_node_opt_out_refuses();
+void test_bench_node_heartbeat_fallback();
+void test_bench_node_soc_raise_refused_while_discharging();
+void test_bench_node_every_log_line_shows_injected_soc();
+
 // Every test starts with the public development key loaded (config.h default).
 extern "C" void setUp(void) { use_dev_key(); }
 extern "C" void tearDown(void) {}
@@ -126,6 +144,24 @@ int main(int, char**) {
   RUN_TEST(test_coulomb_counting_charge);
   RUN_TEST(test_rest_correction_moves_towards_ocv);
   RUN_TEST(test_soc_is_clamped);
+
+  RUN_TEST(test_bench_injected_soc_set_clamps);
+  RUN_TEST(test_bench_injected_soc_drains_only_with_relay_on);
+  RUN_TEST(test_bench_injected_soc_rate_validation);
+  RUN_TEST(test_bench_injected_soc_never_negative);
+  RUN_TEST(test_bench_led_mode_mapping);
+  RUN_TEST(test_bench_led_pins);
+  RUN_TEST(test_bench_parse_hex_frame);
+  RUN_TEST(test_bench_parse_commands);
+  RUN_TEST(test_bench_line_assembler);
+  RUN_TEST(test_bench_tmp117_conversion);
+  RUN_TEST(test_bench_node_accepts_signed_command_and_marks_injected);
+  RUN_TEST(test_bench_node_replay_and_forgery_refused);
+  RUN_TEST(test_bench_node_reserve_stop_live);
+  RUN_TEST(test_bench_node_opt_out_refuses);
+  RUN_TEST(test_bench_node_heartbeat_fallback);
+  RUN_TEST(test_bench_node_soc_raise_refused_while_discharging);
+  RUN_TEST(test_bench_node_every_log_line_shows_injected_soc);
 
   return UNITY_END();
 }
