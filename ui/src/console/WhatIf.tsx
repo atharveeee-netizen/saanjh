@@ -61,7 +61,6 @@ export default function WhatIf() {
   const [shortfallHours, setShortfallHours] = useState(2.0);
   const [bandW, setBandW] = useState(500);
 
-  // Transparent energy-balance model (documented in docs/RELIABILITY_METRICS.md)
   const coincidence = 0.5;
   const deficitDepth = 0.35;
   const inverterOwnership = 0.09;

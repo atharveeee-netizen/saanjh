@@ -67,7 +67,6 @@ def main(argv=None) -> int:
     if args.annual:
         run("annual simulation", [PY, "simulation/run_year.py"])
 
-    # Schemas are derived from the contracts, so regenerate after the bundles.
     run("result contracts + schemas", [PY, "-m", "simulation.contracts", "--write-schemas"])
 
     run("gateway replay evidence", [

@@ -65,7 +65,7 @@ class RunResult:
     log: list
     ledger: dict
     calibration: dict
-    actions: pd.DataFrame = None      # per-block device commands (gateway replay/tests)
+    actions: pd.DataFrame = None
 
 
 class Scenario:
@@ -89,7 +89,6 @@ class Scenario:
         self.dt_limit_kw = self.rating_kw * self.cfg["transformer"]["dispatch_target_pct"] / 100
         self.calibration = self._allocation()
 
-    # ------------------------------------------------------------ inputs per day
     def day_inputs(self, day_index):
         date = self.dates[day_index]
         info = self.weather.days.loc[date]
@@ -133,7 +132,6 @@ class Scenario:
         if key in cache and cache[key].get("signature") == sig:
             self.alloc = self._make_model(cache[key])
             return cache[key]
-        # Calibrate on seed 0 so every Monte Carlo seed shares one supply model.
         if self.seed != 0:
             ref = Scenario(self.name, 0, self.cfg, n_days=len(self.dates), weather=self.weather)
             self.alloc = self._make_model(ref.calibration)
@@ -171,7 +169,7 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
     """Simulate every day of ``scenario`` under ``policy`` ('baseline' or 'saanjh').
 
     ``forecaster`` (optional) supplies per-day event-energy estimates and battery charge
-    targets (Prompt 6). ``record_days`` limits the per-block timeseries kept in memory.
+    targets. ``record_days`` limits the per-block timeseries kept in memory.
 
     ``comms`` (optional) models an imperfect LoRa control link:
         {"packet_loss": 0.0-1.0, "node_dropout": 0.0-1.0}
@@ -311,15 +309,12 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                         peak_shaved.append(dec.peak_before_kw)
             net = float(draw.sum() - cb_kw)
 
-            # Correction: if the realised load still exceeds the limit (rebound stagger or
-            # rounding), disconnect more homes in the fair order and log it.
             if saanjh and net > limit + 1e-6:
                 excess = net - limit
                 cand = np.where(grid_on & (draw > 0))[0]
                 order = cand[np.lexsort((-draw[cand], disp.cum_shed[cand], fleet.critical[cand]))]
                 k = int(np.searchsorted(np.cumsum(draw[order]), excess - 1e-9)) + 1
                 extra = order[:k]
-                # Their load is now unserved; their batteries were not used this block.
                 shed = shed.copy()
                 shed[extra] = True
                 grid_on = ~shed
@@ -344,7 +339,6 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                 if cb is not None:
                     cb_soc_min, cb_soc_max = min(cb_soc_min, cb.soc), max(cb_soc_max, cb.soc)
 
-            # Per-home ledgers.
             unserved = np.where(shed, np.maximum(0.0, d - served_batt), 0.0)
             acc["demand_kwh"] += d * step_h
             acc["unserved_kwh"] += unserved * step_h
@@ -367,9 +361,6 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                 acc["ess_ok_blocks"] += ess_now
                 acc["shed_deficit_blocks"] += shed
 
-            # Energy balance per home (module docstring). Connected homes: appliance demand
-            # plus rebound = grid/PV supply + own battery + deferred + band curtailment.
-            # Disconnected homes: demand = own battery backup + unserved.
             lhs = d + np.where(grid_on, reb, 0.0)
             rhs = np.where(grid_on, (capped - np.where(grid_on, 0.0, 0.0)) + pv_on + served_batt + red + band_cut,
                            served_batt + unserved)
@@ -378,8 +369,6 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
             assert (band_cut >= -1e-9).all() and (unserved >= -1e-9).all()
             assert (served_batt <= bu + 1e-9).all()
 
-            # Event log (SAANJH): one entry when an event starts, when the action set
-            # changes materially, and when it ends.
             if saanjh:
                 active = dec.gap_kw > 0
                 sig = (dec.band_level_w, bool(shed.any()), dec.battery_mode) if active else None

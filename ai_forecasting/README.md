@@ -26,9 +26,7 @@ on normal days.
 Everything runs on CPU. The UCI single-household XGBoost model in
 `artifacts/models/real_xgboost_model.pkl` (trained by `train_real_model.py` on French
 data) is kept only as the one-step forecaster of the legacy evening case and as a
-methodology benchmark. The same script also writes optional enhanced XGBoost,
-HistGradientBoosting and conformal-quantile artefacts under `artifacts/models/`; the
-annual simulation and dashboard do not load them.
+methodology benchmark. Running `python ai_forecasting/train_real_model.py` can also regenerate optional enhanced XGBoost, HistGradientBoosting and conformal-quantile artefacts locally; they are omitted from the submitted bundle and the annual simulation and dashboard do not load them.
 
 ## Accuracy (rolling origin)
 

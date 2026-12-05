@@ -19,7 +19,7 @@ RESERVE_SOC = 70.0
 @dataclass
 class NodeState:
     node_id: int
-    capacity_wh: float = 1800.0          # 12 V, 150 Ah equivalent
+    capacity_wh: float = 1800.0
     max_discharge_w: float = 700.0
     load_w: float = 350.0
     soc: float = 100.0
@@ -38,9 +38,7 @@ class NodeState:
     last_seq: int = None
     rng: random.Random = field(default_factory=random.Random, repr=False)
 
-    # ------------------------------------------------------------------ physics
     def battery_v(self) -> float:
-        # 12 V lead-acid open-circuit approximation: 11.8 V empty, 13.6 V full.
         return 11.8 + 1.8 * max(0.0, min(100.0, self.soc)) / 100.0
 
     def _stop(self):
@@ -64,7 +62,6 @@ class NodeState:
             return ACK_REFUSED_RESERVE
         self.relay = True
         self.command_remaining_s = float(cmd.duration_s)
-        # The node never draws more than the command asked for, even if the home load is higher.
         self.commanded_w = float(max(0, cmd.power_limit_w)) or self.load_w
         self.last_ack = ACK_ACCEPTED
         return ACK_ACCEPTED
@@ -87,19 +84,17 @@ class NodeState:
                 self.last_ack = ACK_REFUSED_RESERVE
             else:
                 energy_wh = self.relief_w() * dt_s / 3600.0
-                dsoc = energy_wh / self.capacity_wh * 100.0 / 0.9  # discharge efficiency
+                dsoc = energy_wh / self.capacity_wh * 100.0 / 0.9
                 self.soc = max(self.reserve_soc, self.soc - dsoc)
                 self.discharged_kwh += energy_wh / 1000.0
                 if self.soc <= self.reserve_soc + 1e-9:
                     self._stop()
                     self.last_ack = ACK_DONE
         elif grid_available and self.soc < 100.0:
-            energy_wh = 120.0 * dt_s / 3600.0 * 0.9      # 120 W charger
+            energy_wh = 120.0 * dt_s / 3600.0 * 0.9
             self.soc = min(100.0, self.soc + energy_wh / self.capacity_wh * 100.0)
-        # Slow thermal drift around ambient; DS18B20 reports this on hardware.
         self.temp_c += (30.5 - self.temp_c) * min(1.0, dt_s / 3600.0) + self.rng.uniform(-0.02, 0.02)
 
-    # ------------------------------------------------------------------ packets
     def telemetry(self) -> Telemetry:
         self.seq = (self.seq + 1) & 0xFFFF
         flags = 0

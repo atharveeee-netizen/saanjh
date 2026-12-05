@@ -2,9 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { api, Day, DayInfo, DT } from "./api";
 
-// Replay context: which DT, which simulated day, and the current 15-minute block.
-// Playing advances one block every two seconds.
-
 interface Replay {
   dts: DT[];
   dt: DT | null;
@@ -51,7 +48,6 @@ export function ReplayProvider({ children }: { children: React.ReactNode }) {
   const [playing, setPlaying] = useState(false);
   const [staleMeter, setStaleMeter] = useState(false);
 
-  // Start the replay an hour before the day's first shortfall, or at 17:00.
   const defaultBlock = useMemo(() => {
     const blocks = dayQ.data?.blocks ?? [];
     const b = blocks.find((x) => x.event_id && x.t >= 68) ?? blocks.find((x) => x.event_id);

@@ -9,10 +9,8 @@ def test_model_reload():
     
     print(f"Testing reload of {model_path}...")
     
-    # 1. Reload Model
     model = joblib.load(model_path)
     
-    # 2. Create a dummy single-row dataframe matching the feature schema
     dummy_input = pd.DataFrame({
         'hour': [18],
         'day_of_week': [3],
@@ -25,7 +23,6 @@ def test_model_reload():
         'load_roll_mean_4': [1.35]
     })
     
-    # 3. Predict
     prediction = model.predict(dummy_input)
     print(f"Successful Prediction: {prediction[0]:.4f} kW")
     

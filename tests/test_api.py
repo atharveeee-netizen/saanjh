@@ -36,7 +36,7 @@ def test_state(dt_id):
     s = client.get(f"/api/dts/{dt_id}/state", params={"at": f"{days[0]['date']}T18:30"}).json()
     assert s["block"] == 74 and len([s["phase_current_a"][k] for k in "ryb"]) == 3
     assert s["at"].endswith("+05:30")
-    assert client.get(f"/api/dts/{dt_id}/state").status_code == 200   # replay clock
+    assert client.get(f"/api/dts/{dt_id}/state").status_code == 200
 
 
 def test_timeseries_and_forecast(dt_id):
@@ -81,7 +81,6 @@ def test_fleet_band_and_validation_guards(dt_id):
     band = client.get(f"/api/dts/{dt_id}/band")
     assert band.status_code == 200 and len(band.json()["band_w_by_block"]) == 96
 
-    # Malformed IDs and invalid bounds fail cleanly without 500s
     assert client.get("/api/households/malformed").status_code == 404
     assert client.get("/api/dts/DT-9999/days").status_code == 404
     assert client.get("/api/reports/monthly", params={"dt_id": "DT-9999"}).status_code == 404
@@ -90,6 +89,5 @@ def test_fleet_band_and_validation_guards(dt_id):
     assert client.post("/api/sim/clock", json={"start_time": "99:99"}).status_code == 422
     assert client.post("/api/sim/clock", json={"speed": -5}).status_code == 422
 
-    # Explicitly resetting nullable fields clears clock binding cleanly
     reset = client.post("/api/sim/clock", json={"dt_id": None, "date": None}).json()
     assert reset["dt_id"] is None and reset["date"] is None

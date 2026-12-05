@@ -66,7 +66,6 @@ def pick_days(ts_s, n_events=8):
     if len(hw):
         chosen.append(int(hw.sort_values("deficit_kwh").iloc[-1]["day"]))
     chosen = sorted(set(chosen))[: n_events + 2]
-    # The featured day: the post-monsoon event used in the README figure if present.
     feat = daily[daily.day.isin(chosen) & (daily.deficit_kwh > 0)]
     featured = int(feat.sort_values("deficit_kwh").iloc[int(len(feat) * 0.7)]["day"]) if len(feat) else chosen[0]
     return chosen, featured, daily.set_index("day")
@@ -98,7 +97,6 @@ def export_dt(scenario, meta_dt, econ_rate):
     out_dir = os.path.join(OUT, f"dt_{dt_id}")
     os.makedirs(out_dir, exist_ok=True)
 
-    # ---------------- events with measurement and verification against the baseline
     events = []
     cb_max = cfg["community_battery"]["capacity_kwh"]
     for i, e in enumerate(events_raw):
@@ -142,7 +140,6 @@ def export_dt(scenario, meta_dt, econ_rate):
         for b in range((h0 * 60 + m0) // 15, (h1 * 60 + m1) // 15):
             by_block[(day_idx, b)] = ev["id"]
 
-    # ---------------- replay days
     v_nom = cfg["electrical"]["voltage_nominal_v"]
     day_list = []
     for di in days:
@@ -198,7 +195,6 @@ def export_dt(scenario, meta_dt, econ_rate):
     with open(os.path.join(out_dir, "events.json"), "w", encoding="utf-8") as fh:
         json.dump(events, fh)
 
-    # ---------------- households
     hs = pd.read_csv(os.path.join(RES, "annual", f"{scenario}_saanjh_homes.csv"))
     hb = pd.read_csv(os.path.join(RES, "annual", f"{scenario}_baseline_homes.csv"))
     fleet = sc.fleet
@@ -225,7 +221,6 @@ def export_dt(scenario, meta_dt, econ_rate):
     with open(os.path.join(out_dir, "households.json"), "w", encoding="utf-8") as fh:
         json.dump(rows, fh)
 
-    # Per-home demand profile on the featured day (for the household drawer).
     _, _, loads, pvk, _ = sc.day_inputs(featured)
     s = r_s.timeseries[r_s.timeseries.day == featured]
     profiles = {"date": str(sc.dates[featured]),
@@ -235,7 +230,6 @@ def export_dt(scenario, meta_dt, econ_rate):
     with open(os.path.join(out_dir, "household_profiles.json"), "w", encoding="utf-8") as fh:
         json.dump(profiles, fh)
 
-    # ---------------- monthly report
     mb = pd.read_csv(os.path.join(RES, "annual", f"{scenario}_baseline_monthly.csv"))
     ms = pd.read_csv(os.path.join(RES, "annual", f"{scenario}_saanjh_monthly.csv"))
     ts_s["month"] = pd.to_datetime(ts_s["date"]).dt.month

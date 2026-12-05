@@ -24,23 +24,19 @@ class Household:
             name: (rng.random() < spec.get("own", 1.0))
             for name, spec in seg_cfg["appliances"].items()
         }
-        # Per-home scale factors so homes differ even with identical schedules.
         self.scale = {name: rng.uniform(0.8, 1.2) for name in seg_cfg["appliances"]}
         self.shift_h = {name: rng.uniform(-0.25, 0.25) for name in seg_cfg["appliances"]}
-        # Home-level usage intensity (mean 1) for continuous loads; sessions keep their
-        # rated power since an appliance draws its rating when on.
         sigma = seg_cfg.get("home_intensity_sigma", 0.0)
         self.intensity = float(rng.lognormal(-sigma ** 2 / 2, sigma)) if sigma > 0 else 1.0
 
-        self.loads = {}       # name -> np.ndarray of kW per step for the current day
-        self.inverter = None  # set by the engine when the home has an inverter
+        self.loads = {}
+        self.inverter = None
         self.appliance_flex = None
 
     @property
     def label(self):
         return f"H-{self.hid + 1:03d}"
 
-    # ------------------------------------------------------------------ load generation
     def generate_day(self, rng, steps_per_day, step_h, multipliers=None, start_hour=0.0,
                      season=None):
         """Generate kW arrays for every owned appliance for one day.
@@ -69,7 +65,6 @@ class Household:
                     s = start + self.shift_h[name] if 0 < start < 24 else start
                     e = end + self.shift_h[name] if 0 < end < 24 else end
                     arr[(hours >= s) & (hours < e)] += kw * mult * seasonal
-                # Small step-to-step variation around the profile.
                 arr *= rng.uniform(0.9, 1.1, steps_per_day)
             if "session" in spec:
                 sess = spec["session"]
@@ -85,7 +80,6 @@ class Household:
             self.loads[name] = arr
         return self.loads
 
-    # ------------------------------------------------------------------ load queries
     def _sum(self, t, predicate):
         return float(sum(arr[t] for name, arr in self.loads.items()
                          if predicate(self.seg_cfg["appliances"][name])))

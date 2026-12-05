@@ -48,10 +48,9 @@ class ThreePhaseUnbalanceAnalyzer:
         self.dt_kva = dt_kva
         self.pf = pf
         self.v_ph = v_ph
-        # Rated kW per phase and rated amperes per phase
         self.dt_kw_rated = dt_kva * pf
-        self.phase_kw_rated = self.dt_kw_rated / 3.0  # 31.67 kW
-        self.phase_a_rated = (self.phase_kw_rated * 1000.0) / (v_ph * pf)  # ~145 A
+        self.phase_kw_rated = self.dt_kw_rated / 3.0
+        self.phase_a_rated = (self.phase_kw_rated * 1000.0) / (v_ph * pf)
 
     def evaluate_phase(self, phase_name: str, homes: int, load_kw: float) -> PhaseState:
         current_a = (load_kw * 1000.0) / (self.v_ph * self.pf)
@@ -69,8 +68,8 @@ class ThreePhaseUnbalanceAnalyzer:
 
     def calculate_neutral_current(self, i_r: float, i_y: float, i_b: float) -> float:
         """Complex phasor sum of balanced 120-degree phase currents: I_N = -(I_R + a^2 I_Y + a I_B)."""
-        a = np.exp(1j * 2 * np.pi / 3)  # 120 deg
-        a2 = np.exp(1j * 4 * np.pi / 3) # 240 deg
+        a = np.exp(1j * 2 * np.pi / 3)
+        a2 = np.exp(1j * 4 * np.pi / 3)
         i_n_complex = i_r + (i_y * a2) + (i_b * a)
         return float(np.abs(i_n_complex))
 
@@ -81,7 +80,6 @@ class ThreePhaseUnbalanceAnalyzer:
         total_homes = sum(h for h, _ in phase_loads.values())
 
         if policy == "baseline":
-            # Under baseline, if any phase exceeds thermal limit, breaker trips all phases
             any_overload = any(kw > self.phase_kw_rated for _, kw in phase_loads.values())
             for ph, (homes, kw) in phase_loads.items():
                 states[ph] = self.evaluate_phase(ph, homes, kw)
@@ -89,7 +87,6 @@ class ThreePhaseUnbalanceAnalyzer:
             agg_kw = sum(s.load_kw for s in states.values())
             
             if any_overload:
-                # Breaker trips -> 100% loss of energy for 1 hour event
                 return UnbalanceResult(
                     aggregate_kw=agg_kw,
                     rated_dt_kw=self.dt_kw_rated,
@@ -99,7 +96,7 @@ class ThreePhaseUnbalanceAnalyzer:
                     tripped=True,
                     blackout_homes=total_homes,
                     curtailed_homes=0,
-                    unserved_kwh_1h=agg_kw,  # All energy lost
+                    unserved_kwh_1h=agg_kw,
                 )
             else:
                 return UnbalanceResult(
@@ -115,13 +112,10 @@ class ThreePhaseUnbalanceAnalyzer:
                 )
 
         elif policy == "saanjh":
-            # SAANJH phase-selective capping
             capped_kw = {}
             curtailed_homes = 0
             for ph, (homes, raw_kw) in phase_loads.items():
                 if raw_kw > self.phase_kw_rated:
-                    # Phase overload: apply band cap to households on this phase
-                    # Average household load capped at band_cap_w
                     capped = min(raw_kw, (homes * band_cap_w) / 1000.0)
                     capped_kw[ph] = capped
                     curtailed_homes += homes
@@ -142,7 +136,7 @@ class ThreePhaseUnbalanceAnalyzer:
                 neutral_current_a=i_n,
                 phase_states=states,
                 tripped=False,
-                blackout_homes=0,  # Zero blackouts!
+                blackout_homes=0,
                 curtailed_homes=curtailed_homes,
                 unserved_kwh_1h=max(0.0, raw_agg_kw - agg_kw),
             )

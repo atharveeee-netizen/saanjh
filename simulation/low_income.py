@@ -167,7 +167,6 @@ def build(seeds=2, workers=None):
             points.append({"adoption": p, **rel, **econ})
         out["groups"][group] = {"description": GROUPS[group]["description"], "points": points}
 
-    # Best point by essential availability then payback.
     best = None
     for group, block in out["groups"].items():
         for pt in block["points"]:

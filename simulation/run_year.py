@@ -159,7 +159,6 @@ def main(argv=None):
     t0 = time.time()
     cfg = load_config()
 
-    # Calibrate every variant in this process first so workers only read the cache.
     variants = {name: sensitivity_variants(name) for name in SCENARIOS}
     for name in SCENARIOS:
         Scenario(name, 0)

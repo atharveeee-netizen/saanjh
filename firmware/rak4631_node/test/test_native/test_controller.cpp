@@ -17,7 +17,7 @@ Command discharge(uint16_t id, uint16_t command_id, uint16_t duration_s,
   cmd.flags = C_DISCHARGE;
   return cmd;
 }
-}  // namespace
+}
 
 void test_accepts_above_reserve() {
   NodeController c(101, 70.0f, 100.0f);

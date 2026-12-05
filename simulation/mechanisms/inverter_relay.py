@@ -32,17 +32,15 @@ class InverterBatteryFlex:
         self.eta_discharge = eta
         self.soc = cfg["initial_soc"]
         self.relay_open = False
-        self.release_step = None  # step at which a pending release closes the relay
+        self.release_step = None
 
-        # Ledger
-        self.ac_delivered_kwh = 0.0   # AC energy served to the home from the battery
-        self.cell_out_kwh = 0.0       # energy taken out of the cells
-        self.ac_recharge_kwh = 0.0    # AC energy drawn from the grid to recharge
-        self.cell_in_kwh = 0.0        # energy put back into the cells
+        self.ac_delivered_kwh = 0.0
+        self.cell_out_kwh = 0.0
+        self.ac_recharge_kwh = 0.0
+        self.cell_in_kwh = 0.0
         self.dispatch_steps = 0
         self.min_soc_seen = self.soc
 
-    # ---------------------------------------------------------------- capability
     def energy_above_reserve_kwh(self):
         return max(0.0, (self.soc - self.reserve_soc) * self.capacity_kwh)
 
@@ -51,7 +49,6 @@ class InverterBatteryFlex:
         ac_energy = self.energy_above_reserve_kwh() * self.eta_discharge
         return max(0.0, min(self.inverter_kw, backed_up_kw, ac_energy / step_h))
 
-    # ---------------------------------------------------------------- control
     def open_relay(self):
         self.relay_open = True
         self.release_step = None
@@ -64,7 +61,6 @@ class InverterBatteryFlex:
         self.relay_open = False
         self.release_step = None
 
-    # ---------------------------------------------------------------- physics
     def step(self, t, backed_up_kw, step_h, grid_available=True):
         """Advance one step. Returns (kW served from battery, kW drawn to recharge).
 
@@ -137,8 +133,8 @@ class InverterFleet:
         self.cell_out_kwh = np.zeros(n)
         self.ac_recharge_kwh = np.zeros(n)
         self.cell_in_kwh = np.zeros(n)
-        self.relay_kwh = np.zeros(n)          # delivered to SAANJH (relay open, grid present)
-        self.outage_kwh = np.zeros(n)         # delivered as ordinary backup during outages
+        self.relay_kwh = np.zeros(n)
+        self.outage_kwh = np.zeros(n)
         self.dispatch_steps = np.zeros(n, dtype=int)
         self.min_soc_relay = np.where(self.mask, cfg["initial_soc"], 1.0)
         self.initial_soc = self.soc.copy()
@@ -180,8 +176,6 @@ class InverterFleet:
         served = np.minimum(np.minimum(self.inverter_kw, backed_up_kw), usable * self.eta / step_h)
         served = np.where(outage | relay, np.maximum(served, 0.0), 0.0)
         cell = served * step_h / self.eta
-        # served is limited by the energy above the floor, so SOC never crosses it; a
-        # battery already below the floor (after an outage) serves nothing and is unchanged.
         self.soc = self.soc - cell / self.capacity_kwh
         self.soc = np.where(np.abs(self.soc - floor) < 1e-12, floor, self.soc)
         e = served * step_h
@@ -195,7 +189,7 @@ class InverterFleet:
         exhausted = relay & (self.soc <= self.reserve_soc + 1e-9)
         self.relay_open[exhausted] = False
         self.release_step[exhausted] = -1
-        self.just_closed = exhausted   # these homes start recharging next block
+        self.just_closed = exhausted
         return served
 
     def recharge(self, step_h, grid_on, max_kw=None):

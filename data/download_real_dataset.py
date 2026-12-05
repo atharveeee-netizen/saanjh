@@ -13,7 +13,6 @@ def download_uci_dataset():
     
     zip_path = os.path.join(raw_dir, 'household_power_consumption.zip')
     
-    # 1. Download with retry
     print(f"Downloading dataset from {url}...")
     max_retries = 3
     for attempt in range(max_retries):
@@ -30,7 +29,6 @@ def download_uci_dataset():
                 return False
             time.sleep(2)
             
-    # 2. Calculate SHA256 Checksum
     sha256_hash = hashlib.sha256()
     with open(zip_path, "rb") as f:
         for byte_block in iter(lambda: f.read(4096), b""):
@@ -38,7 +36,6 @@ def download_uci_dataset():
     checksum = sha256_hash.hexdigest()
     print(f"File SHA-256: {checksum}")
     
-    # 3. Extract
     print("Extracting dataset...")
     try:
         with zipfile.ZipFile(zip_path, 'r') as zip_ref:
@@ -48,7 +45,6 @@ def download_uci_dataset():
         print(f"Extraction failed: {e}")
         return False
         
-    # 4. Save metadata
     metadata = {
         "dataset": "UCI Individual Household Electric Power Consumption",
         "source": "UCI Machine Learning Repository",

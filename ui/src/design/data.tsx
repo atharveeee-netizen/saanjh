@@ -2,8 +2,6 @@ import { AlertTriangle, CheckCircle2, CircleSlash, Clock3, OctagonAlert, Refresh
 import React from "react";
 import { cx } from "./primitives";
 
-/* ---------------------------------------------------------------- StatusBadge
-   Status is always colour + icon + word. */
 export type Status = "ok" | "warn" | "alarm" | "offline" | "stale";
 const STATUS: Record<Status, { cls: string; Icon: typeof CheckCircle2; word: string }> = {
   ok: { cls: "text-ok", Icon: CheckCircle2, word: "Normal" },
@@ -22,7 +20,6 @@ export function StatusBadge({ status, label }: { status: Status; label?: string 
   );
 }
 
-/* ---------------------------------------------------------------- Reading */
 export function Reading({ label, value, unit, delta, at, status, size = "md" }:
   { label: string; value: React.ReactNode; unit?: string; delta?: React.ReactNode; at?: string;
     status?: Status; size?: "md" | "lg" }) {
@@ -44,7 +41,6 @@ export function Reading({ label, value, unit, delta, at, status, size = "md" }:
   );
 }
 
-/* ---------------------------------------------------------------- PhaseReading (R/Y/B) */
 export function PhaseReading({ label, values, unit }: { label: string; values: [number, number, number]; unit: string }) {
   const phases: [string, string][] = [["R", "bg-phase-r"], ["Y", "bg-phase-y"], ["B", "bg-phase-b"]];
   const max = Math.max(1, ...values);
@@ -68,7 +64,6 @@ export function PhaseReading({ label, values, unit }: { label: string; values: [
   );
 }
 
-/* ---------------------------------------------------------------- Sparkline */
 export function Sparkline({ values, width = 96, height = 24, limit, label }:
   { values: number[]; width?: number; height?: number; limit?: number; label: string }) {
   if (!values.length) return null;
@@ -88,8 +83,6 @@ export function Sparkline({ values, width = 96, height = 24, limit, label }:
   );
 }
 
-/* ---------------------------------------------------------------- Stepper
-   Only for genuinely sequential workflows. */
 export function Stepper({ steps, current }: { steps: string[]; current: number }) {
   return (
     <ol className="flex flex-wrap items-center gap-x-1 gap-y-2" aria-label="Progress">
@@ -110,7 +103,6 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
   );
 }
 
-/* ---------------------------------------------------------------- States */
 export function EmptyState({ title, body, action }: { title: string; body: string; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-2 rounded-panel border border-dashed border-rule px-5 py-6">
@@ -139,7 +131,6 @@ export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden className={cx("animate-pulse rounded-panel bg-sunken", className)} />;
 }
 
-/* ---------------------------------------------------------------- Panel */
 export function Panel({ title, actions, children, className, id }:
   { title?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode; className?: string; id?: string }) {
   return (

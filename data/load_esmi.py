@@ -76,8 +76,6 @@ def location_stats(g, low_v):
     low = (v >= OUTAGE_V) & (v < low_v)
     by_hour = outage.groupby(hours).sum() / max(days, 1)
     evening = outage[(hours >= EVENING[0]) & (hours < EVENING[1])].sum()
-    # Count distinct outages (runs of consecutive outage minutes).
-    # A new outage starts when an outage minute follows a non-outage minute or a gap.
     gap = g["timestamp"].diff() != pd.Timedelta(minutes=1)
     starts = int((outage & (~outage.shift(1, fill_value=False) | gap)).sum())
     return {

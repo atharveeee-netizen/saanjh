@@ -19,11 +19,9 @@ def runs():
 
 def test_band_never_exceeded_except_inrush():
     cfg = load_config()["essential_band"]
-    # A fridge compressor start: 1 s at six times its 120 W running power, on top of 300 W.
     trace = np.full(120, 420.0)
     trace[10] = 300 + 6 * 120
     assert not EssentialBand.meter_trips(trace, 1.0, cfg["band_w"], cfg["grace_s"])
-    # A sustained overload (a 2 kW geyser switched on) trips the meter after the grace.
     trace[30:100] = 2300
     assert EssentialBand.meter_trips(trace, 1.0, cfg["band_w"], cfg["grace_s"])
 
@@ -81,7 +79,7 @@ def _toy_dispatcher(gap_kw, band_capacity_kw):
     band = EssentialBand(cfg["essential_band"], fleet.critical)
     disp = DeficitDispatcher(cfg, fleet, inv, None, band, None, 0.25)
 
-    class L:  # one-step loads: every home draws 0.5 kW + its share of band capacity
+    class L:
         pass
     loads = L()
     loads.total = np.full((10, 1), band.band_w / 1000 + band_capacity_kw / 10)
@@ -108,5 +106,4 @@ def test_community_battery_accounting():
     assert cb.soc >= cfg["soc_min"] - 1e-12
     assert out == pytest.approx(cb.cell_out_kwh * cb.eta)
     assert e0 - cb.stored_kwh() == pytest.approx(cb.cell_out_kwh)
-    # Hot day: power is derated.
     assert cb.power_limit_kw(45) < cb.power_limit_kw(30)

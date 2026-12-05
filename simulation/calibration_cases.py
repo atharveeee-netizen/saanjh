@@ -85,7 +85,6 @@ def build():
         di = sc.dates.index(date)
         cases[label] = _day_case(sc, di, label, w)
 
-    # Aggregate evening profile on a clear summer day, normalised to the daily mean.
     di = sc.dates.index(clear_date)
     _, _, loads, pvk, _ = sc.day_inputs(di)
     hours = np.arange(sc.steps) * sc.step_h

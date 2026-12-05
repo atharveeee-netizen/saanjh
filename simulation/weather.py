@@ -20,9 +20,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from simulation.config import repo_path
 
-PR = 0.80          # [ASSUMPTION] performance ratio (inverter, wiring, soiling)
-GAMMA = -0.004     # [ASSUMPTION] crystalline-Si temperature coefficient per degC
-NOCT = 45.0        # [ASSUMPTION]
+PR = 0.80
+GAMMA = -0.004
+NOCT = 45.0
 
 SEASON_BY_MONTH = {12: "winter", 1: "winter", 2: "winter", 3: "spring", 4: "summer",
                    5: "summer", 6: "summer", 7: "monsoon", 8: "monsoon", 9: "monsoon",
@@ -38,7 +38,6 @@ def build_processed(site, year):
     raw = repo_path("data", "raw", "nasa_power", f"{site}_{year}.csv")
     df = pd.read_csv(raw, parse_dates=["timestamp"])
     df = df.set_index("timestamp").sort_index()
-    # Hourly averages, held constant within the hour at 15-minute resolution.
     idx = pd.date_range(df.index.min(), df.index.max() + pd.Timedelta(minutes=45), freq="15min")
     q = df.reindex(idx, method="ffill")
     q.index.name = "timestamp"
@@ -83,7 +82,6 @@ class Weather:
             self.label = f"REAL DATA (NASA POWER hourly, {site} {year})"
             self.is_real = True
         else:
-            # TODO: replace with real data by running data/download_nasa_power.py
             q = synthetic_year(year, steps_per_day, seed)
             self.label = "SIMULATED (synthetic clear-sky profile with day-type cloudiness)"
             self.is_real = False

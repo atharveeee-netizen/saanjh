@@ -24,17 +24,14 @@ TELEMETRY = 0x01
 COMMAND = 0x02
 ACK = 0x03
 
-# Telemetry flags
 F_RESERVE_OK = 1 << 0
 F_OPTED_OUT = 1 << 1
 F_RELAY_ENERGISED = 1 << 2
 F_FAULT = 1 << 3
 
-# Command flags
 C_DISCHARGE = 1 << 0
 C_CANCEL = 1 << 1
 
-# ACK status
 ACK_ACCEPTED = 0
 ACK_REFUSED_RESERVE = 1
 ACK_REFUSED_OPT_OUT = 2
@@ -42,9 +39,9 @@ ACK_DONE = 3
 ACK_ERROR = 4
 
 HEADER = struct.Struct("<2sBBH")
-TELEMETRY_PAYLOAD = struct.Struct("<HHHBBbH")   # seq, mV, W, soc%, flags, temp C, reserved
-COMMAND_PAYLOAD = struct.Struct("<HHHHB")       # seq, command id, duration s, limit W, flags
-ACK_PAYLOAD = struct.Struct("<HHBB")            # seq, command id, status, soc%
+TELEMETRY_PAYLOAD = struct.Struct("<HHHBBbH")
+COMMAND_PAYLOAD = struct.Struct("<HHHHB")
+ACK_PAYLOAD = struct.Struct("<HHBB")
 
 
 def crc16(data: bytes) -> int:
@@ -193,7 +190,6 @@ def decode_ack(frame: Frame) -> Ack:
     return Ack(frame.node_id, seq, cid, status, soc)
 
 
-# --------------------------------------------------------------------------- security
 import hashlib
 import hmac
 

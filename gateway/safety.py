@@ -31,7 +31,6 @@ class SafetySupervisor:
         self.stale_after_s = stale_after_s
         self.command_timeout_s = command_timeout_s
 
-    # ------------------------------------------------------------------ checks
     def check(self, node: NodeState, now: Optional[datetime] = None) -> tuple[bool, str]:
         if not node.online:
             return False, "offline"
@@ -61,7 +60,6 @@ class SafetySupervisor:
                 rejected.append({"node_id": cmd.node_id, "reason": reason})
         return allowed, rejected
 
-    # ------------------------------------------------------------------ timing
     def expired(self, pending: dict, now_monotonic: float) -> list[tuple[int, Command]]:
         """Return pending (command_id, command) entries older than the timeout."""
         stale = []

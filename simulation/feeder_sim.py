@@ -73,7 +73,7 @@ def run_simulation(policy="baseline", scenario_name="evening_peak_legacy", seed=
                 f = forecaster.predict(hours[t - 1] if t else hours[t])
                 forecast_kw = uncontrolled if f is None else f
             else:
-                forecast_kw = uncontrolled  # perfect-information variant
+                forecast_kw = uncontrolled
             expected_recharge = sum(
                 min(h.inverter.charge_kw, max(0.0, h.inverter.target_soc - h.inverter.soc)
                     * h.inverter.capacity_kwh / h.inverter.eta_charge / step_h)
@@ -131,8 +131,6 @@ def run_simulation(policy="baseline", scenario_name="evening_peak_legacy", seed=
 
         net = uncontrolled - batt_kw - reduction_kw + rebound_kw + recharge_kw
         if forecaster is not None:
-            # The gateway observes the DT meter; the forecaster learns the unmanaged load
-            # by adding back what SAANJH itself changed.
             forecaster.observe(net + batt_kw + reduction_kw - rebound_kw - recharge_kw)
 
         rows.append({

@@ -19,7 +19,7 @@ import streamlit as st
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dashboard.data import (  # noqa: E402
+from dashboard.data import (
     GROUP_LABELS,
     SCENARIO_LABELS,
     DashboardData,
@@ -141,7 +141,6 @@ if data.missing:
         for item in data.missing:
             st.text(item)
 
-# ----------------------------------------------------------------- sidebar
 st.sidebar.divider()
 st.sidebar.subheader("Safety invariants")
 active_summary = data.live_summary or data.replay_summary
@@ -162,7 +161,6 @@ st.sidebar.metric(
 st.sidebar.caption("Node-side enforcement is covered by 34 native firmware tests "
                    "(`pio test -e native`).")
 
-# ------------------------------------------------------------ headline KPIs
 rows = annual_rows(data, scenario_key)
 if not rows.empty:
     indexed = rows.set_index("metric")
@@ -193,7 +191,6 @@ tab_reliability, tab_energy, tab_low_income, tab_stress, tab_cal, tab_hil, tab_d
     "7 · DISCOM dispatch",
 ])
 
-# ------------------------------------------------------------- 1 reliability
 with tab_reliability:
     st.subheader("Reliability scorecard")
     st.caption(
@@ -228,7 +225,6 @@ with tab_reliability:
         ])
     st.caption("Annual run: 30 Monte Carlo seeds, 365 days, NASA POWER Lucknow 2023 weather.")
 
-# ----------------------------------------------------------- 2 energy balance
 with tab_energy:
     st.subheader("Battery vs deferred energy reconciliation")
     balance = data.energy_balance
@@ -282,7 +278,6 @@ with tab_energy:
             for note in balance.get("notes", []):
                 st.write(f"- {note}")
 
-# ------------------------------------------------------ 3 low-income economics
 with tab_low_income:
     st.subheader("Three-group adoption and economics")
     st.caption(
@@ -351,7 +346,6 @@ with tab_low_income:
         for note in data.low_income.get("notes", []):
             st.write(f"- {note}")
 
-# ------------------------------------------------- 4 overload and robustness
 with tab_stress:
     st.subheader("Overload and communications robustness")
     st.caption(
@@ -410,7 +404,6 @@ with tab_stress:
         for note in data.robustness.get("limits", []) + data.overload.get("limits", []):
             st.write(f"- {note}")
 
-# ----------------------------------------------------------- 5 India calibration
 with tab_cal:
     st.subheader("Indian calibration and forecast verification")
     calibration = data.calibration
@@ -447,7 +440,6 @@ with tab_cal:
             for note in calibration.get("honest_read", []):
                 st.write(f"- {note}")
 
-# --------------------------------------------------------------- 6 HIL gateway
 with tab_hil:
     st.subheader("Hardware-in-the-loop gateway evidence")
     summary = data.live_summary or data.replay_summary
@@ -532,7 +524,6 @@ with tab_hil:
                 language="bash",
             )
 
-# ------------------------------------------------------------ 7 DISCOM dispatch
 with tab_discom:
     st.subheader("DISCOM dispatch decisions")
     if data.dispatch.empty:

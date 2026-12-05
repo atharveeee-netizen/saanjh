@@ -119,7 +119,6 @@ void test_cancel_flag_decodes() {
   cmd.duration_s = 0;
   cmd.power_limit_w = 0;
   cmd.flags = C_DISCHARGE | C_CANCEL;
-  /* Hand-encode via a command frame is not exposed, so just assert the helpers. */
   TEST_ASSERT_TRUE(cmd.cancel());
   TEST_ASSERT_FALSE(cmd.discharge());
 }

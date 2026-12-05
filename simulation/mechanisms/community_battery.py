@@ -24,14 +24,14 @@ class CommunityBattery:
         self.derate_start_c = cfg["derate_start_c"]
         self.derate_per_c = cfg["derate_per_c"]
         self.soc = cfg.get("initial_soc", self.soc_max)
-        self.efc = 0.0               # equivalent full cycles (discharge throughput / capacity)
-        self.discharged_kwh = 0.0    # AC energy delivered
-        self.charged_kwh = 0.0       # AC energy drawn
+        self.efc = 0.0
+        self.discharged_kwh = 0.0
+        self.charged_kwh = 0.0
         self.cell_out_kwh = 0.0
         self.cell_in_kwh = 0.0
         self.initial_soc = self.soc
         self.capacity_kwh = self.nameplate_kwh
-        self.fade_loss_kwh = 0.0     # stored energy lost when capacity fades
+        self.fade_loss_kwh = 0.0
 
     def apply_fade(self):
         """Update capacity from cycles so far (called once a day). SOC fraction is kept,

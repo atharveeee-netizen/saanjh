@@ -32,7 +32,7 @@ ECON_PATH = repo_path("config", "economics.yaml")
 RESULTS = repo_path("simulation", "results", "results.json")
 OPERATING_MODES = {
     "reliability_only": "full reserve (no peak shaving)",
-    "with_peak_shaving": None,     # filled with the best forecast policy found
+    "with_peak_shaving": None,
 }
 
 
@@ -92,7 +92,6 @@ def scenario_economics(res, cfg, scenario, mode="reliability_only", e=None):
     hw, t, op, vs = e["hardware"], e["tariffs"], e["operations"], e["value_streams"]
     r, years = e["general"]["discount_rate"], int(e["general"]["horizon_years"])
 
-    # ---- capex
     battery_pack = cb_cfg["capacity_kwh"] * (hw["lfp_new_pack_per_kwh"] * hw["second_life_share_of_new"]
                                              + hw["repurposing_bms_per_kwh"])
     battery_capex = battery_pack + cb_cfg["power_kw"] * hw["pcs_per_kw"] + hw["enclosure_fire_safety"] \
@@ -102,7 +101,6 @@ def scenario_economics(res, cfg, scenario, mode="reliability_only", e=None):
         + counts["homes"] * hw["smart_meter_load_limit_per_home"]
     capex = battery_capex + edge_capex
 
-    # ---- simulation outputs (mean over seeds)
     sa, ba = ann["saanjh"], ann["baseline"]
     flex = sa["flexibility"]
     relay_kwh = flex["inverter_relay_kwh"]["mean"]
@@ -120,8 +118,6 @@ def scenario_economics(res, cfg, scenario, mode="reliability_only", e=None):
         if full and policy:
             p = dv[policy]
             peak_shaving = p["peak_shaving_kwh"]
-            # Extra battery throughput and charging for shaving, and the reliability cost,
-            # measured as differences against the full-reserve runs on the same seeds.
             extra_out = peak_shaving
             cb_out += extra_out
             cb_in += extra_out / cb_cfg["round_trip_efficiency"]
@@ -130,7 +126,6 @@ def scenario_economics(res, cfg, scenario, mode="reliability_only", e=None):
             outage_hours += p["outage_hours_per_home"] - full["outage_hours_per_home"]
 
     comp = household_compensation(e, cfg)
-    # ---- DISCOM annual cash flows
     revenue_sales = unserved_gain * t["residential_tariff_per_kwh"]
     avoided_peak = peak_shaving * t["peak_power_purchase_per_kwh"]
     dfpo_kw = cb_cfg["power_kw"]
@@ -146,7 +141,6 @@ def scenario_economics(res, cfg, scenario, mode="reliability_only", e=None):
     maintenance = op["node_maintenance_share"] * edge_capex + op["battery_om_share"] * battery_capex
     opex = charging_cost + compensation + operator + technician + maintenance + op["communications_per_year"]
 
-    # ---- battery life and replacement
     fade = cb_cfg["fade_per_efc"]
     years_to_eol = (1 - op["battery_end_of_life_capacity"]) / (fade * efc) if efc > 0 else float("inf")
     life = min(op["battery_calendar_life_years"], years_to_eol)
@@ -277,9 +271,6 @@ def ownership_models(base_econ, e):
             continue
         r_o = m["owner_discount_rate"]
         capex = base_econ["capex"]["total"] * (1 - m["grant_share"])
-        # Owner pays capex (net of any grant), yearly opex and battery replacements, exactly
-        # as the DISCOM would in model A. The DISCOM pays a level fee F per kW-month set so
-        # the owner's NPV is zero at its own discount rate.
         cost = [capex] + [owner_opex] * years
         life = base_econ["battery_life_years"]
         k = life

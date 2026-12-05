@@ -17,8 +17,8 @@ class DayLoads:
     total: np.ndarray
     critical: np.ndarray
     backed_up: np.ndarray
-    defer: dict = field(default_factory=dict)      # appliance -> matrix
-    setpoint: np.ndarray = None                    # AC load that a setpoint raise can trim
+    defer: dict = field(default_factory=dict)
+    setpoint: np.ndarray = None
     by_appliance: dict = field(default_factory=dict)
 
 
@@ -38,7 +38,6 @@ class HomeFleet:
             return rng.random(n) < p
 
         self.has_inverter = draw("inverter")
-        # Of the homes that own an inverter, a share enrol and get a relay node.
         part = cfg.get("participation", {})
         self.relay_enrolled = self.has_inverter & (rng.random(n) < part.get("inverter_relay", 1.0))
         self.has_pv = draw("rooftop_pv")
@@ -63,10 +62,8 @@ class HomeFleet:
         self.n_lt_feeders = n_lt_feeders
         perm = rng.permutation(n)
         self.feeder = perm % n_lt_feeders
-        # Single-phase homes spread across R/Y/B within each LT feeder (no extra random draws).
         self.phase = (perm // n_lt_feeders) % 3
 
-    # ------------------------------------------------------------------
     def _spec(self, segment, appliance):
         return self.cfg["segments"][segment]["appliances"].get(appliance)
 

@@ -37,7 +37,6 @@ void test_coulomb_counting_discharge() {
   BatteryModel b(100.0f, SAANJH_BATTERY_MIN_MV, SAANJH_BATTERY_MAX_MV);
   b.begin(13400, 0);
   TEST_ASSERT_FLOAT_WITHIN(0.01f, 100.0f, b.soc_pct());
-  /* 50 W for 360 s = 5 Wh on a 100 Wh pack = 5 percentage points. */
   b.update(13400, 50.0f / 13.4f, 360000, true);
   TEST_ASSERT_FLOAT_WITHIN(0.1f, 95.0f, b.soc_pct());
 }
@@ -52,7 +51,7 @@ void test_coulomb_counting_charge() {
 
 void test_rest_correction_moves_towards_ocv() {
   BatteryModel b(100.0f, SAANJH_BATTERY_MIN_MV, SAANJH_BATTERY_MAX_MV);
-  b.begin(13100, 0);  /* 50% */
+  b.begin(13100, 0);
   b.update(13400, 0.0f, 120000, false);
   TEST_ASSERT_TRUE(b.soc_pct() > 50.0f);
   TEST_ASSERT_TRUE(b.soc_pct() < 100.0f);

@@ -32,7 +32,6 @@ def test_backup_verify_and_restore_roundtrip(tmp_path: Path):
     assert out == bak
     assert verify_database(bak) == (True, "ok")
 
-    # Mutate src after backup; restore should recover exact backup rows
     conn = sqlite3.connect(str(src))
     try:
         conn.execute("DELETE FROM telemetry")

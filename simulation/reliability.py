@@ -85,7 +85,6 @@ def build(seeds=5, workers=None):
                 str(r["seed"]): r["metrics"] for r in rows
                 if r["scenario"] == name and r["policy"] == pol
             }
-        # Paired improvement per seed (same weather and shortfall draws).
         common = sorted(set(block["by_seed"]["baseline"]) & set(block["by_seed"]["saanjh"]), key=int)
         block["delta"] = {
             "unserved_energy_kwh": _summarise([

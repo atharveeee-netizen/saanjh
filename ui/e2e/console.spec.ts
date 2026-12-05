@@ -1,8 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-// Screens render, and the plan-approval workflow keeps its name end to end
-// ("Approve plan" button -> "Plan approved" toast and log entry).
-
 const SCREENS: [string, string][] = [
   ["#overview", "Single-line diagram"], ["#events", "Events"], ["#forecast", "Forecast"],
   ["#households", "Households"], ["#reports", "report"], ["#fleet", "Transformers"],

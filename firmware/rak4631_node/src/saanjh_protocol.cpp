@@ -53,7 +53,7 @@ bool check_header(const uint8_t* raw, size_t len, uint8_t expected_type,
   return true;
 }
 
-}  // namespace
+}
 
 uint16_t crc16(const uint8_t* data, size_t len) {
   uint16_t crc = 0xFFFF;
@@ -124,4 +124,4 @@ const char* status_name(uint8_t status) {
   }
 }
 
-}  // namespace saanjh
+}

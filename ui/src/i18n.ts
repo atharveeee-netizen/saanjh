@@ -1,7 +1,3 @@
-// UI strings for the field and household surfaces in English, Hindi and Marathi.
-// The Hindi and Marathi text is machine translation and is marked for review by a
-// native speaker before any field use (see REVIEW_NOTE).
-
 export type Lang = "en" | "hi" | "mr";
 export const LANGS: { value: Lang; label: string }[] = [
   { value: "en", label: "English" }, { value: "hi", label: "हिंदी" }, { value: "mr", label: "मराठी" },

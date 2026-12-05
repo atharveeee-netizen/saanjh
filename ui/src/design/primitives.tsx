@@ -13,7 +13,6 @@ import React, { createContext, useCallback, useContext, useState } from "react";
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 export { cx };
 
-/* ---------------------------------------------------------------- Button */
 type Variant = "primary" | "secondary" | "quiet" | "destructive";
 const variants: Record<Variant, string> = {
   primary: "bg-accent text-accent-ink border border-accent hover:brightness-110",
@@ -53,7 +52,6 @@ export function IconButton({ label, children, className, ...rest }:
   );
 }
 
-/* ---------------------------------------------------------------- Fields */
 export function TextField({ label, id, hint, error, className, ...rest }:
   React.InputHTMLAttributes<HTMLInputElement> & { label: string; id: string; hint?: string; error?: string }) {
   return (
@@ -138,7 +136,6 @@ export function Toggle({ id, label, checked, onCheckedChange }:
   );
 }
 
-/* ---------------------------------------------------------------- Overlays */
 export function Tooltip({ content, children }: { content: React.ReactNode; children: React.ReactNode }) {
   return (
     <RTooltip.Root delayDuration={300}>
@@ -209,7 +206,6 @@ export function Drawer({ open, onOpenChange, title, subtitle, children }:
   );
 }
 
-/* ---------------------------------------------------------------- Tabs */
 export function Tabs({ value, onValueChange, items, label }:
   { value: string; onValueChange: (v: string) => void; label: string;
     items: { value: string; label: string; content: React.ReactNode }[] }) {
@@ -228,7 +224,6 @@ export function Tabs({ value, onValueChange, items, label }:
   );
 }
 
-/* ---------------------------------------------------------------- Breadcrumb, Kbd */
 export function Breadcrumb({ items }: { items: { label: string; onClick?: () => void }[] }) {
   return (
     <nav aria-label="Breadcrumb">
@@ -253,7 +248,6 @@ export function Kbd({ keys }: { keys: string[] }) {
   );
 }
 
-/* ---------------------------------------------------------------- Toast */
 type ToastItem = { id: number; title: string; body?: string; tone?: "ok" | "warn" | "alarm" };
 const ToastCtx = createContext<(t: Omit<ToastItem, "id">) => void>(() => {});
 export const useToast = () => useContext(ToastCtx);

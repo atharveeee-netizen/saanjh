@@ -31,9 +31,9 @@ import zlib
 
 import numpy as np
 
-SOLAR_SHARE = 0.3        # [ASSUMPTION] solar share of regional supply at full sun
-DEPTH_MIN, DEPTH_MAX = 0.15, 0.45   # [ASSUMPTION] fraction of load to cut during an event
-MAX_EVENT_MIN = 300      # [ASSUMPTION]
+SOLAR_SHARE = 0.3
+DEPTH_MIN, DEPTH_MAX = 0.15, 0.45
+MAX_EVENT_MIN = 300
 NO_LIMIT = 1e9
 
 

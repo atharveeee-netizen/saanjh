@@ -9,7 +9,6 @@ import { cx } from "../design/primitives";
 import { Lang, LANGS, REVIEW_NOTE } from "../i18n";
 import { LangSwitch, PhoneFrame } from "../pages/PhoneFrame";
 
-// Message flows for households. Times come from the replay day's first shortfall event.
 type Msgs = Record<"dayahead" | "start" | "end" | "monthly" | "stop" | "help", { chat: string; sms: string }>;
 
 function messages(lang: Lang, s: string, e: string, d: string, mins: number, credits: string): Msgs {

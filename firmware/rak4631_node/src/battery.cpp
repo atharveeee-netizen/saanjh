@@ -10,8 +10,6 @@ struct Point {
   float soc;
 };
 
-/* 4S LiFePO4 open-circuit voltage, rested. Deliberately conservative around
- * the 70% policy line: 13.20 V reads as 70%. */
 constexpr Point kOcv[] = {
     {10000, 0.0f},   {11800, 3.0f},   {12500, 8.0f},  {12800, 15.0f},
     {13000, 30.0f},  {13100, 50.0f},  {13200, 70.0f}, {13300, 90.0f},
@@ -24,7 +22,7 @@ float clampf(float v, float lo, float hi) {
   return v;
 }
 
-}  // namespace
+}
 
 BatteryModel::BatteryModel(float capacity_wh, uint16_t min_mv, uint16_t max_mv)
     : capacity_wh_(capacity_wh), min_mv_(min_mv), max_mv_(max_mv) {}
@@ -49,8 +47,6 @@ void BatteryModel::update(uint16_t mv, float current_a, uint32_t now_ms,
   const uint32_t dt_ms = now_ms - last_ms_;
   last_ms_ = now_ms;
 
-  /* Ignore absurd gaps (e.g. a long blocking flash write or a sleep cycle)
-   * rather than integrating a fictitious hour of load from one sample. */
   if (dt_ms == 0 || dt_ms > 600000UL) {
     return;
   }
@@ -69,7 +65,6 @@ void BatteryModel::update(uint16_t mv, float current_a, uint32_t now_ms,
     return;
   }
 
-  /* Slow OCV correction: at most 2% per update, ~70% convergence in 10 min. */
   const float alpha = fminf(0.02f, (static_cast<float>(dt_ms) / 1000.0f) * 0.002f);
   soc_pct_ += (soc_from_ocv(mv) - soc_pct_) * alpha;
   soc_pct_ = clampf(soc_pct_, 0.0f, 100.0f);
@@ -89,4 +84,4 @@ float BatteryModel::soc_from_ocv(uint16_t mv) {
   return 100.0f;
 }
 
-}  // namespace saanjh
+}

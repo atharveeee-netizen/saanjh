@@ -140,7 +140,7 @@ def to_oadr_distribute_event(
 
     signals = ET.SubElement(ei_ev, _q("ei", "eiEventSignals"))
     sig = ET.SubElement(signals, _q("ei", "eiEventSignal"))
-    ET.SubElement(sig, _q("ei", "intervals"))  # placeholder structural block
+    ET.SubElement(sig, _q("ei", "intervals"))
     ET.SubElement(sig, _q("ei", "signalName")).text = event.signal_name
     ET.SubElement(sig, _q("ei", "signalType")).text = event.signal_type
     ET.SubElement(sig, _q("ei", "signalID")).text = event.signal_id

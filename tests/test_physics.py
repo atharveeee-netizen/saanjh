@@ -20,8 +20,6 @@ def test_delivered_never_exceeds_inverter_limits(saanjh_run):
     inverter_sum = sum(h.inverter.inverter_kw for h in homes if h.inverter)
     assert (df["battery_delivered_kw"] <= inverter_sum + 1e-9).all()
 
-    # Unit level: a relay can never serve more than the inverter rating or the home's
-    # own backed-up load (an inverter cannot export).
     cfg = load_config()["inverter_battery"]
     inv = InverterBatteryFlex(cfg)
     inv.open_relay()
@@ -79,7 +77,6 @@ def test_deferred_energy_rebounds(saanjh_run):
     flex = [h.appliance_flex for h in homes if h.appliance_flex]
     assert sum(a.deferred_kwh for a in flex) > 0, "scenario should defer some appliance energy"
     for a in flex:
-        # Over the run, deferrable appliances use exactly the energy they wanted.
         assert a.served_kwh == pytest.approx(a.scheduled_kwh, abs=1e-9)
         assert sum(a.queue_kwh.values()) == pytest.approx(0.0, abs=1e-9)
 

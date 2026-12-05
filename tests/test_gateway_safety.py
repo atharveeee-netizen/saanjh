@@ -104,8 +104,6 @@ def test_dispatcher_uses_percent_reserve_and_cancel_flag():
     disp = GatewayDispatcher(duration_min=45)
     assert disp.reserve_soc == 70.0
 
-    # A node at 71% SoC (1% above 70% reserve = 16.2 Wh usable -> 21.6 W over 45 min < 50 W)
-    # must not receive a multi-hundred-watt discharge command.
     low_margin = _node(node_id=103, soc=71.0, load_w=400.0, relay=False)
     healthy = _node(node_id=101, soc=95.0, load_w=300.0, relay=False)
     dec = disp.plan(grid_load_kw=120.0, nodes=[low_margin, healthy], duration_min=45)

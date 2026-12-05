@@ -36,4 +36,4 @@
 
 - **Day-Ahead Net Load Quantiles (`ai_forecasting/models.py`):** $q \in \{0.1, 0.5, 0.9\}$ across 96 × 15-min blocks (`MASE` vs seasonal naive scale, mean pinball loss, empirical `P10–P90` coverage), plus optional `ConformalQuantileCalibrator`.
 - **Deficit Risk Quantiles (`ai_forecasting/deficit_forecast.py`):** 400-sample Monte Carlo over P10/P50/P90 demand paths and ESMI shortfall model yielding window deficit energy quantiles $\{0.1, 0.5, 0.9, 0.97, 0.995\}$.
-- **Production Real-Data Benchmark (`ai_forecasting/train_real_model.py`):** Trains 9-feature `OneStepLoadForecaster` compatible models (`real_xgboost_model.pkl`, `real_baseline_model.pkl`) plus 30-feature HistGBM/XGBoost ensemble + CQR intervals on UCI-derived real load series (`artifacts/real_data/`).
+- **Real-Data Benchmark (`ai_forecasting/train_real_model.py`):** Evaluates the 9-feature `OneStepLoadForecaster` (`artifacts/models/real_xgboost_model.pkl`) alongside optional 30-feature HistGBM/XGBoost ensembles and CQR intervals on UCI-derived real load series (`artifacts/real_data/model_comparison.json`).

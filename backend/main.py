@@ -62,7 +62,6 @@ app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS,
                    allow_methods=["*"], allow_headers=["*"])
 
 
-# ----------------------------------------------------------------------------- models
 class DT(BaseModel):
     id: str
     name: str
@@ -136,7 +135,6 @@ class OperatorNote(BaseModel):
     note: str = ""
 
 
-# ----------------------------------------------------------------------------- clock
 _state_lock = threading.Lock()
 _clock = {"dt_id": None, "date": None, "speed": 60.0, "start_time": "17:00", "set_at": time.time()}
 _actions: dict[str, list] = {}
@@ -177,7 +175,6 @@ def _iso(date, block):
     return t.strftime("%Y-%m-%dT%H:%M") + IST
 
 
-# ----------------------------------------------------------------------------- routes
 @app.get("/api/meta")
 def meta():
     return _load("meta.json")

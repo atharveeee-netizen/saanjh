@@ -1,4 +1,3 @@
-/* Minimal INA226 driver: bus voltage, current and power. */
 #pragma once
 
 #include <Arduino.h>
@@ -12,9 +11,9 @@ class INA226 {
   bool present() const { return present_; }
   bool fault() const { return fault_; }
 
-  float bus_voltage();   /* V */
-  float current();       /* A, positive = discharge */
-  float power();         /* W */
+  float bus_voltage();
+  float current();
+  float power();
 
  private:
   uint16_t read16(uint8_t reg);
@@ -26,4 +25,4 @@ class INA226 {
   bool fault_ = false;
 };
 
-}  // namespace saanjh
+}

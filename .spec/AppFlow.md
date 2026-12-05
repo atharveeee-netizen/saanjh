@@ -37,4 +37,4 @@ stateDiagram-v2
 ## 3. API & Replay Operator Flow (`backend/main.py` -> `ui/`)
 
 1. Static mode reads synced JSON bundles (`ui/public/data/`) directly; API mode queries FastAPI (`/api/dts/{dt_id}/state`, `/timeseries`, `/forecast`, `/band`, `/events`, `/fleet`, `/households`, `/reports/monthly`, `/sim/clock`).
-2. Duty engineers scrub the 15-min replay clock, inspect feeder/transformer loading on the SLD, approve/modify/cancel shortfall plans, compare DFPO sub-division portfolios, test first-order storage/relay trade-offs in `WhatIf`, and switch seamlessly to mobile Operator (`OperatorApp`) or feature-phone USSD (`*123#`).
+2. Duty engineers scrub the 15-min replay clock, inspect feeder/transformer loading on the SLD, approve/modify/cancel shortfall plans, compare DFPO sub-division portfolios, test first-order storage/relay trade-offs in `WhatIf`, and switch to mobile Operator (`OperatorApp`) or feature-phone USSD (`*123#`).

@@ -1,4 +1,3 @@
-/** Tailwind is driven entirely by the CSS variables in src/design/tokens.css. */
 const v = (name) => `var(--${name})`;
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],

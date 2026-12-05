@@ -30,27 +30,22 @@ NOW = datetime(2026, 11, 15, 19, 0, tzinfo=timezone.utc)
 
 
 def test_malformed_protocol_frames_rejected():
-    # Short frame
     with pytest.raises(ValueError, match="frame too short"):
         decode_frame(b"SJ\x01")
 
-    # Bad magic
     with pytest.raises(ValueError, match="bad magic"):
         decode_frame(b"XX\x01\x01\x65\x00\x00\x00")
 
-    # Unsupported version
     bad_ver = HEADER.pack(MAGIC, 9, 1, 101) + b"\x00\x00"
     bad_ver += struct.pack("<H", crc16(bad_ver))
     with pytest.raises(ValueError, match="unsupported version"):
         decode_frame(bad_ver)
 
-    # Unknown message type with valid header and CRC
     unknown_type = HEADER.pack(MAGIC, 1, 0x7F, 101) + b"\x00\x00"
     unknown_type += struct.pack("<H", crc16(unknown_type))
     with pytest.raises(ValueError, match="unknown message type"):
         decode_frame(unknown_type)
 
-    # Corrupted CRC on otherwise valid frame
     valid = bytearray(encode_frame(1, 101, b"\x01\x02"))
     valid[-2] ^= 0x01
     with pytest.raises(ValueError, match="bad CRC"):
@@ -60,11 +55,11 @@ def test_malformed_protocol_frames_rejected():
 def test_anti_replay_wraparound_and_stale_window():
     rf = AntiReplayFilter(window_size=16)
     assert rf.check_and_update(65534) is True
-    assert rf.check_and_update(0) is True      # 16-bit wraparound accepted (65535 skipped)
+    assert rf.check_and_update(0) is True
     assert rf.check_and_update(1) is True
-    assert rf.check_and_update(65535) is True  # unseen late arrival within 16-packet window
-    assert rf.check_and_update(65535) is False # duplicate replay rejected
-    assert rf.check_and_update(65500) is False # outside 16-packet window rejected
+    assert rf.check_and_update(65535) is True
+    assert rf.check_and_update(65535) is False
+    assert rf.check_and_update(65500) is False
 
 
 def test_safety_and_node_fault_modes():
@@ -88,11 +83,9 @@ def test_safety_and_node_fault_modes():
     assert "reserve" in reasons[104]
     assert reasons[999] == "unknown node"
 
-    # Node-level independent enforcement
     assert nodes[2].apply_command(Command(103, 1, 3, 300, 350, C_DISCHARGE)) == ACK_REFUSED_OPT_OUT
     assert nodes[3].apply_command(Command(104, 1, 4, 300, 350, C_DISCHARGE)) == ACK_REFUSED_RESERVE
 
-    # Node discharging down to reserve must auto-stop at 70.0%
     n = NodeState(node_id=105, capacity_wh=100.0, soc=71.0, load_w=500.0)
     assert n.apply_command(Command(105, 1, 5, 3600, 500, C_DISCHARGE)) == 0
     n.tick(60.0)

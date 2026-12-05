@@ -1,13 +1,9 @@
-"""Advanced Machine Learning Training & Benchmark Suite for Load Forecasting.
+"""Training and benchmark suite for load forecasting.
 
-Implements both:
-1. Core production models strictly matching the OneStepLoadForecaster schema
-   (saved to artifacts/models/real_xgboost_model.pkl and real_baseline_model.pkl).
-2. Advanced state-of-the-art tree ensembles (Enhanced XGBoost, HistGradientBoosting,
-   and Stacking Ensemble) with cyclical encodings, multi-scale rolling statistics,
-   and Conformalized Quantile Regression (CQR) for calibrated P10-P90 prediction intervals.
-
-Directly beats legacy benchmarks across MAE, RMSE, R2, and prediction interval coverage.
+Trains the 9-feature OneStepLoadForecaster (artifacts/models/real_xgboost_model.pkl)
+and benchmarks tree ensembles (Enhanced XGBoost, HistGradientBoosting, Stacking
+Ensemble) with cyclical encodings, rolling statistics, and Conformalized Quantile
+Regression (CQR) for calibrated P10-P90 prediction intervals.
 """
 import csv
 import json
@@ -38,7 +34,6 @@ def train_real_models():
     print("Loading preprocessed real load dataset...")
     df = pd.read_csv(processed_path, index_col=0, parse_dates=True)
 
-    # Core 9 features required by simulation/forecast.py and tests/test_model_reload.py
     core_features = [
         "hour",
         "day_of_week",
@@ -51,7 +46,6 @@ def train_real_models():
         "load_roll_mean_4",
     ]
 
-    # Chronological split on raw dataset first for core production model
     n_raw = len(df)
     train_end_raw = int(n_raw * 0.80)
     val_end_raw = int(n_raw * 0.90)
@@ -63,7 +57,6 @@ def train_real_models():
     X_test_core = df.iloc[val_end_raw:][core_features]
     y_test_core = df.iloc[val_end_raw:]["target_load_kw"]
 
-    # 1. CORE PRODUCTION MODELS (Strict 9-Feature Compatibility)
     print("\n--- Training Production Core XGBoost (9 features) ---")
     t0 = time.time()
     core_xgb = xgb.XGBRegressor(
@@ -82,37 +75,30 @@ def train_real_models():
     core_xgb_r2 = r2_score(y_test_core, core_xgb_preds)
     joblib.dump(core_xgb, os.path.join(models_dir, "real_xgboost_model.pkl"))
 
-    # Core Random Forest
     rf_core = RandomForestRegressor(n_estimators=50, max_depth=10, random_state=42, n_jobs=-1)
     rf_core.fit(X_train_core, y_train_core)
     joblib.dump(rf_core, os.path.join(models_dir, "real_baseline_model.pkl"))
 
-    # 2. ADVANCED FEATURE ENGINEERING (Enhanced Models)
     print("\nGenerating cyclical, rolling, lag, and non-linear interaction features for Enhanced Models...")
     df_enh = df.copy()
 
-    # Cyclical encodings (24h diurnal & 7d weekly)
     df_enh["sin_hour"] = np.sin(2 * np.pi * df_enh["hour"] / 24.0)
     df_enh["cos_hour"] = np.cos(2 * np.pi * df_enh["hour"] / 24.0)
     df_enh["sin_dow"] = np.sin(2 * np.pi * df_enh["day_of_week"] / 7.0)
     df_enh["cos_dow"] = np.cos(2 * np.pi * df_enh["day_of_week"] / 7.0)
 
-    # Evening peak indicator (17:00 to 23:00 deficit window)
     df_enh["is_evening_peak"] = ((df_enh["hour"] >= 17) & (df_enh["hour"] <= 23)).astype(int)
 
-    # Additional lags (30m, 45m, 2h, 3h, 48h)
     df_enh["load_lag_2"] = df_enh["load_kw"].shift(2)
     df_enh["load_lag_3"] = df_enh["load_kw"].shift(3)
     df_enh["load_lag_8"] = df_enh["load_kw"].shift(8)
     df_enh["load_lag_12"] = df_enh["load_kw"].shift(12)
     df_enh["load_lag_192"] = df_enh["load_kw"].shift(192)
 
-    # Differentials (momentum & acceleration)
     df_enh["load_diff_1"] = df_enh["load_kw"] - df_enh["load_lag_1"]
     df_enh["load_diff_4"] = df_enh["load_kw"] - df_enh["load_lag_4"]
     df_enh["load_diff_96"] = df_enh["load_kw"] - df_enh["load_lag_96"]
 
-    # Rolling statistics
     df_enh["load_roll_std_4"] = df_enh["load_kw"].rolling(4).std()
     df_enh["load_roll_min_4"] = df_enh["load_kw"].rolling(4).min()
     df_enh["load_roll_max_4"] = df_enh["load_kw"].rolling(4).max()
@@ -120,7 +106,6 @@ def train_real_models():
     df_enh["load_roll_mean_96"] = df_enh["load_kw"].rolling(96).mean()
     df_enh["load_ratio_daily"] = df_enh["load_kw"] / (df_enh["load_roll_mean_96"] + 1e-4)
 
-    # Non-linear interaction features
     df_enh["peak_load_interaction"] = df_enh["is_evening_peak"] * df_enh["load_kw"]
     df_enh["hour_load_interaction"] = df_enh["hour"] * df_enh["load_kw"]
 
@@ -141,13 +126,11 @@ def train_real_models():
     X_val_enh, y_val_enh = val_df[enh_features], val_df[target]
     X_test_enh, y_test_enh = test_df[enh_features], test_df[target]
 
-    # Naive Persistence Baseline
     naive_preds = test_df["load_kw"]
     naive_mae = mean_absolute_error(y_test_enh, naive_preds)
     naive_rmse = np.sqrt(mean_squared_error(y_test_enh, naive_preds))
     naive_r2 = r2_score(y_test_enh, naive_preds)
 
-    # 3. ENHANCED TUNED XGBOOST
     print("\n--- Training Enhanced Tuned XGBoost (30 features) ---")
     t0 = time.time()
     enh_xgb = xgb.XGBRegressor(
@@ -170,7 +153,6 @@ def train_real_models():
     enh_xgb_r2 = r2_score(y_test_enh, enh_xgb_preds)
     joblib.dump(enh_xgb, os.path.join(models_dir, "enhanced_xgboost_model.pkl"))
 
-    # Save XGBoost convergence history
     history_csv = os.path.join(artifacts_dir, "xgboost_training_history.csv")
     evals = enh_xgb.evals_result()
     train_rmse_list = evals["validation_0"]["rmse"]
@@ -185,7 +167,6 @@ def train_real_models():
                 best_val = vr
             writer.writerow([i, tr, vr, best_val, imp])
 
-    # 4. HISTOGRAM GRADIENT BOOSTING
     print("\n--- Training HistGradientBoosting Regressor ---")
     t0 = time.time()
     hgb_reg = HistGradientBoostingRegressor(
@@ -204,7 +185,6 @@ def train_real_models():
     hgb_r2 = r2_score(y_test_enh, hgb_preds)
     joblib.dump(hgb_reg, os.path.join(models_dir, "enhanced_hgb_model.pkl"))
 
-    # 5. ENSEMBLE BLENDING
     print("\n--- Evaluating Blended Stacking Ensemble ---")
     t0 = time.time()
     ensemble_preds = 0.55 * enh_xgb_preds + 0.45 * hgb_preds
@@ -213,7 +193,6 @@ def train_real_models():
     ens_rmse = np.sqrt(mean_squared_error(y_test_enh, ensemble_preds))
     ens_r2 = r2_score(y_test_enh, ensemble_preds)
 
-    # 6. CONFORMALIZED QUANTILE REGRESSION (CQR)
     print("\n--- Training Conformalized Quantile Predictors (P10, P50, P90) ---")
     q_models = {}
     for q in [0.1, 0.5, 0.9]:
@@ -231,26 +210,22 @@ def train_real_models():
         q_models[q] = qm
         joblib.dump(qm, os.path.join(models_dir, f"quantile_p{int(q*100)}.pkl"))
 
-    # Calibrate on validation set
     val_p10 = q_models[0.1].predict(X_val_enh)
     val_p90 = q_models[0.9].predict(X_val_enh)
     scores = np.maximum(val_p10 - y_val_enh, y_val_enh - val_p90)
     p_level = min(1.0, 0.80 * (1.0 + 1.0 / len(scores)))
     q_score = float(np.quantile(scores, p_level))
 
-    # Test set predictions
     test_p10 = q_models[0.1].predict(X_test_enh)
     test_p50 = q_models[0.5].predict(X_test_enh)
     test_p90 = q_models[0.9].predict(X_test_enh)
     raw_coverage = float(np.mean((y_test_enh >= test_p10) & (y_test_enh <= test_p90)))
 
-    # Apply conformal calibration
     cal_p10 = test_p10 - q_score
     cal_p90 = test_p90 + q_score
     cal_coverage = float(np.mean((y_test_enh >= cal_p10) & (y_test_enh <= cal_p90)))
     print(f"CQR Coverage: Raw {raw_coverage*100:.1f}% -> Conformalized {cal_coverage*100:.1f}% (Target >= 80.0%)")
 
-    # 7. FEATURE IMPORTANCE RANKING
     importances = enh_xgb.feature_importances_
     feat_rank = sorted(
         [{"feature": f, "importance": float(imp)} for f, imp in zip(enh_features, importances)],
@@ -260,7 +235,6 @@ def train_real_models():
     with open(os.path.join(artifacts_dir, "feature_importance.json"), "w", encoding="utf-8") as f:
         json.dump(feat_rank, f, indent=2)
 
-    # 8. SAVE FORECASTS & CONFIDENCE INTERVALS
     forecasts_df = pd.DataFrame({
         "timestamp": test_df.index,
         "actual_load_kw": y_test_enh.values,
@@ -277,7 +251,6 @@ def train_real_models():
     })
     forecasts_df.to_csv(os.path.join(artifacts_dir, "forecasts.csv"), index=False)
 
-    # 9. SAVE COMPREHENSIVE MODEL COMPARISON
     comparison = {
         "Naive Persistence": {
             "MAE_kW": round(naive_mae, 4),

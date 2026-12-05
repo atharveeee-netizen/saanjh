@@ -7,10 +7,6 @@ import { cx } from "../design/primitives";
 import { Lang, LANGS, t } from "../i18n";
 import { LangSwitch, PhoneFrame } from "../pages/PhoneFrame";
 
-// The page a household opens from a message: plain status, what fits in the band, and
-// (for homes that lend an inverter battery) their reserve and credits. Kept light so it
-// loads on a cheap phone over a slow connection.
-
 const APPLIANCES: { key: string; en: string; hi: string; mr: string; w: number }[] = [
   { key: "fan", en: "Ceiling fan", hi: "पंखा", mr: "पंखा", w: 60 },
   { key: "light", en: "4 LED lights", hi: "4 एलईडी बत्ती", mr: "4 एलईडी दिवे", w: 40 },

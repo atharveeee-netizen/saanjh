@@ -24,20 +24,19 @@ import os
 import queue
 import time
 
-try:  # optional on non-Pi machines
+try:
     import serial
-except ImportError:  # pragma: no cover
+except ImportError:
     serial = None
 
-FREQ_HZ = 865_062_500          # India ISM 865-867 MHz
+FREQ_HZ = 865_062_500
 SF = 9
-BW = 0x04                      # 125 kHz
-CR = 0x01                      # 4/5
+BW = 0x04
+CR = 0x01
 PREAMBLE = 8
 TX_DBM = 14
-SYNC_WORD = 0x1424             # private LoRa sync word, must match firmware
+SYNC_WORD = 0x1424
 
-# SX126x opcodes
 SET_SLEEP = 0x84
 SET_STANDBY = 0x80
 SET_PACKET_TYPE = 0x8A
@@ -100,13 +99,11 @@ class SX1262Driver(RadioDriver):
         GPIO.setup(reset_pin, GPIO.OUT, initial=GPIO.LOW)
         GPIO.setup(busy_pin, GPIO.IN)
         GPIO.setup(dio1_pin, GPIO.IN)
-        # Waveshare HAT: TXEN low = transmit, high = receive. RXEN is tied to DIO2.
         if txen_pin is not None and txen_pin >= 0:
             GPIO.setup(txen_pin, GPIO.OUT, initial=GPIO.HIGH)
         self._reset()
         self._configure()
 
-    # ---------------------------------------------------------------- low level
     def _wait_busy(self, timeout=0.2):
         t0 = time.time()
         while self.GPIO.input(self.busy_pin):
@@ -133,14 +130,14 @@ class SX1262Driver(RadioDriver):
 
     def _configure(self):
         self._cmd(SET_STANDBY, [0x00])
-        self._cmd(SET_REGULATOR, [0x01])              # DC-DC
+        self._cmd(SET_REGULATOR, [0x01])
         if self.tcxo_voltage:
             code = {1.6: 0x00, 1.7: 0x01, 1.8: 0x02, 2.2: 0x03,
                     2.4: 0x04, 2.7: 0x05, 3.0: 0x06, 3.3: 0x07}[self.tcxo_voltage]
-            self._cmd(SET_TCXO, [code, 0x00, 0x00, 0x05])  # 5 ms timeout
+            self._cmd(SET_TCXO, [code, 0x00, 0x00, 0x05])
         self._cmd(SET_DIO2_RF, [0x01])
-        self._cmd(CALIBRATE_IMAGE, [0x6B, 0x6F])      # 863-870 MHz
-        self._cmd(SET_PACKET_TYPE, [0x01])            # LoRa
+        self._cmd(CALIBRATE_IMAGE, [0x6B, 0x6F])
+        self._cmd(SET_PACKET_TYPE, [0x01])
         freq = int(self.frequency_hz * (1 << 25) / 32_000_000)
         self._cmd(SET_RF_FREQUENCY, list(freq.to_bytes(4, "big")))
         self._cmd(SET_PA_CONFIG, [0x04, 0x07, 0x00, 0x01])
@@ -162,7 +159,6 @@ class SX1262Driver(RadioDriver):
             self.GPIO.output(self.txen_pin,
                              self.GPIO.LOW if transmitting else self.GPIO.HIGH)
 
-    # ---------------------------------------------------------------- public
     def send(self, payload: bytes) -> None:
         if not 0 < len(payload) <= 255:
             raise ValueError("payload must be 1..255 bytes")
@@ -188,7 +184,7 @@ class SX1262Driver(RadioDriver):
         self._clear()
         self._cmd(SET_PACKET_PARAMS, [PREAMBLE, 0x00, 0xFF, 0x01, 0x00])
         self._set_txen(transmitting=False)
-        self._cmd(SET_RX, [0xFF, 0xFF, 0xFF])         # continuous
+        self._cmd(SET_RX, [0xFF, 0xFF, 0xFF])
         t0 = time.time()
         while not self.GPIO.input(self.dio1_pin):
             if time.time() - t0 > timeout_s:
@@ -239,7 +235,7 @@ class LoRaRfDriver(RadioDriver):
                  txen_pin=6, frequency_hz=FREQ_HZ, tx_dbm=TX_DBM):
         try:
             from LoRaRF import SX126x
-        except ImportError as exc:  # pragma: no cover - Pi-only dependency
+        except ImportError as exc:
             raise RuntimeError(
                 "LoRaRF is not installed: pip install LoRaRF (or set "
                 "SAANJH_RADIO_BACKEND=custom)") from exc
@@ -251,7 +247,7 @@ class LoRaRfDriver(RadioDriver):
         self.LoRa.setDio2RfSwitch()
         self.LoRa.setFrequency(frequency_hz)
         self.LoRa.setTxPower(tx_dbm, self.LoRa.TX_POWER_SX1262)
-        self.LoRa.setLoRaModulation(SF, 125_000, 5)       # CR 4/5
+        self.LoRa.setLoRaModulation(SF, 125_000, 5)
         self.LoRa.setLoRaPacket(self.LoRa.HEADER_EXPLICIT, PREAMBLE, 255, True)
         self.LoRa.setSyncWord(SYNC_WORD)
 

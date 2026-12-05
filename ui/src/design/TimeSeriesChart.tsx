@@ -30,7 +30,6 @@ export interface ChartProps {
 
 const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
 
-/** Re-render charts when the theme changes (data-theme attribute or OS setting). */
 export function useThemeVersion() {
   const [v, setV] = useState(0);
   useEffect(() => {
@@ -124,7 +123,6 @@ export function TimeSeriesChart({ series, band, rating, windows = [], now, yLabe
             ctx.beginPath(); ctx.moveTo(x, u.bbox.top); ctx.lineTo(x, u.bbox.top + u.bbox.height); ctx.stroke();
             ctx.fillStyle = ink; ctx.fillText("Now", x + 4 * dpr, u.bbox.top + u.bbox.height - 6 * dpr);
           }
-          // Direct labels at line ends (text in ink, with a colour key beside it).
           const placed: number[] = [];
           series.forEach((s, i) => {
             if (s.directLabel === false) return;

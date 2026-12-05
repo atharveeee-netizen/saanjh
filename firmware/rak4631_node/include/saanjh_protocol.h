@@ -1,12 +1,3 @@
-/*
- * SAANJH LoRa P2P framing - portable C++ core.
- *
- * Keep byte-for-byte parity with gateway/protocol.py:
- *   magic(2) | version(1) | msg_type(1) | node_id(2) | payload | crc16(2)
- * All multi-byte fields are little-endian. CRC-16/CCITT-FALSE.
- *
- * This file has no Arduino dependency so it can be unit-tested on a host.
- */
 #pragma once
 
 #include <stddef.h>
@@ -27,7 +18,6 @@ constexpr uint8_t F_OPTED_OUT = 1 << 1;
 constexpr uint8_t F_RELAY_ENERGISED = 1 << 2;
 constexpr uint8_t F_FAULT = 1 << 3;
 
-/* Reserved telemetry bits (not interpreted by the gateway yet). */
 constexpr uint16_t R_TEMP_VALID = 1 << 0;
 
 constexpr uint8_t C_DISCHARGE = 1 << 0;
@@ -76,17 +66,14 @@ struct Ack {
   uint8_t soc_pct = 0;
 };
 
-/* CRC-16/CCITT-FALSE: poly 0x1021, init 0xFFFF, no reflection, no xorout. */
 uint16_t crc16(const uint8_t* data, size_t len);
 
-/* Encoders return the number of bytes written, or 0 if the buffer is too small. */
 size_t encode_telemetry(const Telemetry& t, uint8_t* out, size_t cap);
 size_t encode_ack(const Ack& a, uint8_t* out, size_t cap);
 
-/* Returns false and sets *error (if non-null) for short/malformed frames. */
 bool decode_command(const uint8_t* raw, size_t len, Command& out,
                     const char** error = nullptr);
 
 const char* status_name(uint8_t status);
 
-}  // namespace saanjh
+}

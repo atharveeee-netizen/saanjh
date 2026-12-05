@@ -1,7 +1,3 @@
-/*
- * Local safety controller. The gateway also enforces these rules, but the node
- * must survive a gateway bug, a lost cancel and a radio outage on its own.
- */
 #pragma once
 
 #include <stdint.h>
@@ -25,14 +21,11 @@ class NodeController {
 
   void begin(uint32_t now_ms, float soc_pct, bool opted_out);
 
-  /* Apply a command addressed to this node. Returns the ACK status to send. */
   uint8_t apply_command(const Command& cmd, uint32_t now_ms, float soc_pct,
                         bool sensor_ok);
 
-  /* Enforce duration, reserve and sensor health. Call every loop. */
   ControllerEvent tick(uint32_t now_ms, float soc_pct, bool sensor_ok);
 
-  /* Returns the new opt-out state. Stops the relay immediately on opt-out. */
   bool toggle_opt_out(uint32_t now_ms);
   bool set_opted_out(bool value, uint32_t now_ms);
 
@@ -60,4 +53,4 @@ class NodeController {
   uint32_t deadline_ms_ = 0;
 };
 
-}  // namespace saanjh
+}

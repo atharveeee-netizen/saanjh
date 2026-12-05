@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from backend.main import app  # noqa: E402
+from backend.main import app
 
 DEFAULT_OUT = ROOT / "docs" / "openapi.json"
 

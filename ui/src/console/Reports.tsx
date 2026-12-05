@@ -7,7 +7,6 @@ import { fmt, monthName } from "../design/format";
 import { Tabs } from "../design/primitives";
 import { Table } from "../design/Table";
 
-/** Grouped monthly columns: two series, 2px gap, rounded data ends, values in the tooltip. */
 function MonthlyBars({ months, a, b, labelA, labelB, unit, summary }:
   { months: number[]; a: number[]; b: number[]; labelA: string; labelB: string; unit: string; summary: string }) {
   const W = 720, H = 220, L = 44, B = 24, T = 10;

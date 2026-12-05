@@ -28,11 +28,10 @@ class ApplianceFlex:
         self.rebound_start = {}
         self.ac_queue_kwh = 0.0
 
-        # Ledger
-        self.scheduled_kwh = 0.0     # deferrable energy the home wanted
-        self.served_kwh = 0.0        # deferrable energy actually served (incl. rebound)
-        self.deferred_kwh = 0.0      # energy moved out of event steps
-        self.rebound_kwh = 0.0       # energy served later as rebound
+        self.scheduled_kwh = 0.0
+        self.served_kwh = 0.0
+        self.deferred_kwh = 0.0
+        self.rebound_kwh = 0.0
         self.ac_avoided_kwh = 0.0
         self.ac_rebound_kwh = 0.0
         self.curtailed_steps = 0
@@ -203,7 +202,6 @@ class ApplianceFlexFleet:
             served = np.where(defer_now, 0.0, sched)
             has_q = (~defer_now) & (self.queue[a] > 1e-12)
             holding = has_q & ((curtail & can_defer) | (hold & can_defer))
-            # Count waiting steps while held, so nothing waits beyond max_defer_min.
             self.deferred_steps[a] += holding
             assign = has_q & ~holding & (self.rebound_start[a] < 0)
             self.rebound_start[a][assign] = t + rng.integers(0, self.stagger + 1, assign.sum())

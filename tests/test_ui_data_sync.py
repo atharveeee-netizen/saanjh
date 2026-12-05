@@ -13,14 +13,11 @@ def test_sync_and_check_roundtrip(tmp_path: Path):
     (src / "meta.json").write_text('{"ok": true}\n', encoding="utf-8")
     (src / "dt_DT-0423" / "days.json").write_text('[{"date": "2023-05-01"}]\n', encoding="utf-8")
 
-    # Missing dst fails check
     assert sync_ui_data.main(["--source", str(src), "--dest", str(dst), "--check"]) == 1
 
-    # Sync succeeds and passes check
     assert sync_ui_data.main(["--source", str(src), "--dest", str(dst)]) == 0
     assert sync_ui_data.main(["--source", str(src), "--dest", str(dst), "--check"]) == 0
 
-    # Extra stale file in dst is flagged by check and cleaned on re-sync
     extra = dst / "stale.json"
     extra.write_text("stale", encoding="utf-8")
     assert sync_ui_data.main(["--source", str(src), "--dest", str(dst), "--check"]) == 1

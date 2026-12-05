@@ -64,8 +64,8 @@ class BatteryPlanner:
     """Per-day community-battery plan for the engine (``plan_day``)."""
 
     def __init__(self, mode, forecasts=None, quantile=0.9, fixed_share=0.5, arbitrage=True):
-        self.mode = mode                  # 'full_reserve' | 'fixed' | 'forecast'
-        self.forecasts = forecasts or {}  # day -> deficit_quantiles output
+        self.mode = mode
+        self.forecasts = forecasts or {}
         self.quantile = quantile
         self.fixed_share = fixed_share
         self.arbitrage = arbitrage

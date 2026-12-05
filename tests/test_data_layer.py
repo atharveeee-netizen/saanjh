@@ -14,7 +14,7 @@ def test_weather_is_real_and_plausible():
     assert w.is_real, "NASA POWER data should be present in data/processed/"
     assert len(w.dates) == 365
     annual_yield = w.q["pv_kw_per_kwp"].sum() / 4
-    assert 1000 < annual_yield < 1600   # kWh per kWp, north India, horizontal
+    assert 1000 < annual_yield < 1600
     assert set(w.days["day_type"]) <= {"clear", "cloudy", "monsoon", "heatwave"}
 
 

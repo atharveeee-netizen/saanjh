@@ -26,7 +26,6 @@ class SeasonalNaive:
         p50 = m[day - 1]
         lo = np.quantile(hist, 0.1, axis=0)
         hi = np.quantile(hist, 0.9, axis=0)
-        # Centre the band on yesterday's profile.
         med = np.median(hist, axis=0)
         return np.vstack([p50 + (lo - med), p50, p50 + (hi - med)])
 
@@ -104,7 +103,7 @@ class ChronosForecaster:
                                                                      torch_dtype=torch.float32)
                 self.variant = mid
                 break
-            except Exception as exc:  # model not available for this package version
+            except Exception as exc:
                 errors.append(f"{mid}: {exc}")
         if self.pipeline is None:
             raise RuntimeError("No Chronos model could be loaded: " + " | ".join(errors))
@@ -139,7 +138,7 @@ class ChronosForecaster:
             for k, d in enumerate(days):
                 arr = q[k]
                 arr = arr.numpy() if hasattr(arr, "numpy") else np.asarray(arr)
-                arr = np.squeeze(arr)              # (96, 3)
+                arr = np.squeeze(arr)
                 out[d] = np.sort(arr.T, axis=0)
         else:
             ctx = [self.torch.tensor(y[max(0, d * STEPS - self.context):d * STEPS]) for d in days]
@@ -150,7 +149,6 @@ class ChronosForecaster:
         return out
 
 
-# ----------------------------------------------------------- conformal prediction
 class ConformalQuantileCalibrator:
     """Conformalized Quantile Regression (CQR) calibration layer.
 

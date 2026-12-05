@@ -44,7 +44,6 @@ def download(lat, lon, year, name):
         "ghi_w_m2": list(p["ALLSKY_SFC_SW_DWN"].values()),
         "temp_c": list(p["T2M"].values()),
     })
-    # NASA POWER uses -999 for missing values.
     df = df.replace(-999.0, float("nan"))
     df["ghi_w_m2"] = df["ghi_w_m2"].clip(lower=0)
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -76,7 +75,7 @@ def main():
     a = ap.parse_args()
     try:
         path, meta = download(a.lat, a.lon, a.year, a.name)
-    except Exception as exc:  # network or API failure
+    except Exception as exc:
         print(f"NASA POWER download failed: {exc}", file=sys.stderr)
         sys.exit(1)
     print(f"Wrote {path} ({meta['rows']} rows, {meta['missing_ghi']} missing irradiance values)")

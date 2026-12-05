@@ -54,8 +54,6 @@ uint8_t NodeController::apply_command(const Command& cmd, uint32_t now_ms,
     return ACK_ERROR;
   }
 
-  /* A retransmission of the command already running must not extend its
-   * deadline indefinitely. Re-ACK it and leave the timer alone. */
   if (relay_on_ && cmd.command_id == last_command_id_) {
     return ACK_ACCEPTED;
   }
@@ -85,7 +83,6 @@ ControllerEvent NodeController::tick(uint32_t now_ms, float soc_pct,
     stop();
     return ControllerEvent::ReserveStop;
   }
-  /* Wrap-safe: the signed difference stays positive until the deadline. */
   if (static_cast<int32_t>(now_ms - deadline_ms_) >= 0) {
     stop();
     return ControllerEvent::Completed;
@@ -110,4 +107,4 @@ bool NodeController::toggle_opt_out(uint32_t now_ms) {
   return opted_out_;
 }
 
-}  // namespace saanjh
+}

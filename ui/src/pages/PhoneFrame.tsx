@@ -1,8 +1,6 @@
 import React from "react";
 import { cx } from "../design/primitives";
 
-/** A plain phone outline (no device brand) that holds a 360px-wide screen. On narrow
- *  screens the frame disappears and the content fills the width. */
 export function PhoneFrame({ children, label, className }: { children: React.ReactNode; label: string; className?: string }) {
   return (
     <figure className={cx("m-0 flex w-full max-w-[392px] flex-col items-center gap-2", className)}>

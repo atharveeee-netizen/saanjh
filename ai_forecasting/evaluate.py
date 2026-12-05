@@ -38,7 +38,7 @@ from simulation.metrics import run_metrics
 
 RESULTS = os.path.join(ROOT, "simulation", "results")
 FC_DIR = os.path.join(ROOT, "ai_forecasting", "forecasts")
-CACHE = os.path.join(ROOT, "ai_forecasting", "cache")   # Chronos forecasts (slow on CPU) are cached here
+CACHE = os.path.join(ROOT, "ai_forecasting", "cache")
 SCENARIOS = ["peri_urban_low_income", "mixed_urban"]
 FIRST_DAY = 28
 EVENING = (68, 96)
@@ -71,7 +71,6 @@ def all_forecasts(df, use_chronos, chronos=None, key=None):
     if path and os.path.exists(path):
         z = np.load(path)
         cached = {name: {d: z[name][i] for i, d in enumerate(days)} for name in z.files if name.startswith("chronos")}
-    # The fast models are always recomputed; only Chronos forecasts are reused from cache.
     fc = {"seasonal_naive": {d: SeasonalNaive().forecast(df, d) for d in days},
           "weekly_naive": {d: WeeklyNaive().forecast(df, d) for d in days},
           "xgboost_quantile": xgb_crossfit(df, days), **cached}
@@ -88,8 +87,6 @@ def all_forecasts(df, use_chronos, chronos=None, key=None):
 
 def accuracy(df, fc):
     y = df["net_kw"].to_numpy().reshape(-1, STEPS)
-    # MASE scale: MAE of the lag-96 naive forecast (same block yesterday) over the whole
-    # series, so the scale reflects every season rather than one quiet winter month.
     scale = np.mean(np.abs(y[1:].ravel() - y[:-1].ravel()))
     out = {}
     for name, f in fc.items():
@@ -152,7 +149,7 @@ def main(argv=None):
     need_chronos = not all(os.path.exists(os.path.join(CACHE, f"{n}_seed{s}.npz")) for n in SCENARIOS for s in range(a.seeds))
     if not a.no_chronos and not need_chronos:
         chronos_note = "amazon/chronos-2 (zero-shot, cached forecasts)"
-        class _C:  # marker so cached chronos forecasts are used
+        class _C:
             name = "chronos2"; uses_covariates = True
         chronos = _C()
     elif not a.no_chronos:

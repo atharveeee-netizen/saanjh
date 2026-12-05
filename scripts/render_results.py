@@ -174,7 +174,7 @@ RENDERERS["sensitivity"] = render_sensitivity
 
 try:
     from scripts._render_ext import EXTRA
-except ImportError:  # run as a script from scripts/
+except ImportError:
     from _render_ext import EXTRA
 RENDERERS.update(EXTRA)
 

@@ -1,10 +1,6 @@
 import type { Block, DT, Household } from "../data/api";
 import { fmt } from "../design/format";
 
-// Single-line diagram of the distribution transformer: 11 kV incomer -> DT -> LV busbar
-// -> community battery and four LT feeders -> homes. Drawn in SVG with --ink strokes;
-// state is shown by colour plus shape plus words.
-
 export type SldElement =
   | { kind: "incomer" } | { kind: "dt" } | { kind: "battery" } | { kind: "gateway" }
   | { kind: "feeder"; index: number };
@@ -46,7 +42,6 @@ export function SingleLineDiagram({ dt, block, homes, onSelect }:
     <div className="overflow-x-auto">
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full min-w-[640px]" role="group"
         aria-label={`Single-line diagram of ${dt.name}. Loading ${Math.round(block.loading_pct)} percent, ${statusWord[st]}. ${block.homes_banded} homes on essential band, ${block.homes_shed} disconnected.`}>
-        {/* ---------------- 11 kV incomer */}
         <Hit label={`11 kV incomer ${dt.feeder_11kv}`} onSelect={() => onSelect({ kind: "incomer" })}>
           <rect className="focus" x={120} y={6} width={250} height={70} fill="transparent" stroke="transparent" strokeWidth={2} rx={2} />
           <line x1={150} y1={14} x2={150} y2={62} stroke={ink} strokeWidth={2} />
@@ -59,7 +54,6 @@ export function SingleLineDiagram({ dt, block, homes, onSelect }:
         </Hit>
         <line x1={150} y1={62} x2={150} y2={92} stroke={ink} strokeWidth={2} />
 
-        {/* ---------------- Distribution transformer */}
         <Hit label={`Distribution transformer ${dt.name}, loading ${Math.round(block.loading_pct)} percent`} onSelect={() => onSelect({ kind: "dt" })}>
           <rect className="focus" x={96} y={88} width={290} height={96} fill="transparent" stroke="transparent" strokeWidth={2} rx={2} />
           <circle cx={150} cy={114} r={20} fill="none" stroke={ink} strokeWidth={2} />
@@ -71,11 +65,9 @@ export function SingleLineDiagram({ dt, block, homes, onSelect }:
           <text x={202} y={170} style={{ ...text, fill: statusVar[st], fontWeight: 600 }}>{statusWord[st]}</text>
         </Hit>
         <line x1={150} y1={162} x2={150} y2={BUS_Y} stroke={ink} strokeWidth={2} />
-        {/* DT meter */}
         <circle cx={150} cy={190} r={9} fill="var(--surface-raised)" stroke={ink} strokeWidth={1.5} />
         <text x={146} y={194} style={{ ...text, fontSize: 10, fill: ink }}>M</text>
 
-        {/* ---------------- Gateway (data link dashed) */}
         <Hit label="SAANJH gateway at the transformer" onSelect={() => onSelect({ kind: "gateway" })}>
           <rect className="focus" x={420} y={96} width={170} height={60} fill="transparent" stroke="transparent" strokeWidth={2} />
           <line x1={162} y1={190} x2={430} y2={126} stroke={muted} strokeWidth={1} strokeDasharray="4 3" />
@@ -84,25 +76,21 @@ export function SingleLineDiagram({ dt, block, homes, onSelect }:
           <text x={442} y={139} style={text}>Plan running locally</text>
         </Hit>
 
-        {/* ---------------- LV busbar */}
         <line x1={60} y1={BUS_Y} x2={880} y2={BUS_Y} stroke={ink} strokeWidth={5} />
         <text x={884} y={BUS_Y + 4} style={text}>415 V</text>
 
-        {/* ---------------- Community battery */}
         <Hit label={`Community battery, ${Math.round(soc)} percent, ${batt > 0 ? "discharging" : batt < 0 ? "charging" : "idle"} ${Math.abs(batt).toFixed(1)} kilowatts`} onSelect={() => onSelect({ kind: "battery" })}>
           <rect className="focus" x={20} y={BUS_Y + 6} width={250} height={170} fill="transparent" stroke="transparent" strokeWidth={2} />
           <line x1={90} y1={BUS_Y} x2={90} y2={BUS_Y + 40} stroke={ink} strokeWidth={2} />
           <rect x={70} y={BUS_Y + 40} width={40} height={30} fill="var(--surface-raised)" stroke={ink} strokeWidth={1.5} />
           <text x={78} y={BUS_Y + 60} style={{ ...text, fill: ink }}>PCS</text>
           <line x1={90} y1={BUS_Y + 70} x2={90} y2={BUS_Y + 96} stroke={ink} strokeWidth={2} />
-          {/* battery symbol: long and short plates */}
           {[0, 1, 2].map((i) => (
             <g key={i}>
               <line x1={70} y1={BUS_Y + 96 + i * 12} x2={110} y2={BUS_Y + 96 + i * 12} stroke={ink} strokeWidth={2} />
               <line x1={80} y1={BUS_Y + 102 + i * 12} x2={100} y2={BUS_Y + 102 + i * 12} stroke={ink} strokeWidth={4} />
             </g>
           ))}
-          {/* flow arrow */}
           {Math.abs(batt) > 0.05 && (
             <path d={batt > 0 ? `M122 ${BUS_Y + 60} l0 -26 l-6 8 m6 -8 l6 8` : `M122 ${BUS_Y + 30} l0 26 l-6 -8 m6 8 l6 -8`}
               stroke="var(--series-battery)" strokeWidth={2.5} fill="none" />
@@ -117,7 +105,6 @@ export function SingleLineDiagram({ dt, block, homes, onSelect }:
           </text>
         </Hit>
 
-        {/* ---------------- LT feeders and homes */}
         {FEEDER_X.map((x, f) => {
           const hs = perFeeder[f];
           const n = hs.length;
@@ -131,7 +118,6 @@ export function SingleLineDiagram({ dt, block, homes, onSelect }:
               <rect x={x - 7} y={BUS_Y + 24} width={14} height={14} fill="var(--surface-raised)" stroke={ink} strokeWidth={1.5} />
               <text x={x + 12} y={BUS_Y + 35} style={text}>LT-{f + 1}</text>
               {fkw && <text x={x + 12} y={BUS_Y + 51} style={{ ...text, fill: ink }}>{fmt.kw(fkw[f])}</text>}
-              {/* pole */}
               <line x1={x - 20} y1={BUS_Y + 70} x2={x + 20} y2={BUS_Y + 70} stroke={ink} strokeWidth={2} />
               <text x={x - 58} y={BUS_Y + 88} style={text}>{n} homes</text>
               {hs.map((h, i) => {
@@ -153,7 +139,6 @@ export function SingleLineDiagram({ dt, block, homes, onSelect }:
           );
         })}
 
-        {/* ---------------- Legend */}
         <g transform={`translate(20 ${H - 26})`} style={text}>
           <rect x={0} y={0} width={9} height={9} fill="none" stroke={muted} />
           <text x={14} y={9} style={text}>Full supply</text>

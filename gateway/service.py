@@ -250,7 +250,7 @@ def run_replay(args):
     prof = profile.load_profile()
     nodes = default_nodes(args.nodes, seed=args.seed)
     if len(nodes) >= 3:
-        nodes[2].soc = 72.5           # deliberately near the reserve lock
+        nodes[2].soc = 72.5
     dispatcher = GatewayDispatcher(duration_min=args.duration_min)
     supervisor = SafetySupervisor(cfg=dispatcher.cfg)
     store = Store(reset=True)
@@ -276,7 +276,6 @@ def run_replay(args):
         hour = (now.hour + now.minute / 60 + now.second / 3600) % 24
         grid_kw = profile.at(prof, hour)
 
-        # Household opt-out (push button) at 19:00 on the second node.
         if len(nodes) > 1 and not opt_out_done and abs(hour - args.opt_out_hour) < STEP_S / 3600.0:
             node = nodes[1]
             node.opted_out = True
@@ -293,8 +292,6 @@ def run_replay(args):
             if node.soc < node.reserve_soc - 0.05:
                 rec.reserve_breaches += 1
 
-        # Telemetry every 10 s. Packet loss is applied after encoding, so the codec and
-        # the failure path are the same as live mode.
         for node in nodes:
             tel = node.telemetry()
             rec.telemetry_sent += 1
@@ -312,10 +309,8 @@ def run_replay(args):
                 rec.telemetry_lost += 1
                 continue
             rec.telemetry_received += 1
-            # In replay the node is the source of truth; log the decoded packet.
             store.telemetry(now, decoded)
 
-        # A fresh dispatch decision every 15 minutes.
         if t_s >= next_dispatch:
             next_dispatch += DISPATCH_S
             decision = dispatcher.plan(grid_kw, nodes, duration_min=args.duration_min)
@@ -378,7 +373,6 @@ def run_replay(args):
                       f"commanded {decision.commanded_kw:.2f} kW, "
                       f"residual {decision.residual_kw:.1f} kW")
 
-        # One grid sample per 10 s step, after commands have been applied.
         relief = _relief_kw(nodes)
         rec.grid_before.append(grid_kw)
         rec.grid_after.append(max(0.0, grid_kw - relief))
@@ -416,7 +410,7 @@ def _deliver_live(driver, cmd, now, store, rec, pending):
     rec.commands_sent += 1
     try:
         driver.send(encode_command(cmd))
-    except Exception as exc:                       # radio timeout, unplugged HAT, ...
+    except Exception as exc:
         rec.command_losses += 1
         store.command(now, cmd, False, None, reason=f"send failed: {exc}")
         store.event(now, "command_error", f"Node {cmd.node_id}: {exc}")
@@ -482,8 +476,6 @@ def _write_live_summary(rec, registry, args, start, pending, complete):
     try:
         os.replace(tmp, path)
     except OSError:
-        # A dashboard read can briefly hold the old file on Windows; never let
-        # evidence writing take the gateway down.
         with open(path, "w", encoding="utf-8") as f:
             json.dump(summary, f, indent=1, default=str)
     return summary
@@ -529,14 +521,13 @@ def run_live(args):
             except ValueError as exc:
                 store.event(now, "bad_frame", str(exc))
                 frame = None
-            if frame is not None and frame.msg_type == 1:       # TELEMETRY
+            if frame is not None and frame.msg_type == 1:
                 tel = decode_telemetry(frame)
                 existing = registry.get(tel.node_id)
                 prev_seq = existing.last_seq if existing else None
                 node = registry.update_from_telemetry(
                     tel, now, capacity_wh=args.capacity_wh,
                     max_discharge_w=args.max_discharge_w)
-                # Sequence gaps are the honest packet-loss measurement on a live link.
                 if prev_seq is not None:
                     missed = (tel.seq - prev_seq - 1) % 0x10000
                     if 0 < missed < 1000:
@@ -548,11 +539,9 @@ def run_live(args):
                 if node.soc < supervisor.reserve_soc - 0.05:
                     rec.reserve_breaches += 1
                 store.telemetry(now, tel)
-            elif frame is not None and frame.msg_type == 3:     # ACK
+            elif frame is not None and frame.msg_type == 3:
                 _handle_ack(decode_ack(frame), now, store, rec, pending)
 
-        # Snapshot only after this cycle's packets: the process image the
-        # dispatcher sees must include the telemetry just decoded.
         nodes = registry.all()
 
         if elapsed >= next_dispatch:
@@ -567,7 +556,6 @@ def run_live(args):
                     _deliver_live(driver, cmd, now, store, rec, pending)
                 store.dispatch(now, decision, dispatcher.discom_recommendation(decision))
 
-        # Cancel commands whose ACK never arrived; the node's own expiry is the second layer.
         by_id = {n.node_id: n for n in nodes}
         for command_id, cmd in supervisor.expired(pending, time.monotonic()):
             pending.pop(command_id, None)
@@ -589,12 +577,10 @@ def run_live(args):
             rec.delivered_kwh = sum(n.discharged_kwh for n in nodes)
             _write_live_summary(rec, registry, args, start, pending, complete=False)
 
-        # Mark silent nodes offline after 30 s without a packet.
         for n in registry.mark_stale(now):
             store.event(now, "node_stale",
                         f"Node {n.node_id} missed the 30 s telemetry window; relay opened.")
 
-    # Fail safe: tell every node to open its relay before the process exits.
     for cmd in supervisor.shutdown_commands(registry.all(), dispatcher):
         try:
             driver.send(encode_command(cmd))

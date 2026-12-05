@@ -4,7 +4,7 @@ The XGBoost model was trained on the UCI household dataset (one French household
 15-minute resolution). It predicts the next 15-minute block from the current one. The
 feeder total is divided by the number of homes to match the model's single-household
 domain, then multiplied back. This is a methodology demonstration, not an Indian-trained
-forecaster; Prompt 6 replaces it with a day-ahead probabilistic deficit forecast.
+forecaster; a day-ahead probabilistic deficit forecast is evaluated separately.
 """
 import joblib
 import numpy as np
@@ -18,7 +18,7 @@ class OneStepLoadForecaster:
     def __init__(self, model_path, num_homes):
         self.model = joblib.load(model_path)
         self.num_homes = num_homes
-        self.history = []   # per-home average kW for each completed step
+        self.history = []
 
     def observe(self, total_kw):
         self.history.append(total_kw / self.num_homes)

@@ -13,7 +13,6 @@ def preprocess_uci_data():
         return
         
     print("Loading raw dataset (this might take a moment)...")
-    # Read only the first year (approx 500,000 rows) to keep training fast for the demo
     df = pd.read_csv(raw_path, sep=';', na_values=['?'], low_memory=False, nrows=500000)
     
     print("Cleaning and downsampling...")
@@ -21,28 +20,22 @@ def preprocess_uci_data():
     df['datetime'] = pd.to_datetime(df['Date'] + ' ' + df['Time'], format='%d/%m/%Y %H:%M:%S')
     df = df.set_index('datetime')
     
-    # The Global_active_power is in kilowatts
     df['load_kw'] = pd.to_numeric(df['Global_active_power'])
     
-    # Resample to 15-minute intervals (mean load over 15 mins)
     df_15m = df['load_kw'].resample('15T').mean().to_frame()
     df_15m = df_15m.dropna()
     
-    # Feature Engineering (Appropriate for 15-minute resolution)
     df_15m['hour'] = df_15m.index.hour
     df_15m['day_of_week'] = df_15m.index.dayofweek
     df_15m['month'] = df_15m.index.month
     df_15m['is_weekend'] = df_15m['day_of_week'].isin([5, 6]).astype(int)
     
-    # Lags (15-min intervals)
-    df_15m['load_lag_1'] = df_15m['load_kw'].shift(1)       # 15 mins ago
-    df_15m['load_lag_4'] = df_15m['load_kw'].shift(4)       # 1 hour ago
-    df_15m['load_lag_96'] = df_15m['load_kw'].shift(96)     # 24 hours ago
+    df_15m['load_lag_1'] = df_15m['load_kw'].shift(1)
+    df_15m['load_lag_4'] = df_15m['load_kw'].shift(4)
+    df_15m['load_lag_96'] = df_15m['load_kw'].shift(96)
     
-    # Rolling stats
     df_15m['load_roll_mean_4'] = df_15m['load_kw'].rolling(window=4).mean()
     
-    # Target variable (predict load in the next 15 mins)
     df_15m['target_load_kw'] = df_15m['load_kw'].shift(-1)
     
     df_15m = df_15m.dropna()
@@ -50,7 +43,6 @@ def preprocess_uci_data():
     print(f"Processed dataset has {len(df_15m)} rows.")
     df_15m.to_csv(processed_path)
     
-    # Generate metadata
     metadata = {
         "original_rows": 500000,
         "processed_rows": len(df_15m),

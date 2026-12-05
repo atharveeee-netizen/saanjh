@@ -7,8 +7,6 @@ import { ReplayProvider } from "./data/replay";
 import { ToastProvider, TooltipProvider } from "./design/primitives";
 import "./index.css";
 
-// Routing is in memory (the hosted page cannot carry paths in its URL). A plain
-// #token in the address chooses the starting screen, e.g. #events, #operator, #design.
 const START: Record<string, string> = {
   overview: "/", events: "/events", forecast: "/forecast", households: "/households", reports: "/reports",
   fleet: "/fleet", portfolio: "/portfolio", whatif: "/what-if", "what-if": "/what-if", settings: "/settings", design: "/design", blueprint: "/design/service-blueprint",
@@ -17,7 +15,6 @@ const START: Record<string, string> = {
 const token = window.location.hash.replace(/^#/, "");
 const initial = START[token] ?? "/";
 
-// Apply a remembered theme choice before first paint.
 try {
   const t = localStorage.getItem("saanjh.theme");
   if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);

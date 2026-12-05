@@ -41,7 +41,7 @@ class Decision:
     band_level_w: float = None
     banded: np.ndarray = None
     shed: np.ndarray = None
-    cb_kw: float = 0.0             # + discharge, - charge
+    cb_kw: float = 0.0
     battery_mode: str = None
     covered: dict = field(default_factory=dict)
     reason: str = ""
@@ -93,7 +93,6 @@ class DeficitDispatcher:
 
         if gap <= 0:
             self.event_age = 0
-            # Evening peak shaving with energy above the day's deficit reserve.
             win = day_plan.get("arbitrage_window_h") if day_plan else None
             if self.cb is not None and win and win[0] <= hour < win[1]:
                 spare = self.cb.usable_kwh() * self.cb.eta - day_plan["reserve_kwh"]
@@ -104,7 +103,6 @@ class DeficitDispatcher:
                     dec.peak_before_kw = float(draw0.sum())
                     dec.reason = f"Peak shaving {kw:.1f} kW; {day_plan['reserve_kwh']:.0f} kWh kept for deficits."
                 return dec
-            # Spare supply: recharge the community battery in solar hours.
             if self.cb is not None:
                 in_window = self.charge_window[0] <= hour < self.charge_window[1]
                 below_floor = self.cb.soc < self.cb.soc_min + 0.05
@@ -117,16 +115,14 @@ class DeficitDispatcher:
         remaining = gap
         draw = draw0.copy()
 
-        # Step 1a: hold rebound.
         if self.flex is not None:
             dec.hold = self.flex.mask.copy()
             remaining -= reb.sum()
             draw -= reb
             dec.covered["rebound_held_kw"] = float(reb.sum())
 
-        # Step 1b: inverter relays (already-open relays keep delivering).
         avail = self.inv.available_kw(bu, self.step_h)
-        relay_value = avail + np.where(self.inv.relay_open, 0.0, rech)   # opening also stops recharge
+        relay_value = avail + np.where(self.inv.relay_open, 0.0, rech)
         enrolled = eligible & self.fleet.relay_enrolled
         already = self.inv.relay_open & enrolled & (avail > 0)
         remaining -= relay_value[already].sum()
@@ -140,7 +136,6 @@ class DeficitDispatcher:
             draw[picked] -= relay_value[picked]
         dec.covered["relay_kw"] = float(relay_value[already | dec.open_relays].sum())
 
-        # Step 1c: appliance deferral / AC setpoint.
         if self.flex is not None and remaining > 0:
             pot = self.flex.potential_kw(loads, t)
             cand = np.where(eligible & self.flex.mask & (pot > 0))[0]
@@ -152,7 +147,6 @@ class DeficitDispatcher:
                 draw[picked] -= pot[picked]
                 dec.covered["appliance_kw"] = got
 
-        # Step 1d: community battery, full support only if it can last the event.
         cb_max = self.cb.max_discharge_kw(self.step_h, temp_c) if self.cb is not None else 0.0
         dec.covered["battery_max_kw"] = cb_max
         if remaining > 0 and cb_max > 0:
@@ -166,7 +160,6 @@ class DeficitDispatcher:
                 dec.cb_kw = min(remaining, cb_max)
                 remaining -= dec.cb_kw
 
-        # Step 2: essential band, gentlest level that closes the gap.
         if remaining > 0:
             chosen = None
             for level in self.band.ladder_w:
@@ -183,13 +176,11 @@ class DeficitDispatcher:
             draw -= cut
             dec.covered["band_kw"] = float(cut.sum())
 
-        # Step 3: reserved battery energy, now that everyone is on essentials.
         if remaining > 0 and dec.battery_mode == "essential only":
             extra = min(remaining, cb_max - dec.cb_kw)
             dec.cb_kw += extra
             remaining -= extra
 
-        # Step 4: disconnect individual homes, fairest rotation.
         if remaining > 0:
             saving = np.maximum(0.0, draw)
             cand = np.where(saving > 0)[0]

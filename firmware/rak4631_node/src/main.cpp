@@ -1,16 +1,3 @@
-/*
- * SAANJH RAK4631 node firmware.
- *
- * SAFETY MODEL
- *   - The relay is de-energised (load on the 12 V "grid" supply) at reset and
- *     whenever the node is unsure: no INA226, no radio, stale command, or SoC at
- *     or below the 70% reserve.
- *   - The gateway can request discharge, but the node independently refuses at
- *     or below the reserve and on opt-out, and stops on command expiry.
- *   - Opt-out is persisted across power cycles in the internal littlefs.
- *
- * This is a <=12 V DC bench prototype. It does not switch mains.
- */
 #include <Arduino.h>
 #include <SPI.h>
 #include <Wire.h>
@@ -19,8 +6,6 @@
 
 #include <RadioLib.h>
 
-/* config.h must come before the persistence guard below, because it is what
- * defines SAANJH_PERSIST_OPT_OUT. */
 #include "config.h"
 
 #if SAANJH_PERSIST_OPT_OUT
@@ -36,9 +21,6 @@ using namespace Adafruit_LittleFS_Namespace;
 
 using namespace saanjh;
 
-/* ---------------------------------------------------------------- objects */
-/* The RAK4631's internal SX1262 is on SPI1. The constructor argument order in
- * the nRF52 core is MISO, SCK, MOSI. Do not use the WisBlock IO-slot SPI here. */
 static SPIClass radioSPI(NRF_SPIM1, PIN_RADIO_MISO, PIN_RADIO_SCK, PIN_RADIO_MOSI);
 static Module radioModule(PIN_RADIO_CS, PIN_RADIO_DIO1, PIN_RADIO_RESET,
                           PIN_RADIO_BUSY, radioSPI);
@@ -50,7 +32,6 @@ static BatteryModel battery(SAANJH_BATTERY_CAPACITY_WH,
 static NodeController controller(SAANJH_NODE_ID, SAANJH_RESERVE_PCT,
                                  SAANJH_BATTERY_CAPACITY_WH);
 
-/* ------------------------------------------------------------ runtime state */
 static uint16_t g_mv = 0;
 static float g_current_a = 0.0f;
 static float g_power_w = 0.0f;
@@ -69,7 +50,7 @@ static uint32_t g_rx_bad = 0;
 #if SAANJH_PERSIST_OPT_OUT
 namespace {
 constexpr const char* CFG_PATH = "/saanjh.cfg";
-constexpr uint32_t CFG_MAGIC = 0x534A4346UL;  /* "SJCF" */
+constexpr uint32_t CFG_MAGIC = 0x534A4346UL;
 constexpr uint16_t CFG_VERSION = 1;
 
 struct __attribute__((packed)) PersistConfig {
@@ -79,10 +60,9 @@ struct __attribute__((packed)) PersistConfig {
   uint8_t reserved;
   uint16_t crc;
 };
-}  // namespace
+}
 #endif
 
-/* ---------------------------------------------------------------- helpers */
 static void apply_relay() {
   static bool last_on = false;
   const bool on = controller.relay_on();
@@ -109,7 +89,7 @@ static bool load_opt_out() {
     return false;
   }
   if (!InternalFS.exists(CFG_PATH)) {
-    return false;  /* first boot: participating */
+    return false;
   }
   File f = InternalFS.open(CFG_PATH, FILE_O_READ);
   if (!f) {
@@ -153,13 +133,12 @@ static bool load_opt_out() { return false; }
 static bool save_opt_out(bool) { return false; }
 #endif
 
-/* ----------------------------------------------------------------- radio */
 static bool radio_init() {
   const int state = radio.begin(
       SAANJH_RADIO_FREQ_MHZ, SAANJH_RADIO_BW_KHZ, SAANJH_RADIO_SF,
       SAANJH_RADIO_CR, RADIOLIB_SX126X_SYNC_WORD_PRIVATE,
       SAANJH_RADIO_POWER_DBM, SAANJH_RADIO_PREAMBLE, SAANJH_RADIO_TCXO_V,
-      false /* DC-DC regulator, as required by the RAK4631 */);
+      false );
   if (state != RADIOLIB_ERR_NONE) {
     Serial.printf("RADIO begin failed: %d\n", state);
     return false;
@@ -177,9 +156,6 @@ static bool radio_init() {
   return true;
 }
 
-/* Non-blocking receive: arm the radio, then poll DIO1 from loop(). A blocking
- * radio.receive() would stall telemetry, the push-button and the reserve check
- * for as long as no packet arrives. */
 static void arm_receive() {
   if (!g_radio_ok) {
     g_rx_armed = false;
@@ -188,7 +164,6 @@ static void arm_receive() {
   g_rx_armed = radio.startReceive() == RADIOLIB_ERR_NONE;
 }
 
-/* --------------------------------------------------------------- telemetry */
 static void send_telemetry() {
   Telemetry t{};
   t.node_id = SAANJH_NODE_ID;
@@ -203,7 +178,6 @@ static void send_telemetry() {
   if (controller.opted_out()) t.flags |= F_OPTED_OUT;
   if (controller.relay_on()) t.flags |= F_RELAY_ENERGISED;
   if (!g_sensor_ok) t.flags |= F_FAULT;
-  /* No temperature sensor is fitted; R_TEMP_VALID deliberately stays clear. */
   t.temp_c = SAANJH_TEMP_PLACEHOLDER_C;
   t.reserved = 0;
 
@@ -221,7 +195,7 @@ static void send_telemetry() {
     } else {
       Serial.printf("TX failed: %d\n", state);
     }
-    arm_receive();  /* transmit leaves the radio in standby */
+    arm_receive();
   }
   Serial.printf("TX seq=%u soc=%.1f mv=%u w=%u a=%.2f flags=0x%02X\n", t.seq,
                 g_soc_pct, g_mv, t.load_w, g_current_a, t.flags);
@@ -244,13 +218,12 @@ static void send_ack(uint16_t seq, uint16_t command_id, uint8_t status) {
     if (state != RADIOLIB_ERR_NONE) {
       Serial.printf("ACK TX failed: %d\n", state);
     }
-    arm_receive();  /* transmit leaves the radio in standby */
+    arm_receive();
   }
   Serial.printf("ACK id=%u status=%s soc=%u\n", command_id,
                 status_name(status), a.soc_pct);
 }
 
-/* ---------------------------------------------------------------- sensors */
 static void read_sensors() {
   uint16_t mv = 0;
   float current_a = 0.0f;
@@ -288,7 +261,6 @@ static void read_sensors() {
   g_sensor_ok = g_ina_ok && battery.plausible();
 }
 
-/* --------------------------------------------------------------- commands */
 static void handle_frame(const uint8_t* raw, size_t len) {
   Command cmd;
   const char* error = nullptr;
@@ -311,7 +283,6 @@ static void handle_frame(const uint8_t* raw, size_t len) {
   send_telemetry();
 }
 
-/* ---------------------------------------------------------------- button */
 static void button_tick() {
   static bool last_reading = HIGH;
   static bool pressed = false;
@@ -349,7 +320,6 @@ static void button_tick() {
   }
 }
 
-/* ------------------------------------------------------------------- LEDs */
 static void led_tick() {
   const uint32_t now = millis();
   const bool fault = !g_radio_ok || !g_sensor_ok;
@@ -368,7 +338,6 @@ static void led_tick() {
   }
 }
 
-/* ------------------------------------------------------------------ setup */
 void setup() {
   pinMode(PIN_RELAY, OUTPUT);
   digitalWrite(PIN_RELAY, RELAY_INACTIVE_LEVEL);
@@ -408,7 +377,6 @@ void setup() {
                 controller.relay_on() ? "battery" : "grid");
 }
 
-/* ------------------------------------------------------------------- loop */
 void loop() {
   button_tick();
   read_sensors();

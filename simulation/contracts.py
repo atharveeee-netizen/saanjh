@@ -31,7 +31,6 @@ class ContractModel(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
-# --------------------------------------------------------------------------- radio
 class TelemetryV1(ContractModel):
     node_id: int = Field(ge=1, le=65535)
     seq: int = Field(ge=0, le=65535)
@@ -73,7 +72,6 @@ class DispatchDecisionV1(ContractModel):
     commands: list[dict[str, Any]] = Field(default_factory=list)
 
 
-# --------------------------------------------------------------------------- analyses
 class ReliabilityBundle(ContractModel):
     label: str
     seeds: int = Field(ge=1)
@@ -96,7 +94,6 @@ class EnergyReconciliation(ContractModel):
 
     @model_validator(mode="after")
     def _identity_holds(self):
-        # Rounding to 3 decimal places can produce up to a 0.0015 discrepancy
         if abs((self.battery_kwh + self.deferred_kwh) - self.delivered_kwh) > 2e-3:
             raise ValueError("battery_kwh + deferred_kwh must equal delivered_kwh")
         if abs((self.delivered_kwh + self.unmet_kwh) - self.target_kwh) > 2e-3:
@@ -186,7 +183,6 @@ class ResultsBundle(ContractModel):
     economics: dict[str, Any]
 
 
-# --------------------------------------------------------------------------- gateway
 class GatewaySummaryV1(ContractModel):
     mode: Optional[Literal["replay", "live"]] = None
     label: Optional[str] = None

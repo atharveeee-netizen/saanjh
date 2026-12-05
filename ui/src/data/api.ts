@@ -1,9 +1,3 @@
-// Data access. Two modes with the same shapes:
-//  * static (default): reads the JSON bundle in ./data/ (built by backend/export.py),
-//    runs the replay clock in the browser and keeps operator actions in memory/localStorage.
-//  * api: talks to the FastAPI service (backend/main.py). Enable with
-//    localStorage "saanjh.api" = "http://localhost:8000" or VITE_API_URL at build time.
-
 export interface DT {
   id: string; name: string; location_label: string; rating_kva: number; homes: number;
   homes_by_segment: Record<string, number>; lt_feeders: number; feeder_11kv: string;
@@ -84,7 +78,6 @@ async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
 }
 export { apiJson, staticJson };
 
-/* ---------------- operator actions (static mode) */
 const ACT_KEY = "saanjh.actions.v1";
 type Action = { status: string; log: LogEntry };
 function loadActions(): Record<string, Action[]> {
@@ -158,8 +151,6 @@ export const api = {
   protocol: () => (API ? apiJson<any>("/api/protocol/samples") : staticJson<any>("protocol_samples.json")),
 };
 
-/** The event an operator or household cares about for a day: the first evening event
- *  (starting 17:00 or later), otherwise the day's first event. */
 export function pickEvent(events: DEvent[], date: string | null | undefined): DEvent | undefined {
   const day = events.filter((e) => e.date === date);
   return day.find((e) => e.start >= "17:00") ?? day[0];

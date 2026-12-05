@@ -1,8 +1,5 @@
 import { Link } from "react-router-dom";
 
-// Service blueprint: who does what at each stage, from enrolment to complaints.
-// The same content is in docs/SERVICE_BLUEPRINT.md.
-
 export const STAGES = ["Enrolment", "Installation", "Day-ahead forecast", "Shortfall event", "Verification", "Credits and settlement", "Complaints"];
 export const LANES: { lane: string; kind: "front" | "back"; cells: string[] }[] = [
   { lane: "Household", kind: "front", cells: [

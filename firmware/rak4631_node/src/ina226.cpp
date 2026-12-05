@@ -10,14 +10,13 @@ constexpr uint8_t REG_POWER = 0x03;
 constexpr uint8_t REG_CURRENT = 0x04;
 constexpr uint8_t REG_CALIBRATION = 0x05;
 constexpr uint8_t REG_MANUFACTURER = 0xFE;
-}  // namespace
+}
 
 bool INA226::begin(TwoWire& wire, uint8_t address) {
   wire_ = &wire;
   address_ = address;
   fault_ = false;
 
-  /* 16 averages, 1.1 ms bus + 1.1 ms shunt, continuous shunt and bus. */
   write16(REG_CONFIG, 0x4527);
   write16(REG_CALIBRATION, INA226_CALIBRATION);
   delay(2);
@@ -78,4 +77,4 @@ float INA226::power() {
   return static_cast<float>(read16(REG_POWER)) * 0.025098f;
 }
 
-}  // namespace saanjh
+}

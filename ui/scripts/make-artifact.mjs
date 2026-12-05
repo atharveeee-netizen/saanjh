@@ -1,5 +1,3 @@
-// Turn the single-file Vite build into a hosted-page body: the host adds the document
-// skeleton, so keep only <title>, font links, styles, the root element and scripts.
 import { readFileSync, writeFileSync } from "node:fs";
 
 const html = readFileSync("dist-artifact/index.html", "utf8");

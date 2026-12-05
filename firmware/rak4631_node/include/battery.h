@@ -1,14 +1,3 @@
-/*
- * Battery state-of-charge for a 4S LiFePO4 pack.
- *
- * A voltage-only estimate is unusable on LiFePO4 because the curve is almost
- * flat between 20% and 80%. We therefore start from open-circuit voltage and
- * then coulomb-count using the INA226. When the pack is at rest we blend slowly
- * back towards the OCV estimate so long-term drift is bounded.
- *
- * This is a prototype estimator, not a BMS. The pack's own BMS remains the
- * last line of defence against over-discharge.
- */
 #pragma once
 
 #include <stdint.h>
@@ -36,4 +25,4 @@ class BatteryModel {
   uint32_t rest_since_ms_ = 0;
 };
 
-}  // namespace saanjh
+}

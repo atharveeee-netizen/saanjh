@@ -36,7 +36,6 @@ export default function Shell() {
   const [theme, setTheme] = useState(readTheme);
   const pending = useRef<string | null>(null);
 
-  // Keyboard shortcuts: g then o/e/f/h/r/t/p/w/s navigates; "/" focuses search.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;

@@ -1,14 +1,5 @@
-/*
- * Single native test binary for the portable node logic.
- *
- * PlatformIO's native runner compiles every source file under test/ into one
- * program, so the three domains share this one main() instead of each folder
- * defining its own. The test functions still live in their own files, and
- * Unity reports the source file for each result.
- */
 #include <unity.h>
 
-/* protocol */
 void test_crc16_check_value();
 void test_golden_telemetry_frame();
 void test_golden_command_frame_decodes();
@@ -22,7 +13,6 @@ void test_encoder_rejects_small_buffer();
 void test_encoder_rejects_node_zero();
 void test_status_names();
 
-/* controller */
 void test_accepts_above_reserve();
 void test_refuses_exactly_at_reserve();
 void test_refuses_below_reserve();
@@ -38,7 +28,6 @@ void test_opt_out_stops_immediately();
 void test_duration_is_clamped();
 void test_reserve_ok_boundary();
 
-/* battery */
 void test_ocv_curve_endpoints();
 void test_ocv_curve_is_monotonic();
 void test_boot_from_ocv();

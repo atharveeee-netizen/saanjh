@@ -36,7 +36,7 @@ class FakeRadio:
         self.first = True
 
     def recv(self, timeout_s=0.2):
-        time.sleep(min(timeout_s, 0.02))  # keep the test loop from spinning
+        time.sleep(min(timeout_s, 0.02))
         if self.summary_path is not None and self.summary_path.exists():
             self.saw_summary = True
         if self.first:
@@ -100,7 +100,6 @@ def test_live_mode_logs_telemetry_command_and_ack(tmp_path, monkeypatch, capsys)
     assert radio.closed
     assert radio.saw_summary
 
-    # The final transmissions are shutdown cancels, so no node is left energised.
     last = protocol.decode_command(protocol.decode_frame(radio.sent[-1]))
     assert last.node_id == 101 and last.cancel
 
