@@ -23,7 +23,7 @@ hex lines over USB serial instead of LoRa. The board pushes them through the **s
 | Forged / wrong-key frames are rejected with no ACK | **SoC is injected**, not measured. It is typed in (`#SOC`) and drained by a timer. It is not an INA226, coulomb-counter or OCV reading |
 | 70% reserve: the node stops by itself and refuses new commands at or below 70% | The INA226 path, battery plausibility checks and over-limit stop are not exercised (no sensor) |
 | Consent: an opted-out node refuses a valid signed command (`ACK_REFUSED_OPT_OUT`) | Opt-out persistence across power cycles. The bench build sets `SAANJH_PERSIST_OPT_OUT=0` |
-| Heartbeat (FW-03): with the gateway silent, the node falls back to grid by itself (20 s on the bench, 120 s in production) | The real gateway service loop (`gateway/service.py --mode live`). It refuses the dev key and drops injected-SoC telemetry |
+| Heartbeat (FW-03): with the gateway silent, the node falls back to grid by itself (20 s on the bench, 180 s in production) | The real gateway service loop (`gateway/service.py --mode live`). It refuses the dev key and drops injected-SoC telemetry |
 | A real I²C sensor (TMP117) read on the MCU and carried in signed telemetry | Watchdog reset behaviour and the external gate pull-down (no relay driver fitted) |
 
 How the bench differs from production, and how that is marked:

@@ -2,7 +2,7 @@
 
 Firmware for the bench prototype (not yet run on hardware): one RAK4631 WisBlock node per
 household, a 12 V DC dummy load, a 12 V battery and a fail-safe relay. The node
-sends telemetry every 10 s over LoRa P2P at 865.0625 MHz, accepts discharge
+sends telemetry every 60 s (1 % duty-cycle budget, see `docs/HARDWARE.md`) over LoRa P2P at 865.0625 MHz, accepts discharge
 commands from the CM4 gateway, acknowledges them, and refuses to discharge at or
 below **70% SoC** or when the household has opted out.
 
@@ -156,9 +156,11 @@ The tests cover:
 * SHA-256 (FIPS 180-4) and HMAC-SHA256 (RFC 4231 cases 1, 2, 6) known answers;
 * rejection of bad magic, bad CRC, bad MAC, wrong key, v1 frames, a missing
   key, short frames and wrong message types;
-* the anti-replay window (`ACK_REFUSED_REPLAY`), wrap-around and the
-  post-reboot floor;
-* the 120 s gateway heartbeat, keepalives that neither extend nor restart a
+* the anti-replay window (`ACK_REFUSED_REPLAY`), wrap-around, the
+  post-reboot floor, old seqs after a gateway seq jump and the fresh-start
+  handshake; dev-key detection;
+* LoRa time on air (Semtech formula) and the duty-cycle limiter;
+* the 180 s gateway heartbeat, keepalives that neither extend nor restart a
   command, the power-limit overrun stop and the coulomb-counter fault;
 * the exact 70.0% reserve boundary;
 * opt-out refusal and immediate relay opening;
@@ -218,7 +220,7 @@ leaves the coil off and the load on the grid contact.
 4. Hold the button 1.5 s. Confirm the relay opens within one loop, telemetry
    shows `F_OPTED_OUT`, and the state survives a power cycle.
 5. Opt back in, command discharge, then switch the gateway off. Confirm the
-   node opens the relay within 120 s (gateway heartbeat timeout).
+   node opens the relay within 180 s (gateway heartbeat timeout).
 6. Run the pack down to 70.0% (or bench-test with the OCV table) and confirm the
    next command is refused with `ACK_REFUSED_RESERVE` and the relay stays on
    grid.
