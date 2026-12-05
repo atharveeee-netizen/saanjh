@@ -4,9 +4,14 @@
 
 Reads the year-long results and re-runs seed 0 of each scenario for a handful of replay
 days, recording per-phase load and running a PyPSA power flow for tail-end voltage.
+Event block ranges always come from the event's start block and block count over an
+absolute (day * 96 + block) index, so events that end at midnight or cross it are
+exported with their full metrics. For events on replay days, a per-household outcome
+list is written to dt_*/event_households/<event_id>.json (synthetic consumer numbers).
 Writes backend/data/ and copies it to ui/public/data/ (for the static build).
 All values are SIMULATED; identifiers are anonymised demo IDs.
 """
+import glob
 import json
 import math
 import os
@@ -22,13 +27,15 @@ sys.path.insert(0, ROOT)
 
 from simulation.config import load_config
 from simulation.economics_engine import household_compensation, load_inputs
-from simulation.engine import Scenario, run
+from simulation.engine import STATE_BANDED, STATE_SHED, STATE_TRIPPED, Scenario, run
+from simulation.metrics import reliability_indices
 from simulation.validators.pypsa_validator import run_power_flow
 
 OUT = os.path.join(ROOT, "backend", "data")
 UI_DATA = os.path.join(ROOT, "ui", "public", "data")
 RES = os.path.join(ROOT, "simulation", "results")
 LABEL = "SIMULATED on inputs calibrated to real data"
+STEPS = 96
 
 DTS = {
     "peri_urban_low_income": {
@@ -81,13 +88,93 @@ def forecasts_for(scenario):
     return fc[model], model
 
 
+def _abs_index(ts):
+    """Year-long seed-0 series indexed by absolute block (day * steps + step)."""
+    ts = ts.sort_values(["day", "step"]).reset_index(drop=True)
+    ts.index = ts["day"].to_numpy() * STEPS + ts["step"].to_numpy()
+    return ts
+
+
+def _span(ts_abs, a0, a1):
+    """Rows for absolute blocks [a0, a1). Never parses clock strings, so events that end
+    at midnight or cross into the next day get their full range."""
+    return ts_abs.loc[a0:a1 - 1]
+
+
+def _clock_min(minutes):
+    """Clock string for minutes after the event date's midnight (wraps to the next day;
+    exactly midnight at the end of the day is "24:00")."""
+    minutes = int(round(minutes))
+    if minutes == 1440:
+        return "24:00"
+    minutes %= 1440
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
+def phase_currents(phase_kw, battery_kw, v_nom):
+    """DT secondary current per phase (A) and neutral current (A).
+
+    ``phase_kw`` is the sum of home draws on each phase (after inverter relays, bands
+    and trips); the community battery is a balanced three-phase unit at the DT, so it
+    removes battery_kw / 3 from each phase (adds it when charging). Neutral current is
+    the phasor sum of the three phase currents at 0, -120 and +120 degrees (same power
+    factor on every phase assumed). Imbalance = (max - min) / mean phase current."""
+    dt_kw = np.asarray(phase_kw, dtype=float) - battery_kw / 3.0
+    amps = np.abs(dt_kw) * 1000.0 / v_nom
+    signed = dt_kw * 1000.0 / v_nom
+    rot = np.exp(1j * np.deg2rad([0.0, -120.0, 120.0]))
+    neutral = float(np.abs((signed * rot).sum()))
+    mean = amps.mean()
+    imbalance = float((amps.max() - amps.min()) / mean * 100) if mean > 1e-6 else 0.0
+    return amps, neutral, imbalance
+
+
+def event_households(ev, day0, home_states, fleet, num, step_min=15):
+    """Per-home outcome of one event, from the per-block home states of the replay run."""
+    a0, a1 = ev["start_block_abs"], ev["end_block_abs"]
+    n = fleet.n
+    banded = np.zeros(n)
+    shed = np.zeros(n)
+    trip = np.zeros(n)
+    reconnect = np.full(n, -1.0)
+    for a in range(a0, a1):
+        day, step = divmod(a, STEPS)
+        hs = home_states.get(day)
+        if hs is None:
+            continue
+        st, tm = hs["state"][step], hs["trip_min"][step]
+        start_min = (day - day0) * 1440 + step * step_min
+        banded += st == STATE_BANDED
+        shed += st == STATE_SHED
+        trip += tm
+        end_min = np.where((st == STATE_BANDED) | (st == STATE_SHED), start_min + step_min,
+                           np.where(st == STATE_TRIPPED, start_min + tm, -1.0))
+        reconnect = np.maximum(reconnect, end_min)
+    rows = []
+    for i in range(n):
+        state = ("shed" if shed[i] else "tripped" if trip[i] > 0 else "banded" if banded[i] else "normal")
+        rows.append({
+            "home_id": f"H-{num}-{i + 1:04d}", "consumer_no": f"SIM-{num}-{i + 1:04d}",
+            "household_ref": f"HH-{num}-{i + 1:03d}",
+            "phase": "RYB"[int(fleet.phase[i])], "lt_feeder": int(fleet.feeder[i] + 1),
+            "segment": str(fleet.segment[i]), "state": state,
+            "minutes_banded": int(banded[i] * step_min), "minutes_shed": int(shed[i] * step_min),
+            "minutes_tripped": round(float(trip[i]), 1),
+            "reconnect_time": _clock_min(reconnect[i]) if reconnect[i] >= 0 else None,
+            "synthetic": True,
+        })
+    return rows
+
+
 def export_dt(scenario, meta_dt, econ_rate):
     cfg = load_config()
     sc = Scenario(scenario, 0)
-    ts_s = pd.read_csv(os.path.join(RES, "timeseries", f"{scenario}_saanjh.csv"))
-    ts_b = pd.read_csv(os.path.join(RES, "timeseries", f"{scenario}_baseline.csv"))
+    ts_s = _abs_index(pd.read_csv(os.path.join(RES, "timeseries", f"{scenario}_saanjh.csv")))
+    ts_b = _abs_index(pd.read_csv(os.path.join(RES, "timeseries", f"{scenario}_baseline.csv")))
     days, featured, daily = pick_days(ts_s)
-    r_s = run(sc, "saanjh", record_days=days)
+    n_days = len(sc.dates)
+    record = sorted(set(days) | {d + 1 for d in days if d + 1 < n_days})
+    r_s = run(sc, "saanjh", record_days=record, record_homes=True)
     r_b = run(sc, "baseline", record_days=days)
     fc, fc_model = forecasts_for(scenario)
     with open(os.path.join(RES, "annual", f"{scenario}_events.json"), encoding="utf-8") as f:
@@ -96,24 +183,33 @@ def export_dt(scenario, meta_dt, econ_rate):
     num = dt_id.split("-")[1]
     out_dir = os.path.join(OUT, f"dt_{dt_id}")
     os.makedirs(out_dir, exist_ok=True)
+    for stale in glob.glob(os.path.join(out_dir, "day_*.json")):
+        os.remove(stale)  # the picked days change when the results change
+    hh_dir = os.path.join(out_dir, "event_households")
+    if os.path.isdir(hh_dir):
+        shutil.rmtree(hh_dir)
+    os.makedirs(hh_dir)
 
     events = []
     cb_max = cfg["community_battery"]["capacity_kwh"]
-    for i, e in enumerate(events_raw):
+    for e in events_raw:
         d = Date.fromisoformat(e["date"])
-        day_idx = (d - sc.dates[0]).days
+        day_idx = e["day"]
+        a0 = day_idx * STEPS + e["start_step"]
+        a1 = a0 + e["blocks"]
+        bs, ss = _span(ts_b, a0, a1), _span(ts_s, a0, a1)
+        assert len(ss) == e["blocks"], (e["id"], len(ss), e["blocks"])
         h0, m0 = map(int, e["start"].split(":"))
-        h1, m1 = map(int, e["end"].split(":")) if e["end"] != "24:00" else (24, 0)
-        b0, b1 = (h0 * 60 + m0) // 15, (h1 * 60 + m1) // 15
-        bs = ts_b[ts_b.day == day_idx].iloc[b0:b1]
-        ss = ts_s[ts_s.day == day_idx].iloc[b0:b1]
         base_outage = float(bs["homes_shed"].sum() * 15)
         saanjh_outage = float(ss["homes_shed"].sum() * 15)
-        deficit = ss["unmanaged_gap_kw"].clip(lower=0)
+        gap = ss["gap_kw"].clip(lower=0)
+        shortfall = ss["unmanaged_gap_kw"].clip(lower=0)
         events.append({
             "id": f"EV-{num}-{d:%m%d}-{h0:02d}{m0:02d}",
             "dt_id": dt_id, "date": e["date"], "start": e["start"], "end": e["end"],
+            "start_block": int(e["start_step"]), "end_block": int(e["start_step"] + e["blocks"]),
             "duration_min": int(e["blocks"] * 15), "status": "planned",
+            "feeder_open": bool(e.get("feeder_open", False)),
             "peak_gap_kw": r1(e["peak_gap_kw"]),
             "plan": {"battery_kwh": r1(e["battery_kwh"]), "relay_kwh": r1(e["relay_kwh"]),
                      "appliance_kwh": r1(e["appliance_kwh"]), "lowest_band_w": e.get("lowest_band_w"),
@@ -121,24 +217,25 @@ def export_dt(scenario, meta_dt, econ_rate):
             "mv": {
                 "baseline_outage_home_minutes": base_outage, "saanjh_outage_home_minutes": saanjh_outage,
                 "outage_minutes_avoided": base_outage - saanjh_outage,
-                "deficit_kwh": r1(deficit.sum() * 0.25),
+                "deficit_kwh": round(float(gap.sum() * 0.25), 3),
+                "shortfall_kwh": round(float(shortfall.sum() * 0.25), 3),
                 "battery_kwh": r1(e["battery_kwh"]),
                 "dfpo_kwh": r1(e["relay_kwh"] + e["appliance_kwh"] + float(ss["band_curtailed_kw"].sum() * 0.25)),
+                "meter_trip_home_minutes": round(float(ss["meter_trip_minutes"].sum()), 1),
+                "feeder_open_minutes": int(ss["feeder_open"].astype(bool).sum() * 15),
                 "essential_supply_pct": r1(100 * (1 - ss["homes_shed"].sum() / max(1, len(ss) * sc.fleet.n))),
                 "baseline_essential_supply_pct": r1(100 * (1 - bs["homes_shed"].sum() / max(1, len(bs) * sc.fleet.n))),
             },
             "decision_log": [{"time": x["time"] + " IST", "by": "SAANJH gateway", "kind": "automatic",
                               "text": x["text"]} for x in e["entries"]],
+            "_abs": (a0, a1),
         })
     events.sort(key=lambda x: (x["date"], x["start"]))
     by_block = {}
     for ev in events:
-        d = Date.fromisoformat(ev["date"])
-        day_idx = (d - sc.dates[0]).days
-        h0, m0 = map(int, ev["start"].split(":"))
-        h1, m1 = map(int, ev["end"].split(":")) if ev["end"] != "24:00" else (24, 0)
-        for b in range((h0 * 60 + m0) // 15, (h1 * 60 + m1) // 15):
-            by_block[(day_idx, b)] = ev["id"]
+        a0, a1 = ev["_abs"]
+        for a in range(a0, a1):
+            by_block[divmod(a, STEPS)] = ev["id"]
 
     v_nom = cfg["electrical"]["voltage_nominal_v"]
     day_list = []
@@ -152,21 +249,27 @@ def export_dt(scenario, meta_dt, econ_rate):
         for t in range(len(s)):
             row = s.iloc[t]
             phase_kw = [row["phase_r_kw"], row["phase_y_kw"], row["phase_b_kw"]]
+            amps, neutral, imbalance = phase_currents(phase_kw, row["battery_kw"], v_nom)
+            is_open = bool(row["feeder_open"])
             blocks.append({
                 "t": t, "time": f"{t // 4:02d}:{t % 4 * 15:02d}",
                 "demand_kw": r1(row["demand_kw"]), "pv_kw": r1(row["pv_kw"]),
                 "allocation_kw": r1(row["allocation_kw"]) if row["cut_fraction"] > 0 else None,
                 "cut_pct": r1(row["cut_fraction"] * 100),
+                "feeder_open": is_open,
                 "net_kw": r1(row["net_kw"]), "baseline_net_kw": r1(b.iloc[t]["net_kw"]),
                 "loading_pct": r1(row["loading_pct"]),
-                "phase_a": [r1(max(0.0, p) * 1000 / v_nom) for p in phase_kw],
-                "tail_voltage_v": r1(pf["voltage_v"].iloc[t]),
-                "baseline_tail_voltage_v": r1(pfb["voltage_v"].iloc[t]),
+                "phase_a": [r1(a) for a in amps],
+                "phase_a_gross": [r1(max(0.0, p) * 1000 / v_nom) for p in phase_kw],
+                "imbalance_pct": r1(imbalance), "neutral_a": r1(neutral),
+                "tail_voltage_v": None if is_open else r1(pf["voltage_v"].iloc[t]),
+                "baseline_tail_voltage_v": None if is_open else r1(pfb["voltage_v"].iloc[t]),
                 "battery_kw": r1(row["battery_kw"]), "battery_soc_pct": r1(row["battery_soc"] * 100),
                 "relay_kw": r1(row["relay_kw"]), "appliance_kw": r1(row["appliance_reduction_kw"]),
                 "recharge_kw": r1(row["recharge_kw"]), "rebound_kw": r1(row["rebound_kw"]),
                 "band_level_w": None if pd.isna(row["band_level_w"]) else int(row["band_level_w"]),
                 "homes_banded": int(row["homes_banded"]), "homes_shed": int(row["homes_shed"]),
+                "meter_trips": int(row["meter_trips"]),
                 "baseline_homes_shed": int(b.iloc[t]["homes_shed"]),
                 "event_id": by_block.get((di, t)),
                 "feeder_kw": [r1(row[f"feeder_{k + 1}_kw"]) for k in range(sc.fleet.n_lt_feeders)],
@@ -185,18 +288,37 @@ def export_dt(scenario, meta_dt, econ_rate):
                     "plan": plan_text(f, cb_max, cfg) if f else None}
         with open(os.path.join(out_dir, f"day_{date}.json"), "w", encoding="utf-8") as fh:
             json.dump({"dt_id": dt_id, "date": date, "day_type": info["day_type"], "season": info["season"],
-                       "homes": sc.fleet.n, "label": LABEL, "blocks": blocks, "forecast": forecast}, fh)
+                       "homes": sc.fleet.n, "label": LABEL, "blocks": blocks, "forecast": forecast,
+                       "notes": {"phase_a": "DT secondary current per phase (A): home draws on the phase "
+                                            "minus one third of community-battery output",
+                                 "phase_a_gross": "sum of home draws on the phase, before the community battery",
+                                 "neutral_a": "phasor sum of the three phase currents (equal power factor)",
+                                 "tail_voltage_v": "PyPSA AC power flow, lumped balanced LT feeder; null "
+                                                   "while the 11 kV feeder is open"}}, fh)
         day_list.append({"date": date, "day_type": info["day_type"], "season": info["season"],
                          "deficit_kwh": r1(info["deficit_kwh"]), "featured": di == featured,
                          "events": sorted({e for (d_, _), e in by_block.items() if d_ == di})})
+
+    day_set = set(days)
+    for ev in events:
+        a0, a1 = ev.pop("_abs")
+        if a0 // STEPS in day_set:
+            ev_in = {"start_block_abs": a0, "end_block_abs": a1}
+            rows = event_households(ev_in, a0 // STEPS, r_s.home_states, sc.fleet, num)
+            with open(os.path.join(hh_dir, f"{ev['id']}.json"), "w", encoding="utf-8") as fh:
+                json.dump(rows, fh)
 
     with open(os.path.join(out_dir, "days.json"), "w", encoding="utf-8") as fh:
         json.dump(day_list, fh, indent=1)
     with open(os.path.join(out_dir, "events.json"), "w", encoding="utf-8") as fh:
         json.dump(events, fh)
 
-    hs = pd.read_csv(os.path.join(RES, "annual", f"{scenario}_saanjh_homes.csv"))
-    hb = pd.read_csv(os.path.join(RES, "annual", f"{scenario}_baseline_homes.csv"))
+    homes_tables = {}
+    for pol in ("baseline", "baseline_per_home", "saanjh"):
+        path = os.path.join(RES, "annual", f"{scenario}_{pol}_homes.csv")
+        if os.path.exists(path):
+            homes_tables[pol] = pd.read_csv(path)
+    hs, hb = homes_tables["saanjh"], homes_tables["baseline"]
     fleet = sc.fleet
     band = cfg["essential_band"]
     rows = []
@@ -211,8 +333,11 @@ def export_dt(scenario, meta_dt, econ_rate):
             "band_w": int(band["critical_band_w"] if fleet.critical[i] else band["band_w"]),
             "outage_hours_year": r1(hs.loc[i, "shed_blocks"] * 0.25),
             "baseline_outage_hours_year": r1(hb.loc[i, "shed_blocks"] * 0.25),
+            "feeder_open_hours_year": r1(hs.loc[i, "open_blocks"] * 0.25),
+            "meter_trip_hours_year": r1(hs.loc[i, "trip_minutes"] / 60),
             "banded_hours_year": r1(hs.loc[i, "banded_blocks"] * 0.25),
-            "curtailment_minutes_year": int((hs.loc[i, "shed_blocks"] + hs.loc[i, "banded_blocks"]) * 15),
+            "curtailment_minutes_year": int((hs.loc[i, "shed_blocks"] + hs.loc[i, "banded_blocks"]) * 15
+                                            + hs.loc[i, "trip_minutes"]),
             "battery_kwh_lent_year": r1(hs.loc[i, "relay_kwh"]),
             "credits_year_rs": r1(hs.loc[i, "relay_kwh"] * econ_rate),
             "consent": {"recorded": not fleet.opted_out[i], "method": "read aloud by local operator, recorded",
@@ -230,8 +355,11 @@ def export_dt(scenario, meta_dt, econ_rate):
     with open(os.path.join(out_dir, "household_profiles.json"), "w", encoding="utf-8") as fh:
         json.dump(profiles, fh)
 
-    mb = pd.read_csv(os.path.join(RES, "annual", f"{scenario}_baseline_monthly.csv"))
-    ms = pd.read_csv(os.path.join(RES, "annual", f"{scenario}_saanjh_monthly.csv"))
+    monthly = {pol: pd.read_csv(os.path.join(RES, "annual", f"{scenario}_{pol}_monthly.csv"))
+               for pol in ("baseline", "baseline_per_home", "saanjh")
+               if os.path.exists(os.path.join(RES, "annual", f"{scenario}_{pol}_monthly.csv"))}
+    mb, ms = monthly["baseline"], monthly["saanjh"]
+    mph = monthly.get("baseline_per_home")
     ts_s["month"] = pd.to_datetime(ts_s["date"]).dt.month
     flex_m = ts_s.groupby("month").apply(lambda g: float(((g["relay_kw"] + g["appliance_reduction_kw"]
                                                            + g["band_curtailed_kw"]) * 0.25).sum()),
@@ -243,17 +371,32 @@ def export_dt(scenario, meta_dt, econ_rate):
         m = int(row["month"])
         base = mb[mb.month == m].iloc[0]
         report.append({"month": m, "deficit_hours": r1(row["deficit_hours"]),
+                       "feeder_open_hours": r1(row["feeder_open_hours"]),
                        "baseline_outage_hours_per_home": r1(base["outage_hours_per_home"]),
+                       "baseline_per_home_outage_hours_per_home":
+                           r1(mph[mph.month == m].iloc[0]["outage_hours_per_home"]) if mph is not None else None,
                        "saanjh_outage_hours_per_home": r1(row["outage_hours_per_home"]),
                        "banded_home_hours": r1(row["banded_home_hours"]),
+                       "meter_trip_home_hours": r1(row["meter_trip_home_hours"]),
                        "demand_flexibility_kwh": r1(flex_m.get(m, 0.0)),
                        "community_battery_kwh": r1(batt_m.get(m, 0.0))})
+    rel = {pol: reliability_indices(h) for pol, h in homes_tables.items()}
     with open(os.path.join(out_dir, "reports.json"), "w", encoding="utf-8") as fh:
-        json.dump({"dt_id": dt_id, "year": cfg["site"]["year"], "label": LABEL, "months": report}, fh, indent=1)
+        json.dump({"dt_id": dt_id, "year": cfg["site"]["year"], "label": LABEL, "months": report,
+                   "reliability_indices": rel}, fh, indent=1)
 
     homes_by_seg = {SEG[k]: int(v) for k, v in pd.Series(fleet.segment).value_counts().items()}
+    cb_cfg = {**cfg["community_battery"], **cfg["scenarios"][scenario].get("community_battery", {})}
+    tr = cfg["transformer"]
     dt = {**meta_dt, "rating_kva": float(cfg["scenarios"][scenario]["transformer_kva"]), "homes": fleet.n,
-          "homes_by_segment": homes_by_seg, "lt_feeders": fleet.n_lt_feeders, "scenario": scenario, "label": LABEL}
+          "homes_by_segment": homes_by_seg, "lt_feeders": fleet.n_lt_feeders, "scenario": scenario, "label": LABEL,
+          "battery_usable_kwh": round(cb_cfg["capacity_kwh"] * (cb_cfg["soc_max"] - cb_cfg["soc_min"]), 1),
+          "battery_power_kw": float(cb_cfg["power_kw"]),
+          "battery_capacity_kwh": float(cb_cfg["capacity_kwh"]),
+          "dispatch_loading_limit_pct": float(tr["dispatch_target_pct"]),
+          "cea_monitor_pct": float(tr.get("cea_monitor_pct", 80)),
+          "cea_augment_pct": float(tr.get("cea_augment_pct", 90)),
+          "feeder_open_share": float(cfg["grid"].get("feeder_open_share", 0.0))}
     return dt, events
 
 
@@ -365,6 +508,10 @@ def main():
     with open(os.path.join(RES, "results.json"), encoding="utf-8") as fh:
         res = json.load(fh)
     meta = {"label": LABEL, "generated_from": "simulation/results/results.json",
+            "dt_limits": {d["id"]: {k: d[k] for k in ("battery_usable_kwh", "battery_power_kw",
+                                                       "dispatch_loading_limit_pct", "cea_monitor_pct",
+                                                       "cea_augment_pct")} for d in dts},
+            "pypsa_validation": res.get("pypsa_validation"),
             "annual": res.get("annual"), "economics": res.get("economics"),
             "forecast": {k: v for k, v in res.get("forecast", {}).items() if k != "label"},
             "sensitivity": res.get("sensitivity"),
