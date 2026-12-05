@@ -1,162 +1,178 @@
 # Limitations and honest claims
 
-SAANJH makes a strong claim: that a distribution transformer can keep essentials
-on during a supply shortfall without shedding the whole feeder. This document
-states exactly how far the evidence goes, so reviewers do not have to discover
-the gaps themselves.
+SAANJH claims that a DISCOM can keep essentials on for every home on a distribution
+transformer (DT) during a supply shortfall, instead of switching the whole feeder off.
+This document says how far the evidence goes, so reviewers do not have to find the gaps
+themselves.
 
-The one-line version: **the physics and control logic are tested; the household
-response, the feeder and the hardware at scale are modelled or logic-tested, not
+The short version: **the control logic is unit-tested and runs on a one-board bench
+demonstrator; the system benefit is simulated on calibrated inputs; the control-path
+bench build (radio link, battery, relay, current sensor) is pending; nothing is
 field-proven.**
+
+Numbers are deliberately not repeated here. The generated results blocks in
+[`README.md`](../README.md) and [`WRITEUP.md`](WRITEUP.md) are the single source, rendered
+from `simulation/results/results.json` by `scripts/render_results.py`.
 
 ## Evidence status
 
 | Claim | Status | Where the evidence is |
 |---|---|---|
-| Essential-supply availability improves from 59% to 98% on a peri-urban low-income DT | **SIMULATED**, calibrated inputs | `simulation/results/results.json`, 30 seeds |
-| Outage hours fall from 240 to 10.8 per home per year | **SIMULATED**, same run | same |
-| The 70% reserve is enforced at the node and the gateway | **TESTED** — 34 native C++ tests + Python safety tests | `firmware/rak4631_node/test/`, `tests/test_gateway_safety.py` |
-| A three-node LoRa control path delivers telemetry and commands with ~2% loss | **SEEDED REPLAY**, not radio measurements | `gateway/data/replay_summary.json` |
-| The relay returns the load to grid on reset, fault, opt-out or expiry | **TESTED in logic**, **not yet bench-validated** | `src/node_controller.cpp`, `docs/HARDWARE.md` checklist |
-| Indian weather and load shapes are realistic | **CALIBRATED to NASA POWER and Prayas eMARC/ESMI** | `simulation/results/calibration.json` |
-| The economics are investable | **INDICATIVE**, simple payback, not NPV or a tariff filing | `simulation/results/low_income.json` |
+| SAANJH raises essential-supply availability and cuts outage hours on two simulated DTs, against today's practice and against per-home rotation | **SIMULATED**, calibrated inputs, 30 seeds | `simulation/results/results.json` → `annual`; README results block |
+| Most of the gain comes from the community battery, not from coordination | **SIMULATED** (`saanjh_no_battery` policy) | same |
+| 11 kV feeder-open events are outside any DT-level scheme | **SIMULATED**, with an assumed feeder-open share | `annual.scenarios.*.feeder_trip_model` |
+| The 70% reserve is enforced by the node and by the gateway | **TESTED**: 72 native C++ tests and Python safety tests; firmware-enforced on an *estimated* SoC (OCV + coulomb counting) | `firmware/rak4631_node/test/`, `tests/test_gateway_safety.py` |
+| Commands are authenticated and replays refused | **TESTED** (protocol v2, HMAC-SHA256 truncated to 4 bytes, sequence window) | `tests/test_remediation.py -k GW03`, native HMAC/replay tests |
+| A three-node LoRa control path delivers telemetry and commands | **SEEDED SOFTWARE REPLAY** (no hardware); latency and loss are seeded draws | `gateway/data/replay_summary.json` |
+| The production decoder, anti-replay, reserve stop, opt-out and heartbeat run on the real MCU | **BENCH-PENDING**: `env:bench1` builds and passes 7/7 in loopback on the host; it has not yet been flashed and run on the board | [`firmware/rak4631_node/BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md) |
+| The relay returns the load to grid on reset, fault, opt-out, expiry or gateway silence | **TESTED in logic**; **BENCH-PENDING** on hardware | `src/node_controller.cpp`, [`HARDWARE.md`](HARDWARE.md) |
+| Indian weather and load shapes are realistic | **CALIBRATED** to NASA POWER and Prayas eMARC/ESMI | `simulation/results/calibration.json` |
+| The economics | **SIMULATED**: 10-year NPV with battery replacement and salvage. Negative NPV; as a DISCOM asset it never pays back, with or without a DFPO credit | `results.json` → `economics`; [`OWNERSHIP_MODEL.md`](OWNERSHIP_MODEL.md) |
 
-There is **no live hardware evidence committed yet**. The dashboard labels the
-gateway tab "replay" whenever `live_summary.json` is absent, and the replay
-summary itself says its latency and loss are seeded draws.
+There is **no hardware measurement in this repository**. There is no live radio log
+(`gateway/data/live_summary.json` does not exist), no relay-switching record and no
+measured SoC. No photo or video of other sensor hardware should be presented as SAANJH
+evidence.
+
+## Hardware: what exists and what is pending
+
+* **Firmware.** Three node images (`node101..103`) and the bench image (`bench1`) build.
+  72 native tests pass (`pio test -e native`).
+* **One-board bench demonstrator** ([`BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md)).
+  One RAK4631 on a USB-C WisBlock base with a TMP117 sensor. `scripts/bench_demo.py` plays
+  the gateway over USB serial.
+  * **What it will prove once run on the board:** the production protocol-v2 decoder (MAC, CRC, anti-replay)
+    runs on the nRF52840; forged frames are dropped; the node stops at 70% and refuses
+    new commands; an opted-out node refuses; the node falls back to grid when the gateway
+    goes silent; a real I²C sensor reading travels in signed telemetry.
+  * **What it does not prove:** any RF hop (frames go over USB); any power switching (no
+    relay, battery or load); any measured SoC (SoC is typed in and flagged
+    `R_SOC_INJECTED`); the INA226 path; opt-out persistence; the live gateway loop.
+  * **Status:** passes 7/7 in loopback on the host (`python scripts/bench_demo.py --loopback --auto`).
+    **Not yet run on the physical board.**
+* **Control-path bench build: pending.** This is the second radio, the INA226 with its
+  shunt, the relay with its MOSFET driver, the 12.8 V LiFePO4 pack and the dummy load.
+  The parts list and the 2-minute evidence clip that would close it are in
+  [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md) (open items).
+
+## Operating-model limits
+
+These are covered in [`OPERATIONS.md`](OPERATIONS.md#8-operating-model-from-sldc-instruction-to-per-dt-caps).
+
+* **Today's practice opens whole 11 kV feeders.** SAANJH only helps if the DISCOM keeps
+  the feeder energised and trims per DT through the meter head-end. The results are
+  reported for both regimes. When the feeder is open, the DT is dead, the meter band
+  cannot act and the battery must not island.
+* **Protection coordination has not been studied.** The fault contribution of a 40 kW
+  battery inverter has not been checked against LT fuses, MCCBs or the 11 kV drop-out fuse.
+* **Meter behaviour.** An IS 16444 load limit is modelled as trip-and-reconnect, not as a
+  soft cap. The real reconnect logic depends on the meter make and the AMISP's settings.
+  Part-2 (CT-operated) meters have no disconnect relay and cannot enforce a band.
+* **Head-end latency is unproven.** The plan assumes the HES can push a band to every
+  meter on a DT within 15 minutes. Nobody has measured this for SAANJH.
+* **Cold-load pickup.** Restoring hundreds of homes at once needs a staggered release.
+  The model staggers relay re-closing, appliance rebound and meter reconnects over a few
+  minutes (`config/saanjh.yaml`). No field data supports the stagger sizes.
 
 ## Simulation limits
 
-* **One lumped feeder in the annual run.** The annual power flow is a balanced
-  LT feeder with a single transformer; it does not model voltage unbalance,
-  conductor temperature or protection coordination. A separate analytical
-  module, `simulation/phase_unbalance.py`, tests a single-hour phase-imbalance
-  case, but its result is not part of `results.json` or the dashboard.
-* **Synthetic households.** Appliances, ownership and behaviour come from a
-  parameterised fleet, not from metered homes. The segment split below
-  "middle" is an assumption.
-* **Outage calibration is aggregate.** Prayas ESMI gives category averages, not
-  a per-location distribution. The share of outages caused by supply shortfall
-  rather than faults is assumed at 0.5 and varied in sensitivity runs.
-* **Weather is reanalysis.** NASA POWER is a ~50 km grid, not a rooftop sensor.
-  Hourly values are held flat within the hour.
-* **Forecast skill is modest.** The best model beats seasonal naive only
-  narrowly (MASE 0.99 vs 1.02 on the peri-urban DT; 0.83 vs 1.01 on the mixed
-  urban DT). The 80% P10–P90 interval covers only 68–69% of realised days, so
-  the intervals are too narrow. The dispatch results are therefore a test of
-  the mechanism, not proof that the forecast is production-grade.
-* **The annual `results.json` is deliberately frozen.** New analyses are
-  separate bundles, so the headline cannot drift silently. Regenerating it
-  requires `simulation/run_year.py` and the 30-seed run.
-* **Monte Carlo seed counts differ by analysis.** The annual run uses 30 seeds;
-  the faster analysis bundles use fewer. Every JSON records its own seed count.
+* **One lumped, balanced feeder in the annual run.** The DT-secondary phase currents,
+  imbalance and neutral-current fields in the exported data bundle are **simulated**
+  (derived from the simulated per-home phase assignment), not measured. Voltage
+  unbalance, conductor temperature and protection are not modelled in the annual results.
+* **PyPSA scope.** The PyPSA check runs an AC power flow on the exported replay days for
+  seed 0 and compares it, block by block, with the linear voltage-drop model. It
+  validates the voltage model only. It is not part of the headline and uses the same
+  lumped, balanced feeder.
+* **Synthetic households.** Appliances, ownership and behaviour come from a parameterised
+  fleet, not from metered homes. The segment split below "middle" is an assumption.
+* **Outage calibration is aggregate.** Prayas ESMI gives category averages. The share of
+  outages caused by supply shortfall (0.5) and the share of shortfall events that open the
+  whole 11 kV feeder are assumptions, varied in sensitivity runs.
+* **Weather.** NASA POWER reanalysis for one year (Lucknow 2023), resampled within the
+  month for seeds ≥ 1. One year cannot show inter-annual variation.
+* **Behaviour under the band.** Households are assumed to switch off heavy appliances
+  when capped. Trips are counted as outage time when they do not.
 
-## The energy-balance correction
+## Forecasting limits
 
-The legacy 45-minute claim was **42.19 kWh** of delivered energy. The audited
-reconciliation in `energy_balance.json` finds:
+* **The demand forecaster is a proxy.** The one-step XGBoost benchmark was trained on the
+  UCI household dataset (one household near Paris), not on Indian metered data. The
+  day-ahead forecasters run on the **simulated** DT demand.
+* **The deficit forecast is circular.** It samples the same statistical shortfall model
+  that generates the simulated shortfalls, so its calibration shows that the decision
+  logic works. It does not show real forecast skill.
+* **Skill is modest.** The best model beats seasonal naive only narrowly, and the
+  P10–P90 intervals under-cover. See the generated forecast blocks in
+  [`WRITEUP.md`](WRITEUP.md#7-forecasting-and-its-decision-value) and
+  [`ai_forecasting/README.md`](../ai_forecasting/README.md).
 
-| Component | kWh |
-|---|---:|
-| Battery | 4.53 |
-| Deferred appliances | 2.69 |
-| **Delivered** | **7.22** |
-| Unmet | 34.97 |
-| **Total** | **42.19** |
+## Economics limits
 
-So the legacy case delivers **17.1% of its own headline**, not 100%. The
-identity holds (`battery + deferred + unmet = claim`), which is why the number
-is trustworthy as an audit rather than a new claim. The annual simulation does
-**not** depend on the legacy number; it computes availability from the fleet.
-
-The fleet reality check is equally blunt: the legacy case needs about 81
-inverter homes at 0.7 kW each to meet the power claim, but the fleet has 13.
-The shortfall has to come from deferred appliances and a community battery,
-which the legacy case did not model.
-
-## Low-income economics
-
-* **Simple payback, not NPV.** Payback is capex divided by annual DISCOM cash
-  (energy sales plus DFPO). It ignores discount rates, tariff escalation,
-  battery degradation and replacement.
-* **The DFPO value is a policy assumption**, not an observed market price.
-* **VoLL is reported separately.** The societal value of avoided outage uses a
-  value-of-lost-load assumption; it is not DISCOM cash and is not counted in
-  payback.
-* **The shared battery dominates capex.** At 100% adoption the best case is
-  about ₹6,980 per home and 11 years' simple payback on DISCOM cash. Relays
-  alone cannot carry the evening; the storage is the cost.
-* **No subsidy, financing or collection-risk model.** A real DISCOM business
-  case would need all three.
+* **NPV, not simple payback.** The engine reports a 10-year NPV that includes battery
+  replacement and salvage, plus a payback year that is "does not pay back" when the
+  cumulative cash never turns positive. Earlier drafts quoted a simple payback. That
+  figure ignored replacement and the cost of the energy sold, and has been withdrawn.
+* **The DFPO credit is a policy assumption.** Uttar Pradesh, the modelled state, has no
+  notified demand-flexibility obligation that we could find, so the no-DFPO NPV is the
+  relevant case there. Whether a DT battery would count toward a DFPO at all is
+  unconfirmed (see [`POLICY_ALIGNMENT.md`](POLICY_ALIGNMENT.md)).
+* **Compensation for capped homes is a modelled cost line.** It is not a tariff. The rate
+  per capped hour and per trip has no regulatory basis yet.
+* **VoLL is reported separately.** It is not DISCOM cash.
+* **Public-good framing.** The case is the cost per household-hour of essential supply
+  preserved, compared with other reliability spending. It is not an investment return.
 
 ## Overload and robustness
 
-* Overload "success" is defined by essential-supply availability and unserved
-  energy, not thermal peak alone. A case can pass a thermal limit while leaving
-  most demand unserved; the analysis reports both.
-* Packet loss is modelled as independent per node and per block. Real LoRa
-  fading is bursty and correlated, so the 5% and 20% cases are optimistic about
-  consecutive losses.
-* Node dropout is modelled as a fraction of nodes offline per block. It does
-  not model a node that is receiving but cannot transmit, or a stuck relay.
-* The smart-meter essential band is assumed to survive a radio outage. That is
-  a meter function, not a SAANJH function; if the meter loses its profile, the
-  floor is not guaranteed.
-* A relay node that misses a command leaves its inverter on grid (normally
-  closed). The failure mode is lost flexibility, not a safety hazard.
-
-## Hardware limits
-
-* **≤12 V DC only.** The prototype does not switch mains, does not measure a
-  real service entrance and has no certified isolation.
-* **Three nodes.** LoRa P2P is deliberate at this scale. A real deployment
-  needs an SX130x concentrator, a network server and duty-cycle management.
-* **SoC is estimated**, from an OCV table plus INA226 coulomb counting. It is
-  not a certified BMS and drifts if the pack is not rested periodically.
-* **No temperature sensing.** Telemetry carries a placeholder 25 °C and leaves
-  `R_TEMP_VALID` clear. Thermal protection is the pack BMS, not SAANJH.
-* **One relay, one dummy load.** This is a control-path demonstrator, not a
-  whole-home transfer switch.
-* **No enclosure ingress protection, surge protection or EMI testing.** It is a
-  bench unit, not an installable product.
-* **The RAK4631 radio is not frequency-hopping.** It uses a single 25 kHz
-  channel at 865.0625 MHz inside the Indian 865–867 MHz ISM band.
+* "Success" means essential-supply availability and unserved energy, not thermal peak
+  alone. The dispatcher keeps DT loading at or below 90%. The CEA thresholds (above 80%
+  monitor, above 90% augment) are reported.
+* Packet loss is modelled as independent per node and per block. Real LoRa fading is
+  bursty.
+* Node dropout is modelled as nodes offline. A node that can receive but not transmit,
+  or a stuck relay, is not modelled.
+* The meter band is assumed to survive a radio outage. That is a meter function, not a
+  SAANJH function.
 
 ## Communications and security
 
-* The frame format has a CRC but **no authentication or encryption**. Anyone
-  with a matching radio and sync word can inject a well-formed command. The
-  node's reserve and opt-out checks still apply, but a production system needs
-  authenticated commands and replay protection.
-* The gateway trusts its serial/SPI link. There is no secure boot, no signed
-  firmware and no key management.
-* Logs contain node IDs, SoC and load, not personal data. A production system
-  would still need a privacy notice and a retention policy.
-* No penetration test, threat model review or red-team exercise has been done.
+* **Authenticated, not encrypted.** Protocol v2 adds a 4-byte truncated HMAC-SHA256 and a
+  sequence window. Frames are readable over the air. The network uses one static key,
+  supplied at build time (`SAANJH_LORA_KEY_HEX`) and at gateway start (`SAANJH_LORA_KEY`).
+  There is no key rotation, secure boot or signed firmware.
+* **OpenADR signatures are not verified.** The adapter parses XML with defusedxml but does
+  not check XML signatures.
+* **API.** Write routes need a bearer token (`SAANJH_API_TOKEN`). There is no user
+  directory, no audit log beyond the decision log, and no penetration test.
+* See [`SECURITY.md`](SECURITY.md).
 
 ## Regulatory and commercial
 
-* The 865–867 MHz band is used at 14 dBm with a duty cycle far below the
-  exemption limits for the demo, but the deployment as a whole has not been
-  type-approved.
-* No DISCOM approval, no metering certification, no grid-code compliance and
-  no electrical inspectorate sign-off.
-* The prototype is not a substitute for a licensed installer. Mains work,
-  inverter installation and service-entrance transfer require a certified
-  product and a licensed electrician.
+* **Radio.** India's 865–867 MHz exemption (DoT G.S.R. 564(E)) is a power limit (1 W
+  transmitter power, 4 W ERP, 200 kHz carrier bandwidth), not a duty-cycle limit. The
+  node transmits at 14 dBm. The deployment has not been type-approved.
+* **Load limiting needs SERC approval.** Section 56 of the Electricity Act provides for
+  disconnection for non-payment. We found no provision that covers remotely capping a
+  paying consumer, so treat SERC approval as required.
+* **Battery safety.** A DT battery falls under the CEA safety regulations for BESS
+  (Chapter XA).
+* No DISCOM approval, metering certification, grid-code compliance or electrical
+  inspectorate sign-off exists. See [`POLICY_ALIGNMENT.md`](POLICY_ALIGNMENT.md).
+* The Hindi and Marathi text was reviewed by Claude. A native-speaker review is still
+  required.
+* The USSD short code `*XXX#` is a placeholder. An aggregator must assign a real code.
 
 ## What would change the conclusions
 
-1. **Field data from 20–50 homes** on load shapes, inverter availability and
-   willingness to opt in. This is the single largest uncertainty.
-2. **A measured feeder** with per-phase voltages and protection settings,
-   rather than a lumped model.
-3. **A bench run with the actual RAK4631 nodes and CM4 HAT**, filling the
-   evidence table in `HARDWARE.md`, including RSSI/SNR and relay timing.
-4. **A tariff and subsidy model** from the relevant DISCOM, plus battery
-   degradation and replacement costs.
-5. **A security review** with authenticated frames and a key-management plan.
+1. **Field data from 20–50 homes:** load shapes, inverter availability, behaviour under
+   the band and willingness to opt in.
+2. **A measured feeder and a DISCOM operating agreement:** keep the feeder on and trim per
+   DT, with measured HES latency.
+3. **The control-path bench build**, with RSSI/SNR and relay timing.
+4. **A protection coordination study** for the battery inverter.
+5. **A tariff, subsidy and compensation design** agreed with the DISCOM and the SERC.
 
-Until then, the honest claim is: **the control logic and safety interlocks are
-tested, the system-level benefit is modelled with calibrated inputs, and the
-hardware is a bench prototype awaiting live evidence.**
+Until then the honest claim is: **the control logic and safety interlocks are tested;
+the system-level benefit is simulated with calibrated inputs; the hardware is a firmware
+build plus a one-board demonstrator, and the control-path bench is pending.**
