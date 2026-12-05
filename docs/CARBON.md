@@ -32,7 +32,7 @@ $$\Delta E_{\text{op}} = \underbrace{\sum_{t} P_{\text{dis,cb}}(t)\,\Delta t \cd
 Where:
 * $P_{\text{chg,cb}}(t)$ and $P_{\text{dis,cb}}(t)$ are metered AC-side charge and discharge powers (kW) at the community battery PCS, already embedding inverter and cell round-trip efficiency ($\eta_{\text{cb}} \approx 0.85$ in simulation, plus auxiliary cooling power).
 * $\Delta E_{\text{inv,rech}}(t)$ is the extra grid recharge drawn by household inverters after SAANJH relay dispatch, reflecting lead-acid round-trip efficiency ($\eta_{\text{inv}} \approx 0.80$).
-* $EF_{\text{marg}}(t)$ ($\text{kg CO}_2\text{e/kWh}$) is the time-varying **operating margin emission factor** of the regional grid during deficit/discharge windows (e.g., CEA $\text{CO}_2$ Baseline Database / POSOCO 15-minute marginal stack, **not** an annual average grid factor).
+* $EF_{\text{marg}}(t)$ ($\text{kg CO}_2\text{e/kWh}$) is the time-varying **operating margin emission factor** of the regional grid during deficit/discharge windows (e.g., CEA $\text{CO}_2$ Baseline Database / Grid-India (Grid Controller of India Ltd, formerly POSOCO, renamed November 2022; [Power Line](https://powerline.net.in/2022/11/15/posoco-is-now-grid-controller-of-india-limited/)) 15-minute marginal stack, **not** an annual average grid factor).
 * $EF_{\text{chg}}(t)$ is the marginal emission factor during the solar charging window ($09{:}00\text{–}16{:}00$), accounting for any rooftop PV surplus absorbed locally behind the DT meter ($EF = 0$ for otherwise-curtailed local PV).
 * $E_{\text{diesel,avoided}}$ is the verified displaced kWh from small DG sets or commercial shop backups during evening shortfalls, multiplied by $EF_{\text{diesel}}$ (typically ~0.8–1.2 $\text{kg CO}_2\text{e/kWh}$ depending on genset loading; must be surveyed, not assumed).
 
@@ -66,7 +66,7 @@ Before quoting any $\text{CO}_2$ savings figure in a future report or tariff fil
 |---|---|---|
 | 15-min PCS AC kWh in & out (plus cooling fan auxiliary kWh) | Community BESS revenue-grade meter | Measures real field round-trip efficiency including thermal load and standby draw |
 | Rooftop PV export at the DT meter during $09{:}00\text{–}16{:}00$ | DT smart meter (bi-directional) | Separates zero-carbon local PV charging from grid-drawn coal/thermal charging |
-| Time-resolved regional marginal fuel mix | POSOCO / SLDC 15-min dispatch & CEA emission database | Replaces flat annual averages (which distort peak-vs-solar differentials) |
+| Time-resolved regional marginal fuel mix | Grid-India (formerly POSOCO) / SLDC 15-min dispatch & CEA emission database | Replaces flat annual averages (which distort peak-vs-solar differentials) |
 | Baseline backup fuel survey (DG / inverter / kerosene) | Baseline & endline household + shop surveys (`PILOT_PROTOCOL.md`) | Avoids assuming diesel displacement where households simply sat in the dark |
 | Measured household inverter recharge energy & cycle count | Node INA226 + smart meter interval diff | Quantifies real lead-acid charging loss and incremental replacement wear |
 
