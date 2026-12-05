@@ -64,6 +64,10 @@ def deficit_quantiles(model: ShortfallModel, demand_q, solar_idx, cloudiness, n_
         "block_q": np.quantile(gaps, [0.1, 0.5, 0.9], axis=0),
         "window_kwh_q": {q: float(np.quantile(energy, q)) for q in (0.1, 0.5, 0.9, 0.97, 0.995)},
         "p_any_deficit": float((gaps.sum(axis=1) > 0).mean()),
+        # Per-block P50 is usually 0 even on a risky evening: an event hits a given block in
+        # fewer than half of the samples. The mean and the probability show that risk.
+        "block_mean": gaps.mean(axis=0),
+        "block_p_any": (gaps > 0).mean(axis=0),
     }
 
 

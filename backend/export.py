@@ -73,9 +73,55 @@ def pick_days(ts_s, n_events=8):
     if len(hw):
         chosen.append(int(hw.sort_values("deficit_kwh").iloc[-1]["day"]))
     chosen = sorted(set(chosen))[: n_events + 2]
-    feat = daily[daily.day.isin(chosen) & (daily.deficit_kwh > 0)]
-    featured = int(feat.sort_values("deficit_kwh").iloc[int(len(feat) * 0.7)]["day"]) if len(feat) else chosen[0]
+    cands = featured_candidates(ts)
+    if len(cands):
+        # a representative (70th-percentile deficit) evening that shows every mechanism
+        feat = daily[daily.day.isin(list(cands))].sort_values("deficit_kwh")
+        featured = int(feat.iloc[int(len(feat) * 0.7)]["day"])
+        if featured not in chosen:
+            chosen = sorted(set(chosen[:-1]) | {featured})
+    else:
+        feat = daily[daily.day.isin(chosen) & (daily.deficit_kwh > 0)]
+        featured = int(feat.sort_values("deficit_kwh").iloc[int(len(feat) * 0.7)]["day"]) if len(feat) else chosen[0]
     return chosen, featured, daily.set_index("day")
+
+
+FEATURED_START = (19 * 4, 22 * 4 + 2)  # event start between 19:00 and 22:30 (block index)
+
+
+def featured_candidates(ts):
+    """Prefer evenings where SAANJH sheds no home; fall back to any qualifying evening."""
+    return _featured_candidates(ts, no_shed=True) or _featured_candidates(ts, no_shed=False)
+
+
+def _featured_candidates(ts, no_shed):
+    """Days with an evening shortfall event (start 19:00-22:30) that is a DT-level cut (the
+    11 kV feeder stays on) during which the community battery discharges and some homes are
+    on the essential band."""
+    out = {}
+    for day, g in ts.groupby("day"):
+        g = g.sort_values("step")
+        gap = g["unmanaged_gap_kw"].to_numpy() > 1e-6
+        steps = g["step"].to_numpy()
+        is_open = g["feeder_open"].to_numpy().astype(bool) if "feeder_open" in g else np.zeros(len(g), bool)
+        batt = g["battery_kw"].to_numpy()
+        band = g["homes_banded"].to_numpy()
+        shed = g["homes_shed"].to_numpy()
+        i = 0
+        while i < len(g):
+            if gap[i] and (i == 0 or not gap[i - 1]):
+                j = i
+                while j < len(g) and gap[j]:
+                    j += 1
+                if (FEATURED_START[0] <= steps[i] <= FEATURED_START[1] and not is_open[i:j].any()
+                        and (batt[i:j] > 0.1).any() and (band[i:j] > 0).any()
+                        and (not no_shed or not shed[i:j].any())):
+                    out[int(day)] = int(steps[i])  # start block of the qualifying event
+                    break
+                i = j
+            else:
+                i += 1
+    return out
 
 
 def forecasts_for(scenario):
@@ -166,19 +212,44 @@ def event_households(ev, day0, home_states, fleet, num, step_min=15):
     return rows
 
 
+def regime_comparison(scenario):
+    """Regime A (DT-level allocation; the replay data) vs regime B (today's 11 kV feeder
+    opening) summary numbers for one scenario, from results.json."""
+    with open(os.path.join(RES, "results.json"), encoding="utf-8") as fh:
+        res = json.load(fh)
+    s = res["annual"]["scenarios"][scenario]
+    regs = s.get("regimes", {})
+    ec = res.get("economics", {}).get("scenarios", {}).get(scenario, {})
+    out = {"replay_regime": "dt_allocation",
+           "note": ("Replay days, events and households are simulated under DT-level allocation (the DISCOM trims "
+                    "supply per transformer, SAANJH's precondition). feeder_opening is today's practice: every "
+                    "shortfall event opens the whole 11 kV feeder and SAANJH can act only through inverter homes.")}
+    for key, reg in regs.items():
+        out[key] = {"label": reg.get("label"), "feeder_open_share": reg.get("feeder_open_share"),
+                    "seeds": reg.get("seeds"), "policies": reg.get("summary")}
+    if ec:
+        out["dt_allocation"]["discom_npv"] = ec.get("reliability_only", {}).get("discom_npv")
+        out["dt_allocation"]["no_dfpo_npv"] = ec.get("no_dfpo_npv")
+        rb = ec.get("regime_feeder_opening") or {}
+        if "feeder_opening" in out:
+            out["feeder_opening"]["discom_npv"] = rb.get("discom_npv")
+            out["feeder_opening"]["no_dfpo_npv"] = rb.get("no_dfpo_npv")
+    return out
+
+
 def export_dt(scenario, meta_dt, econ_rate):
     cfg = load_config()
     sc = Scenario(scenario, 0)
     ts_s = _abs_index(pd.read_csv(os.path.join(RES, "timeseries", f"{scenario}_saanjh.csv")))
     ts_b = _abs_index(pd.read_csv(os.path.join(RES, "timeseries", f"{scenario}_baseline.csv")))
     days, featured, daily = pick_days(ts_s)
+    feat_step = featured_candidates(ts_s).get(featured)
     n_days = len(sc.dates)
     record = sorted(set(days) | {d + 1 for d in days if d + 1 < n_days})
     r_s = run(sc, "saanjh", record_days=record, record_homes=True)
     r_b = run(sc, "baseline", record_days=days)
     fc, fc_model = forecasts_for(scenario)
-    with open(os.path.join(RES, "annual", f"{scenario}_events.json"), encoding="utf-8") as f:
-        events_raw = [e for e in json.load(f) if e.get("kind") == "event"]
+    events_raw = [e for e in r_s.log if e.get("kind") == "event"]  # same seed-0 run as annual/*_events.json
     dt_id = meta_dt["id"]
     num = dt_id.split("-")[1]
     out_dir = os.path.join(OUT, f"dt_{dt_id}")
@@ -227,7 +298,8 @@ def export_dt(scenario, meta_dt, econ_rate):
                 "baseline_essential_supply_pct": r1(100 * (1 - bs["homes_shed"].sum() / max(1, len(bs) * sc.fleet.n))),
             },
             "decision_log": [{"time": x["time"] + " IST", "by": "SAANJH gateway", "kind": "automatic",
-                              "text": x["text"]} for x in e["entries"]],
+                              "text": x["text"], "block": x.get("block"),
+                              "feeder_open": x.get("feeder_open", False)} for x in e["entries"]],
             "_abs": (a0, a1),
         })
     events.sort(key=lambda x: (x["date"], x["start"]))
@@ -238,6 +310,9 @@ def export_dt(scenario, meta_dt, econ_rate):
             by_block[divmod(a, STEPS)] = ev["id"]
 
     v_nom = cfg["electrical"]["voltage_nominal_v"]
+    from ai_forecasting.dataset import build_series
+    from ai_forecasting.deficit_forecast import deficit_quantiles
+    series = build_series(scenario, 0, sc)
     day_list = []
     for di in days:
         s = r_s.timeseries[r_s.timeseries.day == di].reset_index(drop=True)
@@ -245,6 +320,13 @@ def export_dt(scenario, meta_dt, econ_rate):
         pf = run_power_flow(s["net_kw"].clip(lower=0), cfg)
         pfb = run_power_flow(b["net_kw"].clip(lower=0), cfg)
         f = fc.get(str(di))
+        dq = None
+        if f:
+            # same sampler and seed stream as ai_forecasting/evaluate.py (block_p50 / block_p90)
+            dq = deficit_quantiles(sc.alloc, np.maximum(np.array(f["demand_q"]), 0),
+                                   series["solar"].to_numpy()[di * STEPS:(di + 1) * STEPS],
+                                   float(series["cloudiness"].iloc[di * STEPS]), seed=0, day=di,
+                                   window=(68, 96))
         blocks = []
         for t in range(len(s)):
             row = s.iloc[t]
@@ -280,6 +362,9 @@ def export_dt(scenario, meta_dt, econ_rate):
                 "forecast_p90_kw": r1(f["demand_q"][2][t]) if f else None,
                 "deficit_p50_kw": r1(f["block_p50"][t]) if f else None,
                 "deficit_p90_kw": r1(f["block_p90"][t]) if f else None,
+                "deficit_mean_kw": r1(dq["block_mean"][t]) if dq else None,
+                "deficit_prob": round(float(dq["block_p_any"][t]), 3) if dq else None,
+                "measured_gap_kw": r1(row["unmanaged_gap_kw"]),
             })
         date = str(s["date"].iloc[0])
         info = daily.loc[di]
@@ -297,7 +382,9 @@ def export_dt(scenario, meta_dt, econ_rate):
                                                    "while the 11 kV feeder is open"}}, fh)
         day_list.append({"date": date, "day_type": info["day_type"], "season": info["season"],
                          "deficit_kwh": r1(info["deficit_kwh"]), "featured": di == featured,
-                         "events": sorted({e for (d_, _), e in by_block.items() if d_ == di})})
+                         "events": sorted({e for (d_, _), e in by_block.items() if d_ == di}),
+                         "featured_event": (by_block.get((di, feat_step)) if di == featured and feat_step is not None
+                                            else None)})
 
     day_set = set(days)
     for ev in events:
@@ -310,6 +397,14 @@ def export_dt(scenario, meta_dt, econ_rate):
 
     with open(os.path.join(out_dir, "days.json"), "w", encoding="utf-8") as fh:
         json.dump(day_list, fh, indent=1)
+    if cfg["grid"].get("feeder_open_share", 0.0) == 0 and any(ev.get("feeder_open") for ev in events):
+        raise AssertionError("regime dt_allocation bundle contains feeder-open events")
+    for ev in events:  # the decision log must never claim battery support while the feeder is open
+        for x in ev["decision_log"]:
+            if x["feeder_open"] and "locked out" not in x["text"]:
+                raise AssertionError(f"{ev['id']} {x['time']}: feeder open but log says: {x['text']}")
+            if not x["feeder_open"] and "locked out" in x["text"]:
+                raise AssertionError(f"{ev['id']} {x['time']}: lockout text outside a feeder-open block")
     with open(os.path.join(out_dir, "events.json"), "w", encoding="utf-8") as fh:
         json.dump(events, fh)
 
@@ -382,8 +477,9 @@ def export_dt(scenario, meta_dt, econ_rate):
                        "community_battery_kwh": r1(batt_m.get(m, 0.0))})
     rel = {pol: reliability_indices(h) for pol, h in homes_tables.items()}
     with open(os.path.join(out_dir, "reports.json"), "w", encoding="utf-8") as fh:
-        json.dump({"dt_id": dt_id, "year": cfg["site"]["year"], "label": LABEL, "months": report,
-                   "reliability_indices": rel}, fh, indent=1)
+        json.dump({"dt_id": dt_id, "year": cfg["site"]["year"], "label": LABEL, "regime": "dt_allocation",
+                   "months": report, "reliability_indices": rel,
+                   "regime_comparison": regime_comparison(scenario)}, fh, indent=1)
 
     homes_by_seg = {SEG[k]: int(v) for k, v in pd.Series(fleet.segment).value_counts().items()}
     cb_cfg = {**cfg["community_battery"], **cfg["scenarios"][scenario].get("community_battery", {})}
@@ -508,6 +604,8 @@ def main():
     with open(os.path.join(RES, "results.json"), encoding="utf-8") as fh:
         res = json.load(fh)
     meta = {"label": LABEL, "generated_from": "simulation/results/results.json",
+            "regime": "dt_allocation",
+            "regime_comparison": {d["id"]: regime_comparison(sc) for sc, d in zip(DTS, dts)},
             "dt_limits": {d["id"]: {k: d[k] for k in ("battery_usable_kwh", "battery_power_kw",
                                                        "dispatch_loading_limit_pct", "cea_monitor_pct",
                                                        "cea_augment_pct")} for d in dts},

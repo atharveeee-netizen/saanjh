@@ -523,7 +523,8 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                     if dec.band_level_w and (event["lowest_band_w"] is None or dec.band_level_w < event["lowest_band_w"]):
                         event["lowest_band_w"] = dec.band_level_w
                     if sig != event["sig"]:
-                        event["entries"].append({"time": _clock(hour), "text": dec.reason})
+                        event["entries"].append({"time": _clock(hour), "text": dec.reason, "block": di * T + t,
+                                                  "feeder_open": bool(is_open)})
                         event["sig"] = sig
                 elif event is not None:
                     event["end"] = _clock(hour, end=True)

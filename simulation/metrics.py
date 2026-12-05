@@ -129,7 +129,9 @@ def reliability_indices(h, step_h=STEP_H, label="SIMULATED"):
     out["label"] = label
     out["note"] = ("Per home per year. Shortfall outages only (fault outages not modelled). Planned = "
                    "rotational/scheduled disconnection at the DT; unplanned = open 11 kV feeder plus "
-                   "smart-meter load-limit trips.")
+                   "smart-meter load-limit trips. The feeder-open part is identical for every policy, so a "
+                   "SAANJH unplanned SAIDI above the baselines' is its meter-trip minutes (meter_trip_min), "
+                   "not a bookkeeping error: the baselines never band, so they never trip a meter.")
     return out
 
 

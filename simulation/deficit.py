@@ -26,7 +26,10 @@ event from a separate seeded stream, identical for every policy) is delivered th
 Indian DISCOMs usually shed load: the whole 11 kV feeder is opened at the substation. The
 DT then has no supply at all (cut fraction 1.0): the smart-meter band does nothing, the
 community battery is locked out by anti-islanding, and only homes with their own inverters
-keep their backed-up circuits. The other events are DT-level cuts. [ASSUMPTION: share]
+keep their backed-up circuits. The other events are DT-level cuts. The share is not
+measured, so results are reported for two regimes: share 0 (DT-level allocation, SAANJH's
+precondition, headline) and share 1 (11 kV feeder opening, today's practice); see
+config grid.regimes.
 
 Two baselines are reported, so the comparison is honest about granularity:
 

@@ -180,6 +180,14 @@ if not rows.empty:
         ("Energy not served", _num(unserved, 0, " kWh"), "Essential energy not delivered"),
         ("DT peak loading", _num(peak, 1, "%"), "100% of the 100 kVA rating"),
     ])
+    _rb = data.scenario(scenario_key).get("regimes", {}).get("feeder_opening", {}).get("summary") or {}
+    if _rb.get("saanjh"):
+        st.caption(
+            "Regime: DT-level allocation (the DISCOM trims supply per transformer). These numbers hold only "
+            "under that procedure. Under today's 11 kV feeder opening, availability is "
+            f"{_rb['baseline']['essential_supply_availability'] * 100:.1f}% today and "
+            f"{_rb['saanjh']['essential_supply_availability'] * 100:.1f}% with SAANJH."
+        )
 
 tab_reliability, tab_energy, tab_low_income, tab_stress, tab_cal, tab_hil, tab_discom = st.tabs([
     "1 · Reliability",

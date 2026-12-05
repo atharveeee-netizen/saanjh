@@ -64,6 +64,11 @@ def fig_availability(res):
                 rows.append((f"{SCEN_LABEL[sc]}\n{SEG_LABEL[seg]}",
                              [s[k]["by_segment"][seg]["essential_supply_availability"]["mean"] * 100
                               if k in s else np.nan for k, _, _ in POLICIES]))
+        rb = s.get("regimes", {}).get("feeder_opening", {})
+        if "saanjh" in rb:
+            rows.append((f"{SCEN_LABEL[sc]}, all homes\nTODAY: 11 kV feeder opening",
+                         [rb[k]["essential_supply_availability"]["mean"] * 100 if k in rb else np.nan
+                          for k, _, _ in POLICIES]))
     fig, ax = plt.subplots(figsize=(7.5, 0.95 * len(rows) + 1.2))
     y = np.arange(len(rows))[::-1]
     h = 0.2
@@ -76,7 +81,8 @@ def fig_availability(res):
                 ax.text(v + 0.8, yi + off, f"{v:.0f}%", va="center", fontsize=7.5, color=INK)
     ax.set_yticks(y, [r[0] for r in rows], fontsize=8.5, color=INK)
     ax.set_xlim(0, 108)
-    ax.set_xlabel("Essential-supply availability during shortfall windows (%), incl. 11 kV feeder-open events")
+    ax.set_xlabel("Essential-supply availability in shortfall windows (%). By segment: DT-level allocation\n"
+                  "(DISCOM trims per transformer, SAANJH's precondition). 'TODAY' rows: every event opens the 11 kV feeder")
     ax.grid(axis="x", color=GRID)
     ax.grid(axis="y", visible=False)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=8.5)
@@ -127,8 +133,8 @@ def fig_sensitivity(res):
     if not sens:
         return
     params = [("community_battery_kwh", "Community battery size (kWh)"),
-              ("community_battery_kwh_dt_level", "Battery size (kWh), no feeder-open events"),
               ("feeder_open_share", "Share of events opening the 11 kV feeder"),
+              ("inverter_relay_participation", "Share of inverter owners enrolled"),
               ("essential_band_w", "Essential band floor (W)")]
     fig, axes = plt.subplots(1, 4, figsize=(13.5, 3.4))
     for ax, (param, xlabel) in zip(axes, params):
@@ -163,7 +169,7 @@ def fig_monthly(name="peri_urban_low_income"):
     ax.bar(x - w / 2 - 0.02, b["outage_hours_per_home"], width=w, color=BASE,
            label="Today's practice (LT-feeder rotation)")
     ax.bar(x + w / 2 + 0.02, s["outage_hours_per_home"], width=w, color=SAANJH, label="SAANJH")
-    if "feeder_open_hours" in s:
+    if "feeder_open_hours" in s and s["feeder_open_hours"].sum() > 0:
         ax.bar(x + w / 2 + 0.02, s["feeder_open_hours"], width=w, color="none", edgecolor=INK, hatch="///",
                lw=0.6, label="…of which 11 kV feeder open (both policies)")
     ax.set_xticks(range(1, 13), ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])
