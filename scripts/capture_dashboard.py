@@ -20,7 +20,7 @@ TABS = [
     ("3_low_income", "Low-income economics"),
     ("4_robustness", "Overload & robustness"),
     ("5_calibration", "India calibration"),
-    ("6_hil_gateway", "HIL gateway"),
+    ("6_hil_gateway", "Gateway replay (seeded, no hardware)"),
     ("7_discom_dispatch", "DISCOM dispatch"),
 ]
 

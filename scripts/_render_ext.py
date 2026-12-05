@@ -34,6 +34,10 @@ def render_forecast_accuracy(res):
         return "*Not yet evaluated.*"
     lines = [f"*{f['label']}. Day-ahead, 96 blocks, issued at midnight; test days 28–364 of seed 0. "
              f"MASE below 1 beats yesterday's profile. Chronos: {f['chronos']}.*", ""]
+    for c in f.get("caveats", []):
+        lines.append(f"- {c}")
+    if f.get("caveats"):
+        lines.append("")
     for name, acc in f["accuracy"].items():
         lines += [f"**{SCEN.get(name, name)}**", "",
                   "| Model | MASE | MAE (kW) | Pinball loss (kW) | P10–P90 coverage |", "|---|---:|---:|---:|---:|"]
@@ -70,22 +74,35 @@ def render_forecast_decision(res):
     return "\n".join(lines)
 
 
+def _payback(x):
+    return "does not pay back" if x is None else f"{x:.1f} years"
+
+
 def render_economics(res):
     ec = res.get("economics")
     if not ec:
         return "*Not yet computed.*"
     names = list(ec["scenarios"])
     lines = ["*Computed by simulation/economics_engine.py from config/economics.yaml (base case) and the "
-             "year-long results. Per DT, DISCOM-owned model.*", "",
+             "year-long results. Per DT, DISCOM-owned model, simulated 100 kWh second-life battery. Payback counts "
+             "every battery replacement; NPV credits the replacement battery's remaining value at year 10. "
+             "Uttar Pradesh (the modelled state) has no Demand Flexibility Portfolio Obligation, so the NPV "
+             "without the DFPO credit is the relevant one there.*", "",
              "| | " + " | ".join(SCEN[n] for n in names) + " |", "|---|" + "---:|" * len(names)]
     rows = [
         ("Up-front cost (community battery + edge)", lambda m: rupees(m["capex"]["total"])),
         ("…of which community battery", lambda m: rupees(m["capex"]["community_battery"])),
         ("Annual DISCOM benefits", lambda m: rupees(m["annual"]["benefits_total"])),
+        ("…of which DFPO credit", lambda m: rupees(m["annual"]["benefit_dfpo"])),
         ("Annual operating cost", lambda m: rupees(m["annual"]["opex_total"])),
+        ("…evening power bought for the extra energy served",
+         lambda m: rupees(m["annual"]["cost_energy_purchase"])),
+        ("…compensation to homes capped at the band or tripped [ASSUMPTION rate]",
+         lambda m: rupees(m["annual"]["cost_band_compensation"])),
         ("DISCOM NPV over 10 years", lambda m: rupees(m["discom_npv"])),
-        ("Simple payback", lambda m: "does not pay back" if m["simple_payback_years"] is None
-         else f"{m['simple_payback_years']:.1f} years"),
+        ("DISCOM NPV without the DFPO credit", lambda m: rupees(m["no_dfpo_npv"])),
+        ("Payback including battery replacement", lambda m: _payback(m["payback_years"])),
+        ("Battery replaced every", lambda m: f"{m['battery_life_years']:.1f} years"),
         ("Up-front cost to a low-income household", lambda m: rupees(m["household"]["low_income_upfront"])),
         ("Net cost per home per month if spread across the DT", lambda m: rupees(m["net_cost_per_home_per_month"])),
         ("Cost per household-hour of essential supply preserved",
@@ -102,6 +119,29 @@ def render_economics(res):
     ]
     for label, fn in rows:
         lines.append(f"| {label} | " + " | ".join(fn(ec["scenarios"][n]["reliability_only"]) for n in names) + " |")
+    lines += ["", "**Battery options** (same simulation; new LFP lasts longer and, at current prices, costs little "
+              "more than a repurposed pack):", "",
+              "| Option | " + " | ".join(SCEN[n] for n in names) + " |", "|---|" + "---:|" * len(names)]
+    opt_label = {"second_life": "Second-life pack (base)", "new_lfp": "New LFP pack, same size",
+                 "right_sized_new_lfp": "Right-sized new LFP pack"}
+    for key in ("second_life", "new_lfp", "right_sized_new_lfp"):
+        cells = []
+        for n in names:
+            o = ec["scenarios"][n].get("battery_options", {}).get(key)
+            if not o or o.get("available") is False:
+                cells.append("–")
+                continue
+            cells.append(f"{o['capacity_kwh']:.0f} kWh / {o['power_kw']:.0f} kW: capex {rupees(o['capex'])}, "
+                         f"NPV {rupees(o['npv'])} (no DFPO {rupees(o['no_dfpo_npv'])}), payback {_payback(o['payback'])}, "
+                         f"availability {o['essential_supply_availability'] * 100:.0f}%"
+                         + (f" (simulated size on the same {o['inputs_from'].split('(')[-1].rstrip(')')}: "
+                            f"{o['simulated_size_availability_same_seeds'] * 100:.0f}%)"
+                            if o.get("simulated_size_availability_same_seeds") is not None else ""))
+        lines.append(f"| {opt_label[key]} | " + " | ".join(cells) + " |")
+    rs = [ec["scenarios"][n].get("battery_options", {}).get("right_sized_new_lfp", {}) for n in names]
+    if any(r.get("sizing") for r in rs):
+        lines += ["", "Right-sizing rule: " + next(r["sizing"]["rule"] for r in rs if r.get("sizing"))
+                  + "; its economics use the sensitivity runs."]
     lines.append("")
     for n, s in ec["scenarios"].items():
         p = s["with_peak_shaving"]
@@ -166,26 +206,60 @@ def _lc(name):
     return name[0].lower() + name[1:]
 
 
+def _pc(block, key="essential_supply_availability"):
+    return block[key]["mean"] * 100
+
+
+def _sens_row(res, name, param, value):
+    rows = res.get("sensitivity", {}).get("scenarios", {}).get(name, {}).get(param, [])
+    return next((r for r in rows if str(r["value"]) == str(value)), None)
+
+
 def render_headline(res):
-    a = res["annual"]["scenarios"]
-    sens = res.get("sensitivity", {}).get("scenarios", {})
+    """Headline: the four policies, the battery's share of the gain, and the scope."""
+    ann = res["annual"]
+    a = ann["scenarios"]
     parts = []
+    share_txt = None
     for n, s in a.items():
-        b, v = s["baseline"], s["saanjh"]
+        b, ph, nb, v = s["baseline"], s.get("baseline_per_home"), s.get("saanjh_no_battery"), s["saanjh"]
+        ftm = s.get("feeder_trip_model", {})
+        share_txt = ftm.get("feeder_open_share")
+        if ph is None or nb is None:
+            continue
+        gb, gp, gn, gs = _pc(b), _pc(ph), _pc(nb), _pc(v)
+        gains = {"granularity": gp - gb, "coordination": gn - gp, "battery": gs - gn}
+        top = max(gains, key=gains.get)
+        why = {"battery": "most of the gain comes from the community battery",
+               "granularity": "most of the gain comes from switching homes one at a time (granularity), not from SAANJH",
+               "coordination": "most of the gain comes from SAANJH's coordination of household flexibility"}[top]
         parts.append(
-            f"On the simulated {_lc(SCEN[n])} ({s['homes']} homes), homes kept their essential supply during "
-            f"{v['essential_supply_availability']['mean'] * 100:.0f}% of supply-shortfall time with SAANJH, against "
-            f"{b['essential_supply_availability']['mean'] * 100:.0f}% under today's rotational load shedding, and full "
-            f"disconnection fell from {b['outage_hours_per_home']['mean']:.0f} to {v['outage_hours_per_home']['mean']:.1f} "
-            f"hours per home per year (mean of {res['annual']['seeds']} Monte Carlo runs).")
-    nb = []
-    for n, rows in sens.items():
-        for r in rows.get("community_battery_kwh", []):
-            if str(r["value"]) == "0":
-                nb.append(f"{r['saanjh']['essential_supply_availability']['mean'] * 100:.0f}% on the {_lc(SCEN[n])}")
-    if nb:
-        parts.append("Most of the gain comes from the shared community battery: without it, essential-supply "
-                     "availability is " + " and ".join(nb) + ".")
+            f"On the simulated {_lc(SCEN[n])} ({s['homes']} homes), essential supply was kept during "
+            f"{gb:.0f}% of shortfall time under today's practice (LT-feeder rotation), {gp:.0f}% with per-home "
+            f"rotation at the same smart-meter granularity SAANJH uses, {gn:.0f}% with SAANJH without its "
+            f"community battery and {gs:.0f}% with SAANJH: {why} (+{gains['battery']:.0f} points, against "
+            f"+{gains['coordination']:.0f} from coordination and +{gains['granularity']:.0f} from granularity). "
+            f"Full disconnection was {b['outage_hours_per_home']['mean']:.0f} → {ph['outage_hours_per_home']['mean']:.0f} → "
+            f"{nb['outage_hours_per_home']['mean']:.0f} → {v['outage_hours_per_home']['mean']:.0f} hours per home per year, "
+            f"of which {v['feeder_open_hours_per_home']['mean']:.0f} h are 11 kV feeder-open events that no DT-level "
+            f"scheme can touch; SAANJH's smart-meter trips added {v['meter_trip_hours_per_home']['mean']:.1f} h.")
+        dt = [_sens_row(res, n, "feeder_open_share", 0.0) or _sens_row(res, n, "feeder_open_share", 0)]
+        r0 = dt[0]
+        if r0 and all(k in r0 for k in ("baseline", "baseline_per_home", "saanjh_no_battery", "saanjh")):
+            parts.append(
+                f"If the DISCOM keeps the feeder on and trims per transformer (no feeder-open events), the same "
+                f"four numbers are {_pc(r0['baseline']):.0f}% → {_pc(r0['baseline_per_home']):.0f}% → "
+                f"{_pc(r0['saanjh_no_battery']):.0f}% → {_pc(r0['saanjh']):.0f}%.")
+    ds = None
+    try:
+        ds = a[next(iter(a))]["calibration"].get("deficit_share")
+    except (StopIteration, KeyError):
+        pass
+    parts.append(
+        f"All outage hours are shortfall outages only: fault outages are excluded (the model attributes "
+        f"deficit_share = {ds if ds is not None else 0.5:.0%} of ESMI outage minutes to supply shortfall), and "
+        f"{share_txt if share_txt is not None else 0:.0%} of shortfall events are assumed to open the whole 11 kV "
+        f"feeder [ASSUMPTION]. Mean of {ann['seeds']} Monte Carlo runs; SIMULATED on inputs calibrated to real data.")
     return " ".join(parts)
 
 
@@ -195,20 +269,34 @@ EXTRA["headline"] = render_headline
 def render_readme_results(res):
     a = res["annual"]["scenarios"]
     names = list(a)
+    order = ["baseline", "baseline_per_home", "saanjh_no_battery", "saanjh"]
     lines = [f"*SIMULATED on inputs calibrated to real data. Mean of {res['annual']['seeds']} Monte Carlo runs over one year "
-             "(Lucknow 2023 weather). Full tables, ranges and sensitivity: [docs/WRITEUP.md](docs/WRITEUP.md).*", "",
-             "| Metric | " + " | ".join(f"{SCEN[n]}: baseline → SAANJH" for n in names) + " |",
+             "(Lucknow 2023 weather, resampled within month for seeds ≥ 1). Shortfall outages only; fault outages "
+             "are not modelled. Columns: today's practice (LT-feeder rotation) → per-home rotation → SAANJH "
+             "without battery → SAANJH. Full tables, ranges and sensitivity: [docs/WRITEUP.md](docs/WRITEUP.md).*", "",
+             "| Metric | " + " | ".join(SCEN[n] for n in names) + " |",
              "|---|" + "---:|" * len(names)]
+
+    def chain(s, fn):
+        return " → ".join(fn(s[p]) for p in order if p in s)
+
     rows = [
-        ("Essential-supply availability in deficit windows", lambda s, p: f"{s[p]['essential_supply_availability']['mean'] * 100:.0f}%"),
-        ("Outage hours per home per year", lambda s, p: f"{s[p]['outage_hours_per_home']['mean']:.1f}"),
-        ("Energy not served (kWh/year)", lambda s, p: f"{s[p]['energy_not_served_kwh']['mean']:,.0f}"),
-        ("Hours on essential band per home per year", lambda s, p: f"{s[p]['banded_hours_per_home']['mean']:.1f}"),
+        ("Essential-supply availability in shortfall windows", lambda b: f"{b['essential_supply_availability']['mean'] * 100:.0f}%"),
+        ("Outage hours per home per year", lambda b: f"{b['outage_hours_per_home']['mean']:.1f}"),
+        ("…of which 11 kV feeder open", lambda b: f"{b['feeder_open_hours_per_home']['mean']:.1f}"),
+        ("Meter-trip hours per home per year", lambda b: f"{b['meter_trip_hours_per_home']['mean']:.2f}"),
+        ("Energy not served (kWh/year)", lambda b: f"{b['energy_not_served_kwh']['mean']:,.0f}"),
+        ("Hours on essential band per home per year", lambda b: f"{b['banded_hours_per_home']['mean']:.1f}"),
+        ("DT peak loading", lambda b: f"{b['dt_peak_loading_pct']['mean']:.0f}%"),
     ]
     for label, fn in rows:
-        lines.append(f"| {label} | " + " | ".join(f"{fn(a[n], 'baseline')} → {fn(a[n], 'saanjh')}" for n in names) + " |")
+        lines.append(f"| {label} | " + " | ".join(chain(a[n], fn) for n in names) + " |")
     ec = res.get("economics", {}).get("scenarios", {})
     if ec:
+        lines.append("| DISCOM NPV, 10 years (with / without DFPO credit) | " + " | ".join(
+            f"{rupees(ec[n]['reliability_only']['discom_npv'])} / {rupees(ec[n]['no_dfpo_npv'])}" for n in names) + " |")
+        lines.append("| Payback incl. battery replacement | " + " | ".join(
+            _payback(ec[n]["reliability_only"]["payback_years"]) for n in names) + " |")
         lines.append("| Net cost per home per month (DISCOM-owned) | " + " | ".join(
             rupees(ec[n]["reliability_only"]["net_cost_per_home_per_month"]) for n in names) + " |")
         lines.append("| Cost per household-hour of essential supply preserved | " + " | ".join(
