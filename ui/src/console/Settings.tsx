@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { mode, resetActions } from "../data/api";
+import { setOperatorName, useOperatorName } from "../data/hooks";
 import { useReplay } from "../data/replay";
 import { Panel } from "../design/data";
 import { Button, TextField, Toggle, useToast } from "../design/primitives";
@@ -9,6 +10,8 @@ export default function Settings() {
   const { staleMeter, setStaleMeter } = useReplay();
   const qc = useQueryClient();
   const toast = useToast();
+  const savedName = useOperatorName();
+  const [name, setName] = useState(savedName);
   const [apiUrl, setApiUrl] = useState(() => { try { return localStorage.getItem("saanjh.api") || ""; } catch { return ""; } });
   const saveApi = () => {
     const clean = apiUrl.trim().replace(/\/+$/, "");
@@ -25,6 +28,18 @@ export default function Settings() {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <h1 className="text-lg">Settings</h1>
+      <Panel title="Operator">
+        <form className="flex flex-col gap-3 p-4" onSubmit={(e) => {
+          e.preventDefault();
+          setOperatorName(name);
+          toast({ title: "Operator saved", body: name.trim() ? `Approvals from this browser are logged as ${name.trim()}.` : "Name cleared. Approvals will be logged as an unnamed operator." });
+        }}>
+          <TextField id="operator-name" label="Operator name / ID" value={name} onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. A. Verma, JE-0423" autoComplete="name"
+            hint="Recorded with every approval, modification and cancellation in the decision log. Saved in this browser." />
+          <div><Button type="submit">Save operator</Button></div>
+        </form>
+      </Panel>
       <Panel title="Data source">
         <div className="flex flex-col gap-3 p-4">
           <p className="text-sm text-muted">Now reading: <b className="text-ink">{mode === "api" ? "SAANJH API" : "bundled replay data"}</b>. Every value is simulated on inputs calibrated to real data.</p>

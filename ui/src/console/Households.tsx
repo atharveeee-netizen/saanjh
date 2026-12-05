@@ -7,23 +7,16 @@ import { EmptyState, ErrorState, Panel, Reading, Skeleton, StatusBadge } from ".
 import { fmt, fmtDate } from "../design/format";
 import { Button, Drawer, SegmentedControl, Select, useToast } from "../design/primitives";
 import { Density, Table } from "../design/Table";
+import { toCsv } from "../design/csv";
+import { useHouseholds } from "../data/hooks";
 import { TimeSeriesChart } from "../design/TimeSeriesChart";
 
-function csvCell(v: unknown): string {
-  const s = String(v ?? "");
-  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
-  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-}
-
-function toCsv(rows: Household[]) {
-  const cols: (keyof Household)[] = ["id", "segment", "lt_feeder", "phase", "enrolment", "flexibility", "critical", "band_w",
-    "outage_hours_year", "baseline_outage_hours_year", "banded_hours_year", "battery_kwh_lent_year", "credits_year_rs"];
-  return [cols.join(","), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(","))].join("\n");
-}
+const CSV_COLS: (keyof Household & string)[] = ["id", "segment", "lt_feeder", "phase", "enrolment", "flexibility", "critical", "band_w",
+  "outage_hours_year", "baseline_outage_hours_year", "banded_hours_year", "battery_kwh_lent_year", "credits_year_rs"];
 
 function HouseholdDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { dt } = useReplay();
-  const q = useQuery({ queryKey: ["household", id], queryFn: () => api.household(dt!.id, id!), enabled: !!id && !!dt });
+  const q = useQuery({ queryKey: ["household", dt?.id, id], queryFn: () => api.household(dt!.id, id!), enabled: !!id && !!dt });
   const bandQ = useQuery({ queryKey: ["band", dt?.id], queryFn: () => api.bandByBlock(dt!.id), enabled: !!dt });
   const h = q.data;
   const chart = useMemo(() => {
@@ -64,7 +57,7 @@ function HouseholdDrawer({ id, onClose }: { id: string | null; onClose: () => vo
               <dt className="text-muted">Consent</dt><dd className="m-0">{h.consent.recorded ? `${h.consent.method}, in ${h.consent.language}` : "Not recorded (opted out)"}</dd>
               <dt className="text-muted">Opt-out history</dt><dd className="m-0">{h.enrolment === "opted out" ? "Opted out by SMS reply STOP; honoured from the next event" : "None"}</dd>
             </dl>
-            <p className="text-xs text-faint">{h.consent.label}</p>
+            <p className="text-xs text-muted">{h.consent.label}</p>
           </section>
         </div>
       )}
@@ -75,7 +68,7 @@ function HouseholdDrawer({ id, onClose }: { id: string | null; onClose: () => vo
 export default function Households() {
   const { dt } = useReplay();
   const toast = useToast();
-  const q = useQuery({ queryKey: ["households", dt?.id], queryFn: () => api.households(dt!.id), enabled: !!dt });
+  const q = useHouseholds();
   const [seg, setSeg] = useState("all");
   const [flex, setFlex] = useState("all");
   const [search, setSearch] = useState("");
@@ -88,7 +81,7 @@ export default function Households() {
   if (!q.data || !dt) return <Skeleton className="h-96" />;
   const all = q.data;
   const copy = async () => {
-    const csv = toCsv(rows);
+    const csv = toCsv(CSV_COLS, rows);
     try { await navigator.clipboard.writeText(csv); toast({ title: "Copied as CSV", body: `${rows.length} rows on the clipboard.` }); }
     catch { toast({ title: "Copy blocked", body: "Your browser refused clipboard access. Select the table and copy it instead.", tone: "warn" }); }
   };
@@ -115,9 +108,9 @@ export default function Households() {
             <input id="global-search" placeholder="Search ID (/)" value={search} onChange={(e) => setSearch(e.target.value)}
               className="h-8 w-40 rounded-ctl border border-rule bg-raised pl-8 pr-2 text-sm" />
           </label>
-          <Select id="seg-filter" value={seg} onValueChange={setSeg}
+          <Select id="seg-filter" ariaLabel="Filter by segment" value={seg} onValueChange={setSeg}
             options={[{ value: "all", label: "All segments" }, ...["Low-income", "Middle", "Affluent"].map((s) => ({ value: s, label: s }))]} />
-          <Select id="flex-filter" value={flex} onValueChange={setFlex}
+          <Select id="flex-filter" ariaLabel="Filter by flexibility" value={flex} onValueChange={setFlex}
             options={[{ value: "all", label: "All flexibility" }, { value: "none", label: "None" }, { value: "inverter relay", label: "Inverter relay" }, { value: "appliance", label: "Appliance" }]} />
           <SegmentedControl label="Row density" value={density} onValueChange={(v) => setDensity(v as Density)}
             options={[{ value: "compact", label: "Compact" }, { value: "comfortable", label: "Comfortable" }]} />

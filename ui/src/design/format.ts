@@ -13,7 +13,7 @@ export const fmt = {
   amps: (x: number | null | undefined) => (x == null ? "–" : `${zero.format(x)} A`),
   watts: (x: number | null | undefined) => (x == null ? "–" : `${zero.format(x)} W`),
   hours: (x: number | null | undefined) => (x == null ? "–" : `${one.format(x)} h`),
-  rupees: (x: number | null | undefined) => (x == null ? "–" : `Rs ${inr.format(Math.round(x))}`),
+  rupees: (x: number | null | undefined) => (x == null ? "–" : `₹${inr.format(Math.round(x))}`),
 };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
