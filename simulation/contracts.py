@@ -55,7 +55,7 @@ class AckV1(ContractModel):
     node_id: int = Field(ge=1, le=65535)
     seq: int = Field(ge=0, le=65535)
     command_id: int = Field(ge=0, le=65535)
-    status: int = Field(ge=0, le=4)
+    status: int = Field(ge=0, le=5)  # 5 = ACK_REFUSED_REPLAY (protocol v2)
     soc_pct: int = Field(ge=0, le=100)
 
 
@@ -163,12 +163,105 @@ class CalibrationBundle(ContractModel):
     honest_read: list[str] = Field(default_factory=list)
 
 
+class Stat(ContractModel):
+    """Monte Carlo summary of one metric."""
+
+    mean: float
+    p10: float
+    p90: float
+
+
+class PolicyMetrics(ContractModel):
+    """One policy's annual metric block (all four policies share it)."""
+
+    label: Optional[str] = None
+    essential_supply_availability: Stat
+    outage_hours_per_home: Stat
+    feeder_open_hours_per_home: Stat
+    outage_hours_dt_level_per_home: Stat
+    meter_trip_hours_per_home: Stat
+    banded_hours_per_home: Stat
+    energy_not_served_kwh: Stat
+    dt_peak_loading_pct: Stat
+    reliability_indices: dict[str, Any]
+    by_segment: dict[str, Any]
+
+
+class SaanjhMetrics(PolicyMetrics):
+    flexibility: dict[str, Any]
+
+
+class FeederTripModel(ContractModel):
+    label: str
+    feeder_open_share: float = Field(ge=0, le=1)
+    description: str
+    counting: str
+    effect_by_share: list[dict[str, Any]]
+
+
+class AnnualScenario(ContractModel):
+    calibration: dict[str, Any]
+    baseline: PolicyMetrics
+    baseline_per_home: PolicyMetrics
+    saanjh_no_battery: SaanjhMetrics
+    saanjh: SaanjhMetrics
+    feeder_trip_model: FeederTripModel
+    essential_household_hours_preserved: Stat
+
+
 class AnnualSection(ContractModel):
     label: str
     seeds: int = Field(ge=1)
     days: int = Field(ge=1)
     site: dict[str, Any]
-    scenarios: dict[str, Any]
+    scope: str
+    scenarios: dict[str, AnnualScenario]
+
+
+class EconomicsAnnual(ContractModel):
+    benefits_total: float
+    opex_total: float
+    cost_battery_charging: float
+    cost_energy_purchase: float = Field(ge=0)
+    cost_band_compensation: float = Field(ge=0)
+    benefit_dfpo: float
+
+
+class EconomicsMode(ContractModel):
+    annual: EconomicsAnnual
+    capex: dict[str, float]
+    discom_npv: float
+    no_dfpo_npv: float
+    payback_years: Optional[float] = None
+    simple_payback_years: Optional[float] = None
+    payback_note: str
+
+
+class BatteryOption(ContractModel):
+    capacity_kwh: float
+    power_kw: float
+    capex: float
+    npv: float
+    no_dfpo_npv: float
+    payback: Optional[float] = None
+
+
+class BatteryOptions(ContractModel):
+    new_lfp: BatteryOption
+    second_life: BatteryOption
+    right_sized_new_lfp: dict[str, Any]
+
+
+class EconomicsScenario(ContractModel):
+    reliability_only: EconomicsMode
+    with_peak_shaving: EconomicsMode
+    no_dfpo_npv: float
+    battery_options: BatteryOptions
+
+
+class EconomicsSection(ContractModel):
+    label: str
+    scenarios: dict[str, EconomicsScenario]
 
 
 class ResultsBundle(ContractModel):
@@ -180,7 +273,8 @@ class ResultsBundle(ContractModel):
     sensitivity: dict[str, Any]
     figures: dict[str, Any]
     forecast: dict[str, Any]
-    economics: dict[str, Any]
+    economics: EconomicsSection
+    pypsa_validation: Optional[dict[str, Any]] = None
 
 
 class GatewaySummaryV1(ContractModel):

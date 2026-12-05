@@ -21,11 +21,28 @@ Event generation per day (seeded, identical for every policy):
 published ESMI evening (17:00-23:00) outage minutes exactly and comes as close as
 possible to the all-day figure. Labelled CALIBRATED TO REAL DATA.
 
-BASELINE policy (what DISCOMs do today): during a shortfall, whole LT feeders of the DT
-are disconnected in rotation (least cumulative shedding first) until the remaining
-demand fits the allocation. Every home on a shed feeder loses all supply; homes with
-inverters fall back on their own batteries. Shedding by LT feeder is finer than the
-common practice of shedding whole 11 kV feeders, so the baseline is not a strawman.
+11 kV FEEDER-OPEN events. A share ``feeder_open_share`` of shortfall events (drawn per
+event from a separate seeded stream, identical for every policy) is delivered the way
+Indian DISCOMs usually shed load: the whole 11 kV feeder is opened at the substation. The
+DT then has no supply at all (cut fraction 1.0): the smart-meter band does nothing, the
+community battery is locked out by anti-islanding, and only homes with their own inverters
+keep their backed-up circuits. The other events are DT-level cuts. [ASSUMPTION: share]
+
+Two baselines are reported, so the comparison is honest about granularity:
+
+* "Today's practice (LT-feeder rotation)" (``baseline``): during a DT-level cut, whole LT
+  feeders of the DT are disconnected in rotation (least cumulative shedding first) until
+  the remaining demand fits the allocation. Every home on a shed feeder loses all supply;
+  homes with inverters fall back on their own batteries. This is still finer than opening
+  the whole 11 kV feeder, but it is COARSER than SAANJH, which acts home by home through
+  smart meters: part of SAANJH's gain over this baseline comes from granularity alone.
+* "Per-home rotation" (``baseline_per_home``): the same smart-meter granularity as SAANJH
+  (disconnect individual homes, least cumulative outage first, critical homes last) but
+  none of SAANJH's flexibility (no relays, appliance deferral, bands or battery). The gap
+  between this baseline and SAANJH is what the coordination and the battery add.
+
+The outage calibration targets the LT-feeder baseline, because ESMI measures today's
+practice.
 """
 import zlib
 
@@ -43,7 +60,8 @@ def day_seed(seed, day_index, stream):
 
 class ShortfallModel:
     def __init__(self, rate, concentration, d_ref_kw, duration_mix, step_min=15,
-                 depth=(DEPTH_MIN, DEPTH_MAX)):
+                 depth=(DEPTH_MIN, DEPTH_MAX), feeder_open_share=0.0):
+        self.feeder_open_share = float(feeder_open_share or 0.0)
         self.rate = rate
         self.p = concentration
         self.d_ref_kw = d_ref_kw
@@ -79,13 +97,31 @@ class ShortfallModel:
             out.append((start, steps, float(rng.uniform(*self.depth))))
         return out
 
-    def depth_profile(self, events, steps):
-        """Cut fraction per block; overlapping events take the deeper cut. Events that
-        run past midnight are truncated (the next day's events are drawn separately)."""
+    def feeder_open_flags(self, seed, day_index, n_events):
+        """Which of the day's events open the whole 11 kV feeder (separate seeded stream,
+        so the event times, durations and depths are unchanged by this option)."""
+        if n_events == 0 or self.feeder_open_share <= 0:
+            return np.zeros(n_events, dtype=bool)
+        rng = np.random.default_rng(day_seed(seed, day_index, "feeder_open"))
+        return rng.random(n_events) < self.feeder_open_share
+
+    def depth_profile(self, events, steps, open_flags=None):
+        """Cut fraction per block; overlapping events take the deeper cut. A feeder-open
+        event is a cut of 1.0 (no supply). Events that run past midnight are truncated (the
+        next day's events are drawn separately)."""
         s = np.zeros(steps)
-        for start, n, depth in events:
-            s[start:start + n] = np.maximum(s[start:start + n], depth)
+        for i, (start, n, depth) in enumerate(events):
+            d = 1.0 if open_flags is not None and open_flags[i] else depth
+            s[start:start + n] = np.maximum(s[start:start + n], d)
         return s
+
+    def open_profile(self, events, steps, open_flags):
+        """Boolean per block: the 11 kV feeder is open."""
+        m = np.zeros(steps, dtype=bool)
+        for i, (start, n, _) in enumerate(events):
+            if open_flags[i]:
+                m[start:start + n] = True
+        return m
 
     def allocation(self, depth, demand_kw):
         return np.where(depth > 0, (1 - depth) * demand_kw, NO_LIMIT)
@@ -110,14 +146,37 @@ def rotational_shedding(feeder_kw, allocation_kw, cum_shed):
     return shed
 
 
+def per_home_rotation(draw_kw, allocation_kw, cum_shed, critical=None):
+    """Per-home baseline for one block: disconnect individual homes (least cumulative
+    disconnection first, largest draw first among equals, critical homes last) until the
+    remaining draw fits the allocation. ``cum_shed`` is updated in place."""
+    n = len(draw_kw)
+    shed = np.zeros(n, dtype=bool)
+    excess = float(draw_kw.sum() - allocation_kw)
+    if excess <= 0:
+        return shed
+    cand = np.where(draw_kw > 0)[0]
+    crit = np.zeros(len(cand)) if critical is None else np.asarray(critical)[cand]
+    order = cand[np.lexsort((-draw_kw[cand], cum_shed[cand], crit))]
+    cum = np.cumsum(draw_kw[order])
+    k = min(int(np.searchsorted(cum, excess - 1e-9)) + 1, len(order))
+    shed[order[:k]] = True
+    cum_shed += shed
+    return shed
+
+
 def baseline_outage_minutes(feeder_matrix, homes_per_feeder, depth, hours, step_min,
                             evening=(17, 23)):
-    """Mean outage minutes per home per day (all day, evening window)."""
+    """Mean outage minutes per home per day (all day, evening window). A cut of 1.0 is
+    an open 11 kV feeder: every home is out."""
     k, T = feeder_matrix.shape
     cum = np.zeros(k)
     total = feeder_matrix.sum(axis=0)
     shed_homes = np.zeros(T)
     for t in np.where(depth > 0)[0]:
+        if depth[t] >= 1.0:
+            shed_homes[t] = homes_per_feeder.sum()
+            continue
         mask = rotational_shedding(feeder_matrix[:, t], (1 - depth[t]) * total[t], cum)
         shed_homes[t] = homes_per_feeder[mask].sum()
     n = homes_per_feeder.sum()
@@ -129,19 +188,20 @@ def baseline_outage_minutes(feeder_matrix, homes_per_feeder, depth, hours, step_
 
 def calibrate_shortfall(feeder_matrix, homes_per_feeder, solar_idx_days, cloudiness_days,
                         hours, step_min, target_daily, target_evening, d_ref_kw,
-                        duration_mix, steps_per_day=96, seed=0):
+                        duration_mix, steps_per_day=96, seed=0, feeder_open_share=0.0,
+                        depth=(DEPTH_MIN, DEPTH_MAX)):
     """Find (rate, p): bisect ``rate`` to hit the evening target for each p on a grid,
     keep the p whose all-day minutes are closest to the daily target."""
     days = feeder_matrix.shape[1] // steps_per_day
     total = feeder_matrix.sum(axis=0)
 
     def depth_series(rate, p):
-        m = ShortfallModel(rate, p, d_ref_kw, duration_mix, step_min)
+        m = ShortfallModel(rate, p, d_ref_kw, duration_mix, step_min, depth, feeder_open_share)
         out = []
         for d in range(days):
             sl = slice(d * steps_per_day, (d + 1) * steps_per_day)
             ev = m.events(seed, d, total[sl], solar_idx_days[d], cloudiness_days[d])
-            out.append(m.depth_profile(ev, steps_per_day))
+            out.append(m.depth_profile(ev, steps_per_day, m.feeder_open_flags(seed, d, len(ev))))
         return np.concatenate(out)
 
     best = None

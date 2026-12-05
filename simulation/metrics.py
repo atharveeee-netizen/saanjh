@@ -90,6 +90,49 @@ def reliability_metrics(r, step_h=STEP_H):
     }
 
 
+def reliability_indices(h, step_h=STEP_H, label="SIMULATED"):
+    """IEEE 1366-style indices per home, overall and per LT feeder.
+
+    Interruptions are disconnections (shedding or an open 11 kV feeder) plus smart-meter
+    load-limit trips (5-7 min, i.e. sustained interruptions). ``planned`` is rotational /
+    scheduled disconnection decided at the DT; ``unplanned`` is an open 11 kV feeder
+    (ordered at the substation without DT-level notice) plus meter trips. Fault outages
+    are not modelled (only the shortfall share of outages is simulated).
+    """
+    def col(name):
+        return h[name] if name in h else 0.0 * h["shed_blocks"]
+
+    shed_min = h["shed_blocks"] * step_h * 60
+    open_min = col("open_blocks") * step_h * 60
+    trip_min = col("trip_minutes")
+    cust_int = h["interruptions"] + col("trip_count")
+    cust_min = shed_min + trip_min
+
+    def block(mask=None):
+        m = slice(None) if mask is None else mask
+        n = max(int(len(h) if mask is None else mask.sum()), 1)
+        saifi = float(cust_int[m].sum() / n)
+        saidi = float(cust_min[m].sum() / n)
+        return {"saifi": saifi, "saidi_min": saidi, "caidi_min": saidi / saifi if saifi > 0 else None}
+
+    out = block()
+    out["by_lt_feeder"] = [{"feeder": int(f), **{k: v for k, v in block(h["lt_feeder"] == f).items()
+                                                  if k != "caidi_min"}}
+                           for f in sorted(h["lt_feeder"].unique())] if "lt_feeder" in h else []
+    n = max(len(h), 1)
+    out["planned_min"] = float((shed_min - open_min).sum() / n)
+    out["unplanned_min"] = float((open_min + trip_min).sum() / n)
+    out["planned_saifi"] = float((h["interruptions"] - col("interruptions_open")).sum() / n)
+    out["unplanned_saifi"] = float((col("interruptions_open") + col("trip_count")).sum() / n)
+    out["meter_trip_min"] = float(trip_min.sum() / n)
+    out["feeder_open_min"] = float(open_min.sum() / n)
+    out["label"] = label
+    out["note"] = ("Per home per year. Shortfall outages only (fault outages not modelled). Planned = "
+                   "rotational/scheduled disconnection at the DT; unplanned = open 11 kV feeder plus "
+                   "smart-meter load-limit trips.")
+    return out
+
+
 def run_metrics(r, step_h=STEP_H):
     h = r.homes
     burden = (h["shed_blocks"] + h["banded_blocks"]) * step_h
@@ -107,6 +150,13 @@ def run_metrics(r, step_h=STEP_H):
         "fairness_total_curtailment_hours": fairness(burden),
         "dt_overload_hours": r.ledger.get("overload_blocks", 0) * step_h,
         "dt_peak_loading_pct": r.ledger.get("peak_loading_pct"),
+        "min_tail_voltage_v": r.ledger.get("min_tail_voltage_v"),
+        "low_voltage_hours": r.ledger.get("low_voltage_blocks", 0) * step_h,
+        "meter_trip_hours_per_home": float(h["trip_minutes"].mean() / 60) if "trip_minutes" in h else 0.0,
+        "meter_trips_per_home": float(h["trip_count"].mean()) if "trip_count" in h else 0.0,
+        "feeder_open_hours_per_home": float(h["open_blocks"].mean() * step_h) if "open_blocks" in h else 0.0,
+        "outage_hours_dt_level_per_home": float((h["shed_blocks"] - h.get("open_blocks", 0)).mean() * step_h),
+        "reliability_indices": reliability_indices(h, step_h),
         "by_segment": {},
     }
     for seg in sorted(h["segment"].unique()):

@@ -68,10 +68,51 @@ def classify_days(daily):
     return types
 
 
-class Weather:
-    """Year of 15-minute weather with per-day summaries."""
+def perturb_year(q, seed, mode="month_bootstrap", temp_anomaly_sd_c=0.0):
+    """Monte Carlo weather from a single real year (SIM-08).
 
-    def __init__(self, site="lucknow", year=2023, steps_per_day=96, seed=0):
+    Only one NASA POWER year is available offline, so for seed >= 1 every calendar day
+    takes the full 15-minute irradiance and temperature trace of a randomly drawn day from
+    the same month of the real year (a day-level block bootstrap that keeps the diurnal
+    shape, the seasonal cycle and realistic clear/cloudy/heatwave days), and the whole
+    year gets one temperature anomaly ~ N(0, temp_anomaly_sd_c). Seed 0 is the real year.
+    [ASSUMPTION: this varies day order and the mix of days within a month, not inter-annual
+    climate; a second real year would be better.]
+    """
+    if mode in (None, "none") or seed == 0:
+        return q
+    import zlib
+    rng = np.random.default_rng(zlib.crc32(f"weather/{seed}".encode()))
+    q = q.copy()
+    dates = q["timestamp"].dt.normalize()
+    uniq = sorted(dates.unique())
+    by_month = {}
+    for d in uniq:
+        by_month.setdefault(pd.Timestamp(d).month, []).append(d)
+    idx_by_day = {d: np.where(dates.to_numpy() == np.datetime64(d))[0] for d in uniq}
+    ghi = q["ghi_w_m2"].to_numpy().copy()
+    temp = q["temp_c"].to_numpy().copy()
+    new_ghi, new_temp = ghi.copy(), temp.copy()
+    for d in uniq:
+        pool = by_month[pd.Timestamp(d).month]
+        src = pool[int(rng.integers(len(pool)))]
+        dst_i, src_i = idx_by_day[d], idx_by_day[src]
+        k = min(len(dst_i), len(src_i))
+        new_ghi[dst_i[:k]] = ghi[src_i[:k]]
+        new_temp[dst_i[:k]] = temp[src_i[:k]]
+    q["ghi_w_m2"] = new_ghi
+    q["temp_c"] = new_temp + float(rng.normal(0.0, temp_anomaly_sd_c)) if temp_anomaly_sd_c else new_temp
+    return q
+
+
+class Weather:
+    """Year of 15-minute weather with per-day summaries.
+
+    ``perturb`` (optional dict ``{"mode": ..., "temp_anomaly_sd_c": ...}``) resamples the
+    real year for Monte Carlo seeds >= 1; see ``perturb_year``.
+    """
+
+    def __init__(self, site="lucknow", year=2023, steps_per_day=96, seed=0, perturb=None):
         self.site, self.year = site, year
         path = processed_path(site, year)
         if not os.path.exists(path) and os.path.exists(
@@ -85,6 +126,10 @@ class Weather:
             q = synthetic_year(year, steps_per_day, seed)
             self.label = "SIMULATED (synthetic clear-sky profile with day-type cloudiness)"
             self.is_real = False
+        self.perturbed = bool(perturb and perturb.get("mode") not in (None, "none") and seed > 0)
+        if self.perturbed:
+            q = perturb_year(q, seed, perturb.get("mode"), perturb.get("temp_anomaly_sd_c", 0.0))
+            self.label += f"; Monte Carlo seed {seed}: days resampled within month ({perturb.get('mode')})"
         q["date"] = q["timestamp"].dt.date
         q["pv_kw_per_kwp"] = pv_kw_per_kwp(q["ghi_w_m2"], q["temp_c"])
         self.q = q
