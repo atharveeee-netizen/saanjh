@@ -16,7 +16,7 @@ Work backwards from **7 December 18:00 IST**, not 23:59.
 | 2 | Both operating regimes: DT-level allocation and 11 kV feeder opening | `results.json`, [`OPERATIONS.md`](OPERATIONS.md#8-operating-model-from-sldc-instruction-to-per-dt-caps) | ✅ (final numbers from WS-B) |
 | 3 | Battery vs deferred energy reconciliation | `simulation/results/energy_balance.json` | ✅ |
 | 4 | Economics: NPV with replacement, new vs second-life battery, no-DFPO case | `results.json` → `economics`, [`OWNERSHIP_MODEL.md`](OWNERSHIP_MODEL.md) | ✅ |
-| 5 | DISCOM workflow: SLDC intake, named approval, per-event household CSV, SAIFI/SAIDI | React console (`#/portfolio`, `#/events/<id>`, `#/reports`) | ✅ |
+| 5 | DISCOM workflow: SLDC intake, named approval, per-event household CSV, SAIFI/SAIDI | React console (`#/fleet`, `#/events/<id>`, `#/reports`) | ✅ |
 | 6 | Household channels: USSD, SMS in en/hi/mr with STOP, separate non-inverter flow | `#/household/ussd`, `#/household/messages` | ✅ (native-speaker review open) |
 | 7 | Offline operator app | `#/operator`; service worker + IndexedDB queue, production builds only | ✅ |
 | 8 | Authenticated LoRa protocol (v2), fail-safe gateway, watchdog, heartbeat | `gateway/`, `firmware/rak4631_node/` | ✅ TESTED in logic |

@@ -104,10 +104,10 @@ without a flexibility credit. It is argued as a public-good reliability service.
   <img src="docs/figures/ui_overview.png" alt="Operator console overview" width="880" />
 </p>
 
-### Portfolio with SLDC intake (`#/portfolio`) and what-if (`#/what-if`)
+### Portfolio (`#/portfolio`) and what-if (`#/what-if`); SLDC intake is on `#/fleet`
 
 <p align="center">
-  <img src="docs/figures/ui_portfolio.png" alt="Portfolio and SLDC intake" width="49%" />
+  <img src="docs/figures/ui_portfolio.png" alt="Portfolio" width="49%" />
   <img src="docs/figures/ui_whatif.png" alt="What-if energy balance" width="49%" />
 </p>
 
