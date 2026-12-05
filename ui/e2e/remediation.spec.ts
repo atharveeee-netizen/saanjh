@@ -1,0 +1,280 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, Page, test } from "@playwright/test";
+
+const EV = "EV-0423-1115-1915"; // featured replay day 15 Nov 2023, 19:15–22:15
+const SAVED_KEYS = ["saanjh.actions.v1", "saanjh.operator"];
+
+async function fresh(page: Page, hash = "#/") {
+  await page.goto(`/${hash}`);
+  await page.evaluate((keys) => keys.forEach((k) => localStorage.removeItem(k)), SAVED_KEYS);
+  await page.reload();
+}
+
+function trackErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
+  return errors;
+}
+
+test.describe("hash routing", () => {
+  test("deep link, refresh, Back and URL updates", async ({ page }) => {
+    await page.goto(`/#/events/${EV}`);
+    await expect(page.getByRole("heading", { level: 1, name: EV })).toBeVisible({ timeout: 20_000 });
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: EV })).toBeVisible({ timeout: 20_000 });
+
+    await page.goto("/#/");
+    await expect(page.getByText("Single-line diagram")).toBeVisible({ timeout: 20_000 });
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /Events/ }).click();
+    await expect(page).toHaveURL(/#\/events$/);
+    await page.getByRole("row", { name: new RegExp(EV) }).click();
+    await expect(page).toHaveURL(new RegExp(`#/events/${EV}$`));
+    await page.goBack();
+    await expect(page).toHaveURL(/#\/events$/);
+    await expect(page.getByRole("heading", { level: 1, name: /Shortfall events/ })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/#\/$/);
+    await expect(page.getByText("Single-line diagram")).toBeVisible();
+  });
+
+  test("legacy short hashes redirect, hashchange is honoured", async ({ page }) => {
+    await page.goto("/#ussd");
+    await expect(page).toHaveURL(/#\/household\/ussd$/);
+    await expect(page.getByRole("heading", { level: 1, name: /USSD menu/ })).toBeVisible({ timeout: 20_000 });
+    await page.evaluate(() => { window.location.hash = "#whatif"; });
+    await expect(page).toHaveURL(/#\/what-if$/);
+    await expect(page.getByRole("heading", { level: 1, name: /What-if/ })).toBeVisible();
+    await page.evaluate(() => { window.location.hash = "#/reports"; });
+    await expect(page.getByRole("heading", { level: 1, name: /Reports/ })).toBeVisible();
+  });
+});
+
+test.describe("charts use the block offset", () => {
+  test("event-detail tooltip at the left edge shows the event's own time window", async ({ page }) => {
+    await page.goto(`/#/events/${EV}`);
+    const fig = page.getByTestId("event-chart").locator("figure");
+    await expect(fig).toHaveAttribute("data-windows", "19:15-22:15", { timeout: 20_000 });
+    await expect(fig).toHaveAttribute("data-x-from", "17:15");
+    const over = page.getByTestId("event-chart").locator(".u-over");
+    await over.scrollIntoViewIfNeeded();
+    const box = (await over.boundingBox())!;
+    await page.mouse.move(box.x + 2, box.y + box.height / 2);
+    const tip = page.getByTestId("event-chart").locator("[data-chart-tooltip] [data-time]");
+    await expect(tip).toBeVisible();
+    const time = (await tip.getAttribute("data-time"))!;
+    expect(time).not.toBe("00:00");
+    expect(time >= "17:15" && time <= "24:00").toBeTruthy();
+  });
+
+  test("zoomed Overview keeps the shortfall shading", async ({ page }) => {
+    await page.goto("/#/");
+    const host = page.getByTestId("overview-chart");
+    const fig = host.locator("figure");
+    await expect(fig).toHaveAttribute("data-windows", /19:15-22:15/, { timeout: 20_000 });
+    const over = host.locator(".u-over");
+    await over.scrollIntoViewIfNeeded();
+    // A replay step only redraws the chart; it must not rebuild the uPlot instance.
+    const builds = await host.locator("[data-chart-host]").getAttribute("data-builds");
+    await page.getByRole("button", { name: "Forward 15 minutes" }).click();
+    await expect(fig).toHaveAttribute("data-now", "18:30");
+    expect(await host.locator("[data-chart-host]").getAttribute("data-builds")).toBe(builds);
+    await over.scrollIntoViewIfNeeded();
+    const box = (await over.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.85, box.y + box.height / 2, { steps: 8 });
+    await page.mouse.move(box.x + box.width * 0.98, box.y + box.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await expect(page.getByRole("button", { name: "Reset zoom" })).toBeVisible();
+    const from = (await fig.getAttribute("data-x-from"))!;
+    expect(from > "12:00").toBeTruthy();
+    await expect(fig).toHaveAttribute("data-windows", /^19:15-/);
+  });
+});
+
+test.describe("operator actions", () => {
+  test("approve on Overview shows as approved (and disabled) on the event detail, with the operator's name", async ({ page }) => {
+    await fresh(page, "#/settings");
+    await page.getByLabel("Operator name / ID").fill("A. Verma, JE-0423");
+    await page.getByRole("button", { name: "Save operator" }).click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /Overview/ }).click();
+    const panel = page.getByTestId("next-window");
+    await expect(panel).toHaveAttribute("data-event-id", EV, { timeout: 20_000 });
+    await panel.getByRole("button", { name: "Approve plan" }).click();
+    await expect(panel.getByRole("button", { name: "Plan approved" })).toBeDisabled();
+    await panel.getByRole("button", { name: "Open event" }).click();
+    await expect(page.getByTestId("event-detail")).toHaveAttribute("data-status", "Approved");
+    await expect(page.getByRole("button", { name: "Plan approved" })).toBeDisabled();
+    await expect(page.getByTestId("decision-log")).toContainText("Plan approved by A. Verma, JE-0423");
+    await expect(page.getByTestId("decision-log")).toContainText("15 Nov 2023, 18:15 IST");
+  });
+
+  test("modify: empty reserve disables Save; a modification is not an approval", async ({ page }) => {
+    await fresh(page, `#/events/${EV}`);
+    const modify = page.getByRole("button", { name: "Modify plan" });
+    await modify.click();
+    const reserve = page.getByLabel("Community battery energy kept for this window (kWh)");
+    await reserve.fill("");
+    const save = page.getByRole("button", { name: "Save modified plan" });
+    await expect(save).toBeDisabled();
+    await reserve.fill("999");
+    await expect(save).toBeDisabled();
+    await reserve.fill("30");
+    await expect(save).toBeEnabled();
+    await save.click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(modify).toBeFocused();
+    await expect(page.getByTestId("event-detail")).toHaveAttribute("data-status", "Modified, awaiting approval");
+    await expect(page.getByRole("button", { name: "Approve plan" })).toBeEnabled();
+    await expect(page.getByText("Community battery energy kept (modified)")).toBeVisible();
+    await expect(page.getByText("30.0 kWh").first()).toBeVisible();
+    await page.getByRole("button", { name: "Approve plan" }).click();
+    await expect(page.getByTestId("event-detail")).toHaveAttribute("data-status", "Approved");
+  });
+
+  test("bulk approve across transformers", async ({ page }) => {
+    await fresh(page, "#/fleet");
+    await page.getByLabel("Select DT-0423 for bulk approval").check();
+    await page.getByLabel("Select DT-0187 for bulk approval").check();
+    await page.getByRole("button", { name: /Approve pending plans \(2 DTs\)/ }).click();
+    const list = page.getByTestId("bulk-pending");
+    await expect(list).toContainText("DT-0423");
+    const confirm = page.getByRole("button", { name: /^Approve \d+ plans$/ });
+    await expect(confirm).toBeEnabled();
+    const n = Number((await confirm.textContent())!.match(/\d+/)![0]);
+    expect(n).toBeGreaterThan(0);
+    await confirm.click();
+    await expect(page.getByText(`${n} plans approved`, { exact: true })).toBeVisible();
+    await page.goto(`/#/events/${EV}`);
+    await expect(page.getByTestId("event-detail")).toHaveAttribute("data-status", "Approved");
+  });
+});
+
+test("events list status agrees with event detail", async ({ page }) => {
+  await fresh(page, "#/events");
+  const ids = ["EV-0423-1115-0115", EV, "EV-0423-0802-1915"];
+  const list: Record<string, string> = {};
+  for (const id of ids) {
+    const cell = page.getByTestId(`status-${id}`);
+    await expect(cell).toBeVisible({ timeout: 20_000 });
+    list[id] = (await cell.textContent())!.trim();
+  }
+  expect(list["EV-0423-0802-1915"]).toBe("Verified");
+  expect(list[EV]).toBe("Planned");
+  for (const id of ids) {
+    await page.goto(`/#/events/${id}`);
+    await expect(page.getByTestId("event-detail")).toHaveAttribute("data-status", list[id], { timeout: 20_000 });
+  }
+});
+
+test("an event ending at midnight is still the next shortfall at 23:30", async ({ page }) => {
+  // Older bundles write midnight as "00:00" and carry no end_block: the UI must not treat it as over.
+  await page.route("**/data/dt_DT-0423/events.json", async (route) => {
+    const res = await route.fetch();
+    const events = (await res.json()) as { id: string; end: string; duration_min: number; end_block?: number }[];
+    for (const e of events) if (e.id === EV) { e.end = "00:00"; e.duration_min = 285; delete e.end_block; }
+    await route.fulfill({ response: res, json: events });
+  });
+  await page.goto("/#/");
+  const panel = page.getByTestId("next-window");
+  await expect(panel).toHaveAttribute("data-event-id", EV, { timeout: 20_000 });
+  await page.locator("#replay-slider").fill("94");
+  await expect(page.getByTestId("replay-time")).toHaveText("23:30 IST");
+  await expect(panel).toHaveAttribute("data-event-id", EV);
+  await expect(panel).toContainText("19:15–24:00 IST");
+  await expect(page.getByText("No shortfall expected for the rest of this day")).toHaveCount(0);
+});
+
+test("language switch to Marathi changes the household text", async ({ page }) => {
+  await page.goto("/#/household/messages");
+  const chat = page.getByTestId("chat");
+  await expect(chat).toContainText("बिजली कटौती", { timeout: 20_000 });
+  await page.getByRole("radio", { name: "मराठी" }).click();
+  await expect(chat).toHaveAttribute("lang", "mr");
+  await expect(chat).toContainText("भारनियमन");
+  await expect(chat).toContainText("चालतील");
+  await expect(page.getByTestId("sms-dayahead")).toContainText("STOP");
+  await expect(page.getByTestId("sms-dayahead")).toHaveAttribute("data-parts", "1");
+});
+
+test("SLDC instruction: per-DT cuts add up to the requested MW", async ({ page }) => {
+  await page.goto("/#/fleet");
+  await page.getByLabel("Reduce by (MW)").fill("0.12");
+  const res = page.getByTestId("sldc-result");
+  await expect(res).toHaveAttribute("data-requested-kw", "120.000", { timeout: 20_000 });
+  await expect(res).toHaveAttribute("data-total-cut-kw", "120.000");
+  const cuts = await res.locator("[data-cut-kw]").evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-cut-kw"))));
+  expect(cuts.length).toBeGreaterThan(1);
+  expect(Math.abs(cuts.reduce((a, b) => a + b, 0) - 120)).toBeLessThan(0.01);
+  await page.getByText("Whole feeder open").click();
+  await expect(page.getByText(/community batteries locked out/)).toBeVisible();
+});
+
+test.describe("accessibility (axe)", () => {
+  const ROUTES = ["#/", "#/events", `#/events/${EV}`, "#/household/ussd", "#/operator", "#/household/status", "#/household/messages"];
+  for (const r of ROUTES) {
+    test(`no critical or serious violations on ${r}`, async ({ page }) => {
+      await page.goto(`/${r}`);
+      await expect(page.locator("#main")).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator("[aria-busy=true]")).toHaveCount(0, { timeout: 20_000 });
+      await page.waitForTimeout(500);
+      const results = await new AxeBuilder({ page }).analyze();
+      const bad = results.violations.filter((v) => v.impact === "critical" || v.impact === "serious")
+        .map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")})`);
+      expect(bad).toEqual([]);
+    });
+  }
+});
+
+test.describe("no console errors", () => {
+  const ROUTES = ["#/", "#/events", `#/events/${EV}`, "#/forecast", "#/households", "#/reports", "#/fleet", "#/portfolio", "#/what-if",
+    "#/settings", "#/design", "#/design/service-blueprint", "#/operator", "#/household/messages", "#/household/status", "#/household/ussd"];
+  for (const width of [1440, 360]) {
+    test(`all routes at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const errors = trackErrors(page);
+      for (const r of ROUTES) {
+        await page.goto(`/${r}`);
+        await expect(page.locator("#main, h1").first()).toBeVisible({ timeout: 20_000 });
+        await expect(page.locator("[aria-busy=true]")).toHaveCount(0, { timeout: 20_000 });
+      }
+      await page.waitForTimeout(300);
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
+test.describe("offline operator app", () => {
+  test.use({ serviceWorkers: "allow" });
+  test("works offline after the first load and keeps queued enrolments across reloads", async ({ page, context }) => {
+    await page.goto("/#/operator");
+    await expect(page.getByRole("heading", { level: 1, name: "Local operator app" })).toBeVisible({ timeout: 20_000 });
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 20_000 }).toBe(true);
+
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Local operator app" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("op-next-window")).toHaveText("19:15–22:15");
+    const badge = page.getByTestId("sync-badge");
+    await expect(badge).toHaveAttribute("data-state", "offline");
+
+    await page.getByRole("button", { name: "नामांकन" }).click();
+    await page.locator("#op-consent").check();
+    await page.getByRole("button", { name: "घर का नामांकन करें" }).click();
+    await expect(badge).toHaveAttribute("data-queued", "1");
+    await expect(badge).not.toContainText("सब भेज दिया गया");
+
+    await page.reload();
+    await expect(page.getByTestId("sync-badge")).toHaveAttribute("data-queued", "1", { timeout: 20_000 });
+    await expect(page.getByTestId("sync-badge")).toHaveAttribute("data-state", "offline");
+    await page.getByRole("button", { name: "भुगतान" }).click();
+    await expect(page.getByTestId("payouts")).toContainText("₹");
+
+    await context.setOffline(false);
+    await expect(page.getByTestId("sync-badge")).toHaveAttribute("data-state", "synced", { timeout: 20_000 });
+    await expect(page.getByTestId("sync-badge")).toHaveAttribute("data-queued", "0");
+  });
+});
