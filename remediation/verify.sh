@@ -70,7 +70,10 @@ fi
 # --- Firmware: mirrors job "firmware"
 if [ "${SKIP_FW:-0}" != 1 ]; then
   step fw_native_tests    sh -c "cd firmware/rak4631_node && pio test -e native"
-  step fw_build_nodes     sh -c "cd firmware/rak4631_node && pio run -e node101 -e node102 -e node103"
+  # Node images refuse to build without a per-deployment key; use a throwaway one for CI-style checks.
+  export SAANJH_LORA_KEY_HEX=${SAANJH_LORA_KEY_HEX:-$(python3 -c "import secrets;print(secrets.token_hex(32))")}
+  step fw_build_nodes     sh -c "cd firmware/rak4631_node && pio run -e node101 -e node102 -e node103 -e bench1"
+  step fw_keyless_refused sh -c "cd firmware/rak4631_node && ! env -u SAANJH_LORA_KEY_HEX pio run -e node101 >/dev/null 2>&1"
 fi
 
 # --- Container: job "container" (needs docker; reported, not required here)
