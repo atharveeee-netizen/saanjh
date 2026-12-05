@@ -22,7 +22,7 @@ if [ "${1:-}" = "--apply" ]; then
   PATCHES=$(cd "$2" && pwd); WORK=$3
   rm -rf "$WORK" && git clone -q "$UPSTREAM" "$WORK" && cd "$WORK" || exit 2
   git checkout -q "$BASE" && git checkout -q -b remediation-applied || exit 2
-  git -c user.name=verify -c user.email=verify@localhost am -q --3way "$PATCHES"/*.patch \
+  git -c user.name=verify -c user.email=verify@localhost am -q --3way --keep-cr "$PATCHES"/*.patch \
     || { echo "PATCH APPLY FAILED"; git am --show-current-patch=diff | head -40; exit 3; }
   REPO=$(pwd)
 else
