@@ -161,8 +161,8 @@ export default function WhatIf() {
               <p>
                 This simplified equation ignores 15-minute rebound, ambient thermal derating, and day-to-day weather variance.
                 For 30-seed Monte Carlo outputs calibrated to NASA POWER, Prayas eMARC, and Prayas ESMI, review{" "}
-                <Link to="/reports" className="text-accent hover:underline">Monthly reports</Link>,{" "}
-                <Link to="/portfolio" className="text-accent hover:underline">Portfolio / DFPO view</Link>,{" "}
+                <Link to="/reports" className="text-accent underline">Monthly reports</Link>,{" "}
+                <Link to="/portfolio" className="text-accent underline">Portfolio / DFPO view</Link>,{" "}
                 and the committed bundles <code className="text-xs">simulation/results/low_income.json</code> and{" "}
                 <code className="text-xs">simulation/results/reliability.json</code>.
               </p>

@@ -6,6 +6,7 @@ import { fmt, fmtDate } from "../design/format";
 import { Button } from "../design/primitives";
 import { Table } from "../design/Table";
 import { RISK_LABEL, riskStatus } from "../data/thresholds";
+import { Basis } from "../design/Basis";
 
 export default function Portfolio() {
   const { setDtId } = useReplay();
@@ -22,6 +23,8 @@ export default function Portfolio() {
   const weightedOutage = totalHomes
     ? rawRows.reduce((acc, r) => acc + (r.outage_hours_year ?? 0) * r.homes, 0) / totalHomes
     : 0;
+  // fleet.json outage hours are the replay year (seed 0) unless the export says otherwise.
+  const outageBasis = q.data.basis ?? rawRows.find((r) => r.basis)?.basis ?? "seed0_replay";
   const atRiskCount = rawRows.filter((r) => riskStatus(r.risk_p90_kwh) === "alarm").length;
 
   const rows: FleetRow[] = [...rawRows].sort((a, b) => b.risk_p90_kwh - a.risk_p90_kwh);
@@ -46,7 +49,8 @@ export default function Portfolio() {
           <Reading label="Aggregate P90 risk" value={fmt.num1(aggRiskP90)} unit="kWh" delta="Evening window sum" />
         </Panel>
         <Panel className="p-4">
-          <Reading label="Weighted outage" value={fmt.num1(weightedOutage)} unit="h / home / yr" />
+          <Reading label={<>Weighted outage, SAANJH <Basis basis={outageBasis} fallback="seed0_replay" /></>} value={fmt.num1(weightedOutage)} unit="h / home / yr"
+            delta="Reports shows the 30-seed mean alongside" />
         </Panel>
         <Panel className="p-4">
           <Reading
@@ -60,11 +64,14 @@ export default function Portfolio() {
 
       <Panel title="Demand Flexibility Portfolio Obligation (DFPO) framing">
         <div className="flex flex-col gap-2 p-4 text-sm text-muted">
-          <p>
-            <b className="text-ink">How DFPO aggregation works:</b> State frameworks in Maharashtra (2024, 1.5% target),
-            Karnataka (Oct 2025), and Rajasthan (Feb 2026, 0.25% target; draft aggregator route) require DISCOMs to
-            procure verifiable demand flexibility. Each SAANJH DT gateway executes local essential-band and storage
-            dispatch and can report verified kW/kWh curtailment via OpenADR 2.0b (<code className="text-xs">gateway/openadr.py</code>).
+          <p data-testid="dfpo-policy">
+            <b className="text-ink">How DFPO aggregation works:</b> state Demand Flexibility Portfolio Obligations require DISCOMs to procure
+            verifiable demand flexibility. <b className="text-ink">Rajasthan</b>: RERC Demand Flexibility and DSM Regulations, 2026, final
+            (April 2026); DFPO rises from 0.25% of the previous year's peak in FY 2026-27 to 2% in FY 2029-30. <b className="text-ink">Karnataka</b>:
+            KERC framework notified in March 2026. <b className="text-ink">Maharashtra</b>: draft regulations (2024) only; we found no final
+            notification, so no target is quoted here. Whether a DT battery counts toward a DFPO is not confirmed in any of them. Each SAANJH DT
+            gateway runs local essential-band and storage dispatch and can report verified kW/kWh curtailment via OpenADR 2.0b
+            (<code className="text-xs">gateway/openadr.py</code>).
           </p>
           <p className="text-xs">
             Note: DT rows below reflect the simulated Sub-division 4 bundle (<code className="text-xs">fleet.json</code>).
@@ -83,7 +90,7 @@ export default function Portfolio() {
               { header: "Risk", id: "risk", accessorFn: (r) => r.risk_p90_kwh, cell: (c) => { const st = riskStatus(c.getValue() as number); return <StatusBadge status={st} label={RISK_LABEL[st]} />; } },
               { header: "P90 deficit (kWh)", accessorKey: "risk_p90_kwh", meta: { align: "right" }, cell: (c) => <b>{fmt.num1(c.getValue() as number)}</b> },
               { header: "P(shortfall)", accessorKey: "p_any", meta: { align: "right" }, cell: (c) => fmt.frac(c.getValue() as number) },
-              { header: "Outage (h/yr)", id: "outage", accessorFn: (r) => r.outage_hours_year ?? -1, meta: { align: "right" }, cell: (c) => fmt.num1(c.row.original.outage_hours_year) },
+              { header: "Outage (h/yr, seed-0 replay)", id: "outage", accessorFn: (r) => r.outage_hours_year ?? -1, meta: { align: "right" }, cell: (c) => fmt.num1(c.row.original.outage_hours_year) },
               { header: "Drill-down", id: "drill", enableSorting: false, cell: (c) => c.row.original.drillable
                 ? <Button size="sm" variant="secondary" onClick={() => { setDtId(c.row.original.dt_id); nav("/"); }}>Open {c.row.original.dt_id}</Button>
                 : <span className="text-xs text-muted">Summary only</span> },
@@ -92,7 +99,7 @@ export default function Portfolio() {
           <div className="p-4"><EmptyState title="No transformers" body="Run python scripts/sync_ui_data.py to build the fleet list." /></div>
         )}
       </Panel>
-      <p className="text-sm text-muted">To turn an SLDC/ALDC MW instruction into per-transformer caps, use the <Link to="/fleet" className="text-accent hover:underline">instruction intake on the Transformers page</Link>.</p>
+      <p className="text-sm text-muted">To turn an SLDC/ALDC MW instruction into per-transformer caps, use the <Link to="/fleet" className="text-accent underline">instruction intake on the Transformers page</Link>.</p>
     </div>
   );
 }

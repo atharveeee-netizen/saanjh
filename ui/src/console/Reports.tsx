@@ -8,6 +8,7 @@ import { useReplay } from "../data/replay";
 import { EmptyState, ErrorState, Panel, Reading, Skeleton } from "../design/data";
 import { fmt, monthName } from "../design/format";
 import { Button, Tabs } from "../design/primitives";
+import { Basis } from "../design/Basis";
 import { Table } from "../design/Table";
 
 function MonthlyBars({ months, a, b, labelA, labelB, unit, summary }:
@@ -20,7 +21,7 @@ function MonthlyBars({ months, a, b, labelA, labelB, unit, summary }:
   const ticks = [0, max / 2, max];
   return (
     <figure className="m-0">
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`${summary} (scrolls sideways on small screens)`}>
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[520px]" role="img" aria-label={summary}>
           {ticks.map((t) => (
             <g key={t}>
@@ -81,16 +82,18 @@ function ReliabilityIndices({ raw, dtId }: { raw: unknown; dtId: string }) {
       body={`SAIFI, SAIDI and CAIDI per LT feeder come from the remediation export (reports.json → reliability_indices). ${SYNC_HINT}`} />;
   }
   const feederRows = cases.flatMap(({ name, r }) => (r.by_lt_feeder ?? []).map((f) => ({ case: name, feeder: `LT-${f.feeder}`, saifi: f.saifi, saidi_min: f.saidi_min })));
-  const summaryRows = cases.map(({ name, r }) => ({ case: name, saifi: r.saifi, saidi_min: r.saidi_min, caidi_min: r.caidi_min,
-    planned_min: r.planned_min ?? null, unplanned_min: r.unplanned_min ?? null, label: r.label ?? "SIMULATED" }));
+  const summaryRows = cases.map(({ name, r }) => ({ case: name, saifi: r.saifi, saidi_min: r.saidi_min, saidi_h: r.saidi_min / 60, caidi_min: r.caidi_min,
+    planned_min: r.planned_min ?? null, unplanned_min: r.unplanned_min ?? null, label: r.label ?? "SIMULATED",
+    basis: (r as { basis?: string }).basis ?? "seed0_replay" }));
   return (
     <div className="flex flex-col gap-4" data-testid="reliability-indices">
-      <p className="max-w-prose text-sm text-muted">Per consumer, per year (IEEE 1366 definitions). SAIFI counts interruptions, SAIDI and CAIDI are in minutes. Planned = scheduled load shedding; unplanned = faults and unscheduled outages. <b>{summaryRows[0].label}</b>.</p>
+      <p className="max-w-prose text-sm text-muted">Per consumer, per year (IEEE 1366 definitions). SAIFI counts interruptions, SAIDI and CAIDI are in minutes (SAIDI also in hours, to compare with outage hours per home). Planned = scheduled load shedding; unplanned = faults and unscheduled outages. <b>{summaryRows[0].label}</b>, <Basis basis={summaryRows[0].basis} fallback="seed0_replay" />: the same simulated year as the monthly table, not the 30-seed mean.</p>
       <Table caption="Reliability indices" data={summaryRows} density="compact"
         columns={[
           { header: "Case", accessorKey: "case" },
           { header: "SAIFI", accessorKey: "saifi", meta: { align: "right" }, cell: (c) => fmt.num1(c.getValue() as number) },
           { header: "SAIDI (min)", accessorKey: "saidi_min", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
+          { header: "SAIDI (h)", accessorKey: "saidi_h", meta: { align: "right" }, cell: (c) => fmt.num1(c.getValue() as number) },
           { header: "CAIDI (min)", accessorKey: "caidi_min", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
           { header: "Planned (min)", accessorKey: "planned_min", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number | null) },
           { header: "Unplanned (min)", accessorKey: "unplanned_min", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number | null) },
@@ -105,7 +108,7 @@ function ReliabilityIndices({ raw, dtId }: { raw: unknown; dtId: string }) {
           ]} />
       )}
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" icon={<Download size={14} />} onClick={() => downloadCsv(`${dtId}-reliability.csv`, ["case", "saifi", "saidi_min", "caidi_min", "planned_min", "unplanned_min", "label"], summaryRows)}>Export indices (CSV)</Button>
+        <Button size="sm" icon={<Download size={14} />} onClick={() => downloadCsv(`${dtId}-reliability.csv`, ["case", "saifi", "saidi_min", "saidi_h", "caidi_min", "planned_min", "unplanned_min", "label", "basis"], summaryRows)}>Export indices (CSV)</Button>
         {feederRows.length > 0 && <Button size="sm" icon={<Download size={14} />} onClick={() => downloadCsv(`${dtId}-reliability-by-feeder.csv`, ["case", "feeder", "saifi", "saidi_min"], feederRows)}>Export by LT feeder (CSV)</Button>}
       </div>
     </div>
@@ -123,19 +126,23 @@ export default function Reports() {
   const ann = meta.data.annual?.scenarios?.[dt.scenario];
   const eco = meta.data.economics?.scenarios?.[dt.scenario]?.reliability_only;
   const months = r.months.map((m) => m.month);
+  const annualBasis = (meta.data.annual?.basis as string | undefined) ?? `mean_${meta.data.annual?.seeds ?? 30}_seeds`;
+  const replayYear = r.months.reduce((s, m) => s + m.saanjh_outage_hours_per_home, 0);
+  const replayYearBase = r.months.reduce((s, m) => s + m.baseline_outage_hours_per_home, 0);
   return (
     <div className="flex flex-col gap-4">
       <div>
         <h1 className="text-lg">Reports, {dt.id}, {r.year}</h1>
-        <p className="text-sm text-muted">{r.label}. Annual figures are the mean of {meta.data.annual?.seeds} simulated years; monthly figures are one simulated year.</p>
+        <p className="text-sm text-muted">{r.label}. Every figure is labelled: <Basis basis={annualBasis} fallback="mean_30_seeds" /> = the mean of {meta.data.annual?.seeds ?? 30} simulated years;
+          <Basis basis={r.basis} fallback="seed0_replay" /> = the one simulated year the replay days, events, monthly table and SAIFI/SAIDI come from.</p>
       </div>
       {ann && (
-        <Panel title="Year at a glance">
+        <Panel title={<>Year at a glance <Basis basis={annualBasis} fallback="mean_30_seeds" /></>}>
           <div className="grid grid-cols-2 gap-4 p-4 md:grid-cols-4">
             <Reading label="Essential supply in deficit windows" value={fmt.frac(ann.saanjh.essential_supply_availability.mean)}
               delta={`Baseline ${fmt.frac(ann.baseline.essential_supply_availability.mean)}`} />
             <Reading label="Outage hours per home" value={fmt.num1(ann.saanjh.outage_hours_per_home.mean)} unit="h"
-              delta={`Baseline ${fmt.hours(ann.baseline.outage_hours_per_home.mean)}`} />
+              delta={<>Baseline {fmt.hours(ann.baseline.outage_hours_per_home.mean)}. Replay year: {fmt.hours(replayYear)} (baseline {fmt.hours(replayYearBase)}) <Basis basis={r.basis} fallback="seed0_replay" /></>} />
             <Reading label="Household-hours preserved" value={fmt.int(ann.essential_household_hours_preserved.mean)} unit="h" />
             <Reading label="Demand flexibility for DFPO" value={fmt.num1(ann.saanjh.flexibility.demand_flexibility_mwh.mean)} unit="MWh"
               delta={`+ ${fmt.num1(ann.saanjh.flexibility.community_battery_kwh.mean / 1000)} MWh from the battery`} />
@@ -147,6 +154,7 @@ export default function Reports() {
           <Tabs label="Report" value={tab} onValueChange={setTab} items={[
             { value: "reliability", label: "Monthly reliability", content: (
               <div className="flex flex-col gap-4">
+                <p className="text-sm text-muted">One simulated year <Basis basis={r.basis} fallback="seed0_replay" />: these months add up to {fmt.hours(replayYear)} per home with SAANJH, not the {fmt.hours(ann?.saanjh.outage_hours_per_home.mean)} 30-seed mean above.</p>
                 <MonthlyBars months={months} a={r.months.map((m) => m.baseline_outage_hours_per_home)} b={r.months.map((m) => m.saanjh_outage_hours_per_home)}
                   labelA="Baseline outage hours per home" labelB="SAANJH outage hours per home" unit="h"
                   summary="Outage hours per home each month, baseline against SAANJH." />
