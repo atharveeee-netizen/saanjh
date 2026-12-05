@@ -103,4 +103,11 @@ DT, so its accuracy says nothing about Indian demand. Running `python ai_forecas
   the deficit forecast is well specified by construction. A real SLDC adequacy forecast
   would be less well matched.
 
-Run: `python ai_forecasting/evaluate.py` (about 25 minutes on CPU with Chronos-2).
+- Chronos-2 forecasts are reused from the committed seed-0 run (the seed-0 inputs did not
+  change). Chronos was not re-run, so it is not in the decision-value runs.
+- Features use the real calendar (weekday and month of each forecast day).
+
+Run: `python ai_forecasting/evaluate.py --no-chronos` with the base requirements. With
+Chronos-2, first `pip install -r requirements-forecast.txt` (it pulls in PyTorch, about
+1 GB), then `python ai_forecasting/evaluate.py` (about 25 minutes on CPU). Chronos is
+Apache-2.0 licensed; see [`docs/OPEN_SOURCE_NOTICES.md`](../docs/OPEN_SOURCE_NOTICES.md).
