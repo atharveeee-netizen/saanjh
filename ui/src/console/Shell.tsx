@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { UNNAMED_OPERATOR, useOperatorName } from "../data/hooks";
 import { useReplay } from "../data/replay";
 import { StatusBadge } from "../design/data";
 import { blockTime, fmtDate } from "../design/format";
@@ -27,8 +28,33 @@ function readTheme(): "light" | "dark" {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return parts.length ? parts.slice(0, 2).map((p) => p[0]!.toUpperCase()).join("") : "?";
+}
+
+/**
+ * Meter readings arrive once per 15-minute block. In the replay the latest reading is the current block's,
+ * unless delayed meter data is being simulated (then the last reading is the previous block's).
+ */
+function lastDataBlock(blocks: { t: number; net_kw: number | null }[], block: number, stale: boolean) {
+  const upTo = stale ? block - 1 : block;
+  for (let i = Math.min(upTo, blocks.length - 1); i >= 0; i--) if (blocks[i]?.net_kw != null) return blocks[i].t;
+  return null;
+}
+
+function MeterAge({ block, lastBlockWithData, hasDay }: { block: number; lastBlockWithData: number | null; hasDay: boolean }) {
+  if (!hasDay) return null;
+  if (lastBlockWithData == null) return <StatusBadge status="stale" label="No meter data yet" />;
+  // Age at the end of the current replay block, measured from the end of the block the last reading covers.
+  const age = (block - lastBlockWithData) * 15;
+  if (age <= 0) return <span className="text-muted" data-testid="meter-age">Meter data current to {blockTime(block + 1)} IST</span>;
+  return <StatusBadge status="stale" label={`Meter data ${age} min old`} />;
+}
+
 export default function Shell() {
-  const { dt, date, block, staleMeter } = useReplay();
+  const { dt, date, block, day, staleMeter } = useReplay();
+  const operator = useOperatorName();
   const nav = useNavigate();
   const loc = useLocation();
   const [collapsed, setCollapsed] = useState(false);
@@ -82,6 +108,8 @@ export default function Shell() {
 
   return (
     <div className="flex min-h-full flex-col">
+      <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}
+        className="sr-only z-50 rounded-ctl bg-accent px-3 py-2 text-accent-ink focus:not-sr-only focus:fixed focus:left-2 focus:top-2">Skip to main content</a>
       <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule bg-raised px-4 py-2"
         style={{ top: "env(safe-area-inset-top, 0px)" }}>
         <div className="flex items-center gap-2">
@@ -101,14 +129,13 @@ export default function Shell() {
               <span className="num text-ink">{fmtDate(date)}, <b>{blockTime(block)} IST</b></span>
             </Tooltip>
           )}
-          {staleMeter ? <StatusBadge status="stale" label="Meter data 18 min old" />
-            : <span className="text-muted">Meter data 3 min old</span>}
+          <MeterAge block={block} hasDay={!!day} lastBlockWithData={day ? lastDataBlock(day.blocks, block, staleMeter) : null} />
           <IconButton label={theme === "dark" ? "Switch to day theme" : "Switch to night-shift theme"} onClick={toggleTheme}>
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </IconButton>
           <span className="hidden items-center gap-2 sm:flex">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-sunken text-xs font-semibold" aria-hidden>SD</span>
-            <span className="text-muted">SDO duty engineer</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-sunken text-xs font-semibold" aria-hidden>{initials(operator)}</span>
+            <span className="text-muted" title={operator ? "Operator name from Settings" : UNNAMED_OPERATOR}>{operator || "Operator not set"}</span>
           </span>
         </div>
       </header>
@@ -125,7 +152,7 @@ export default function Shell() {
         {mobileNav && (
           <nav aria-label="Main" className="absolute inset-x-0 top-0 z-30 border-b border-rule bg-raised shadow-float lg:hidden">{navList}</nav>
         )}
-        <main className="min-w-0 flex-1 px-4 py-4 lg:px-6">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-4 outline-none lg:px-6">
           <Outlet />
         </main>
       </div>

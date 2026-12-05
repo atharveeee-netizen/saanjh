@@ -40,7 +40,7 @@ export default function DesignPage() {
     { id: "HH-0423-033", segment: "Affluent", band: 1000, minutes: 0 },
   ];
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6">
+    <main id="main" className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl">SAANJH design system</h1>
@@ -71,7 +71,7 @@ export default function DesignPage() {
           <p className="text-xl font-semibold">24 · Next deficit window 18:15–20:30 IST</p>
           <p className="text-lg font-semibold">20 · Plan approved</p>
           <p className="text-md">16 · Essential supply kept for 248 of 250 homes</p>
-          <p className="text-base">14 · Body text. Rupees use Indian grouping: Rs 3,17,767. Dates read 3 Oct 2026.</p>
+          <p className="text-base">14 · Body text. Rupees use Indian grouping: ₹3,17,767. Dates read 3 Oct 2026.</p>
           <p className="text-sm text-muted">13 · Secondary text and labels</p>
           <p className="font-cond text-xs font-semibold text-muted">12 · IBM Plex Sans Condensed for dense table headers and diagram labels</p>
           <p className="font-deva text-md">आपके घर में बिजली रहेगी · तुमच्या घरात वीज राहील</p>
@@ -163,6 +163,6 @@ export default function DesignPage() {
         <p className="text-sm">Dialog body.</p>
       </Dialog>
       <Drawer open={drw} onOpenChange={setDrw} title="LT feeder 2" subtitle="Readings at 18:15 IST"><p className="text-sm">Drawer body.</p></Drawer>
-    </div>
+    </main>
   );
 }

@@ -2,6 +2,9 @@ export interface DT {
   id: string; name: string; location_label: string; rating_kva: number; homes: number;
   homes_by_segment: Record<string, number>; lt_feeders: number; feeder_11kv: string;
   circle: string; division: string; subdivision: string; scenario: string; label: string;
+  // Added by the remediation export (CONTRACT.md). Absent in older bundles.
+  battery_usable_kwh?: number; battery_power_kw?: number; dispatch_loading_limit_pct?: number;
+  cea_monitor_pct?: number; cea_augment_pct?: number;
 }
 export interface Block {
   t: number; time: string; demand_kw: number; pv_kw: number; allocation_kw: number | null; cut_pct: number;
@@ -12,6 +15,9 @@ export interface Block {
   feeder_kw?: number[]; feeder_banded?: number[]; feeder_shed?: number[];
   event_id: string | null; forecast_p10_kw: number | null; forecast_p50_kw: number | null;
   forecast_p90_kw: number | null; deficit_p50_kw: number | null; deficit_p90_kw: number | null;
+  // CONTRACT.md additions (optional until the WS-B export lands).
+  imbalance_pct?: number; neutral_a?: number; feeder_open?: boolean; meter_trips?: number;
+  phase_a_gross?: [number, number, number];
 }
 export interface Day {
   dt_id: string; date: string; day_type: string; season: string; homes: number; label: string; blocks: Block[];
@@ -20,15 +26,24 @@ export interface Day {
 }
 export interface DayInfo { date: string; day_type: string; season: string; deficit_kwh: number; featured: boolean; events: string[] }
 export interface LogEntry { time: string; by: string; kind: "automatic" | "operator"; text: string }
+export interface PlanModification { battery_reserve_kwh?: number; band_floor_w?: number; note?: string }
 export interface DEvent {
   id: string; dt_id: string; date: string; start: string; end: string; duration_min: number;
   status: string; peak_gap_kw: number;
+  start_block?: number; end_block?: number; feeder_open?: boolean;
   plan: { battery_kwh: number; relay_kwh: number; appliance_kwh: number; lowest_band_w: number | null;
     homes_banded_max: number; homes_shed_max: number };
   mv: { baseline_outage_home_minutes: number; saanjh_outage_home_minutes: number; outage_minutes_avoided: number;
     deficit_kwh: number; battery_kwh: number; dfpo_kwh: number; essential_supply_pct: number;
-    baseline_essential_supply_pct: number };
+    baseline_essential_supply_pct: number; meter_trip_home_minutes?: number };
   decision_log: LogEntry[];
+  /** Operator modification applied in this browser (static mode) or by the API. */
+  modification?: PlanModification;
+  approved_by?: string;
+}
+export interface EventHousehold {
+  home_id: string; consumer_no: string; phase: string; lt_feeder: number; segment: string;
+  state: string; minutes_banded: number; minutes_shed: number; minutes_tripped: number; reconnect_time: string | null;
 }
 export interface Household {
   id: string; segment: string; lt_feeder: number; phase: string; enrolment: string; flexibility: string;
@@ -38,11 +53,46 @@ export interface Household {
   consent: { recorded: boolean; method: string; language: string; label: string };
   profile?: number[]; profile_date?: string;
 }
+export interface ReliabilityBlock {
+  saifi: number; saidi_min: number; caidi_min: number;
+  by_lt_feeder?: { feeder: number | string; saifi: number; saidi_min: number }[];
+  planned_min?: number; unplanned_min?: number; label?: string;
+}
 export interface Report {
   dt_id: string; year: number; label: string;
   months: { month: number; deficit_hours: number; baseline_outage_hours_per_home: number;
     saanjh_outage_hours_per_home: number; banded_home_hours: number; demand_flexibility_kwh: number;
     community_battery_kwh: number }[];
+  reliability_indices?: unknown;
+}
+
+export const SYNC_HINT = "Run python scripts/sync_ui_data.py from the repository root to rebuild ui/public/data.";
+
+// ---------------------------------------------------------------- light runtime validation at the boundary
+type Guard<T> = (x: unknown) => x is T;
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+const isNum = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
+const isStr = (x: unknown): x is string => typeof x === "string";
+
+export const guards = {
+  dt: ((x: unknown) => isObj(x) && isStr(x.id) && isNum(x.rating_kva) && isNum(x.homes)) as Guard<DT>,
+  dayInfo: ((x: unknown) => isObj(x) && isStr(x.date) && Array.isArray(x.events)) as Guard<DayInfo>,
+  day: ((x: unknown) => isObj(x) && isStr(x.date) && Array.isArray(x.blocks) && isObj(x.forecast)
+    && (x.blocks as unknown[]).every((b) => isObj(b) && isNum(b.t) && isNum(b.net_kw) && Array.isArray(b.phase_a))) as Guard<Day>,
+  event: ((x: unknown) => isObj(x) && isStr(x.id) && isStr(x.date) && isStr(x.start) && isStr(x.end)
+    && isObj(x.plan) && isObj(x.mv) && Array.isArray(x.decision_log)) as Guard<DEvent>,
+  household: ((x: unknown) => isObj(x) && isStr(x.id) && isNum(x.lt_feeder) && isObj(x.consent)) as Guard<Household>,
+  report: ((x: unknown) => isObj(x) && Array.isArray(x.months)) as Guard<Report>,
+  eventHousehold: ((x: unknown) => isObj(x) && isStr(x.home_id) && isStr(x.state)) as Guard<EventHousehold>,
+  any: ((x: unknown) => isObj(x)) as Guard<Record<string, any>>,
+};
+function check<T>(path: string, data: unknown, guard: Guard<T>): T {
+  if (!guard(data)) throw new Error(`${path} has an unexpected shape. ${SYNC_HINT}`);
+  return data;
+}
+function checkList<T>(path: string, data: unknown, guard: Guard<T>): T[] {
+  if (!Array.isArray(data) || !data.every(guard)) throw new Error(`${path} has an unexpected shape. ${SYNC_HINT}`);
+  return data as T[];
 }
 
 function normalizeApiUrl(raw: string | undefined | null): string | null {
@@ -61,25 +111,37 @@ export const API: string | null = (() => {
 })();
 export const mode = API ? "api" : "static";
 
-const cache = new Map<string, Promise<any>>();
-function staticJson<T>(path: string): Promise<T> {
+const cache = new Map<string, Promise<unknown>>();
+function staticJson(path: string): Promise<unknown> {
   if (!cache.has(path)) {
-    cache.set(path, fetch(`./data/${path}`).then((r) => {
-      if (!r.ok) throw new Error(`Could not load ${path} (HTTP ${r.status}).`);
-      return r.json();
-    }));
+    const p = fetch(`./data/${path}`).then(async (r) => {
+      if (!r.ok) throw new Error(`Could not load ${path} (HTTP ${r.status}). ${SYNC_HINT}`);
+      try { return await r.json(); } catch { throw new Error(`${path} is not valid JSON. ${SYNC_HINT}`); }
+    });
+    p.catch(() => cache.delete(path));
+    cache.set(path, p);
   }
   return cache.get(path)!;
+}
+/** Like staticJson, but resolves to null if the file is absent (optional files from newer exports). */
+async function optionalStaticJson(path: string): Promise<unknown | null> {
+  try {
+    const r = await fetch(`./data/${path}`);
+    if (!r.ok || !(r.headers.get("content-type") ?? "").includes("json")) return null;
+    return await r.json();
+  } catch { return null; }
 }
 async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(`${API}${path}`, { headers: { "Content-Type": "application/json" }, ...init });
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `Request failed (HTTP ${r.status}).`);
   return r.json();
 }
-export { apiJson, staticJson };
+export { apiJson };
 
+// ---------------------------------------------------------------- operator actions (static mode, this browser)
 const ACT_KEY = "saanjh.actions.v1";
-type Action = { status: string; log: LogEntry };
+export type ActionKind = "approve" | "modify" | "cancel";
+type Action = { status: string; log: LogEntry; mods?: PlanModification; by?: string };
 function loadActions(): Record<string, Action[]> {
   try { return JSON.parse(localStorage.getItem(ACT_KEY) || "{}"); } catch { return {}; }
 }
@@ -91,16 +153,32 @@ export function resetActions() { actions = {}; saveActions(); }
 
 function withActions(ev: DEvent): DEvent {
   const a = actions[ev.id] || [];
-  return { ...ev, status: a.length ? a[a.length - 1].status : ev.status, decision_log: [...ev.decision_log, ...a.map((x) => x.log)] };
-}
-function nowIst() {
-  return new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }) + " IST";
+  if (!a.length) return ev;
+  let mods: PlanModification | undefined;
+  let approvedBy: string | undefined;
+  for (const x of a) {
+    if (x.mods) mods = { ...mods, ...x.mods };
+    if (x.status === "approved") approvedBy = x.by;
+    if (x.status === "modified") approvedBy = undefined;
+  }
+  const plan = { ...ev.plan };
+  if (mods?.battery_reserve_kwh != null) plan.battery_kwh = mods.battery_reserve_kwh;
+  if (mods?.band_floor_w != null && plan.lowest_band_w != null) plan.lowest_band_w = Math.max(plan.lowest_band_w, mods.band_floor_w);
+  return {
+    ...ev, plan, modification: mods, approved_by: approvedBy,
+    status: a[a.length - 1].status, decision_log: [...ev.decision_log, ...a.map((x) => x.log)],
+  };
 }
 
+export interface ActContext { by: string; time: string }
+
+const ensureEvents = (dt: string) => staticJson(`dt_${dt}/events.json`).then((d) => checkList(`dt_${dt}/events.json`, d, guards.event));
+
 export const api = {
-  meta: () => (API ? apiJson<any>("/api/meta") : staticJson<any>("meta.json")),
-  dts: () => (API ? apiJson<DT[]>("/api/dts") : staticJson<DT[]>("dts.json")),
-  days: (dt: string) => (API ? apiJson<DayInfo[]>(`/api/dts/${dt}/days`) : staticJson<DayInfo[]>(`dt_${dt}/days.json`)),
+  meta: () => (API ? apiJson<Record<string, any>>("/api/meta") : staticJson("meta.json").then((d) => check("meta.json", d, guards.any))),
+  dts: () => (API ? apiJson<DT[]>("/api/dts") : staticJson("dts.json").then((d) => checkList("dts.json", d, guards.dt))),
+  days: (dt: string) => (API ? apiJson<DayInfo[]>(`/api/dts/${dt}/days`)
+    : staticJson(`dt_${dt}/days.json`).then((d) => checkList(`dt_${dt}/days.json`, d, guards.dayInfo))),
   day: async (dt: string, date: string): Promise<Day> => {
     if (API) {
       const ts = await apiJson<any>(`/api/dts/${dt}/timeseries?date=${date}`);
@@ -109,46 +187,58 @@ export const api = {
       const homes = dts.find((d) => d.id === dt)?.homes ?? ts.homes ?? 0;
       return { ...ts, homes, season: "", forecast: fc };
     }
-    return staticJson<Day>(`dt_${dt}/day_${date}.json`);
+    const p = `dt_${dt}/day_${date}.json`;
+    return check(p, await staticJson(p), guards.day);
   },
   events: async (dt: string): Promise<DEvent[]> => {
-    const list = API ? await apiJson<DEvent[]>(`/api/events?dt_id=${dt}&limit=1000`) : await staticJson<DEvent[]>(`dt_${dt}/events.json`);
-    return API ? list : list.map(withActions);
+    if (API) return apiJson<DEvent[]>(`/api/events?dt_id=${dt}&limit=1000`);
+    return (await ensureEvents(dt)).map(withActions);
   },
   event: async (dt: string, id: string): Promise<DEvent> => {
     if (API) return apiJson<DEvent>(`/api/events/${id}`);
-    const ev = (await staticJson<DEvent[]>(`dt_${dt}/events.json`)).find((e) => e.id === id);
+    const ev = (await ensureEvents(dt)).find((e) => e.id === id);
     if (!ev) throw new Error(`Event ${id} was not found for ${dt}.`);
     return withActions(ev);
   },
-  act: async (dt: string, id: string, kind: "approve" | "modify" | "cancel", body: any = {}): Promise<DEvent> => {
-    if (API) return apiJson<DEvent>(`/api/events/${id}/${kind}`, { method: "POST", body: JSON.stringify(body) });
+  /** Per-event household list. Resolves to null when the export did not produce it. */
+  eventHouseholds: async (dt: string, id: string): Promise<EventHousehold[] | null> => {
+    if (API) return null;
+    const d = await optionalStaticJson(`dt_${dt}/event_households/${id}.json`);
+    return Array.isArray(d) && d.every(guards.eventHousehold) ? d : null;
+  },
+  act: async (dt: string, id: string, kind: ActionKind, body: PlanModification = {}, ctx: ActContext): Promise<DEvent> => {
+    if (API) return apiJson<DEvent>(`/api/events/${id}/${kind}`, { method: "POST", body: JSON.stringify({ ...body, by: ctx.by }) });
     const ev = await api.event(dt, id);
     if (ev.status === "cancelled") throw new Error(`Event ${id} is cancelled; it can no longer be changed.`);
-    const by = "SDO duty engineer";
-    const text = kind === "approve" ? `Plan approved.${body.note ? " " + body.note : ""}`
-      : kind === "cancel" ? `Event cancelled.${body.note ? " " + body.note : ""}`
-      : `Plan modified: ${[body.battery_reserve_kwh != null && `battery reserve set to ${body.battery_reserve_kwh} kWh`,
-          body.band_floor_w != null && `band floor set to ${body.band_floor_w} W`,
-          Array.isArray(body.exclude_homes) && body.exclude_homes.length && `${body.exclude_homes.length} homes excluded from banding`].filter(Boolean).join(", ") || "no changes"}${body.note ? `. ${body.note}` : "."}`;
-    (actions[id] ||= []).push({ status: kind === "cancel" ? "cancelled" : "approved", log: { time: nowIst(), by, kind: "operator", text } });
+    if (kind === "approve" && ev.status === "approved") throw new Error(`Event ${id} is already approved.`);
+    const note = body.note ? ` ${body.note}` : "";
+    const text = kind === "approve" ? `Plan approved by ${ctx.by}.${note}`
+      : kind === "cancel" ? `Event cancelled by ${ctx.by}.${note}`
+      : `Plan modified by ${ctx.by}, awaiting approval: ${[body.battery_reserve_kwh != null && `battery reserve set to ${body.battery_reserve_kwh} kWh`,
+          body.band_floor_w != null && `lowest band set to ${body.band_floor_w} W`].filter(Boolean).join(", ") || "no changes"}.${note}`;
+    const status = kind === "cancel" ? "cancelled" : kind === "modify" ? "modified" : "approved";
+    const mods = kind === "modify" ? { battery_reserve_kwh: body.battery_reserve_kwh, band_floor_w: body.band_floor_w } : undefined;
+    (actions[id] ||= []).push({ status, mods, by: ctx.by, log: { time: ctx.time, by: ctx.by, kind: "operator", text } });
     saveActions();
-    return withActions((await staticJson<DEvent[]>(`dt_${dt}/events.json`)).find((e) => e.id === id)!);
+    return api.event(dt, id);
   },
-  households: (dt: string) => (API ? apiJson<Household[]>(`/api/households?dt_id=${dt}`) : staticJson<Household[]>(`dt_${dt}/households.json`)),
+  households: (dt: string) => (API ? apiJson<Household[]>(`/api/households?dt_id=${dt}`)
+    : staticJson(`dt_${dt}/households.json`).then((d) => checkList(`dt_${dt}/households.json`, d, guards.household))),
   household: async (dt: string, id: string): Promise<Household> => {
     if (API) return apiJson<Household>(`/api/households/${id}`);
-    const [rows, prof] = await Promise.all([staticJson<Household[]>(`dt_${dt}/households.json`),
-      staticJson<any>(`dt_${dt}/household_profiles.json`)]);
+    const [rows, prof] = await Promise.all([api.households(dt),
+      staticJson(`dt_${dt}/household_profiles.json`).then((d) => check(`dt_${dt}/household_profiles.json`, d, guards.any))]);
     const h = rows.find((r) => r.id === id);
     if (!h) throw new Error(`Household ${id} was not found.`);
-    return { ...h, profile: prof.homes[id], profile_date: prof.date };
+    return { ...h, profile: prof.homes?.[id], profile_date: prof.date };
   },
   bandByBlock: (dt: string) => API
     ? apiJson<{ band_w_by_block: (number | null)[] }>(`/api/dts/${dt}/band`).then((p) => p.band_w_by_block)
-    : staticJson<any>(`dt_${dt}/household_profiles.json`).then((p) => p.band_w_by_block as (number | null)[]),
-  report: (dt: string) => (API ? apiJson<Report>(`/api/reports/monthly?dt_id=${dt}`) : staticJson<Report>(`dt_${dt}/reports.json`)),
-  protocol: () => (API ? apiJson<any>("/api/protocol/samples") : staticJson<any>("protocol_samples.json")),
+    : staticJson(`dt_${dt}/household_profiles.json`).then((p) => (check(`dt_${dt}/household_profiles.json`, p, guards.any).band_w_by_block ?? []) as (number | null)[]),
+  report: (dt: string) => (API ? apiJson<Report>(`/api/reports/monthly?dt_id=${dt}`)
+    : staticJson(`dt_${dt}/reports.json`).then((d) => check(`dt_${dt}/reports.json`, d, guards.report))),
+  protocol: () => (API ? apiJson<Record<string, any>>("/api/protocol/samples") : staticJson("protocol_samples.json").then((d) => check("protocol_samples.json", d, guards.any))),
+  fleet: () => (API ? apiJson<unknown>("/api/fleet") : staticJson("fleet.json")),
 };
 
 export function pickEvent(events: DEvent[], date: string | null | undefined): DEvent | undefined {

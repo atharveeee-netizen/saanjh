@@ -1,12 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { api } from "../data/api";
+import { useMeta } from "../data/hooks";
 import { useReplay } from "../data/replay";
 import { EmptyState, ErrorState, Panel, Reading, Skeleton, StatusBadge } from "../design/data";
 import { fmt, fmtDate } from "../design/format";
 import { Table } from "../design/Table";
 import { TimeSeriesChart } from "../design/TimeSeriesChart";
-import { eventWindows, ReplayControls } from "./Overview";
+import { eventWindows, ReplayControls } from "./ReplayControls";
 
 const MODEL: Record<string, string> = {
   seasonal_naive: "Seasonal naive (yesterday)", weekly_naive: "Weekly naive", xgboost_quantile: "XGBoost quantile",
@@ -15,7 +14,7 @@ const MODEL: Record<string, string> = {
 
 export default function Forecast() {
   const { dt, day, dayError } = useReplay();
-  const meta = useQuery({ queryKey: ["meta"], queryFn: api.meta });
+  const meta = useMeta();
   const demand = useMemo(() => day && ({
     series: [
       { key: "actual", label: "Actual unmanaged demand", values: day.blocks.map((b) => b.demand_kw - b.pv_kw), color: "--ink", width: 1.5 },

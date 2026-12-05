@@ -42,7 +42,7 @@ export const LANES: { lane: string; kind: "front" | "back"; cells: string[] }[] 
 
 export default function ServiceBlueprint() {
   return (
-    <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 py-6">
+    <main id="main" className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 py-6">
       <div>
         <Link to="/design" className="text-sm text-accent hover:underline">← Design system</Link>
         <h1 className="mt-1 text-xl">Service blueprint</h1>
@@ -77,6 +77,6 @@ export default function ServiceBlueprint() {
         </table>
       </div>
       <p className="text-xs text-muted">The dashed line between lanes 2 and 3 is the line of visibility. Stages are in time order, so they are numbered.</p>
-    </div>
+    </main>
   );
 }

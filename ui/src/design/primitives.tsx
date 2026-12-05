@@ -8,7 +8,7 @@ import * as RTooltip from "@radix-ui/react-tooltip";
 import * as RToggleGroup from "@radix-ui/react-toggle-group";
 import * as RToast from "@radix-ui/react-toast";
 import { Check, ChevronDown, ChevronRight, Loader2, X } from "lucide-react";
-import React, { createContext, useCallback, useContext, useState } from "react";
+import React, { createContext, useCallback, useContext, useRef, useState } from "react";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 export { cx };
@@ -65,14 +65,14 @@ export function TextField({ label, id, hint, error, className, ...rest }:
   );
 }
 
-export function Select({ label, id, value, onValueChange, options, className }:
-  { label?: string; id: string; value: string; onValueChange: (v: string) => void;
+export function Select({ label, ariaLabel, id, value, onValueChange, options, className }:
+  { label?: string; ariaLabel?: string; id: string; value: string; onValueChange: (v: string) => void;
     options: { value: string; label: string }[]; className?: string }) {
   return (
     <div className={cx("flex flex-col gap-1", className)}>
       {label && <label htmlFor={id} className="text-sm font-semibold">{label}</label>}
       <RSelect.Root value={value} onValueChange={onValueChange}>
-        <RSelect.Trigger id={id} className="inline-flex h-9 items-center justify-between gap-2 rounded-ctl border border-rule bg-raised px-3 text-base">
+        <RSelect.Trigger id={id} aria-label={label ? undefined : ariaLabel} className="inline-flex h-9 items-center justify-between gap-2 rounded-ctl border border-rule bg-raised px-3 text-base">
           <RSelect.Value />
           <RSelect.Icon><ChevronDown size={16} className="text-muted" /></RSelect.Icon>
         </RSelect.Trigger>
@@ -162,14 +162,33 @@ export function Popover({ trigger, children }: { trigger: React.ReactNode; child
   );
 }
 
+/**
+ * Controlled dialogs have no Radix Trigger, so Radix cannot return focus on close. Remember the element
+ * that had focus when the dialog opened and give focus back to it.
+ */
+function useRestoreFocus(open: boolean) {
+  const opener = useRef<HTMLElement | null>(null);
+  const wasOpen = useRef(false);
+  if (open && !wasOpen.current && typeof document !== "undefined") {
+    const a = document.activeElement;
+    opener.current = a instanceof HTMLElement && a !== document.body ? a : null;
+  }
+  wasOpen.current = open;
+  return (e: Event) => {
+    const el = opener.current;
+    if (el && el.isConnected) { e.preventDefault(); el.focus(); }
+  };
+}
+
 export function Dialog({ open, onOpenChange, title, description, children, footer }:
   { open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: string;
     children: React.ReactNode; footer?: React.ReactNode }) {
+  const restore = useRestoreFocus(open);
   return (
     <RDialog.Root open={open} onOpenChange={onOpenChange}>
       <RDialog.Portal>
         <RDialog.Overlay className="fixed inset-0 z-40 bg-[rgba(10,14,12,0.45)]" />
-        <RDialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[85vh] w-[min(560px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col rounded-panel border border-rule bg-raised shadow-float">
+        <RDialog.Content onCloseAutoFocus={restore} className="fixed left-1/2 top-1/2 z-50 flex max-h-[85vh] w-[min(560px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col rounded-panel border border-rule bg-raised shadow-float">
           <div className="flex items-start justify-between gap-4 border-b border-rule px-5 py-4">
             <div>
               <RDialog.Title className="text-md font-semibold">{title}</RDialog.Title>
@@ -187,11 +206,12 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
 
 export function Drawer({ open, onOpenChange, title, subtitle, children }:
   { open: boolean; onOpenChange: (o: boolean) => void; title: string; subtitle?: string; children: React.ReactNode }) {
+  const restore = useRestoreFocus(open);
   return (
     <RDialog.Root open={open} onOpenChange={onOpenChange}>
       <RDialog.Portal>
         <RDialog.Overlay className="fixed inset-0 z-40 bg-[rgba(10,14,12,0.25)]" />
-        <RDialog.Content className="fixed bottom-0 right-0 top-0 z-50 flex w-[min(460px,100vw)] flex-col border-l border-rule bg-raised shadow-float">
+        <RDialog.Content onCloseAutoFocus={restore} className="fixed bottom-0 right-0 top-0 z-50 flex w-[min(460px,100vw)] flex-col border-l border-rule bg-raised shadow-float">
           <div className="flex items-start justify-between gap-4 border-b border-rule px-5 py-4">
             <div>
               <RDialog.Title className="text-md font-semibold">{title}</RDialog.Title>
