@@ -18,7 +18,48 @@
 #define SAANJH_BATTERY_CAPACITY_WH 76.8f
 #endif
 
-#define SAANJH_FW_VERSION "1.0.0"
+#define SAANJH_FW_VERSION "2.0.0"
+
+// Protocol v2 network key (hex, 16..64 bytes). Set it per node at build time, e.g.
+//   PLATFORMIO_BUILD_FLAGS='-DSAANJH_LORA_KEY_HEX=\"<hex>\"' pio run -e node101
+// and export the same value as SAANJH_LORA_KEY on the gateway. The default below is
+// the PUBLIC development key (ASCII "SAANJH-DEV-KEY-DO-NOT-DEPLOY-000", also
+// gateway.protocol.DEV_KEY); it exists for native tests and bench bring-up only, and
+// the live gateway refuses it unless started with --insecure-dev.
+#ifndef SAANJH_LORA_KEY_HEX
+#define SAANJH_LORA_KEY_HEX \
+  "5341414e4a482d4445562d4b45592d444f2d4e4f542d4445504c4f592d303030"
+#define SAANJH_LORA_KEY_IS_DEV 1
+#if !defined(SAANJH_NATIVE_TEST)
+#warning "SAANJH_LORA_KEY_HEX not set: building with the PUBLIC development key"
+#endif
+#else
+#define SAANJH_LORA_KEY_IS_DEV 0
+#endif
+
+// Anti-replay window for command seq numbers (must be <= 64: one uint64_t bitmap).
+#define SAANJH_REPLAY_WINDOW 64
+
+// Gateway heartbeat: with the relay on, stop if no authenticated, fresh frame has
+// arrived from the gateway for this long. The gateway re-sends the active command
+// (same command_id, new seq) every 30 s as a keepalive.
+#ifndef SAANJH_GATEWAY_TIMEOUT_MS
+#define SAANJH_GATEWAY_TIMEOUT_MS 120000UL
+#endif
+
+// power_limit_w: the relay moves the whole load, it cannot throttle. If the measured
+// load stays above limit + max(MARGIN_W, MARGIN_PCT % of limit) for longer than
+// HOLD_MS, the node stops and reports ACK_ERROR.
+#define SAANJH_OVER_LIMIT_MARGIN_W 50.0f
+#define SAANJH_OVER_LIMIT_MARGIN_PCT 20.0f
+#define SAANJH_OVER_LIMIT_HOLD_MS 5000UL
+
+// Coulomb-counter plausibility: SoC estimate rising by more than this while
+// discharging latches a sensor fault (FaultStop) until reboot.
+#define SAANJH_SOC_RISE_FAULT_PCT 1.0f
+
+// nRF52 hardware watchdog period; loop() feeds it every pass.
+#define SAANJH_WDT_TIMEOUT_S 8UL
 
 #define PIN_RADIO_CS 42
 #define PIN_RADIO_DIO1 47
@@ -37,6 +78,11 @@
 #define SAANJH_RADIO_TCXO_V 1.8f
 #define SAANJH_RADIO_RETRY_MS 5000UL
 
+// Relay driver: GPIO 17 -> 220 ohm -> IRLZ44N gate, with an EXTERNAL 10 kohm
+// gate-to-GND pull-down (BOM item 8, docs/HARDWARE.md wiring table). The pull-down
+// holds the MOSFET off while the pin floats (reset, watchdog reset, brown-out,
+// bootloader), so the relay coil is de-energised and the NC contact keeps the load
+// on the grid. Firmware does not (and cannot) provide this; it is a hardware part.
 #define PIN_RELAY 17
 #define PIN_BUTTON 21
 #define PIN_LED_STATUS 35

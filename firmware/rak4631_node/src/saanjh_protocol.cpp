@@ -1,7 +1,14 @@
 #include "saanjh_protocol.h"
 
+#include <string.h>
+
+#include "saanjh_hmac.h"
+
 namespace saanjh {
 namespace {
+
+uint8_t g_key[MAX_KEY_LEN];
+size_t g_key_len = 0;
 
 void put_u16(uint8_t* p, uint16_t v) {
   p[0] = static_cast<uint8_t>(v & 0xFF);
@@ -13,10 +20,18 @@ uint16_t get_u16(const uint8_t* p) {
          static_cast<uint16_t>(static_cast<uint16_t>(p[1]) << 8);
 }
 
+int hex_nibble(char c) {
+  if (c >= '0' && c <= '9') return c - '0';
+  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+  if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+  return -1;
+}
+
 size_t encode_frame(uint8_t msg_type, uint16_t node_id, const uint8_t* payload,
                     size_t payload_len, uint8_t* out, size_t cap) {
-  const size_t total = HEADER_LEN + payload_len + 2;
-  if (out == nullptr || total > cap || node_id == 0) {
+  const size_t signed_len = HEADER_LEN + payload_len;
+  const size_t total = signed_len + MAC_LEN + 2;
+  if (out == nullptr || total > cap || node_id == 0 || g_key_len == 0) {
     return 0;
   }
   out[0] = MAGIC0;
@@ -27,8 +42,9 @@ size_t encode_frame(uint8_t msg_type, uint16_t node_id, const uint8_t* payload,
   for (size_t i = 0; i < payload_len; ++i) {
     out[HEADER_LEN + i] = payload[i];
   }
-  const uint16_t crc = crc16(out, HEADER_LEN + payload_len);
-  put_u16(out + HEADER_LEN + payload_len, crc);
+  compute_mac(out, signed_len, out + signed_len);
+  const uint16_t crc = crc16(out, signed_len + MAC_LEN);
+  put_u16(out + signed_len + MAC_LEN, crc);
   return total;
 }
 
@@ -41,18 +57,61 @@ bool check_header(const uint8_t* raw, size_t len, uint8_t expected_type,
   if (raw == nullptr) return fail("null frame");
   if (len < HEADER_LEN + 2) return fail("frame too short");
   if (raw[0] != MAGIC0 || raw[1] != MAGIC1) return fail("bad magic");
+  if (raw[2] == 1) return fail("unauthenticated v1 frame");
   if (raw[2] != VERSION) return fail("unsupported version");
   if (raw[3] != expected_type) return fail("wrong message type");
   node_id = get_u16(raw + 4);
   if (node_id == 0) return fail("node id 0");
+  if (len < HEADER_LEN + MAC_LEN + 2) return fail("frame too short");
   const uint16_t want = static_cast<uint16_t>(raw[len - 2]) |
                         static_cast<uint16_t>(
                             static_cast<uint16_t>(raw[len - 1]) << 8);
   if (crc16(raw, len - 2) != want) return fail("bad CRC");
-  payload_len = len - HEADER_LEN - 2;
+  if (g_key_len == 0) return fail("no key");
+  const size_t signed_len = len - 2 - MAC_LEN;
+  uint8_t mac[MAC_LEN];
+  compute_mac(raw, signed_len, mac);
+  if (!ct_equal(mac, raw + signed_len, MAC_LEN)) return fail("bad MAC");
+  payload_len = signed_len - HEADER_LEN;
   return true;
 }
 
+}  // namespace
+
+bool set_key(const uint8_t* key, size_t len) {
+  if (key == nullptr || len < MIN_KEY_LEN || len > MAX_KEY_LEN) {
+    return false;
+  }
+  memcpy(g_key, key, len);
+  g_key_len = len;
+  return true;
+}
+
+bool set_key_hex(const char* hex) {
+  if (hex == nullptr) return false;
+  const size_t n = strlen(hex);
+  if (n % 2 != 0 || n / 2 > MAX_KEY_LEN) return false;
+  uint8_t key[MAX_KEY_LEN];
+  for (size_t i = 0; i < n / 2; ++i) {
+    const int hi = hex_nibble(hex[2 * i]);
+    const int lo = hex_nibble(hex[2 * i + 1]);
+    if (hi < 0 || lo < 0) return false;
+    key[i] = static_cast<uint8_t>((hi << 4) | lo);
+  }
+  return set_key(key, n / 2);
+}
+
+bool key_is_set() { return g_key_len > 0; }
+
+void clear_key() {
+  memset(g_key, 0, sizeof(g_key));
+  g_key_len = 0;
+}
+
+void compute_mac(const uint8_t* data, size_t len, uint8_t out[MAC_LEN]) {
+  uint8_t digest[SHA256_DIGEST];
+  hmac_sha256(g_key, g_key_len, data, len, digest);
+  memcpy(out, digest, MAC_LEN);
 }
 
 uint16_t crc16(const uint8_t* data, size_t len) {
@@ -98,8 +157,8 @@ bool decode_command(const uint8_t* raw, size_t len, Command& out,
   if (!check_header(raw, len, MSG_COMMAND, node_id, payload_len, error)) {
     return false;
   }
-  if (payload_len < COMMAND_PAYLOAD_LEN) {
-    if (error != nullptr) *error = "short command payload";
+  if (payload_len != COMMAND_PAYLOAD_LEN) {
+    if (error != nullptr) *error = "bad command payload length";
     return false;
   }
   const uint8_t* p = raw + HEADER_LEN;
@@ -120,6 +179,7 @@ const char* status_name(uint8_t status) {
     case ACK_REFUSED_OPT_OUT: return "refused_opt_out";
     case ACK_DONE: return "done";
     case ACK_ERROR: return "error";
+    case ACK_REFUSED_REPLAY: return "refused_replay";
     default: return "unknown";
   }
 }

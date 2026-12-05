@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
+  "description": "Decoded COMMAND payload. On air it travels in a protocol-v2 frame: header(6, version=2) | payload | HMAC-SHA256 truncated to 4 bytes | CRC-16 (gateway/protocol.py). seq must be fresh for the node's 64-entry anti-replay window; the gateway never sends seq 0. power_limit_w is the load the gateway budgeted (the relay cannot throttle): the node stops if measured load exceeds it by max(50 W, 20 %) for more than 5 s.",
   "properties": {
     "command_id": {
       "maximum": 65535,
