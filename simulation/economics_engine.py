@@ -220,16 +220,16 @@ def sensitivity_inputs(res, scenario, capacity_kwh, param="community_battery_kwh
 
 
 def right_size(res, scenario, target=RIGHT_SIZE_TARGET):
-    """Smallest simulated battery size whose SAANJH availability in DT-level operation
+    """Smallest simulated battery size whose SAANJH availability in regime dt_allocation
     (no feeder-open events, i.e. where a battery can act) is at least ``target``."""
-    rows = res.get("sensitivity", {}).get("scenarios", {}).get(scenario, {}).get("community_battery_kwh_dt_level", [])
+    rows = res.get("sensitivity", {}).get("scenarios", {}).get(scenario, {}).get("community_battery_kwh", [])
     ok = sorted((float(r["value"]), r["saanjh"]["essential_supply_availability"]["mean"]) for r in rows
                 if "saanjh" in r and float(r["value"]) > 0)
     for cap, avail in ok:
         if avail >= target:
             return {"capacity_kwh": cap, "dt_level_availability": avail, "target": target,
-                    "rule": f"smallest simulated size with SAANJH availability >= {target:.0%} in DT-level "
-                            "operation (feeder-open share 0)"}
+                    "rule": f"smallest simulated size with SAANJH availability >= {target:.0%} under DT-level "
+                            "allocation (feeder-open share 0)"}
     return None
 
 
@@ -524,6 +524,23 @@ def tornado(res, cfg, scenario, mode):
     return {"base_npv": base, "rows": rows}
 
 
+def regime_b_economics(res, cfg, scenario, e):
+    """Same DISCOM economics under regime feeder_opening (today's 11 kV practice), from the
+    share-1 runs (fewer seeds). Returns None when the regime was not simulated."""
+    rb = res["annual"]["scenarios"][scenario].get("regimes", {}).get("feeder_opening") or {}
+    if "saanjh" not in rb or "baseline" not in rb:
+        return None
+    x = {**saanjh_inputs(rb), "baseline_energy_not_served_kwh": rb["baseline"]["energy_not_served_kwh"]["mean"],
+         "meter_trip_hours_per_home": rb["saanjh"].get("meter_trip_hours_per_home", {}).get("mean", 0.0)}
+    m = scenario_economics(res, cfg, scenario, "reliability_only", e, inputs=x)
+    return {"label": "regime feeder_opening (today's 11 kV practice), second-life battery, "
+                     f"{rb.get('seeds')} seeds; no peak-shaving value",
+            "discom_npv": m["discom_npv"], "no_dfpo_npv": m["no_dfpo_npv"], "payback_years": m["payback_years"],
+            "annual_benefits": m["annual"]["benefits_total"], "annual_opex": m["annual"]["opex_total"],
+            "net_cost_per_home_per_month": m["net_cost_per_home_per_month"],
+            "cost_per_household_hour_preserved": m["cost_per_household_hour_preserved"]}
+
+
 def run_all():
     with open(RESULTS, "r", encoding="utf-8") as f:
         res = json.load(f)
@@ -541,6 +558,8 @@ def run_all():
             "no_dfpo_npv": rel["no_dfpo_npv"],
             "payback_years": rel["payback_years"],
             "battery_options": battery_options(res, cfg, name, e),
+            "regime": "dt_allocation",
+            "regime_feeder_opening": regime_b_economics(res, cfg, name, e),
             "peak_shaving_policy": best_peak_policy(dv),
             "ownership": ownership_models(modes["reliability_only"], e),
             "recommended_ownership": recommended_model(ownership_models(modes["reliability_only"], e)),

@@ -85,13 +85,13 @@ hours that remain fall on fewer homes: those tripped by their meter, or those di
 singly as a last resort. So **the Gini of outage hours rises even as the total falls.**
 
 In the DT-level allocation regime (feeder kept on), the Gini of outage hours goes from
-{{TBD:regimeA.peri_urban_low_income.baseline.fairness_outage_gini}} under today's practice
-to {{TBD:regimeA.peri_urban_low_income.saanjh.fairness_outage_gini}} under SAANJH on the
-peri-urban DT, and from {{TBD:regimeA.mixed_urban.baseline.fairness_outage_gini}} to
-{{TBD:regimeA.mixed_urban.saanjh.fairness_outage_gini}} on the mixed urban DT. The share of
+0.0002 under today's practice
+to 0.016 under SAANJH on the
+peri-urban DT, and from 0.0006 to
+0.12 on the mixed urban DT. The share of
 homes with any outage falls from
-{{TBD:regimeA.peri_urban_low_income.baseline.share_of_homes_with_outage}} to
-{{TBD:regimeA.peri_urban_low_income.saanjh.share_of_homes_with_outage}} (peri-urban).
+100% to
+98.7% (peri-urban).
 When 11 kV feeder-open events are included, those shared hours dominate and the Gini stays
 near zero for every policy.
 

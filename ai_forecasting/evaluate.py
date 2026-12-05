@@ -146,7 +146,9 @@ def main(argv=None):
     t0 = time.time()
     chronos = None
     chronos_note = "not run (--no-chronos)"
-    need_chronos = not all(os.path.exists(os.path.join(CACHE, f"{n}_seed{s}.npz")) for n in SCENARIOS for s in range(a.seeds))
+    def _has_chronos(path):
+        return os.path.exists(path) and any(k.startswith("chronos") for k in np.load(path).files)
+    need_chronos = not all(_has_chronos(os.path.join(CACHE, f"{n}_seed{s}.npz")) for n in SCENARIOS for s in range(a.seeds))
     if not a.no_chronos and not need_chronos:
         chronos_note = "amazon/chronos-2 (zero-shot, cached forecasts)"
         class _C:

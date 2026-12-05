@@ -222,19 +222,19 @@
    {
     "scenario": "peri_urban_low_income",
     "model": "xgboost_quantile",
-    "mase": 1.553971800626515,
-    "mae_kw": 1.814087157159102,
-    "pinball_kw": 0.6527438699319555,
-    "coverage_p10_p90": 0.6883963897131553,
+    "mase": 1.537078680981119,
+    "mae_kw": 1.7943663415170743,
+    "pinball_kw": 0.645837314137283,
+    "coverage_p10_p90": 0.6809470820969338,
     "days": 337
    },
    {
     "scenario": "peri_urban_low_income",
     "model": "chronos2",
-    "mase": 0.9933272095863225,
-    "mae_kw": 1.1595977050810895,
-    "pinball_kw": 0.4187745338794134,
-    "coverage_p10_p90": 0.6826162215628091,
+    "mase": 0.9933178599162757,
+    "mae_kw": 1.159586790393739,
+    "pinball_kw": 0.41877578718911146,
+    "coverage_p10_p90": 0.6827089515331356,
     "days": 337
    },
    {
@@ -258,19 +258,19 @@
    {
     "scenario": "mixed_urban",
     "model": "xgboost_quantile",
-    "mase": 1.3782633025059523,
-    "mae_kw": 2.169376965873754,
-    "pinball_kw": 0.7354568976055035,
-    "coverage_p10_p90": 0.6942383778437191,
+    "mase": 1.3735379246358694,
+    "mae_kw": 2.161939253581938,
+    "pinball_kw": 0.7385013774312076,
+    "coverage_p10_p90": 0.6783815529179031,
     "days": 337
    },
    {
     "scenario": "mixed_urban",
     "model": "chronos2",
-    "mase": 0.8325052421438627,
-    "mae_kw": 1.310357529647894,
-    "pinball_kw": 0.45400752370416264,
-    "coverage_p10_p90": 0.6883345697329377,
+    "mase": 0.8325039882598874,
+    "mae_kw": 1.3103555560431344,
+    "pinball_kw": 0.45400587772160733,
+    "coverage_p10_p90": 0.6884272997032641,
     "days": 337
    }
   ],
@@ -279,16 +279,16 @@
    "mixed_urban": "chronos2"
   },
   "best_mase": {
-   "peri_urban_low_income": 0.9933272095863225,
-   "mixed_urban": 0.8325052421438627
+   "peri_urban_low_income": 0.9933178599162757,
+   "mixed_urban": 0.8325039882598874
   },
   "seasonal_naive_mase": {
    "peri_urban_low_income": 1.0196535112368466,
    "mixed_urban": 1.0054634903250679
   },
   "best_coverage_p10_p90": {
-   "peri_urban_low_income": 0.6826162215628091,
-   "mixed_urban": 0.6883345697329377
+   "peri_urban_low_income": 0.6827089515331356,
+   "mixed_urban": 0.6884272997032641
   }
  },
  "honest_read": [

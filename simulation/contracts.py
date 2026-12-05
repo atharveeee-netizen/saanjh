@@ -32,6 +32,8 @@ class ContractModel(BaseModel):
 
 
 class TelemetryV1(ContractModel):
+    __doc__ = 'Decoded TELEMETRY payload. On air it travels in a protocol-v2 frame: header(6, version=2) | payload | HMAC-SHA256 truncated to 4 bytes | CRC-16 (gateway/protocol.py). load_w is measured only while the relay is on and is 0 otherwise.'
+
     node_id: int = Field(ge=1, le=65535)
     seq: int = Field(ge=0, le=65535)
     battery_mv: int = Field(ge=0)
@@ -43,6 +45,8 @@ class TelemetryV1(ContractModel):
 
 
 class CommandV1(ContractModel):
+    __doc__ = "Decoded COMMAND payload. On air it travels in a protocol-v2 frame: header(6, version=2) | payload | HMAC-SHA256 truncated to 4 bytes | CRC-16 (gateway/protocol.py). seq must be fresh for the node's 64-entry anti-replay window; the gateway never sends seq 0. power_limit_w is the load the gateway budgeted (the relay cannot throttle): the node stops if measured load exceeds it by max(50 W, 20 %) for more than 5 s."
+
     node_id: int = Field(ge=1, le=65535)
     seq: int = Field(ge=0, le=65535)
     command_id: int = Field(ge=0, le=65535)
@@ -52,6 +56,8 @@ class CommandV1(ContractModel):
 
 
 class AckV1(ContractModel):
+    __doc__ = 'Decoded ACK payload. On air it travels in a protocol-v2 frame: header(6, version=2) | payload | HMAC-SHA256 truncated to 4 bytes | CRC-16 (gateway/protocol.py). status: 0 accepted, 1 refused (reserve), 2 refused (opt-out), 3 done, 4 error, 5 refused (replayed seq).'
+
     node_id: int = Field(ge=1, le=65535)
     seq: int = Field(ge=0, le=65535)
     command_id: int = Field(ge=0, le=65535)
@@ -199,8 +205,35 @@ class FeederTripModel(ContractModel):
     effect_by_share: list[dict[str, Any]]
 
 
+class RegimeA(ContractModel):
+    label: str
+    feeder_open_share: float = Field(ge=0, le=1)
+    seeds: int = Field(ge=1)
+    same_as_top_level: bool
+    summary: dict[str, dict[str, float]]
+
+
+class RegimeB(ContractModel):
+    label: str
+    feeder_open_share: float = Field(ge=0, le=1)
+    seeds: int = Field(ge=1)
+    summary: dict[str, dict[str, float]]
+    baseline: PolicyMetrics
+    baseline_per_home: PolicyMetrics
+    saanjh_no_battery: SaanjhMetrics
+    saanjh: SaanjhMetrics
+
+
+class Regimes(ContractModel):
+    """dt_allocation: the DISCOM trims supply per transformer (headline, equal to the
+    top-level policy blocks). feeder_opening: today's 11 kV feeder opening."""
+    dt_allocation: RegimeA
+    feeder_opening: RegimeB
+
+
 class AnnualScenario(ContractModel):
     calibration: dict[str, Any]
+    regimes: Regimes
     baseline: PolicyMetrics
     baseline_per_home: PolicyMetrics
     saanjh_no_battery: SaanjhMetrics
@@ -257,6 +290,8 @@ class EconomicsScenario(ContractModel):
     with_peak_shaving: EconomicsMode
     no_dfpo_npv: float
     battery_options: BatteryOptions
+    regime: str
+    regime_feeder_opening: dict[str, Any]
 
 
 class EconomicsSection(ContractModel):

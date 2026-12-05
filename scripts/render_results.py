@@ -118,8 +118,10 @@ def render_annual(res):
             f"The LT-feeder baseline is calibrated to ESMI '{s['esmi_category'].replace('_', ' ')}' locations: "
             f"{cal['evening_minutes']:.0f} shortfall outage minutes per evening (target {cal['target_evening_minutes']:.1f}), "
             f"{cal['daily_minutes']:.0f} per day (target {cal['target_daily_minutes']:.1f}). "
-            f"A share of {ftm.get('feeder_open_share', 0):.0%} of shortfall events opens the whole 11 kV feeder "
-            "[ASSUMPTION]; then no policy can supply the DT and the community battery is locked out.",
+            "Regime: **DT-level allocation**: the DISCOM keeps the 11 kV feeder on and trims supply per "
+            "transformer (feeder-open share "
+            f"{ftm.get('feeder_open_share', 0):.0%}). These results hold only under that operating procedure; "
+            "today's 11 kV feeder opening is shown below the table.",
             "",
             "| Metric | " + " | ".join(lab for _, lab in pols) + " |",
             "|---|" + "---:|" * len(pols),
@@ -154,6 +156,24 @@ def render_annual(res):
         for seg in [k for k in SEG if k in b["by_segment"]]:
             lines.append(f"| {SEG.get(seg, seg)} | " + " | ".join(
                 f"{s[k]['by_segment'][seg]['essential_supply_availability']['mean'] * 100:.0f}%" for k, _ in pols) + " |")
+        rb = s.get("regimes", {}).get("feeder_opening", {})
+        if "saanjh" in rb:
+            bpols = [(k, lab) for k, lab in POL if k in rb]
+            lines += [
+                "",
+                f"Regime **11 kV feeder opening (today's practice)**: every shortfall event opens the whole 11 kV "
+                f"feeder, so the DT has no supply, the band cannot act and the community battery is locked out; "
+                f"only homes with their own inverter keep essential supply. Mean of {rb['seeds']} seeds.",
+                "",
+                "| Metric | " + " | ".join(lab for _, lab in bpols) + " |",
+                "|---|" + "---:|" * len(bpols),
+                "| Essential-supply availability in shortfall windows | " + " | ".join(
+                    _rng(rb[k], "essential_supply_availability", 100, "{:.0f}", "%") for k, _ in bpols) + " |",
+                "| Outage hours per home per year (shortfall only) | " + " | ".join(
+                    _rng(rb[k], "outage_hours_per_home") for k, _ in bpols) + " |",
+                "| Energy not served (kWh/year) | " + " | ".join(
+                    _rng(rb[k], "energy_not_served_kwh", fmt="{:,.0f}") for k, _ in bpols) + " |",
+            ]
         f = v["flexibility"]
         cb = v.get("community_battery", {})
         pres_ph = s.get("essential_household_hours_preserved_vs_per_home")
@@ -180,14 +200,14 @@ def render_sensitivity(res):
     if not sens:
         return "*Sensitivity runs not yet available.*"
     label = {"essential_band_w": "Essential band floor (W)", "community_battery_kwh": "Community battery (kWh)",
-             "community_battery_kwh_dt_level": "Community battery (kWh), no feeder-open events",
              "inverter_relay_participation": "Inverter owners enrolled", "segment_mix": "Segment mix",
              "deficit_share": "Share of outages caused by shortfall", "shortfall_depth": "Shortfall depth",
              "feeder_open_share": "Share of shortfall events that open the 11 kV feeder",
              "meter_peak_to_average": "Meter-trip peak-to-average factor (median)",
              "forecast": "Battery reserve policy"}
     names = list(sens["scenarios"])
-    lines = [f"*SIMULATED. Each row changes one input; mean of {sens['seeds']} seeds. "
+    lines = [f"*SIMULATED. Each row changes one input; mean of {sens['seeds']} seeds. Base: DT-level "
+             "allocation (no 11 kV feeder opening); the feeder-open share row 1.0 is today's practice. "
              "Availability = essential-supply availability in shortfall windows. Inputs that cannot change the "
              "LT-feeder baseline reuse its main runs.*", "",
              "| Input | Value | " + " | ".join(f"{SCEN[n]}: baseline / SAANJH availability, SAANJH outage h" for n in names) + " |",

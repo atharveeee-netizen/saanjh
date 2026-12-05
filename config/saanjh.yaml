@@ -62,14 +62,25 @@ participation:
 
 grid:
   lt_feeders: 4                   # [ASSUMPTION] LT feeders ("ways") per DT; today's-practice baseline sheds at this granularity
-  # Real Indian load shedding mostly opens whole 11 kV feeders at the substation. During a
-  # feeder-open event the DT has no supply at all: the smart-meter band does nothing and
-  # the community battery is locked out (anti-islanding: no backfeed onto a dead
-  # network). Homes with inverters ride through on their own batteries only. This share
-  # of shortfall events arrives as a feeder-open event, identically for every policy;
-  # the rest are DT-level cuts ("keep the feeder on, trim per transformer"), the operating
-  # procedure SAANJH needs the DISCOM to adopt.  [ASSUMPTION, varied 0-0.75 in sensitivity]
-  feeder_open_share: 0.5
+  # Real Indian load shedding today mostly opens whole 11 kV feeders at the substation.
+  # During a feeder-open event the DT has no supply at all: the smart-meter band does
+  # nothing and the community battery is locked out (anti-islanding: no backfeed onto a
+  # dead network). Homes with inverters ride through on their own batteries only.
+  # feeder_open_share is the share of shortfall events delivered that way, identically
+  # for every policy. The share in practice is not measured, so the results are reported
+  # for two explicit regimes instead of a blend:
+  #   dt_allocation  (share 0): the DISCOM keeps the 11 kV feeder on and trims supply per
+  #                  transformer. This is SAANJH's operating precondition and the headline.
+  #   feeder_opening (share 1): today's practice; SAANJH can act only through inverter homes.
+  # Intermediate shares (0.25 / 0.5 / 0.75) are in the sensitivity sweep.
+  feeder_open_share: 0.0          # base = regime dt_allocation
+  regimes:
+    dt_allocation:
+      label: "DT-level allocation (11 kV feeder kept on, supply trimmed per transformer)"
+      feeder_open_share: 0.0
+    feeder_opening:
+      label: "11 kV feeder opening (today's practice)"
+      feeder_open_share: 1.0
 
 essential_band:                   # smart-meter load limiting
   band_w: 500                     # default floor of the band (prompt default; sensitivity 300 / 1000)

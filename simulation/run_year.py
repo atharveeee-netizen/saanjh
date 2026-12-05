@@ -3,6 +3,14 @@
     python simulation/run_year.py                 # 30 seeds, sensitivity with 10 seeds
     python simulation/run_year.py --seeds 5 --sens-seeds 3
 
+Results are reported for two explicit regimes (config grid.regimes):
+
+    dt_allocation   the DISCOM keeps the 11 kV feeder on and trims supply per transformer
+                    (SAANJH's operating precondition; headline, all seeds; the top-level
+                    policy blocks of every annual scenario are this regime)
+    feeder_opening  today's practice: every shortfall event opens the whole 11 kV feeder
+                    (same four policies, sensitivity seeds)
+
 Four policies are run on identical inputs for every scenario and seed:
 
     baseline            today's practice (LT-feeder rotation)
@@ -83,7 +91,6 @@ def sensitivity_variants(name):
     S = ("saanjh",)
     BS = ("baseline", "saanjh")
     ALL = tuple(POLICY_RUNS)
-    dt_level = {"grid": {"feeder_open_share": 0.0}}
     return {
         "essential_band_w": [
             (300, {"essential_band": {"band_w": 300, "ladder_w": ladder}}, None, S),
@@ -97,12 +104,6 @@ def sensitivity_variants(name):
             (75, {}, {"capacity_kwh": 75, "power_kw": 30}, S),
             (100, {}, None, BS),
             (200, {}, {"capacity_kwh": 200, "power_kw": 80}, S),
-        ],
-        "community_battery_kwh_dt_level": [
-            (0, dt_level, {"capacity_kwh": 0, "power_kw": 0}, BS),
-            (50, dt_level, {"capacity_kwh": 50, "power_kw": 20}, BS),
-            (75, dt_level, {"capacity_kwh": 75, "power_kw": 30}, BS),
-            (100, dt_level, None, BS),
         ],
         "inverter_relay_participation": [
             (0.0, {"participation": {"inverter_relay": 0.0}}, None, S),
@@ -123,10 +124,11 @@ def sensitivity_variants(name):
             ("25-60%", {"dispatch": {"shortfall_depth": [0.25, 0.60]}}, None, BS),
         ],
         "feeder_open_share": [
-            (0.0, {"grid": {"feeder_open_share": 0.0}}, None, ALL),
+            (0.0, {}, None, ALL),
             (0.25, {"grid": {"feeder_open_share": 0.25}}, None, ALL),
-            (0.5, {}, None, ALL),
+            (0.5, {"grid": {"feeder_open_share": 0.5}}, None, ALL),
             (0.75, {"grid": {"feeder_open_share": 0.75}}, None, ALL),
+            (1.0, {"grid": {"feeder_open_share": 1.0}}, None, ALL),  # = regime feeder_opening
         ],
         "meter_peak_to_average": [
             (1.1, {"essential_band": {"meter_trip": {"peak_to_average_median": 1.1}}}, None, S),
@@ -225,6 +227,10 @@ def aggregate(rows, name):
                for pol in POLICY_RUNS}
 
     def preserved(ref):
+        if any(s is None for s in by_seed[ref]):  # rows without seed ids: pair by order
+            pairs = list(zip([r["metrics"] for r in rows if r["scenario"] == name and r["policy"] == "saanjh"],
+                             [r["metrics"] for r in rows if r["scenario"] == name and r["policy"] == ref]))
+            return summarise([s["essential_household_hours"] - b["essential_household_hours"] for s, b in pairs])
         seeds = sorted(set(by_seed[ref]) & set(by_seed["saanjh"]))
         return summarise([by_seed["saanjh"][s]["essential_household_hours"] - by_seed[ref][s]["essential_household_hours"]
                           for s in seeds])
@@ -232,6 +238,12 @@ def aggregate(rows, name):
     if by_seed["baseline_per_home"]:
         out["essential_household_hours_preserved_vs_per_home"] = preserved("baseline_per_home")
     return out
+
+
+def regimes_cfg(cfg):
+    return cfg["grid"].get("regimes") or {
+        "dt_allocation": {"label": "DT-level allocation", "feeder_open_share": 0.0},
+        "feeder_opening": {"label": "11 kV feeder opening (today's practice)", "feeder_open_share": 1.0}}
 
 
 def feeder_trip_model(cfg, annual_sc, sens_sc):
@@ -246,27 +258,34 @@ def feeder_trip_model(cfg, annual_sc, sens_sc):
                              "feeder_open_hours_per_home": row[lab]["feeder_open_hours_per_home"]["mean"]}
                        for lab in POLICY_RUNS if lab in row}})
     return {
-        "label": "[ASSUMPTION] share of shortfall events delivered by opening the whole 11 kV feeder",
+        "label": ("share of shortfall events delivered by opening the whole 11 kV feeder; not measured, so "
+                  "reported as two regimes (0 = DT-level allocation, headline; 1 = feeder opening, today's "
+                  "practice) and swept in sensitivity"),
         "feeder_open_share": share,
+        "regimes": {k: v["feeder_open_share"] for k, v in regimes_cfg(cfg).items()},
         "description": (
-            "Indian DISCOMs usually shed load by opening whole 11 kV feeders at the substation. A share of the "
-            "simulated shortfall events (drawn per event from a separate seeded stream, identical for every "
-            "policy) arrives as a feeder-open event: the DT has no supply, the smart-meter band cannot act, the "
-            "community battery is locked out (anti-islanding, no backfeed onto a dead network) and only homes "
-            "with their own inverters keep their backed-up circuits. The remaining events are DT-level cuts "
-            "that SAANJH can manage; they require the DISCOM to adopt 'keep the feeder on, trim per "
-            "transformer'. The outage calibration to ESMI minutes includes feeder-open events."),
+            "Indian DISCOMs today usually shed load by opening whole 11 kV feeders at the substation. In a "
+            "feeder-open event the DT has no supply, the smart-meter band cannot act, the community battery is "
+            "locked out (anti-islanding, no backfeed onto a dead network) and only homes with their own "
+            "inverters keep their backed-up circuits. SAANJH needs the DISCOM to allocate shortfall per "
+            "transformer instead ('keep the feeder on, trim per transformer'): the headline results hold only "
+            "under that regime. Feeder-open flags are drawn per event from a separate seeded stream, "
+            "identically for every policy; each regime is calibrated to the same ESMI outage minutes."),
         "counting": (
             "Feeder-open blocks count as shortfall-window blocks and as full disconnection for every home "
             "(outage_hours_per_home includes feeder_open_hours_per_home). Homes with an inverter count as "
             "having essential supply while their own battery carries the backed-up circuits."),
         "feeder_open_hours_per_home": b["feeder_open_hours_per_home"],
-        "share_of_baseline_outage_hours_feeder_open": (
-            b["feeder_open_hours_per_home"]["mean"] / b["outage_hours_per_home"]["mean"]
-            if b["outage_hours_per_home"]["mean"] else None),
         "effect_by_share": eff,
         "effect_seeds": None,
     }
+
+
+def regime_summary(block):
+    """Compact per-policy numbers for one regime (for docs, UI meta and reports)."""
+    keys = ("essential_supply_availability", "outage_hours_per_home", "feeder_open_hours_per_home",
+            "meter_trip_hours_per_home", "energy_not_served_kwh", "banded_hours_per_home")
+    return {lab: {k: block[lab][k]["mean"] for k in keys if block[lab].get(k)} for lab in POLICY_RUNS if lab in block}
 
 
 def main(argv=None):
@@ -285,15 +304,21 @@ def main(argv=None):
     tasks = [(name, seed, tuple(POLICY_RUNS), {}, None, seed == 0)
              for name in SCENARIOS for seed in range(a.seeds)]
     variants = {name: sensitivity_variants(name) for name in SCENARIOS}
+    regimes = regimes_cfg(cfg)
+    b_share = regimes["feeder_opening"]["feeder_open_share"]
+    b_ov = {"grid": {"feeder_open_share": b_share}}
     sens_tasks = []
-    if not a.no_sensitivity:
-        for name in SCENARIOS:
-            for param, opts in variants[name].items():
-                for value, ov, cb, labels in opts:
-                    if not ov and cb is None:
-                        continue  # base case: reuse the main runs
-                    for seed in range(a.sens_seeds):
-                        sens_tasks.append(((name, param, str(value)), (name, seed, labels, ov, cb, False)))
+    for name in SCENARIOS:
+        if a.no_sensitivity:
+            opts_by = {"feeder_open_share": [(b_share, b_ov, None, tuple(POLICY_RUNS))]}
+        else:
+            opts_by = variants[name]
+        for param, opts in opts_by.items():
+            for value, ov, cb, labels in opts:
+                if not ov and cb is None:
+                    continue  # base case: reuse the main runs
+                for seed in range(a.sens_seeds):
+                    sens_tasks.append(((name, param, str(value)), (name, seed, labels, ov, cb, False)))
 
     with ProcessPoolExecutor(max_workers=a.workers) as ex:
         main_out = list(ex.map(_task, tasks, chunksize=1))
@@ -351,6 +376,13 @@ def main(argv=None):
 
     annual = {"label": "SIMULATED on inputs CALIBRATED TO REAL DATA (see docs/DATA_SOURCES.md)",
               "seeds": a.seeds, "days": 365, "site": cfg["site"],
+              "regime": "dt_allocation",
+              "regime_note": ("The top-level policy blocks of every scenario are regime dt_allocation (the "
+                              "DISCOM allocates shortfall per transformer, no 11 kV feeder opening). They hold "
+                              "only under that operating procedure. scenarios.<name>.regimes.feeder_opening is "
+                              "today's practice (every shortfall event opens the 11 kV feeder)."),
+              "regimes": {k: {**v, "seeds": a.seeds if k == "dt_allocation" else a.sens_seeds}
+                          for k, v in regimes.items()},
               "scope": ("Shortfall-driven outages only (deficit_share of ESMI outage minutes); fault outages "
                         "are not modelled."),
               "policies": POLICY_LABELS,
@@ -382,6 +414,22 @@ def main(argv=None):
         ftm = feeder_trip_model(cfg, annual["scenarios"][name], sens_out_json.get(name))
         ftm["effect_seeds"] = a.sens_seeds
         annual["scenarios"][name]["feeder_trip_model"] = ftm
+        # regime B: the share-1 runs (sensitivity seeds), aggregated like the headline
+        b_rows = [{"scenario": name, "policy": lab, "seed": None, "metrics": m}
+                  for lab, ms in sens.get((name, "feeder_open_share", str(b_share)), {}).items() for m in ms]
+        rb = aggregate(b_rows, name) if b_rows else {}
+        ra = {lab: annual["scenarios"][name][lab] for lab in POLICY_RUNS}
+        annual["scenarios"][name]["regimes"] = {
+            "dt_allocation": {
+                "label": regimes["dt_allocation"]["label"],
+                "feeder_open_share": regimes["dt_allocation"]["feeder_open_share"], "seeds": a.seeds,
+                "same_as_top_level": True, "summary": regime_summary(ra)},
+            "feeder_opening": {
+                "label": regimes["feeder_opening"]["label"], "feeder_open_share": b_share,
+                "seeds": a.sens_seeds, "summary": regime_summary(rb) if rb else None,
+                **{k: v for k, v in rb.items() if k in POLICY_RUNS},
+                "essential_household_hours_preserved": rb.get("essential_household_hours_preserved")},
+        }
 
     path = os.path.join(RESULTS, "results.json")
     data = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
@@ -391,6 +439,10 @@ def main(argv=None):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
     print_summary(annual)
+    for name, s in annual["scenarios"].items():
+        rb = s["regimes"]["feeder_opening"]["summary"] or {}
+        print(f"\n{name} regime feeder_opening ({a.sens_seeds} seeds): " + ", ".join(
+            f"{lab} {v['essential_supply_availability'] * 100:.1f}%" for lab, v in rb.items()))
     print(f"\nWrote {path} in {time.time() - t0:.0f} s")
 
 
