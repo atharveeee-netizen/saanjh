@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2, CircleSlash, Clock3, OctagonAlert, RefreshCw, Check } from "lucide-react";
 import React from "react";
-import { cx } from "./primitives";
+import { cx } from "./cx";
 
 export type Status = "ok" | "warn" | "alarm" | "offline" | "stale";
 const STATUS: Record<Status, { cls: string; Icon: typeof CheckCircle2; word: string }> = {

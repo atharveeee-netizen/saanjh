@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/check-data.mjs",
     "build": "tsc -b && vite build",
+    "prebuild:artifact": "node scripts/check-data.mjs",
     "build:artifact": "tsc -b && vite build --mode artifact",
     "preview": "vite preview --port 4173",
     "test:e2e": "playwright test",

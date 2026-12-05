@@ -3,7 +3,7 @@ import {
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useState } from "react";
-import { cx } from "./primitives";
+import { cx } from "./cx";
 
 export type Density = "comfortable" | "compact";
 
