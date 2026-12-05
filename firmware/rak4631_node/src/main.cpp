@@ -54,6 +54,16 @@ static uint32_t g_tx_ok = 0;
 static uint32_t g_rx_ok = 0;
 static uint32_t g_rx_bad = 0;
 
+// Duty-cycle limiter (G.S.R. 853(E) Table I: 1 %). Airtimes from the Semtech formula
+// for the configured SF/BW/CR; CR 4/5 is RadioLib cr=5, formula offset 1.
+static DutyCycle g_duty(SAANJH_DUTY_CYCLE_PCT, SAANJH_DUTY_CAP_MS);
+static const float g_tel_air_ms =
+    lora_airtime_us(TELEMETRY_FRAME_LEN, SAANJH_RADIO_SF, SAANJH_RADIO_BW_KHZ,
+                    SAANJH_RADIO_CR - 4, SAANJH_RADIO_PREAMBLE) / 1000.0f;
+static const float g_ack_air_ms =
+    lora_airtime_us(ACK_FRAME_LEN, SAANJH_RADIO_SF, SAANJH_RADIO_BW_KHZ,
+                    SAANJH_RADIO_CR - 4, SAANJH_RADIO_PREAMBLE) / 1000.0f;
+
 #if SAANJH_PERSIST_OPT_OUT
 namespace {
 constexpr const char* CFG_PATH = "/saanjh.cfg";
@@ -271,6 +281,7 @@ static void send_telemetry() {
 
   if (g_radio_ok) {
     const int state = radio.transmit(frame, n);
+    g_duty.record(millis(), g_tel_air_ms);
     if (state == RADIOLIB_ERR_NONE) {
       ++g_tx_ok;
     } else {
@@ -299,6 +310,7 @@ static void send_ack(uint16_t seq, uint16_t command_id, uint8_t status) {
   if (n == 0) return;
   if (g_radio_ok) {
     const int state = radio.transmit(frame, n);
+    g_duty.record(millis(), g_ack_air_ms);   // ACKs are urgent: always sent, counted
     if (state != RADIOLIB_ERR_NONE) {
       Serial.printf("ACK TX failed: %d\n", state);
     }
@@ -362,16 +374,22 @@ static void handle_frame(const uint8_t* raw, size_t len) {
   Serial.printf("RX cmd id=%u dur=%us limit=%uW flags=0x%02X\n", cmd.command_id,
                 cmd.duration_s, cmd.power_limit_w, cmd.flags);
 
+  const bool relay_before = controller.relay_on();
   const uint8_t status =
       controller.apply_command(cmd, millis(), g_soc_pct, g_sensor_ok);
   apply_relay();
   if (status == ACK_REFUSED_REPLAY) {
     Serial.printf("RX replay refused seq=%u\n", cmd.seq);
-  } else {
-    persist_seq_floors();
   }
+  // Writes only when the window moved past the saved floor, so a replayed frame
+  // costs no flash write; a fresh-start refusal still saves the new window.
+  persist_seq_floors();
   send_ack(cmd.seq, cmd.command_id, status);
-  send_telemetry();
+  // The ACK already carries status and SoC. Follow it with telemetry only when the
+  // relay changed; a keepalive costs one ACK of airtime, not ACK + telemetry.
+  if (controller.relay_on() != relay_before) {
+    send_telemetry();
+  }
 }
 
 static void button_tick() {
@@ -458,6 +476,11 @@ void setup() {
 
   if (!set_key_hex(SAANJH_LORA_KEY_HEX)) {
     Serial.println("KEY invalid: no frame can be sent or accepted");
+  } else if (key_is_dev_key() && !SAANJH_ALLOW_DEV_KEY) {
+    // Someone exported the public dev key as SAANJH_LORA_KEY_HEX: refuse to run the
+    // radio protocol with it (every encode/decode fails "no key").
+    clear_key();
+    Serial.println("KEY is the public development key: refused in a deployment image");
   } else if (SAANJH_LORA_KEY_IS_DEV) {
     Serial.println("KEY public development key: NOT for deployment");
   }
@@ -466,6 +489,10 @@ void setup() {
   controller.begin(millis(), g_soc_pct, opted_out);
   if (g_cmd_floor_valid) {
     controller.restore_seq_floor(g_cmd_seq_floor);
+  } else {
+    // No saved floor (first boot, LittleFS failure): fresh-start handshake.
+    controller.require_fresh_start();
+    Serial.println("SEQ no saved floor: discharge refused until the gateway syncs");
   }
   g_telemetry_seq = g_tel_seq_floor == 0 ? 1 : g_tel_seq_floor;
   persist_seq_floors();
@@ -475,6 +502,10 @@ void setup() {
   arm_receive();
   g_last_radio_retry_ms = millis();
   g_next_telemetry_ms = millis() + 1000;
+  g_duty.begin(millis());
+  Serial.printf("DUTY budget %.2f%% airtime tel=%.1fms ack=%.1fms period=%lus\n",
+                SAANJH_DUTY_CYCLE_PCT, g_tel_air_ms, g_ack_air_ms,
+                static_cast<unsigned long>(SAANJH_TELEMETRY_MS / 1000UL));
   Serial.printf("CONSENT opted_out=%d relay=%s\n", controller.opted_out(),
                 controller.relay_on() ? "battery" : "grid");
   watchdog_start();
@@ -533,7 +564,13 @@ void loop() {
   }
 
   if (static_cast<int32_t>(millis() - g_next_telemetry_ms) >= 0) {
-    send_telemetry();
+    // Periodic telemetry is the non-urgent traffic: defer it while over budget.
+    if (!g_radio_ok || g_duty.can_send(millis(), g_tel_air_ms)) {
+      send_telemetry();
+    } else {
+      g_duty.note_deferred();
+      g_next_telemetry_ms = millis() + SAANJH_TELEMETRY_RETRY_MS;
+    }
   }
 
   led_tick();

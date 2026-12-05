@@ -20,7 +20,11 @@ NOMINAL_BACKUP_LOAD_W = 300.0
 
 
 class NodeRegistry:
-    def __init__(self, stale_after_s: float = 30.0):
+    # 2.5 x the 60 s node telemetry period (firmware SAANJH_TELEMETRY_MS): one lost
+    # frame does not mark a node stale, two do.
+    DEFAULT_STALE_AFTER_S = 150.0
+
+    def __init__(self, stale_after_s: float = DEFAULT_STALE_AFTER_S):
         self.stale_after_s = stale_after_s
         self._nodes: dict[int, NodeState] = {}
         self._replay: dict[int, AntiReplayFilter] = {}
@@ -73,6 +77,18 @@ class NodeRegistry:
         """Per-node anti-replay check for authenticated telemetry (64-entry window)."""
         flt = self._replay.setdefault(node_id, AntiReplayFilter(window_size=64))
         return flt.check_and_update(seq)
+
+    def restore_seq(self, node_id: int, hwm: int) -> None:
+        """Restore a node's telemetry window after a gateway restart.
+
+        Every seq at or before ``hwm`` (the persisted high-water mark) counts as seen,
+        so telemetry captured before the restart cannot be replayed into the new
+        session. The node resumes above it (its own telemetry floor is persisted too).
+        """
+        flt = AntiReplayFilter(window_size=64)
+        flt.last_seq = hwm & 0xFFFF
+        flt.bitmap = (1 << flt.window_size) - 1
+        self._replay[node_id] = flt
 
     def mark_stale(self, now: datetime) -> list[NodeState]:
         """Mark nodes stale and return those that just crossed the threshold.

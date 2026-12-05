@@ -16,7 +16,14 @@ environment, never from the request body:
 Each comma-separated entry is ``token`` or ``token:Operator name``; the operator name
 written to the decision log is the one configured for the token. With no token
 configured the write routes answer 503. ``SAANJH_API_INSECURE_DEV=1`` allows
-unauthenticated writes for a local demo only (logged as "local demo (insecure dev)").
+unauthenticated writes for a local demo only (logged as "local demo (insecure dev)"),
+and only while NO token is configured: with tokens set, a missing or wrong token is
+401 whatever ``SAANJH_API_INSECURE_DEV`` says.
+
+Bounds: POST bodies are capped at 1 MB (413), an operator-sync item's payload at 16 KB
+serialized (422), the operator inbox at 10 000 items (507 when full), ``exclude_homes``
+at 300 household IDs and notes at 500 characters (422). An event can be approved only
+from ``planned`` or ``modified``; approving it again is 409 ("already approved by X").
 Read-only GET routes stay open. CORS allows only the configured origins, GET/POST, and
 the Authorization/Content-Type headers.
 """
@@ -28,12 +35,12 @@ import secrets
 import threading
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 DATA_ROOT = Path(DATA).resolve()
@@ -73,6 +80,67 @@ app = FastAPI(
     version="1.0.0",
     description="Essential-supply layer for distribution transformers. Replay of simulated operations.",
 )
+MAX_BODY_BYTES = 1_000_000
+MAX_SYNC_ITEMS = 500
+MAX_SYNC_PAYLOAD_BYTES = 16_384
+MAX_OPERATOR_INBOX = 10_000
+MAX_EXCLUDE_HOMES = 300
+MAX_NOTE_CHARS = 500
+
+
+class BodyLimitMiddleware:
+    """Reject request bodies over ``MAX_BODY_BYTES`` with 413 before parsing them.
+
+    Checks Content-Length, and also counts streamed (chunked) bodies while buffering
+    them, so a missing or false Content-Length cannot get past the limit.
+    """
+
+    def __init__(self, app, limit=MAX_BODY_BYTES):
+        self.app = app
+        self.limit = limit
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope.get("method") not in ("POST", "PUT", "PATCH"):
+            return await self.app(scope, receive, send)
+        for name, value in scope.get("headers", []):
+            if name == b"content-length":
+                try:
+                    if int(value) > self.limit:
+                        return await self._reject(send)
+                except ValueError:
+                    return await self._reject(send, 400, b'{"detail":"Bad Content-Length"}')
+        chunks, size, more = [], 0, True
+        while more:
+            msg = await receive()
+            if msg["type"] == "http.disconnect":
+                return
+            body = msg.get("body", b"")
+            size += len(body)
+            if size > self.limit:
+                return await self._reject(send)
+            chunks.append(body)
+            more = msg.get("more_body", False)
+        buffered = {"type": "http.request", "body": b"".join(chunks), "more_body": False}
+        sent = False
+
+        async def replay():
+            nonlocal sent
+            if not sent:
+                sent = True
+                return buffered
+            return await receive()
+
+        return await self.app(scope, replay, send)
+
+    async def _reject(self, send, status=413, body=None):
+        body = body or (b'{"detail":"Request body too large (max %d bytes)"}' % self.limit)
+        await send({"type": "http.response.start", "status": status,
+                    "headers": [(b"content-type", b"application/json"),
+                                (b"content-length", str(len(body)).encode())]})
+        await send({"type": "http.response.body", "body": body})
+
+
+app.add_middleware(BodyLimitMiddleware)
 app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=False,
                    allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
 
@@ -96,13 +164,17 @@ def _configured_tokens() -> dict[str, str]:
 
 
 def require_operator(creds: Optional[HTTPAuthorizationCredentials] = Depends(_bearer)) -> str:
-    """Authenticate a state-changing request and return the operator identity."""
+    """Authenticate a state-changing request and return the operator identity.
+
+    ``SAANJH_API_INSECURE_DEV=1`` only applies when no token is configured; it never
+    overrides configured tokens.
+    """
     tokens = _configured_tokens()
     if creds is not None and creds.scheme.lower() == "bearer":
         for token, name in tokens.items():
             if secrets.compare_digest(creds.credentials.encode(), token.encode()):
                 return name
-    if os.environ.get(INSECURE_ENV) == "1":
+    if not tokens and os.environ.get(INSECURE_ENV) == "1":
         return "local demo (insecure dev)"
     if not tokens:
         raise HTTPException(503, f"Write API disabled: set {TOKEN_ENV} (or {INSECURE_ENV}=1 "
@@ -172,16 +244,20 @@ class ClockSetting(BaseModel):
         return v
 
 
+HouseholdId = Annotated[str, StringConstraints(pattern=r"^HH-[A-Za-z0-9]+-[A-Za-z0-9_-]+$",
+                                                max_length=64)]
+
+
 class EventModify(BaseModel):
     battery_reserve_kwh: Optional[float] = Field(None, ge=0, le=500)
     band_floor_w: Optional[Literal[300, 500, 750, 1000]] = None
-    exclude_homes: list[str] = []
-    note: str = ""
+    exclude_homes: list[HouseholdId] = Field(default_factory=list, max_length=MAX_EXCLUDE_HOMES)
+    note: str = Field("", max_length=MAX_NOTE_CHARS)
 
 
 class OperatorNote(BaseModel):
     """Free-text note. The operator identity comes from the bearer token, not the body."""
-    note: str = ""
+    note: str = Field("", max_length=MAX_NOTE_CHARS)
 
 
 _state_lock = threading.Lock()
@@ -339,14 +415,24 @@ def get_event(event_id: str):
     return ev | {"status": status, "decision_log": log}
 
 
-def _act(event_id, status, text, operator):
+APPROVABLE = ("planned", "modified")
+
+
+def _act(event_id, status, text, operator, allowed_from=None):
     ev = _find_event(event_id)
     entry = {"status": status, "log": {"time": datetime.now(IST_TZ).strftime("%H:%M") + " IST", "by": operator,
                                         "kind": "operator", "text": text}}
     with _state_lock:
-        cur = _actions[event_id][-1]["status"] if _actions.get(event_id) else ev["status"]
+        acts = _actions.get(event_id) or []
+        cur = acts[-1]["status"] if acts else ev["status"]
         if cur == "cancelled":
             raise HTTPException(409, f"Event {event_id} is {cur}; it can no longer be changed.")
+        if allowed_from is not None and cur not in allowed_from:
+            if cur == status == "approved":
+                by = acts[-1]["log"]["by"] if acts else "the plan"
+                raise HTTPException(409, f"Event {event_id} is already approved by {by}.")
+            raise HTTPException(409, f"Event {event_id} is {cur}; it must be "
+                                     f"{' or '.join(allowed_from)} to be {status}.")
         _actions.setdefault(event_id, []).append(entry)
     return get_event(event_id)
 
@@ -354,7 +440,8 @@ def _act(event_id, status, text, operator):
 @app.post("/api/events/{event_id}/approve")
 def approve(event_id: str, body: OperatorNote = OperatorNote(),
             operator: str = Depends(require_operator)):
-    return _act(event_id, "approved", f"Plan approved. {body.note}".strip(), operator)
+    return _act(event_id, "approved", f"Plan approved. {body.note}".strip(), operator,
+                allowed_from=APPROVABLE)
 
 
 @app.post("/api/events/{event_id}/modify")
@@ -372,10 +459,18 @@ def modify(event_id: str, body: EventModify, operator: str = Depends(require_ope
 
 
 class OperatorSyncItem(BaseModel):
-    id: str = Field(..., max_length=64)
+    id: str = Field(..., min_length=1, max_length=64)
     kind: Literal["enrol", "install", "call"]
     created: str = Field(..., max_length=40)
-    payload: dict = {}
+    payload: dict = Field(default_factory=dict)
+
+    @field_validator("payload")
+    @classmethod
+    def _payload_size(cls, v: dict) -> dict:
+        size = len(json.dumps(v, separators=(",", ":"), default=str).encode("utf-8"))
+        if size > MAX_SYNC_PAYLOAD_BYTES:
+            raise ValueError(f"payload is {size} bytes serialized (max {MAX_SYNC_PAYLOAD_BYTES})")
+        return v
 
 
 _operator_inbox: dict[str, dict] = {}
@@ -383,11 +478,20 @@ _operator_inbox: dict[str, dict] = {}
 
 @app.post("/api/operator/sync")
 def operator_sync(items: list[OperatorSyncItem], operator: str = Depends(require_operator)):
-    """Receive the field operator app's offline queue. Idempotent on item id."""
-    if len(items) > 500:
-        raise HTTPException(413, "Too many items in one sync (max 500).")
+    """Receive the field operator app's offline queue. Idempotent on item id.
+
+    At most 500 items per request (413) and 10 000 held in the inbox: a sync that would
+    take it past that is refused whole with 507, nothing stored, so the app keeps the
+    items queued and retries.
+    """
+    if len(items) > MAX_SYNC_ITEMS:
+        raise HTTPException(413, f"Too many items in one sync (max {MAX_SYNC_ITEMS}).")
     accepted = []
     with _state_lock:
+        new_ids = {it.id for it in items if it.id not in _operator_inbox}
+        if len(_operator_inbox) + len(new_ids) > MAX_OPERATOR_INBOX:
+            raise HTTPException(507, f"Operator inbox full ({MAX_OPERATOR_INBOX} items); "
+                                     f"retry after it has been processed.")
         for it in items:
             if it.id not in _operator_inbox:
                 _operator_inbox[it.id] = it.model_dump() | {"received_by": operator}

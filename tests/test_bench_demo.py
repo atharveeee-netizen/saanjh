@@ -75,8 +75,9 @@ def test_bench_flag_only_in_bench_env():
     assert "SAANJH_ALLOW_NO_SENSOR" not in bench, "bench uses its own flag, not the FW-02 bypass"
     assert "SAANJH_LORA_KEY_HEX" not in bench
     assert re.search(r"-DSAANJH_GATEWAY_TIMEOUT_MS=20000", bench)
-    # default (production) heartbeat stays 120 s
-    assert re.search(r"#define SAANJH_GATEWAY_TIMEOUT_MS 120000UL", _read(FW, "include", "config.h"))
+    # default (production) heartbeat: 180 s, so one keepalive lost at the duty-budgeted
+    # keepalive spacing (up to 90 s) does not stop the node
+    assert re.search(r"#define SAANJH_GATEWAY_TIMEOUT_MS 180000UL", _read(FW, "include", "config.h"))
 
 
 def test_bench_sources_compile_out_of_production():

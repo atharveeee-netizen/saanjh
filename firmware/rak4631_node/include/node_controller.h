@@ -52,6 +52,15 @@ class NodeController {
   bool seq_is_fresh(uint16_t seq) const;
   // After a reboot: treat every seq at or before `floor` as already used.
   void restore_seq_floor(uint16_t floor);
+  // Fresh-start handshake, for a boot with no saved floor (first boot, LittleFS
+  // failure). The window is empty, so any captured frame would look fresh. Until one
+  // authenticated, fresh command has set the window, a discharge is refused with
+  // ACK_REFUSED_REPLAY (its seq still sets the window); a cancel is applied as usual.
+  // The gateway sends a cancel when it first hears a node, so a real gateway never
+  // loses a discharge to this. Residual gap (docs/SECURITY.md): an attacker holding
+  // two captured frames can spend the first to set the window and replay the second.
+  void require_fresh_start() { fresh_start_ = true; }
+  bool awaiting_sync() const { return fresh_start_; }
   bool has_seq() const { return have_seq_; }
   uint16_t highest_seq() const { return last_seq_; }
 
@@ -86,6 +95,7 @@ class NodeController {
   uint32_t over_since_ms_ = 0;
   float soc_min_ = 0.0f;
   bool have_seq_ = false;
+  bool fresh_start_ = false;
   uint16_t last_seq_ = 0;
   uint64_t seq_bitmap_ = 0;  // bit i set => (last_seq_ - i) already seen
 };

@@ -63,9 +63,26 @@ SET_TCXO = 0x97
 
 IRQ_TX_DONE = 0x0001
 IRQ_RX_DONE = 0x0002
+IRQ_HEADER_ERR = 0x0020
 IRQ_CRC_ERR = 0x0040
 IRQ_TIMEOUT = 0x0200
 IRQ_ALL = 0x03FF
+
+
+# CalibrateImage band (SX1261/2 datasheet 9.2.1, table 9-2; RadioLib
+# RADIOLIB_SX126X_CAL_IMG_863_MHZ_1/2): 863-870 MHz is 0xD7, 0xDB. 0x6B, 0x6F is the
+# 430-440 MHz band and leaves the image rejection uncalibrated at 865 MHz.
+CAL_IMG_863_870 = (0xD7, 0xDB)
+
+# SetDIO3AsTCXOCtrl (datasheet 13.3.6): Delay(23:0) is in units of 15.625 us. 5 ms
+# (320 = 0x000140) is the usual TCXO start-up allowance (RadioLib's default).
+TCXO_DELAY_UNIT_US = 15.625
+TCXO_DELAY_US = 5000
+
+
+def _tcxo_delay_bytes(delay_us: float = TCXO_DELAY_US) -> list:
+    steps = int(round(delay_us / TCXO_DELAY_UNIT_US))
+    return list(steps.to_bytes(3, "big"))
 
 
 def _packet_params(payload_len: int) -> list:
@@ -143,9 +160,9 @@ class SX1262Driver(RadioDriver):
         if self.tcxo_voltage:
             code = {1.6: 0x00, 1.7: 0x01, 1.8: 0x02, 2.2: 0x03,
                     2.4: 0x04, 2.7: 0x05, 3.0: 0x06, 3.3: 0x07}[self.tcxo_voltage]
-            self._cmd(SET_TCXO, [code, 0x00, 0x00, 0x05])
+            self._cmd(SET_TCXO, [code] + _tcxo_delay_bytes())
         self._cmd(SET_DIO2_RF, [0x01])
-        self._cmd(CALIBRATE_IMAGE, [0x6B, 0x6F])
+        self._cmd(CALIBRATE_IMAGE, list(CAL_IMG_863_870))
         self._cmd(SET_PACKET_TYPE, [0x01])
         freq = int(self.frequency_hz * (1 << 25) / 32_000_000)
         self._cmd(SET_RF_FREQUENCY, list(freq.to_bytes(4, "big")))
@@ -203,7 +220,9 @@ class SX1262Driver(RadioDriver):
         irq = self._irq()
         self._clear()
         self._cmd(SET_STANDBY, [0x00])
-        if irq & IRQ_CRC_ERR and not irq & IRQ_RX_DONE:
+        # RxDone is raised for a corrupted packet too, with CrcErr (payload CRC) or
+        # HeaderErr set alongside it: any error bit drops the packet.
+        if irq & (IRQ_CRC_ERR | IRQ_HEADER_ERR):
             return None
         if not irq & IRQ_RX_DONE:
             return None

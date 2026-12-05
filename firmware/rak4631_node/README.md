@@ -2,7 +2,7 @@
 
 Firmware for the bench prototype (not yet run on hardware): one RAK4631 WisBlock node per
 household, a 12 V DC dummy load, a 12 V battery and a fail-safe relay. The node
-sends telemetry every 10 s over LoRa P2P at 865.0625 MHz, accepts discharge
+sends telemetry every 60 s (1 % duty-cycle budget, see `docs/HARDWARE.md`) over LoRa P2P at 865.0625 MHz, accepts discharge
 commands from the CM4 gateway, acknowledges them, and refuses to discharge at or
 below **70% SoC** or when the household has opted out.
 
@@ -77,10 +77,13 @@ connect the 12 V battery to the RAK4631 3V3 pin.
 
 ## Build and upload
 
-PlatformIO is pinned in `platformio.ini`. One image per node:
+PlatformIO is pinned in `platformio.ini`. One image per node. The node images
+take the network key from the environment and **do not build without it** (see
+[Network key](#network-key-and-protocol-v2)):
 
 ```bash
 cd firmware/rak4631_node
+export SAANJH_LORA_KEY_HEX=<hex>   # same value as SAANJH_LORA_KEY on the gateway
 pio run -e node101 -t upload
 pio run -e node102 -t upload
 pio run -e node103 -t upload
@@ -153,9 +156,11 @@ The tests cover:
 * SHA-256 (FIPS 180-4) and HMAC-SHA256 (RFC 4231 cases 1, 2, 6) known answers;
 * rejection of bad magic, bad CRC, bad MAC, wrong key, v1 frames, a missing
   key, short frames and wrong message types;
-* the anti-replay window (`ACK_REFUSED_REPLAY`), wrap-around and the
-  post-reboot floor;
-* the 120 s gateway heartbeat, keepalives that neither extend nor restart a
+* the anti-replay window (`ACK_REFUSED_REPLAY`), wrap-around, the
+  post-reboot floor, old seqs after a gateway seq jump and the fresh-start
+  handshake; dev-key detection;
+* LoRa time on air (Semtech formula) and the duty-cycle limiter;
+* the 180 s gateway heartbeat, keepalives that neither extend nor restart a
   command, the power-limit overrun stop and the coulomb-counter fault;
 * the exact 70.0% reserve boundary;
 * opt-out refusal and immediate relay opening;
@@ -172,11 +177,32 @@ the deployment key (hex, 16–64 bytes) and give the gateway the same value in
 `SAANJH_LORA_KEY`:
 
 ```bash
-PLATFORMIO_BUILD_FLAGS='-DSAANJH_LORA_KEY_HEX=\"<hex>\"' pio run -e node101 -t upload
+export SAANJH_LORA_KEY_HEX=$(python -c "import secrets; print(secrets.token_hex(32))")
+pio run -e node101 -t upload      # node102, node103 with the same key
 ```
 
-Without it the build uses a public development key and prints a warning. The
-SHA-256/HMAC code in `src/saanjh_hmac.cpp` is self-contained; see the NOTICE in
+`platformio.ini` passes it to the compiler as
+`'-DSAANJH_LORA_KEY_HEX="${sysenv.SAANJH_LORA_KEY_HEX}"'`. If the variable is unset,
+empty or not 32–128 hex digits, the build stops at a `static_assert` in
+`include/config.h`; a build with no `SAANJH_LORA_KEY_HEX` define at all stops at
+an `#error`. There is no silent fallback. Only `env:native` and `env:bench1` set
+`-DSAANJH_ALLOW_DEV_KEY=1` and get the public development key; a node image that is
+given the dev key explicitly refuses it at boot (`KEY is the public development
+key`) and sends or accepts nothing. CI builds the node images with a throwaway key.
+
+Rotate the key before the 16-bit sequence numbers wrap, see the key-rotation
+procedure in [`docs/SECURITY.md`](../../docs/SECURITY.md).
+
+**Anti-replay state.** The node saves its command and telemetry seq floors to
+LittleFS (every 256 seqs). After a reboot it refuses every command seq at or below
+the saved floor. With **no** saved floor (first boot, LittleFS failure) it runs a
+fresh-start handshake: the first fresh authenticated command only sets the window,
+and if that command is a discharge it is refused with `ACK_REFUSED_REPLAY`. The
+gateway sends a cancel when it first hears a node, so this costs nothing in normal
+operation. The serial log shows `SEQ no saved floor`. `env:bench1` keeps no floor
+and does not run the handshake (it only speaks the public dev key).
+
+The SHA-256/HMAC code in `src/saanjh_hmac.cpp` is self-contained; see the NOTICE in
 `include/saanjh_hmac.h`.
 
 The nRF52 hardware watchdog (8 s) is started at the end of `setup()` and fed
@@ -194,7 +220,7 @@ leaves the coil off and the load on the grid contact.
 4. Hold the button 1.5 s. Confirm the relay opens within one loop, telemetry
    shows `F_OPTED_OUT`, and the state survives a power cycle.
 5. Opt back in, command discharge, then switch the gateway off. Confirm the
-   node opens the relay within 120 s (gateway heartbeat timeout).
+   node opens the relay within 180 s (gateway heartbeat timeout).
 6. Run the pack down to 70.0% (or bench-test with the OCV table) and confirm the
    next command is refused with `ACK_REFUSED_RESERVE` and the relay stays on
    grid.

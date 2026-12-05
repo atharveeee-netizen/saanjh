@@ -262,15 +262,18 @@
             "title": "Battery Reserve Kwh"
           },
           "exclude_homes": {
-            "default": [],
             "items": {
+              "maxLength": 64,
+              "pattern": "^HH-[A-Za-z0-9]+-[A-Za-z0-9_-]+$",
               "type": "string"
             },
+            "maxItems": 300,
             "title": "Exclude Homes",
             "type": "array"
           },
           "note": {
             "default": "",
+            "maxLength": 500,
             "title": "Note",
             "type": "string"
           }
@@ -296,6 +299,7 @@
         "properties": {
           "note": {
             "default": "",
+            "maxLength": 500,
             "title": "Note",
             "type": "string"
           }
@@ -312,6 +316,7 @@
           },
           "id": {
             "maxLength": 64,
+            "minLength": 1,
             "title": "Id",
             "type": "string"
           },
@@ -326,7 +331,6 @@
           },
           "payload": {
             "additionalProperties": true,
-            "default": {},
             "title": "Payload",
             "type": "object"
           }
@@ -1162,7 +1166,7 @@
     },
     "/api/operator/sync": {
       "post": {
-        "description": "Receive the field operator app's offline queue. Idempotent on item id.",
+        "description": "Receive the field operator app's offline queue. Idempotent on item id.\n\nAt most 500 items per request (413) and 10 000 held in the inbox: a sync that would\ntake it past that is refused whole with 507, nothing stored, so the app keeps the\nitems queued and retries.",
         "operationId": "operator_sync_api_operator_sync_post",
         "requestBody": {
           "content": {

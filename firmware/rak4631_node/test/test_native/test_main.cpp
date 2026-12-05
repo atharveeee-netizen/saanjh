@@ -51,6 +51,16 @@ void test_replayed_frame_is_not_gateway_contact();
 void test_over_limit_stops_after_hold();
 void test_over_limit_transient_tolerated();
 void test_soc_rising_while_discharging_is_fault();
+void test_old_seq_refused_after_gateway_seq_jump();
+void test_restored_floor_refuses_old_and_accepts_newer();
+void test_fresh_start_refuses_first_discharge();
+void test_fresh_start_cancel_syncs_then_discharge_accepted();
+void test_restored_floor_clears_fresh_start();
+void test_dev_key_is_detected();
+void test_airtime_matches_semtech_reference_values();
+void test_default_traffic_is_inside_one_percent();
+void test_duty_cycle_defers_when_over_budget();
+void test_duty_cycle_hour_stays_under_limit();
 
 void test_ocv_curve_endpoints();
 void test_ocv_curve_is_monotonic();
@@ -135,6 +145,16 @@ int main(int, char**) {
   RUN_TEST(test_over_limit_stops_after_hold);
   RUN_TEST(test_over_limit_transient_tolerated);
   RUN_TEST(test_soc_rising_while_discharging_is_fault);
+  RUN_TEST(test_old_seq_refused_after_gateway_seq_jump);
+  RUN_TEST(test_restored_floor_refuses_old_and_accepts_newer);
+  RUN_TEST(test_fresh_start_refuses_first_discharge);
+  RUN_TEST(test_fresh_start_cancel_syncs_then_discharge_accepted);
+  RUN_TEST(test_restored_floor_clears_fresh_start);
+  RUN_TEST(test_dev_key_is_detected);
+  RUN_TEST(test_airtime_matches_semtech_reference_values);
+  RUN_TEST(test_default_traffic_is_inside_one_percent);
+  RUN_TEST(test_duty_cycle_defers_when_over_budget);
+  RUN_TEST(test_duty_cycle_hour_stays_under_limit);
 
   RUN_TEST(test_ocv_curve_endpoints);
   RUN_TEST(test_ocv_curve_is_monotonic);

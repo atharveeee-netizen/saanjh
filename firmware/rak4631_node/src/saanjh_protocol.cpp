@@ -103,6 +103,43 @@ bool set_key_hex(const char* hex) {
 
 bool key_is_set() { return g_key_len > 0; }
 
+uint32_t lora_airtime_us(size_t payload_len, uint8_t sf, float bw_khz, uint8_t cr,
+                         uint16_t preamble, bool crc, bool explicit_header) {
+  const double t_sym_us = static_cast<double>(1UL << sf) * 1000.0 / bw_khz;
+  const int de = t_sym_us > 16000.0 ? 1 : 0;
+  const int ih = explicit_header ? 0 : 1;
+  const long num = 8L * static_cast<long>(payload_len) - 4L * sf + 28 +
+                   16L * (crc ? 1 : 0) - 20L * ih;
+  const long den = 4L * (sf - 2 * de);
+  long blocks = num > 0 ? (num + den - 1) / den : 0;
+  const long n_payload = 8 + blocks * (cr + 4);
+  const double us = (preamble + 4.25) * t_sym_us + n_payload * t_sym_us;
+  return static_cast<uint32_t>(us + 0.5);
+}
+
+void DutyCycle::refill(uint32_t now_ms) {
+  const uint32_t dt = now_ms - last_ms_;
+  last_ms_ = now_ms;
+  credit_ms_ += static_cast<float>(dt) * rate_;
+  if (credit_ms_ > cap_ms_) credit_ms_ = cap_ms_;
+}
+
+bool DutyCycle::can_send(uint32_t now_ms, float airtime_ms) {
+  refill(now_ms);
+  return credit_ms_ >= airtime_ms;
+}
+
+void DutyCycle::record(uint32_t now_ms, float airtime_ms) {
+  refill(now_ms);
+  credit_ms_ -= airtime_ms;
+}
+
+bool key_is_dev_key() {
+  static const char kDev[] = "SAANJH-DEV-KEY-DO-NOT-DEPLOY-000";
+  return g_key_len == sizeof(kDev) - 1 &&
+         ct_equal(g_key, reinterpret_cast<const uint8_t*>(kDev), g_key_len);
+}
+
 void clear_key() {
   memset(g_key, 0, sizeof(g_key));
   g_key_len = 0;

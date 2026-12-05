@@ -10,9 +10,21 @@
 #define SAANJH_RESERVE_PCT 70.0f
 #endif
 
+// Telemetry period. 60 s keeps the node inside the 1 % duty cycle of G.S.R. 853(E)
+// Table I with keepalive ACKs included: telemetry 205.8 ms / 60 s = 0.34 %, ACKs
+// 185.3 ms per gateway keepalive (>= 45 s) = 0.41 %, total 0.76 %. See HARDWARE.md.
 #ifndef SAANJH_TELEMETRY_MS
-#define SAANJH_TELEMETRY_MS 10000UL
+#define SAANJH_TELEMETRY_MS 60000UL
 #endif
+
+// Duty-cycle budget the node plans to (legal limit 1 %; 10 % margin) and the token
+// bucket's burst cap. Periodic telemetry is deferred while over budget; ACKs and
+// state-change telemetry are always sent and counted.
+#ifndef SAANJH_DUTY_CYCLE_PCT
+#define SAANJH_DUTY_CYCLE_PCT 0.9f
+#endif
+#define SAANJH_DUTY_CAP_MS 2000.0f
+#define SAANJH_TELEMETRY_RETRY_MS 5000UL
 
 #ifndef SAANJH_BATTERY_CAPACITY_WH
 #define SAANJH_BATTERY_CAPACITY_WH 76.8f
@@ -20,21 +32,34 @@
 
 #define SAANJH_FW_VERSION "2.0.0"
 
-// Protocol v2 network key (hex, 16..64 bytes). Set it per node at build time, e.g.
-//   PLATFORMIO_BUILD_FLAGS='-DSAANJH_LORA_KEY_HEX=\"<hex>\"' pio run -e node101
-// and export the same value as SAANJH_LORA_KEY on the gateway. The default below is
-// the PUBLIC development key (ASCII "SAANJH-DEV-KEY-DO-NOT-DEPLOY-000", also
-// gateway.protocol.DEV_KEY); it exists for native tests and bench bring-up only, and
-// the live gateway refuses it unless started with --insecure-dev.
+// Protocol v2 network key (hex, 16..64 bytes = 32..128 hex digits). Deployment images
+// (env:node101..103) take it from the build environment:
+//   export SAANJH_LORA_KEY_HEX=<hex>      # same value as SAANJH_LORA_KEY on the gateway
+//   pio run -e node101
+// platformio.ini passes it as -DSAANJH_LORA_KEY_HEX="${sysenv.SAANJH_LORA_KEY_HEX}".
+// A build with no key, or an empty or too short one, stops with #error/static_assert:
+// there is no silent fallback. Only builds that opt in with -DSAANJH_ALLOW_DEV_KEY=1
+// (env:native and env:bench1, never a node env) get the PUBLIC development key below
+// (ASCII "SAANJH-DEV-KEY-DO-NOT-DEPLOY-000", also gateway.protocol.DEV_KEY), which the
+// live gateway refuses unless started with --insecure-dev.
+#ifndef SAANJH_ALLOW_DEV_KEY
+#define SAANJH_ALLOW_DEV_KEY 0
+#endif
 #ifndef SAANJH_LORA_KEY_HEX
+#if SAANJH_ALLOW_DEV_KEY
 #define SAANJH_LORA_KEY_HEX \
   "5341414e4a482d4445562d4b45592d444f2d4e4f542d4445504c4f592d303030"
 #define SAANJH_LORA_KEY_IS_DEV 1
-#if !defined(SAANJH_NATIVE_TEST)
-#warning "SAANJH_LORA_KEY_HEX not set: building with the PUBLIC development key"
+#else
+#error "SAANJH_LORA_KEY_HEX is not set: export SAANJH_LORA_KEY_HEX=<hex> before 'pio run -e nodeNNN' (see firmware/rak4631_node/README.md). Only env:native/env:bench1 may use the public dev key (SAANJH_ALLOW_DEV_KEY=1)."
 #endif
 #else
 #define SAANJH_LORA_KEY_IS_DEV 0
+// sizeof a string literal counts the NUL: 32..128 hex digits => 33..129. An unset
+// ${sysenv.SAANJH_LORA_KEY_HEX} expands to "" and stops the build here.
+static_assert(sizeof(SAANJH_LORA_KEY_HEX) >= 33 && sizeof(SAANJH_LORA_KEY_HEX) <= 129,
+              "SAANJH_LORA_KEY_HEX must be 32..128 hex digits (16..64 bytes); is the "
+              "SAANJH_LORA_KEY_HEX environment variable set?");
 #endif
 
 // Anti-replay window for command seq numbers (must be <= 64: one uint64_t bitmap).
@@ -42,9 +67,11 @@
 
 // Gateway heartbeat: with the relay on, stop if no authenticated, fresh frame has
 // arrived from the gateway for this long. The gateway re-sends the active command
-// (same command_id, new seq) every 30 s as a keepalive.
+// (same command_id, new seq) as a keepalive every 45 s, or slower when its own 1 %
+// duty budget is shared by several active nodes (3 nodes: ~62 s); 180 s tolerates
+// one lost keepalive at up to 90 s spacing (4 active nodes per gateway).
 #ifndef SAANJH_GATEWAY_TIMEOUT_MS
-#define SAANJH_GATEWAY_TIMEOUT_MS 120000UL
+#define SAANJH_GATEWAY_TIMEOUT_MS 180000UL
 #endif
 
 // power_limit_w: the relay moves the whole load, it cannot throttle. If the measured
