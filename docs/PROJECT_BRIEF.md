@@ -24,30 +24,50 @@ windows, every home on the DT keeps its essential loads (lights, fans, fridge, p
 charging) running, instead of the whole feeder being load-shed. It combines:
 1. Essential-band load limiting through the smart meters DISCOMs are already installing
    (cap each home at a configurable essential power band instead of disconnecting it).
-2. A shared community battery at the DT (second-life EV packs) for homes that own no storage.
+2. A shared community battery at the DT for homes that own no storage (new LFP and
+   second-life EV packs are compared; new LFP comes out better over the asset's life).
 3. Flexibility from homes that can offer it: inverter batteries (via a relay on the
    inverter's mains input that puts the inverter in backup mode) and deferrable appliances
    (only where an actuator such as a smart plug or contactor is installed).
 4. A probabilistic deficit forecast that tells the operator when to pre-charge the
    community battery and when to schedule flexibility.
-5. DISCOM-facing signals and reports, using open protocols (IEEE 2030.5 / OpenADR style),
-   with flexibility counted toward the DISCOM's Demand Flexibility Portfolio Obligation.
+5. DISCOM-facing signals and reports over OpenADR 2.0b. Flexibility could count toward a
+   Demand Flexibility Portfolio Obligation where one exists. UP, the modelled state, has
+   none, and whether a DT battery counts is unconfirmed.
+
+SAANJH only helps if the DISCOM keeps the 11 kV feeder on and trims load per DT through
+the meter head-end, instead of opening the whole feeder (see `docs/OPERATIONS.md`).
 
 ## Facts we rely on (from 2026 research; cite these, never inflate them)
-- Maharashtra (2024), Karnataka (Oct 2025) and Rajasthan (Feb 2026) have demand-flexibility
-  obligations on DISCOMs. Maharashtra's initial target is 1.5% of peak load; Rajasthan's is
-  0.25%. Rajasthan's draft regulations create an aggregator registration route and mandate
-  open protocols such as OpenADR, IEEE 2030.5 and OCPP.
+- Demand-flexibility obligations (see `docs/POLICY_ALIGNMENT.md` for sources):
+  - Rajasthan finalised its DF/DSM regulations in April 2026: 0.25% of the previous
+    year's peak in FY 2026-27, rising to 2% in FY 2029-30, with ₹0.20 crore per MW above
+    target.
+  - Karnataka notified its regulations in March 2026.
+  - Maharashtra's 2024 regulations are still a draft (3% in year 1, rising to 7% by year
+    5, as proposed).
+  - Uttar Pradesh has none that we found.
 - Existing Indian DR pilots target participating affluent/commercial loads: JVVNL Jaipur raises AC setpoints by 1 °C
   for ~2,000 homes (~1 MW expected); BSES Yamuna runs automated demand response for enrolled
   consumers in Delhi (earlier drafts cited a 17–20% figure that lacked a primary source in this
   repository and has been removed). SAANJH is different: it protects essential supply for everyone.
-- As of 30 June 2026, ~5.53 crore consumer smart meters and ~18.5 lakh DT meters were
-  installed under RDSS (7.24 crore smart meters in total nationally). Time-of-Day tariffs
+- About 5.5–5.7 crore smart meters were installed under RDSS by mid-2026 (7.24 crore
+  smart meters nationally on 30 June 2026, per a Parliament reply), against about 20
+  crore sanctioned. AMISPs own and run the meters and head-ends under DBFOOT/TOTEX
+  contracts, so bulk band pushes need a change request. UP withdrew mandatory prepaid
+  mode in May 2026 after protests. Time-of-Day tariffs
   apply once a consumer has a smart meter (solar hours 10–20% cheaper, peak 10–20% dearer).
-- Load limiting instead of blackouts has precedent: Eskom (South Africa) limits smart-meter
-  customers from 60 A to 10 A instead of early-stage load shedding; a 2026 Northwestern /
-  NBER line of work argues power limits beat rolling blackouts on welfare.
+- Load limiting instead of blackouts has precedent:
+  - Eskom (South Africa) limits smart-meter customers, for example from 60 A to 10 A,
+    instead of lower-stage load-shedding.
+  - Reguant & Wagner, "Smart Power Limits" (NBER w34196), argue that power limits beat
+    rolling blackouts on welfare.
+  - Brookings India proposed a guaranteed minimum supply instead of load-shedding in 2014.
+- DT-level batteries already exist in India: Tata Power-DDL's community battery (2021) and
+  its ADB-funded DT-level pilot, and JVVNL's DT-level sodium-ion pilot (2026). Tata
+  Power-DDL has used OpenADR 2.0b since 2015. See `docs/RELATED_WORK.md`.
+- Load limiting is not a disconnection ground under the Electricity Act, so it needs SERC
+  approval. DT batteries fall under the CEA BESS safety regulations (Chapter XA).
 - Inverter ownership is low: an IIT Madras study of six states found only 4–5% of
   households own inverters, concentrated among affluent households. Urban ownership is
   higher but nowhere near 70%. Never claim 70%.
@@ -61,7 +81,8 @@ charging) running, instead of the whole feeder being load-shed. It combines:
   2026 benchmark found the best reach ~47% lower error than seasonal-naive day-ahead, and
   Chronos-2 gave well-calibrated prediction intervals.
 - Second-life EV batteries are commercial in India (e.g. Lohum, Nunam). Treat cost as a
-  range (assume 40–70% of new LFP pack cost) and run sensitivity on it.
+  range (assume 40–70% of new LFP pack cost) and run sensitivity on it. The economics
+  engine compares them with new LFP.
 
 ## Reference URLs
 - https://www.deccanherald.com/amp/story/opinion/a-future-in-flexible-power-4073955

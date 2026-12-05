@@ -148,8 +148,9 @@ Consent is a process, not a signature.
    500 W, with 750 W and 1,000 W steps. The band is a floor, not a target: a home can use
    less.
 2. **A community battery** at the DT, sized from the forecast and the shortfall history.
-   The base design is 100 kWh / 40 kW, second-life LFP, with a certified BMS and thermal
-   protection.
+   The base design is 100 kWh / 40 kW LFP (new or second-life; the economics favour new
+   LFP), with a certified BMS, thermal protection, anti-islanding lockout and CEA Chapter
+   XA compliance.
 3. **A DT gateway** with the dispatch, safety, logging and OpenADR adapter.
 4. **Relay nodes** at inverter homes that consent. The relay's normally-closed contact is
    the grid path.
@@ -388,7 +389,7 @@ The pilot budget is not a quotation. It has the following categories:
 
 | Category | What it covers |
 |---|---|
-| Community battery | 100 kWh / 40 kW second-life LFP, certified BMS, enclosure, installation |
+| Community battery | 100 kWh / 40 kW LFP (new or second-life), certified BMS, enclosure, installation, Chapter XA compliance |
 | Gateway and nodes | DT gateway, 20-30 relay nodes, sensors, enclosures |
 | Meter integration | DISCOM head-end work, load-limit profile, data extract |
 | Installation | Licensed electrician, civil works, earthing, surge protection |
