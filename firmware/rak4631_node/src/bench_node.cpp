@@ -326,9 +326,10 @@ void BenchNode::send_telemetry(uint32_t now_ms) {
   const size_t n = encode_telemetry(t, frame, sizeof(frame));
   if (n == 0) {
     log("TX encode failed (no key?)");
-  } else {
-    emit_frame(frame, n);
+    next_telemetry_ms_ = now_ms + telemetry_ms_;
+    return;
   }
+  // Log first, then the frame line, so a terminal reads in order.
   if (temp_valid_) {
     log("TX seq=%u soc=%u flags=0x%02X reserved=0x%04X temp=%.2fC (TMP117)", t.seq,
         t.soc_pct, t.flags, t.reserved, temp_c_);
@@ -336,6 +337,7 @@ void BenchNode::send_telemetry(uint32_t now_ms) {
     log("TX seq=%u soc=%u flags=0x%02X reserved=0x%04X temp=n/a (no TMP117)", t.seq,
         t.soc_pct, t.flags, t.reserved);
   }
+  emit_frame(frame, n);
   next_telemetry_ms_ = now_ms + telemetry_ms_;
 }
 
@@ -349,8 +351,8 @@ void BenchNode::send_ack(uint16_t seq, uint16_t command_id, uint8_t status) {
   uint8_t frame[MAX_FRAME];
   const size_t n = encode_ack(a, frame, sizeof(frame));
   if (n == 0) return;
-  emit_frame(frame, n);
   log("ACK id=%u seq=%u status=%s", command_id, seq, status_name(status));
+  emit_frame(frame, n);
 }
 
 void BenchNode::handle_frame(const uint8_t* raw, size_t len, uint32_t now_ms) {

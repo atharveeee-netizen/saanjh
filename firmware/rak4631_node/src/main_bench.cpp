@@ -159,7 +159,6 @@ void setup() {
   g_tmp117_ok = tmp117_probe();
 
   const bool key_ok = set_key_hex(SAANJH_LORA_KEY_HEX);
-  bench_node.begin(millis(), /*opted_out=*/false);
   bench_node.log("SAANJH node %u fw %s BENCH-ONE-BOARD (USB link, injected SoC, no RF)",
                  SAANJH_NODE_ID, SAANJH_FW_VERSION);
   bench_node.log("KEY %s", key_ok ? "public development key: NOT for deployment"
@@ -171,6 +170,7 @@ void setup() {
                  static_cast<unsigned long>(SAANJH_TELEMETRY_MS),
                  bench_node.soc().drain_pct_per_min());
   bench_node.log("commands: #SOC <pct> | #OPTOUT 1|0 | #DRAIN <pct/min> | #STATUS | #HELP");
+  bench_node.begin(millis(), /*opted_out=*/false);
   drive_outputs(millis());
   watchdog_start();
 }
