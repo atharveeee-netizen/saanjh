@@ -35,6 +35,12 @@ jobs:
       - name: Check that docs match results.json
         run: python scripts/render_results.py --check
 
+      - name: Check relative links in README and docs
+        run: python scripts/check_doc_links.py
+
+      - name: Check documentation claims (DOC regressions)
+        run: pytest -q tests/test_remediation.py -k DOC
+
       - name: Check OpenAPI schema
         run: python scripts/export_openapi.py --check
 
