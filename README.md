@@ -16,6 +16,10 @@ When a state runs short of power in the evening, DISCOMs switch off whole feeder
 On the simulated peri-urban low-income DT (250 homes), homes kept their essential supply during 98% of supply-shortfall time with SAANJH, against 59% under today's rotational load shedding, and full disconnection fell from 240 to 10.8 hours per home per year (mean of 30 Monte Carlo runs). On the simulated mixed urban DT (200 homes), homes kept their essential supply during 100% of supply-shortfall time with SAANJH, against 62% under today's rotational load shedding, and full disconnection fell from 78 to 0.7 hours per home per year (mean of 30 Monte Carlo runs). Most of the gain comes from the shared community battery: without it, essential-supply availability is 76% on the peri-urban low-income DT and 82% on the mixed urban DT.
 <!-- results:headline:end -->
 
+<p align="center">
+  <img src="docs/figures/saanjh_overview_diagram.jpg" alt="SAANJH Neighbourhood Flexibility Network Overview" width="880" />
+</p>
+
 ---
 
 ## ⚡ Quick Access & Submission Highlights
