@@ -1164,6 +1164,28 @@
         "summary": "Meta"
       }
     },
+    "/api/operator/media": {
+      "post": {
+        "description": "Upload one consent recording or photo as the raw request body.\n\nReturns a ``media_id`` (SHA-256 of the bytes) that a sync item references instead of\ncarrying the file inline, so sync items stay under the per-item payload limit.\nIdempotent: the same bytes give the same id.",
+        "operationId": "operator_media_api_operator_media_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Operator Media"
+      }
+    },
     "/api/operator/sync": {
       "post": {
         "description": "Receive the field operator app's offline queue. Idempotent on item id.\n\nAt most 500 items per request (413) and 10 000 held in the inbox: a sync that would\ntake it past that is refused whole with 507, nothing stored, so the app keeps the\nitems queued and retries.",

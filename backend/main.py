@@ -27,6 +27,7 @@ from ``planned`` or ``modified``; approving it again is 409 ("already approved b
 Read-only GET routes stay open. CORS allows only the configured origins, GET/POST, and
 the Authorization/Content-Type headers.
 """
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -37,7 +38,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Literal, Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, StringConstraints, field_validator
@@ -84,6 +85,9 @@ MAX_BODY_BYTES = 1_000_000
 MAX_SYNC_ITEMS = 500
 MAX_SYNC_PAYLOAD_BYTES = 16_384
 MAX_OPERATOR_INBOX = 10_000
+MAX_MEDIA_BYTES = 900_000          # one consent recording or nameplate photo (under the 1 MB body cap)
+MAX_MEDIA_ITEMS = 2_000
+MEDIA_TYPES = ("audio/", "image/")
 MAX_EXCLUDE_HOMES = 300
 MAX_NOTE_CHARS = 500
 
@@ -474,6 +478,34 @@ class OperatorSyncItem(BaseModel):
 
 
 _operator_inbox: dict[str, dict] = {}
+
+
+_operator_media: dict[str, dict] = {}
+
+
+@app.post("/api/operator/media")
+async def operator_media(request: Request, operator: str = Depends(require_operator)):
+    """Upload one consent recording or photo as the raw request body.
+
+    Returns a ``media_id`` (SHA-256 of the bytes) that a sync item references instead of
+    carrying the file inline, so sync items stay under the per-item payload limit.
+    Idempotent: the same bytes give the same id.
+    """
+    ctype = (request.headers.get("content-type") or "").split(";")[0].strip().lower()
+    if not ctype.startswith(MEDIA_TYPES):
+        raise HTTPException(415, "Only audio/* or image/* uploads are accepted.")
+    data = await request.body()
+    if not data:
+        raise HTTPException(400, "Empty upload.")
+    if len(data) > MAX_MEDIA_BYTES:
+        raise HTTPException(413, f"Media is {len(data)} bytes (max {MAX_MEDIA_BYTES}).")
+    media_id = hashlib.sha256(data).hexdigest()
+    with _state_lock:
+        if media_id not in _operator_media:
+            if len(_operator_media) >= MAX_MEDIA_ITEMS:
+                raise HTTPException(507, "Media store is full; try again after the operator inbox is processed.")
+            _operator_media[media_id] = {"type": ctype, "size": len(data), "received_by": operator, "data": data}
+    return {"media_id": media_id, "type": ctype, "size": len(data)}
 
 
 @app.post("/api/operator/sync")

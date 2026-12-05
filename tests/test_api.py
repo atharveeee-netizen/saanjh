@@ -229,3 +229,18 @@ def test_operator_inbox_is_capped(monkeypatch):
     assert r.status_code == 507 and len(M._operator_inbox) == 600
     # Re-sending items already held is still idempotent and accepted.
     assert client.post("/api/operator/sync", json=batch("a"), headers=AUTH).status_code == 200
+
+
+def test_operator_media_upload_is_bounded_typed_and_idempotent():
+    """Consent audio/photos go to /api/operator/media; sync items carry only the media_id."""
+    blob = b"RIFF" + b"\x00" * 2000
+    assert client.post("/api/operator/media", content=blob, headers={"Content-Type": "audio/wav"}).status_code in (401, 503)
+    h = {**AUTH, "Content-Type": "audio/wav"}
+    r1 = client.post("/api/operator/media", content=blob, headers=h)
+    r2 = client.post("/api/operator/media", content=blob, headers=h)
+    assert r1.status_code == 200 and r1.json()["media_id"] == r2.json()["media_id"]
+    assert client.post("/api/operator/media", content=b"x", headers={**AUTH, "Content-Type": "text/html"}).status_code == 415
+    assert client.post("/api/operator/media", content=b"\0" * 950_000, headers={**AUTH, "Content-Type": "image/jpeg"}).status_code == 413
+    item = {"id": "q-media-1", "kind": "enrol", "created": "2026-12-05T10:00:00Z",
+            "payload": {"consent_audio": {"name": "consent.wav", "media_id": r1.json()["media_id"], "type": "audio/wav", "size": len(blob)}}}
+    assert client.post("/api/operator/sync", json=[item], headers=AUTH).status_code == 200

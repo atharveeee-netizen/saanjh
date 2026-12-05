@@ -26,26 +26,27 @@ async function writeQueue(items: QueuedItem[]) {
 export const DEMO_SYNC = !API;
 export const DEMO_SYNC_LABEL = "Demo – no server; kept in local sent log";
 
-function blobToBase64(b: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result).replace(/^data:[^,]*,/, ""));
-    r.onerror = () => reject(r.error);
-    r.readAsDataURL(b);
-  });
+
+/** Upload one Blob to /api/operator/media and return the reference that the sync item carries. */
+async function uploadMedia(name: string, v: Blob) {
+  const { "Content-Type": _json, ...auth } = apiHeaders();
+  const r = await fetch(`${API}/api/operator/media`, { method: "POST", headers: { ...auth, "Content-Type": v.type || "application/octet-stream" }, body: v });
+  if (!r.ok) throw new Error(`Media upload failed (HTTP ${r.status}).`);
+  const m = await r.json() as { media_id: string; type: string; size: number };
+  return { name: v instanceof File ? v.name : name, media_id: m.media_id, type: m.type, size: m.size };
 }
 
 /**
- * Upload queued items. API mode: JSON to /api/operator/sync (the API takes a JSON list); Blobs go inline as
- * {name, type, size, base64}. Only IDs the server lists in `accepted` count as synced. Bundled-data mode:
- * no server; nothing leaves the phone.
+ * Upload queued items. API mode: Blobs (consent audio, photos) go first to /api/operator/media; the JSON
+ * item sent to /api/operator/sync carries only their media_id. Only IDs the server lists in `accepted`
+ * count as synced. Bundled-data mode: no server; nothing leaves the phone.
  */
 async function upload(items: QueuedItem[]): Promise<string[]> {
   if (API) {
     const body = await Promise.all(items.map(async (it) => ({
       id: it.id, kind: it.kind, created: it.created,
       payload: Object.fromEntries(await Promise.all(Object.entries(it.payload).map(async ([k, v]) => (v instanceof Blob
-        ? [k, { name: v instanceof File ? v.name : k, type: v.type, size: v.size, base64: await blobToBase64(v) }]
+        ? [k, await uploadMedia(k, v)]
         : [k, v])))),
     })));
     const r = await fetch(`${API}/api/operator/sync`, { method: "POST", headers: apiHeaders(), body: JSON.stringify(body) });
