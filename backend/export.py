@@ -63,7 +63,7 @@ DTS = {
         "subdivision": "Sub-division 4"},
     "mixed_urban": {
         "id": "DT-0187", "name": "DT-0187, 100 kVA", "location_label": "Urban ward, Lucknow",
-        "feeder_11kv": "FDR-11kV-12", "circle": "Demo Circle", "division": "Division 2",
+        "feeder_11kv": "FDR-11kV-07", "circle": "Demo Circle", "division": "Division 2",
         "subdivision": "Sub-division 4"},
 }
 SEG = {"low_income": "Low-income", "middle": "Middle", "affluent": "Affluent"}
@@ -628,6 +628,10 @@ def protocol_samples(event):
 
 
 FLEET_EXTRA = {"peri_urban_low_income": ["DT-0431", "DT-0452"], "mixed_urban": ["DT-0192", "DT-0205"]}
+# Synthetic 11 kV feeder assignment (anonymised demo labels): four DTs, including both
+# drillable ones, share FDR-11kV-07 so the SLDC intake can show a multi-DT feeder split.
+FEEDER_OF = {"DT-0423": "FDR-11kV-07", "DT-0187": "FDR-11kV-07", "DT-0431": "FDR-11kV-07",
+             "DT-0192": "FDR-11kV-07", "DT-0452": "FDR-11kV-12", "DT-0205": "FDR-11kV-12"}
 ROLLUP_POLICIES = ("baseline", "saanjh")
 
 
@@ -716,7 +720,8 @@ def export_fleet(featured_date):
                     r = run(sc, pol, record_days=[])
                     h, m = r.homes, run_metrics(r)
                 rel[pol] = _dt_reliability(h, m)
-            roll.append({"dt_id": dt_id, "feeder_11kv": meta["feeder_11kv"], "subdivision": meta["subdivision"],
+            roll.append({"dt_id": dt_id, "feeder_11kv": FEEDER_OF.get(dt_id, meta["feeder_11kv"]),
+                         "subdivision": meta["subdivision"],
                          "scenario": scenario, "seed": seed, "basis": basis, "homes": sc.fleet.n, **rel})
             day = next(i for i, d in enumerate(sc.dates) if str(d) == featured_date)
             df = build_series(scenario, seed, sc)
@@ -731,7 +736,8 @@ def export_fleet(featured_date):
                 "segment_mix": ", ".join(f"{SEG[k]} {int(v * 100)}%" for k, v in mix.items()),
                 "risk_p90_kwh": r1(dq["window_kwh_q"][0.9]), "risk_p50_kwh": r1(dq["window_kwh_q"][0.5]),
                 "p_any": round(dq["p_any_deficit"], 2), "forecast_p50": [r1(x) for x in q[1][::4]],
-                "drillable": seed == 0, "feeder_11kv": meta["feeder_11kv"], "subdivision": meta["subdivision"],
+                "drillable": seed == 0, "feeder_11kv": FEEDER_OF.get(dt_id, meta["feeder_11kv"]),
+                "feeder_synthetic": True, "subdivision": meta["subdivision"],
                 # SAANJH outage hours per home (off supply incl. meter trips) in this DT's own simulated year
                 "outage_hours_year": r1(float(m["outage_hours_per_home"].iloc[0])) if len(m) else None,
                 "outage_basis": basis,
