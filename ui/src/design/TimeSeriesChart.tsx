@@ -146,15 +146,35 @@ export function TimeSeriesChart({ series, band, rating, windows = [], now, yLabe
           if (!t) return;
           const idx = u.cursor.idx;
           if (idx == null || u.cursor.left == null || u.cursor.left < 0) { t.hidden = true; return; }
-          const rows = series.map((s, i) => {
+          const frag = document.createDocumentFragment();
+          const hdr = document.createElement("div");
+          hdr.style.cssText = "font-weight:600;margin-bottom:2px";
+          hdr.textContent = `${blockTime(idx)} IST · ${unit}`;
+          frag.appendChild(hdr);
+          series.forEach((s, i) => {
             const v = u.data[i + 1][idx] as number | null;
-            return `<div style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:2px;background:${cssVar(s.color)}"></span><span style="flex:1">${s.label}</span><b>${v == null ? "–" : v.toFixed(1)}</b></div>`;
+            const row = document.createElement("div");
+            row.style.cssText = "display:flex;gap:8px;align-items:center";
+            const swatch = document.createElement("span");
+            swatch.style.cssText = `width:8px;height:2px;background:${cssVar(s.color)}`;
+            const lbl = document.createElement("span");
+            lbl.style.flex = "1";
+            lbl.textContent = s.label;
+            const val = document.createElement("b");
+            val.textContent = v == null ? "–" : v.toFixed(1);
+            row.append(swatch, lbl, val);
+            frag.appendChild(row);
           });
           if (band) {
             const hi = band.hi[idx], lo = band.lo[idx];
-            if (hi != null && lo != null) rows.push(`<div style="color:${muted}">${band.label}: ${lo.toFixed(1)}–${hi.toFixed(1)}</div>`);
+            if (hi != null && lo != null) {
+              const bRow = document.createElement("div");
+              bRow.style.color = muted;
+              bRow.textContent = `${band.label}: ${lo.toFixed(1)}–${hi.toFixed(1)}`;
+              frag.appendChild(bRow);
+            }
           }
-          t.innerHTML = `<div style="font-weight:600;margin-bottom:2px">${blockTime(idx)} IST · ${unit}</div>${rows.join("")}`;
+          t.replaceChildren(frag);
           t.hidden = false;
           const left = Math.min(u.cursor.left + 64, el.clientWidth - 200);
           t.style.left = `${Math.max(0, left)}px`;
@@ -170,7 +190,9 @@ export function TimeSeriesChart({ series, band, rating, windows = [], now, yLabe
     };
     plot.current?.destroy();
     plot.current = new uPlot(opts, data, el);
-    const ro = new ResizeObserver(() => plot.current?.setSize({ width: el.clientWidth, height }));
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth > 0) plot.current?.setSize({ width: el.clientWidth, height });
+    });
     ro.observe(el);
     return () => { ro.disconnect(); plot.current?.destroy(); plot.current = null; };
   }, [series, band, rating, windows, now, height, theme, xs, n, yLabel, unit, onBrush]);

@@ -15,6 +15,7 @@ export interface Block {
   tail_voltage_v: number | null; baseline_tail_voltage_v: number | null; battery_kw: number;
   battery_soc_pct: number | null; relay_kw: number; appliance_kw: number; recharge_kw: number; rebound_kw: number;
   band_level_w: number | null; homes_banded: number; homes_shed: number; baseline_homes_shed: number;
+  feeder_kw?: number[]; feeder_banded?: number[]; feeder_shed?: number[];
   event_id: string | null; forecast_p10_kw: number | null; forecast_p50_kw: number | null;
   forecast_p90_kw: number | null; deficit_p50_kw: number | null; deficit_p90_kw: number | null;
 }
@@ -50,11 +51,18 @@ export interface Report {
     community_battery_kwh: number }[];
 }
 
-const API: string | null = (() => {
+function normalizeApiUrl(raw: string | undefined | null): string | null {
+  const s = (raw || "").trim().replace(/\/+$/, "");
+  if (!s) return null;
+  if (/^https?:\/\//i.test(s) || s.startsWith("/")) return s;
+  return null;
+}
+
+export const API: string | null = (() => {
   try {
-    return localStorage.getItem("saanjh.api") || (import.meta.env.VITE_API_URL as string) || null;
+    return normalizeApiUrl(localStorage.getItem("saanjh.api")) || normalizeApiUrl(import.meta.env.VITE_API_URL as string);
   } catch {
-    return (import.meta.env.VITE_API_URL as string) || null;
+    return normalizeApiUrl(import.meta.env.VITE_API_URL as string);
   }
 })();
 export const mode = API ? "api" : "static";
@@ -74,6 +82,7 @@ async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `Request failed (HTTP ${r.status}).`);
   return r.json();
 }
+export { apiJson, staticJson };
 
 /* ---------------- operator actions (static mode) */
 const ACT_KEY = "saanjh.actions.v1";
@@ -104,7 +113,8 @@ export const api = {
       const ts = await apiJson<any>(`/api/dts/${dt}/timeseries?date=${date}`);
       const fc = await apiJson<any>(`/api/dts/${dt}/forecast?date=${date}`);
       const dts = await api.dts();
-      return { ...ts, homes: dts.find((d) => d.id === dt)!.homes, season: "", forecast: fc };
+      const homes = dts.find((d) => d.id === dt)?.homes ?? ts.homes ?? 0;
+      return { ...ts, homes, season: "", forecast: fc };
     }
     return staticJson<Day>(`dt_${dt}/day_${date}.json`);
   },
@@ -123,10 +133,11 @@ export const api = {
     const ev = await api.event(dt, id);
     if (ev.status === "cancelled") throw new Error(`Event ${id} is cancelled; it can no longer be changed.`);
     const by = "SDO duty engineer";
-    const text = kind === "approve" ? "Plan approved."
+    const text = kind === "approve" ? `Plan approved.${body.note ? " " + body.note : ""}`
       : kind === "cancel" ? `Event cancelled.${body.note ? " " + body.note : ""}`
       : `Plan modified: ${[body.battery_reserve_kwh != null && `battery reserve set to ${body.battery_reserve_kwh} kWh`,
-          body.band_floor_w != null && `band floor set to ${body.band_floor_w} W`].filter(Boolean).join(", ") || "no changes"}.`;
+          body.band_floor_w != null && `band floor set to ${body.band_floor_w} W`,
+          Array.isArray(body.exclude_homes) && body.exclude_homes.length && `${body.exclude_homes.length} homes excluded from banding`].filter(Boolean).join(", ") || "no changes"}${body.note ? `. ${body.note}` : "."}`;
     (actions[id] ||= []).push({ status: kind === "cancel" ? "cancelled" : "approved", log: { time: nowIst(), by, kind: "operator", text } });
     saveActions();
     return withActions((await staticJson<DEvent[]>(`dt_${dt}/events.json`)).find((e) => e.id === id)!);
@@ -140,7 +151,9 @@ export const api = {
     if (!h) throw new Error(`Household ${id} was not found.`);
     return { ...h, profile: prof.homes[id], profile_date: prof.date };
   },
-  bandByBlock: (dt: string) => staticJson<any>(`dt_${dt}/household_profiles.json`).then((p) => p.band_w_by_block as (number | null)[]),
+  bandByBlock: (dt: string) => API
+    ? apiJson<{ band_w_by_block: (number | null)[] }>(`/api/dts/${dt}/band`).then((p) => p.band_w_by_block)
+    : staticJson<any>(`dt_${dt}/household_profiles.json`).then((p) => p.band_w_by_block as (number | null)[]),
   report: (dt: string) => (API ? apiJson<Report>(`/api/reports/monthly?dt_id=${dt}`) : staticJson<Report>(`dt_${dt}/reports.json`)),
   protocol: () => (API ? apiJson<any>("/api/protocol/samples") : staticJson<any>("protocol_samples.json")),
 };

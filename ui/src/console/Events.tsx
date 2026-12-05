@@ -6,7 +6,7 @@ import { api } from "../data/api";
 import { useReplay } from "../data/replay";
 import { EmptyState, ErrorState, Panel, Reading, Skeleton, StatusBadge } from "../design/data";
 import { fmt, fmtDate, monthName } from "../design/format";
-import { SegmentedControl } from "../design/primitives";
+import { Select } from "../design/primitives";
 import { Table } from "../design/Table";
 
 export default function Events() {
@@ -46,8 +46,8 @@ export default function Events() {
             <input id="global-search" placeholder="Search by ID or date (/)" value={search} onChange={(e) => setSearch(e.target.value)}
               className="h-8 w-56 rounded-ctl border border-rule bg-raised pl-8 pr-2 text-sm" />
           </label>
-          <SegmentedControl label="Month" value={month} onValueChange={setMonth}
-            options={[{ value: "all", label: "All" }, ...months.slice(-4).map((m) => ({ value: String(m), label: monthName(m) }))]} />
+          <Select id="month-filter" value={month} onValueChange={setMonth}
+            options={[{ value: "all", label: "All months" }, ...months.map((m) => ({ value: String(m), label: monthName(m) }))]} />
         </div>}>
         {rows.length ? (
           <Table caption="Shortfall events" data={rows} onRowClick={(e) => nav(`/events/${e.id}`)} maxHeight={640}

@@ -68,7 +68,7 @@ export default function Messages() {
   const evQ = useQuery({ queryKey: ["events", dt?.id], queryFn: () => api.events(dt!.id), enabled: !!dt });
   const ev = pickEvent(evQ.data ?? [], day?.date);
   const s = ev?.start ?? "18:30", e = ev?.end ?? "20:30";
-  const d = day ? fmtDate(day.date) : "";
+  const d = day ? fmtDate(day.date) : "tomorrow";
   const m = messages(lang, s, e, d, 185, "Rs 64");
   const flows: [keyof Msgs, string, string][] = [
     ["dayahead", "Day-ahead notice", "Previous day, 19:00"], ["start", "Start of window", s], ["end", "End of window", e],

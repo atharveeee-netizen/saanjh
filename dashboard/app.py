@@ -144,7 +144,8 @@ if data.missing:
 # ----------------------------------------------------------------- sidebar
 st.sidebar.divider()
 st.sidebar.subheader("Safety invariants")
-replay = replay_kpis(data.replay_summary) if data.replay_summary else {}
+active_summary = data.live_summary or data.replay_summary
+replay = replay_kpis(active_summary) if active_summary else {}
 st.sidebar.metric("Reserve floor", "70% SoC", help="Node and gateway both refuse below this.")
 st.sidebar.metric(
     "SoC floor observed",
@@ -310,14 +311,15 @@ with tab_low_income:
         )
         st.plotly_chart(fig, use_container_width=True)
 
+        adoption_opts = sorted({p for g in groups.values() for p in
+                                (point.get("adoption") for point in g.get("points", []))
+                                if p is not None})
         selected = st.select_slider(
             "Adoption level for the table",
-            options=sorted({p for g in groups.values() for p in
-                            (point.get("adoption") for point in g.get("points", []))
-                            if p is not None}),
-            value=0.5,
+            options=adoption_opts,
+            value=0.5 if 0.5 in adoption_opts else adoption_opts[len(adoption_opts) // 2],
             format_func=lambda value: f"{value * 100:.0f}%",
-        )
+        ) if adoption_opts else None
         rows = []
         for key in ("inverter_batteries", "shared_battery", "combined"):
             frame = low_income_points(data, key)
@@ -359,13 +361,16 @@ with tab_stress:
     minimum = data.overload.get("minimum", {})
     if minimum:
         st.markdown("**What is needed to reach the service targets**")
+        no_batt = minimum.get("adoption_without_battery_for_95pct_essential")
+        no_batt_part = no_batt.get("participation") if isinstance(no_batt, dict) else no_batt
+        with_batt_part = (minimum.get("adoption_with_100kwh_battery_for_95pct_essential") or {}).get("participation")
         _metric_row([
             ("95% essential, no battery",
-             "not achievable" if minimum.get("adoption_without_battery_for_95pct_essential") is None
-             else _num(minimum.get("adoption_without_battery_for_95pct_essential"), 2),
-             "Adoption sweep at 60%"),
+             "not achievable" if no_batt_part is None
+             else _num(no_batt_part * 100.0, 1, "%"),
+             "Adoption sweep at 0 kWh"),
             ("95% essential, 100 kWh battery",
-             _num((minimum.get("adoption_with_100kwh_battery_for_95pct_essential") or {}).get("participation"), 1, "%"),
+             _num(None if with_batt_part is None else with_batt_part * 100.0, 1, "%"),
              None),
             ("99% essential, 60% adoption",
              _num((minimum.get("storage_at_60pct_adoption_for_99pct_essential") or {}).get("battery_kwh"), 0, " kWh"),
@@ -418,16 +423,22 @@ with tab_cal:
             f"{calibration.get('label', '')} · site {site.get('name')} "
             f"({site.get('latitude')}, {site.get('longitude')}), {site.get('year')}"
         )
+        forecast = forecast_rows(data)
+        best_mae_val = "n/a"
+        best_mae_note = None
+        if not forecast.empty and "mae_kw" in forecast.columns and forecast["mae_kw"].notna().any():
+            best_row = forecast.loc[forecast["mae_kw"].idxmin()]
+            best_mae_val = _num(best_row.get("mae_kw"), 2, " kW")
+            best_mae_note = f"{best_row.get('model')} ({best_row.get('scenario')})"
         _metric_row([
             ("GHI", _num(annual.get("ghi_kwh_m2"), 0, " kWh/m²"), "NASA POWER hourly"),
             ("PV yield", _num(annual.get("pv_yield_kwh_per_kwp"), 0, " kWh/kWp"), "Modelled"),
             ("Days", _num(annual.get("days"), 0), None),
-            ("Best forecast MAE", "see table", None),
+            ("Best forecast MAE", best_mae_val, best_mae_note),
         ])
         checks = calibration_checks(data)
         _table(checks)
 
-        forecast = forecast_rows(data)
         if not forecast.empty:
             st.markdown("**Forecast verification (MASE below 1 beats seasonal naive)**")
             _table(forecast)
@@ -470,13 +481,14 @@ with tab_hil:
         ])
 
         if not data.grid.empty:
-            grid = data.grid.iloc[::30].copy()
+            step = max(1, min(30, len(data.grid) // 20))
+            grid = data.grid.iloc[::step].copy()
             fig = _fig(360)
             fig.add_trace(go.Scatter(x=grid["ts"], y=grid["grid_kw"], name="Feeder load",
                                      line=dict(color=GREY, width=1.5)))
             fig.add_trace(go.Scatter(x=grid["ts"], y=grid["relief_kw"], name="Relief delivered",
                                      line=dict(color=GREEN, width=2), fill="tozeroy"))
-            fig.update_layout(title="Feeder load and measured relief (10 s samples, plotted every 5 min)",
+            fig.update_layout(title="Feeder load and measured relief",
                               yaxis_title="kW")
             st.plotly_chart(fig, use_container_width=True)
 
@@ -484,7 +496,8 @@ with tab_hil:
             st.markdown("**Relay state per node (1 = load on battery, 0 = grid)**")
             fig = _fig(280)
             for node_id, frame in data.telemetry.groupby("node_id"):
-                frame = frame.iloc[::30]
+                t_step = max(1, min(30, len(frame) // 20))
+                frame = frame.iloc[::t_step]
                 fig.add_trace(go.Scatter(
                     x=frame["ts"], y=frame["relay"], name=f"Node {node_id}",
                     line_shape="hv", line=dict(width=2),
@@ -534,9 +547,10 @@ with tab_discom:
             ("Peak residual gap", _num(dispatch["residual_kw"].max(), 1, " kW"), None),
         ])
         last = dispatch.iloc[-1]
+        last_ts = f"{last['ts']:%d %b %H:%M}" if pd.notna(last.get("ts")) else "latest interval"
         st.markdown(
             f"<div class='saanjh-note'><strong>Latest directive "
-            f"({last['ts']:%d %b %H:%M}):</strong> {last['headline']}</div>",
+            f"({last_ts}):</strong> {last['headline']}</div>",
             unsafe_allow_html=True,
         )
         fig = _fig(360)

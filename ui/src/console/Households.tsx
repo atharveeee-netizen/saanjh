@@ -9,10 +9,16 @@ import { Button, Drawer, SegmentedControl, Select, useToast } from "../design/pr
 import { Density, Table } from "../design/Table";
 import { TimeSeriesChart } from "../design/TimeSeriesChart";
 
+function csvCell(v: unknown): string {
+  const s = String(v ?? "");
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+}
+
 function toCsv(rows: Household[]) {
   const cols: (keyof Household)[] = ["id", "segment", "lt_feeder", "phase", "enrolment", "flexibility", "critical", "band_w",
     "outage_hours_year", "baseline_outage_hours_year", "banded_hours_year", "battery_kwh_lent_year", "credits_year_rs"];
-  return [cols.join(","), ...rows.map((r) => cols.map((c) => String(r[c])).join(","))].join("\n");
+  return [cols.join(","), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(","))].join("\n");
 }
 
 function HouseholdDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
@@ -32,7 +38,8 @@ function HouseholdDrawer({ id, onClose }: { id: string | null; onClose: () => vo
   }, [h, bandQ.data]);
   return (
     <Drawer open={!!id} onOpenChange={(o) => !o && onClose()} title={id ?? ""} subtitle={h ? `${h.segment} home · LT-${h.lt_feeder}, phase ${h.phase}` : undefined}>
-      {!h ? <Skeleton className="h-64" /> : (
+      {q.error ? <ErrorState title="Household did not load" body={(q.error as Error).message} onRetry={() => q.refetch()} />
+        : !h ? <Skeleton className="h-64" /> : (
         <div className="flex flex-col gap-5">
           <div className="grid grid-cols-2 gap-4">
             <Reading label="Outage hours this year" value={fmt.num1(h.outage_hours_year)} unit="h" delta={`Baseline: ${fmt.hours(h.baseline_outage_hours_year)}`} />

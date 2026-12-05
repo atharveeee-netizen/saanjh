@@ -58,10 +58,11 @@ CSV_FILES = {
 }
 
 
-def _path(kind: str, name: str) -> str:
+def _path(kind: str, name: str, results_dir: str = RESULTS_DIR,
+          gateway_dir: str = GATEWAY_DIR) -> str:
     if kind == "gateway":
-        return os.path.join(GATEWAY_DIR, name)
-    return os.path.join(RESULTS_DIR, name)
+        return os.path.join(gateway_dir, name)
+    return os.path.join(results_dir, name)
 
 
 def read_json(path: str) -> dict[str, Any]:
@@ -115,10 +116,6 @@ class DashboardData:
 def load_all(results_dir: str = RESULTS_DIR,
              gateway_dir: str = GATEWAY_DIR) -> DashboardData:
     """Load every bundle and log. Missing files are recorded, not raised."""
-    global RESULTS_DIR, GATEWAY_DIR, ANNUAL_DIR
-    RESULTS_DIR, GATEWAY_DIR = results_dir, gateway_dir
-    ANNUAL_DIR = os.path.join(results_dir, "annual")
-
     data = DashboardData()
     missing: list[str] = []
 
@@ -129,7 +126,7 @@ def load_all(results_dir: str = RESULTS_DIR,
         setattr(data, attr, read_json(path))
 
     for attr, (kind, filename) in CSV_FILES.items():
-        path = _path(kind, filename)
+        path = _path(kind, filename, results_dir=results_dir, gateway_dir=gateway_dir)
         if not os.path.exists(path):
             label = os.path.relpath(path, ROOT).replace("\\", "/")
             missing.append(label)
@@ -142,14 +139,10 @@ def load_all(results_dir: str = RESULTS_DIR,
             missing.append(f"gateway/data/{filename}")
         setattr(data, attr, read_json(path))
 
-    if not data.dispatch.empty:
-        data.dispatch["ts"] = pd.to_datetime(data.dispatch["ts"], errors="coerce")
-    if not data.grid.empty:
-        data.grid["ts"] = pd.to_datetime(data.grid["ts"], errors="coerce")
-    if not data.telemetry.empty:
-        data.telemetry["ts"] = pd.to_datetime(data.telemetry["ts"], errors="coerce")
-    if not data.commands.empty:
-        data.commands["ts"] = pd.to_datetime(data.commands["ts"], errors="coerce")
+    for attr in ("dispatch", "grid", "telemetry", "commands", "acks"):
+        frame = getattr(data, attr)
+        if not frame.empty and "ts" in frame.columns:
+            frame["ts"] = pd.to_datetime(frame["ts"], errors="coerce")
 
     data.missing = missing
     return data

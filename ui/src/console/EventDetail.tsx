@@ -57,10 +57,12 @@ export default function EventDetail() {
   if (q.error) return <ErrorState title="Event did not load" body={(q.error as Error).message} />;
   if (!ev || !dt) return <Skeleton className="h-96" />;
 
-  // Workflow position. Past events are verified; on the replay day the clock decides.
+  // Workflow position. Past events are verified; future events stay pending; on the replay day the clock decides.
   let step = 5;
   if (ev.status === "cancelled") step = 2;
-  else if (ev.date === replayDate) {
+  else if (replayDate && ev.date > replayDate) {
+    step = ev.status === "approved" ? 2 : 1;
+  } else if (ev.date === replayDate) {
     const s = toBlock(ev.start), e = toBlock(ev.end);
     step = block < s ? (ev.status === "approved" ? 2 : 1) : block < e ? 3 : block < e + 4 ? 4 : 5;
   }

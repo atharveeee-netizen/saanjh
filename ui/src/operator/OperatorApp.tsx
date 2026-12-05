@@ -27,12 +27,13 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 const input = "min-h-[48px] rounded-ctl border border-rule bg-raised px-3 text-md";
 
 function Today({ lang }: { lang: Lang }) {
-  const { dt, day } = useReplay();
+  const { dt, day, block } = useReplay();
+  const toast = useToast();
   const evQ = useQuery({ queryKey: ["events", dt?.id], queryFn: () => api.events(dt!.id), enabled: !!dt });
   const hhQ = useQuery({ queryKey: ["households", dt?.id], queryFn: () => api.households(dt!.id), enabled: !!dt });
   const ev = pickEvent(evQ.data ?? [], day?.date);
   const critical = (hhQ.data ?? []).filter((h) => h.critical).slice(0, 4);
-  const soc = day?.blocks[68]?.battery_soc_pct;
+  const soc = day?.blocks[block]?.battery_soc_pct ?? day?.blocks[68]?.battery_soc_pct;
   return (
     <div className="flex flex-col gap-4">
       <section className="rounded-panel border border-rule p-4">
@@ -46,7 +47,10 @@ function Today({ lang }: { lang: Lang }) {
           {critical.map((h) => (
             <li key={h.id} className="flex min-h-[48px] items-center justify-between gap-2">
               <span><b className="font-semibold">{h.id}</b><br /><span className="text-sm text-muted">{t(lang, "critical")} · {h.band_w} W</span></span>
-              <Button size="md" variant="secondary" icon={<PhoneCall size={16} />} aria-label={`Call ${h.id}`}>{lang === "en" ? "Call" : lang === "hi" ? "कॉल" : "फोन"}</Button>
+              <Button size="md" variant="secondary" icon={<PhoneCall size={16} />} aria-label={`Call ${h.id}`}
+                onClick={() => toast({ title: `Calling ${h.id}`, body: "Demo voice call triggered for priority essential-load check." })}>
+                {lang === "en" ? "Call" : lang === "hi" ? "कॉल" : "फोन"}
+              </Button>
             </li>
           ))}
         </ul>
@@ -151,8 +155,8 @@ function Install({ lang, onSaved }: { lang: Lang; onSaved: () => void }) {
 }
 
 function Battery({ lang }: { lang: Lang }) {
-  const { day } = useReplay();
-  const b = day?.blocks[68];
+  const { day, block } = useReplay();
+  const b = day?.blocks[block] ?? day?.blocks[68];
   return (
     <div className="grid grid-cols-2 gap-3">
       {[
@@ -198,6 +202,7 @@ function Payouts({ lang }: { lang: Lang }) {
 }
 
 export default function OperatorApp() {
+  const { dt } = useReplay();
   const [tab, setTab] = useState<Tab>("today");
   const [lang, setLang] = useState<Lang>("hi");
   const [pending, setPending] = useState(2);
@@ -216,7 +221,7 @@ export default function OperatorApp() {
         <div className={cx("flex flex-col", lang !== "en" && "font-deva")} lang={lang}>
           <header className="flex flex-col gap-2 border-b border-rule px-4 py-3">
             <div className="flex items-center justify-between">
-              <span className="font-semibold">SAANJH · DT-0423</span>
+              <span className="font-semibold">SAANJH · {dt?.id ?? "DT-0423"}</span>
               <button onClick={() => { setOnline((o) => !o); if (!online) setPending(0); }}
                 className="flex min-h-[36px] items-center gap-1 text-xs">
                 {online ? <><Cloud size={14} className="text-ok" /> {t(lang, "synced")}</>

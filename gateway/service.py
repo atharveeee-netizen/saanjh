@@ -398,7 +398,7 @@ def run_replay(args):
         "duration_min": args.duration_min,
         "packet_loss": args.packet_loss,
         "nodes": [n.summary() for n in nodes],
-        "reserve_rule": "node refuses discharge below 70% SoC",
+        "reserve_rule": f"node refuses discharge below {supervisor.reserve_soc:.0f}% SoC",
         "events": event_log,
         "note": ("Latency and packet loss in replay are seeded draws from the configured "
                  "values, not hardware measurements. Live mode measures them with the radio."),
@@ -568,12 +568,13 @@ def run_live(args):
                 store.dispatch(now, decision, dispatcher.discom_recommendation(decision))
 
         # Cancel commands whose ACK never arrived; the node's own expiry is the second layer.
+        by_id = {n.node_id: n for n in nodes}
         for command_id, cmd in supervisor.expired(pending, time.monotonic()):
             pending.pop(command_id, None)
             if cmd is not None:
                 try:
-                    driver.send(encode_command(supervisor.cancel(
-                        next(n for n in nodes if n.node_id == cmd.node_id), dispatcher)))
+                    target_node = by_id.get(cmd.node_id) or NodeState(node_id=cmd.node_id)
+                    driver.send(encode_command(supervisor.cancel(target_node, dispatcher)))
                 except Exception:
                     pass
             store.event(now, "command_expired",

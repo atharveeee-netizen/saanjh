@@ -19,7 +19,7 @@ interface UssdText {
   smsNote: string;
 }
 
-function getUssdCopy(lang: Lang, dtId: string, start: string, end: string, dateLabel: string, hasEvent: boolean, optedOut: boolean): UssdText {
+function getUssdCopy(lang: Lang, dtId: string, start: string, end: string, dateLabel: string, hasEvent: boolean, optedOut: boolean, bandW: number): UssdText {
   const sourceNote = hasEvent ? `${dateLabel} (${dtId})` : "Demo state (no live event)";
   if (lang === "hi") {
     return {
@@ -27,7 +27,7 @@ function getUssdCopy(lang: Lang, dtId: string, start: string, end: string, dateL
       items: [
         ["1", "मेरी बिजली स्थिति"],
         ["2", "अगली कमी की अवधि"],
-        ["3", "मेरी 500W सीमा"],
+        ["3", `मेरी ${bandW}W सीमा`],
         ["4", "शिकायत दर्ज करें"],
         ["5", optedOut ? "SAANJH फिर शुरू करें" : "SAANJH बंद करें (STOP)"],
         ["6", "भाषा / Language"],
@@ -39,11 +39,11 @@ function getUssdCopy(lang: Lang, dtId: string, start: string, end: string, dateL
         },
         shortfall: {
           heading: "2. अगली कमी की अवधि",
-          body: `SAANJH: ${start}-${end} को 500W तक बिजली। पंखा, बत्ती, फ्रिज चलेंगे। (${sourceNote})`,
+          body: `SAANJH: ${start}-${end} को ${bandW}W तक बिजली। पंखा, बत्ती, फ्रिज चलेंगे। (${sourceNote})`,
         },
         band: {
-          heading: "3. मेरी 500W सीमा",
-          body: "500W में 2 पंखे, 3 LED बत्ती, 1 फ्रिज और फोन चार्जिंग चलते हैं। गीज़र/प्रेस न चलाएँ।",
+          heading: `3. मेरी ${bandW}W सीमा`,
+          body: `${bandW}W में 2 पंखे, 3 LED बत्ती, 1 फ्रिज और फोन चार्जिंग चलते हैं। गीज़र/प्रेस न चलाएँ।`,
         },
         problem: {
           heading: "4. शिकायत दर्ज",
@@ -70,7 +70,7 @@ function getUssdCopy(lang: Lang, dtId: string, start: string, end: string, dateL
       items: [
         ["1", "माझी वीज स्थिती"],
         ["2", "पुढील तुटवड्याची वेळ"],
-        ["3", "माझी 500W मर्यादा"],
+        ["3", `माझी ${bandW}W मर्यादा`],
         ["4", "तक्रार नोंदवा"],
         ["5", optedOut ? "SAANJH पुन्हा सुरू करा" : "SAANJH थांबवा (STOP)"],
         ["6", "भाषा / Language"],
@@ -82,11 +82,11 @@ function getUssdCopy(lang: Lang, dtId: string, start: string, end: string, dateL
         },
         shortfall: {
           heading: "2. पुढील तुटवड्याची वेळ",
-          body: `SAANJH: ${start}-${end} वीज 500W पर्यंत. पंखा, दिवे, फ्रिज चालतील. (${sourceNote})`,
+          body: `SAANJH: ${start}-${end} वीज ${bandW}W पर्यंत. पंखा, दिवे, फ्रिज चालतील. (${sourceNote})`,
         },
         band: {
-          heading: "3. माझी 500W मर्यादा",
-          body: "500W मध्ये 2 पंखे, 3 LED दिवे, 1 फ्रिज आणि फोन चार्जिंग चालते. गिझर/इस्त्री टाळा.",
+          heading: `3. माझी ${bandW}W मर्यादा`,
+          body: `${bandW}W मध्ये 2 पंखे, 3 LED दिवे, 1 फ्रिज आणि फोन चार्जिंग चालते. गिझर/इस्त्री टाळा.`,
         },
         problem: {
           heading: "4. तक्रार नोंदणी",
@@ -112,7 +112,7 @@ function getUssdCopy(lang: Lang, dtId: string, start: string, end: string, dateL
     items: [
       ["1", "My supply"],
       ["2", "Next shortfall"],
-      ["3", "My band (500 W)"],
+      ["3", `My band (${bandW} W)`],
       ["4", "Report a problem"],
       ["5", optedOut ? "Rejoin SAANJH (START)" : "Stop SAANJH (STOP)"],
       ["6", "Language"],
@@ -124,11 +124,11 @@ function getUssdCopy(lang: Lang, dtId: string, start: string, end: string, dateL
       },
       shortfall: {
         heading: "2. Next shortfall",
-        body: `SAANJH: ${start}-${end} limited to 500W. Fans, lights, fridge & phone stay ON. (${sourceNote})`,
+        body: `SAANJH: ${start}-${end} limited to ${bandW}W. Fans, lights, fridge & phone stay ON. (${sourceNote})`,
       },
       band: {
         heading: "3. My band",
-        body: "500W covers 2 fans, 3 LED lights, 1 fridge and phone charging. Avoid geyser or iron during shortfall.",
+        body: `${bandW}W covers essential fans, LED lights, fridge and phone charging. Avoid geyser or iron during shortfall.`,
       },
       problem: {
         heading: "4. Report a problem",
@@ -161,8 +161,9 @@ export default function Ussd() {
   const dtId = dt?.id ?? "DT-0423";
   const start = ev?.start ?? "18:30";
   const end = ev?.end ?? "20:30";
+  const bandW = ev?.plan?.lowest_band_w ?? 500;
   const dateLabel = day ? fmtDate(day.date) : "Demo day";
-  const copy = getUssdCopy(lang, dtId, start, end, dateLabel, Boolean(ev), optedOut);
+  const copy = getUssdCopy(lang, dtId, start, end, dateLabel, Boolean(ev), optedOut, bandW);
 
   const routeMap: Screen[] = ["supply", "shortfall", "band", "problem", "stop", "lang"];
   const deva = lang !== "en" ? "font-deva" : "";

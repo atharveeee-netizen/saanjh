@@ -28,6 +28,8 @@
           "speed": {
             "default": 60.0,
             "description": "simulated minutes per real minute",
+            "exclusiveMinimum": 0.0,
+            "maximum": 36000.0,
             "title": "Speed",
             "type": "number"
           },
@@ -249,6 +251,8 @@
           "battery_reserve_kwh": {
             "anyOf": [
               {
+                "maximum": 500.0,
+                "minimum": 0.0,
                 "type": "number"
               },
               {
@@ -436,6 +440,43 @@
         "summary": "Get Dt"
       }
     },
+    "/api/dts/{dt_id}/band": {
+      "get": {
+        "operationId": "band_schedule_api_dts__dt_id__band_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dt_id",
+            "required": true,
+            "schema": {
+              "title": "Dt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Band Schedule"
+      }
+    },
     "/api/dts/{dt_id}/days": {
       "get": {
         "operationId": "list_days_api_dts__dt_id__days_get",
@@ -620,6 +661,8 @@
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 95,
+                  "minimum": 0,
                   "type": "integer"
                 },
                 {
@@ -636,6 +679,8 @@
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 95,
+                  "minimum": 0,
                   "type": "integer"
                 },
                 {
@@ -710,7 +755,9 @@
             "name": "limit",
             "required": false,
             "schema": {
-              "default": 200,
+              "default": 1000,
+              "maximum": 5000,
+              "minimum": 1,
               "title": "Limit",
               "type": "integer"
             }
@@ -921,6 +968,22 @@
           }
         },
         "summary": "Modify"
+      }
+    },
+    "/api/fleet": {
+      "get": {
+        "operationId": "fleet_api_fleet_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Fleet"
       }
     },
     "/api/households": {

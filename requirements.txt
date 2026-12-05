@@ -15,7 +15,8 @@ joblib==1.6.0
 # Data download
 requests==2.34.2
 
-# Backend API
+# Backend API and schemas
+pydantic==2.14.3
 fastapi==0.142.2
 uvicorn==0.54.0
 httpx==0.28.1

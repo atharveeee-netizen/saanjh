@@ -136,7 +136,7 @@ function ElementDrawer({ el, onClose, b }: { el: SldElement | null; onClose: () 
     : el.kind === "dt" ? [["Loading", fmt.pct(b.loading_pct)], ["Net load", fmt.kw(b.net_kw)], ["Demand before PV", fmt.kw(b.demand_kw)], ["Rooftop PV", fmt.kw(b.pv_kw)], ["Tail-end voltage", fmt.volts(b.tail_voltage_v)], ["R / Y / B current", b.phase_a.map((a) => fmt.amps(a)).join(" / ")]]
     : el.kind === "battery" ? [["State of charge", fmt.pct(b.battery_soc_pct)], ["Power", b.battery_kw >= 0 ? `${fmt.kw(b.battery_kw)} out` : `${fmt.kw(-b.battery_kw)} in`]]
     : el.kind === "gateway" ? [["Backhaul", "Connected"], ["Plan", b.event_id ? `Running ${b.event_id}` : "Standby"], ["Inverter relays carrying", fmt.kw(b.relay_kw)], ["Appliances deferred", fmt.kw(b.appliance_kw)]]
-    : [["Load", fmt.kw(((b as any).feeder_kw ?? [])[el.index])], ["Homes on band", String(((b as any).feeder_banded ?? [])[el.index] ?? 0)], ["Homes disconnected", String(((b as any).feeder_shed ?? [])[el.index] ?? 0)]];
+    : [["Load", fmt.kw((b.feeder_kw ?? [])[el.index])], ["Homes on band", String((b.feeder_banded ?? [])[el.index] ?? 0)], ["Homes disconnected", String((b.feeder_shed ?? [])[el.index] ?? 0)]];
   return (
     <Drawer open onOpenChange={(o) => !o && onClose()} title={titles[el.kind]} subtitle={`Readings at ${b.time} IST (simulated)`}>
       <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-base">
@@ -181,7 +181,8 @@ export default function Overview() {
       </div>
     );
   }
-  const b = day.blocks[block];
+  const b = day.blocks[block] ?? day.blocks[0];
+  if (!b) return <Skeleton className="h-96" />;
   const homesTotal = day.homes;
   const st = b.loading_pct > 100 ? "alarm" : b.loading_pct > 90 ? "warn" : "ok";
   const vLow = (b.tail_voltage_v ?? 230) < 216.2;

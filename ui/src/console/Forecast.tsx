@@ -39,7 +39,8 @@ export default function Forecast() {
   const fc = day.forecast;
   const acc = meta.data?.forecast?.accuracy?.[dt.scenario] as Record<string, any> | undefined;
   const dv = meta.data?.forecast?.decision_value?.[dt.scenario] as Record<string, any> | undefined;
-  const socs = day.blocks.map((b) => b.battery_soc_pct ?? 0);
+  const socs = day.blocks.map((b) => b.battery_soc_pct).filter((x): x is number => x != null);
+  const minSoc = socs.length ? Math.min(...socs) : null;
   const chargeBlocks = day.blocks.filter((b) => b.battery_kw < -0.05);
 
   return (
@@ -76,7 +77,7 @@ export default function Forecast() {
                   ))}
                 </ol>
                 <p className="text-sm text-muted">
-                  Battery today: {chargeBlocks.length ? `charged in ${chargeBlocks.length} blocks between ${chargeBlocks[0].time} and ${chargeBlocks[chargeBlocks.length - 1].time} IST` : "no charging needed"}; lowest charge {fmt.pct(Math.min(...socs))}.
+                  Battery today: {chargeBlocks.length ? `charged in ${chargeBlocks.length} blocks between ${chargeBlocks[0].time} and ${chargeBlocks[chargeBlocks.length - 1].time} IST` : "no charging needed"}; lowest charge {fmt.pct(minSoc)}.
                 </p>
               </div>
             </Panel>
@@ -96,7 +97,7 @@ export default function Forecast() {
             <Table caption="Forecast accuracy by model" density="compact" data={Object.entries(acc).map(([k, v]) => ({ model: k, ...v }))}
               columns={[
                 { header: "Model", accessorKey: "model", cell: (c) => MODEL[c.getValue() as string] ?? c.getValue() },
-                { header: "MASE", accessorKey: "mase", cell: (c) => (c.getValue() as number).toFixed(2), meta: { align: "right" } },
+                { header: "MASE", accessorKey: "mase", cell: (c) => (c.getValue() == null ? "–" : (c.getValue() as number).toFixed(2)), meta: { align: "right" } },
                 { header: "MAE", accessorKey: "mae_kw", cell: (c) => fmt.kw(c.getValue() as number), meta: { align: "right" } },
                 { header: "P10–P90 coverage", accessorKey: "coverage_p10_p90", cell: (c) => (c.getValue() == null ? "–" : fmt.frac(c.getValue() as number)), meta: { align: "right" } },
               ]} />

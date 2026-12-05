@@ -14,7 +14,7 @@ Decision order:
 """
 from dataclasses import dataclass, field
 
-from gateway.protocol import Command, C_DISCHARGE
+from gateway.protocol import Command, C_CANCEL, C_DISCHARGE
 from simulation.config import load_config
 
 
@@ -52,7 +52,8 @@ class GatewayDispatcher:
         self.rating_kw = tr["rating_kva"] * self.cfg["electrical"]["power_factor"]
         self.target_pct = tr["dispatch_target_pct"]
         self.limit_kw = self.rating_kw * self.target_pct / 100.0
-        self.reserve_soc = inv["reserve_soc"]
+        raw_reserve = float(inv["reserve_soc"])
+        self.reserve_soc = raw_reserve * 100.0 if raw_reserve <= 1.0 else raw_reserve
         self.inverter_kw = inv["inverter_kw"]
         self.duration_s = int(duration_min * 60)
         self.duration_min = duration_min
@@ -89,18 +90,19 @@ class GatewayDispatcher:
                 remaining -= power_w / 1000.0
         commanded = sum(c.power_limit_w for c in commands) / 1000.0
         relief = already + commanded
+        dur_min = int(round(duration_s / 60))
         decision = DispatchDecision(
             grid_load_kw=float(grid_load_kw), limit_kw=self.limit_kw, gap_kw=gap,
             already_kw=already, commanded_kw=commanded, expected_relief_kw=relief,
             residual_kw=max(0.0, gap - relief), commands=commands,
-            reason=(f"Dispatch {commanded:.2f} kW for {self.duration_min} min across "
+            reason=(f"Dispatch {commanded:.2f} kW for {dur_min} min across "
                     f"{len(commands)} nodes; {relief:.2f} kW expected relief, "
                     f"{max(0.0, gap - relief):.2f} kW residual."),
         )
         return decision
 
     def cancel_commands(self, nodes):
-        return [Command(n.node_id, 0, self._new_id(), 0, 0, 0)
+        return [Command(n.node_id, 0, self._new_id(), 0, 0, C_CANCEL)
                 for n in nodes if n.relay]
 
     def discom_recommendation(self, decision):
@@ -117,7 +119,7 @@ class GatewayDispatcher:
                 "action": "DISPATCH",
                 "headline": f"Dispatch {decision.commanded_kw:.1f} kW for {self.duration_min} min",
                 "detail": f"Across {len(decision.commands)} nodes, keeping every battery at or "
-                          f"above {self.reserve_soc*100:.0f}% reserve. Expected DT loading "
+                          f"above {self.reserve_soc:.0f}% reserve. Expected DT loading "
                           f"{decision.grid_load_kw - decision.expected_relief_kw:.1f} kW.",
                 "dispatch_kw": round(decision.commanded_kw, 1),
                 "duration_min": self.duration_min,
@@ -128,7 +130,7 @@ class GatewayDispatcher:
             "headline": f"Dispatch {decision.commanded_kw:.1f} kW; {decision.residual_kw:.1f} kW still short",
             "detail": f"The enrolled nodes cannot close the gap. Keep the community battery "
                       f"for essential supply, curtail non-essential feeders, or call the "
-                      f"contracted load-shedding block. Do not lower the 70% household reserve.",
+                      f"contracted load-shedding block. Do not lower the {self.reserve_soc:.0f}% household reserve.",
             "dispatch_kw": round(decision.commanded_kw, 1),
             "duration_min": self.duration_min,
             "residual_kw": round(decision.residual_kw, 1),

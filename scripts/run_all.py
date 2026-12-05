@@ -21,12 +21,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
 
 
-def run(label: str, command: list[str], allow_missing: bool = False) -> bool:
+def run(label: str, command: list[str], allow_missing: bool = False, cwd: str = ROOT) -> bool:
     print(f"\n=== {label} ===", flush=True)
     print("$ " + " ".join(command), flush=True)
     started = time.time()
     try:
-        subprocess.run(command, cwd=ROOT, check=True)
+        subprocess.run(command, cwd=cwd, check=True)
     except FileNotFoundError:
         if allow_missing:
             print(f"SKIP {label}: {command[0]} not installed", flush=True)
@@ -87,8 +87,9 @@ def main(argv=None) -> int:
             print("\nSKIP firmware: PlatformIO is not installed "
                   "(python -m pip install platformio)", flush=True)
         else:
-            run("firmware images", pio + ["run", "-e", "node101", "-e", "node102", "-e", "node103"])
-            run("native firmware tests", pio + ["test", "-e", "native"], allow_missing=True)
+            fw_dir = os.path.join(ROOT, "firmware", "rak4631_node")
+            run("firmware images", pio + ["run", "-e", "node101", "-e", "node102", "-e", "node103"], cwd=fw_dir)
+            run("native firmware tests", pio + ["test", "-e", "native"], allow_missing=True, cwd=fw_dir)
 
     if not args.skip_tests:
         run("python test suite", [PY, "-m", "pytest", "-q"])

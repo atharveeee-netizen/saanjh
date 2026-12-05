@@ -11,8 +11,14 @@ export default function Settings() {
   const toast = useToast();
   const [apiUrl, setApiUrl] = useState(() => { try { return localStorage.getItem("saanjh.api") || ""; } catch { return ""; } });
   const saveApi = () => {
+    const clean = apiUrl.trim().replace(/\/+$/, "");
+    if (clean && !/^https?:\/\//i.test(clean) && !clean.startsWith("/")) {
+      toast({ title: "Invalid API address", body: "Use http://..., https://..., or a root-relative path.", tone: "alarm" });
+      return;
+    }
     try {
-      if (apiUrl) localStorage.setItem("saanjh.api", apiUrl); else localStorage.removeItem("saanjh.api");
+      setApiUrl(clean);
+      if (clean) localStorage.setItem("saanjh.api", clean); else localStorage.removeItem("saanjh.api");
       toast({ title: "Data source saved", body: "Reload the page to switch." });
     } catch { toast({ title: "Could not save", body: "This browser blocks local storage.", tone: "warn" }); }
   };
@@ -40,9 +46,10 @@ export default function Settings() {
       </Panel>
       <Panel title="Keyboard shortcuts">
         <dl className="grid grid-cols-[120px_1fr] gap-y-2 p-4 text-sm">
-          <dt className="font-cond font-semibold">g o</dt><dd className="m-0">Overview</dd>
-          <dt className="font-cond font-semibold">g e</dt><dd className="m-0">Events</dd>
+          <dt className="font-cond font-semibold">g o / g e</dt><dd className="m-0">Overview, Events</dd>
           <dt className="font-cond font-semibold">g f / g h / g r</dt><dd className="m-0">Forecast, Households, Reports</dd>
+          <dt className="font-cond font-semibold">g t / g p / g w</dt><dd className="m-0">Transformers, Portfolio, What-if</dd>
+          <dt className="font-cond font-semibold">g s</dt><dd className="m-0">Settings</dd>
           <dt className="font-cond font-semibold">/</dt><dd className="m-0">Search on Events and Households</dd>
           <dt className="font-cond font-semibold">a</dt><dd className="m-0">Approve the plan in the focused Next deficit window panel</dd>
         </dl>

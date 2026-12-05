@@ -24,8 +24,9 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 /** "2023-10-26" -> "26 Oct 2023" */
 export function fmtDate(iso: string) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
+  if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return iso || "–";
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return `${d} ${MONTHS[m - 1] ?? "–"} ${y}`;
 }
 
 /** block index 0..95 -> "18:15" */
@@ -37,5 +38,5 @@ export function blockTime(block: number) {
 export const ist = (hhmm: string) => `${hhmm} IST`;
 
 export function monthName(m: number) {
-  return MONTHS[m - 1];
+  return MONTHS[m - 1] ?? "–";
 }

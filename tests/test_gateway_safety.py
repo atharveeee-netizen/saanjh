@@ -96,3 +96,21 @@ def test_ack_done_counts_as_completion_not_refusal():
     assert rec.commands_accepted == 0
     assert store.events[0][0] == "command_done"
     assert rec.summary()["commands_completed"] == 1
+
+
+def test_dispatcher_uses_percent_reserve_and_cancel_flag():
+    from gateway.dispatch import GatewayDispatcher
+
+    disp = GatewayDispatcher(duration_min=45)
+    assert disp.reserve_soc == 70.0
+
+    # A node at 71% SoC (1% above 70% reserve = 16.2 Wh usable -> 21.6 W over 45 min < 50 W)
+    # must not receive a multi-hundred-watt discharge command.
+    low_margin = _node(node_id=103, soc=71.0, load_w=400.0, relay=False)
+    healthy = _node(node_id=101, soc=95.0, load_w=300.0, relay=False)
+    dec = disp.plan(grid_load_kw=120.0, nodes=[low_margin, healthy], duration_min=45)
+    assert [c.node_id for c in dec.commands] == [101]
+
+    relay_on = _node(node_id=101, soc=90.0, relay=True)
+    cancels = disp.cancel_commands([relay_on])
+    assert len(cancels) == 1 and cancels[0].cancel is True

@@ -9,23 +9,47 @@ docs/DATA_SOURCES.md. Operator actions are kept in memory for the life of the pr
 """
 import json
 import os
+from pathlib import Path
+import re
+import threading
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+DATA_ROOT = Path(DATA).resolve()
 IST = "+05:30"
+IST_TZ = timezone(timedelta(hours=5, minutes=30))
+_SAFE_SEGMENT_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+_HH_ID_RE = re.compile(r"^HH-([A-Za-z0-9]+)-[A-Za-z0-9_-]+$")
+_CLOCK_TIME_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
+
+_DEFAULT_CORS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+]
+_cors_env = os.environ.get("SAANJH_CORS_ORIGINS", "").strip()
+CORS_ORIGINS = [o.strip() for o in _cors_env.split(",") if o.strip()] if _cors_env else _DEFAULT_CORS
 
 
 def _load(*parts):
-    path = os.path.join(DATA, *parts)
-    if not os.path.exists(path):
+    for p in parts:
+        if not p or p in (".", "..") or not _SAFE_SEGMENT_RE.match(p):
+            raise HTTPException(400, "Invalid resource path")
+    target = (DATA_ROOT / Path(*parts)).resolve()
+    if not target.is_relative_to(DATA_ROOT):
+        raise HTTPException(400, "Invalid resource path")
+    if not target.exists():
         raise HTTPException(404, f"No data at {'/'.join(parts)}. Run: python backend/export.py")
-    with open(path, "r", encoding="utf-8") as f:
+    with open(target, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -34,7 +58,7 @@ app = FastAPI(
     version="1.0.0",
     description="Essential-supply layer for distribution transformers. Replay of simulated operations.",
 )
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS,
                    allow_methods=["*"], allow_headers=["*"])
 
 
@@ -82,12 +106,26 @@ class DTState(BaseModel):
 class ClockSetting(BaseModel):
     dt_id: Optional[str] = None
     date: Optional[str] = None
-    speed: float = Field(60.0, description="simulated minutes per real minute")
+    speed: float = Field(60.0, gt=0, le=36000, description="simulated minutes per real minute")
     start_time: str = "17:00"
+
+    @field_validator("start_time")
+    @classmethod
+    def _check_start_time(cls, v: str) -> str:
+        if not _CLOCK_TIME_RE.match(v or ""):
+            raise ValueError("start_time must be HH:MM (00:00..23:59)")
+        return v
+
+    @field_validator("date")
+    @classmethod
+    def _check_date(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None:
+            datetime.strptime(v, "%Y-%m-%d")
+        return v
 
 
 class EventModify(BaseModel):
-    battery_reserve_kwh: Optional[float] = None
+    battery_reserve_kwh: Optional[float] = Field(None, ge=0, le=500)
     band_floor_w: Optional[Literal[300, 500, 750, 1000]] = None
     exclude_homes: list[str] = []
     note: str = ""
@@ -99,6 +137,7 @@ class OperatorNote(BaseModel):
 
 
 # ----------------------------------------------------------------------------- clock
+_state_lock = threading.Lock()
 _clock = {"dt_id": None, "date": None, "speed": 60.0, "start_time": "17:00", "set_at": time.time()}
 _actions: dict[str, list] = {}
 
@@ -112,14 +151,24 @@ def _replay_block(dt_id, at: Optional[str]):
     """Return (date, block index) for an explicit time or the running replay clock."""
     if at:
         try:
-            ts = datetime.fromisoformat(at.replace("Z", ""))
+            iso = at[:-1] + "+00:00" if at.endswith("Z") else at
+            ts = datetime.fromisoformat(iso)
+            if ts.tzinfo is not None:
+                ts = ts.astimezone(IST_TZ)
         except ValueError:
             raise HTTPException(422, "at must be ISO 8601, e.g. 2023-10-26T18:30")
-        return ts.date().isoformat(), (ts.hour * 60 + ts.minute) // 15
-    date = _clock["date"] if _clock["dt_id"] == dt_id and _clock["date"] else _default_day(dt_id)
-    h, m = map(int, _clock["start_time"].split(":"))
-    elapsed = (time.time() - _clock["set_at"]) / 60 * _clock["speed"]
-    minute = min(24 * 60 - 1, h * 60 + m + elapsed)
+        block = max(0, min(95, (ts.hour * 60 + ts.minute) // 15))
+        return ts.date().isoformat(), block
+    with _state_lock:
+        clk_dt = _clock["dt_id"]
+        clk_date = _clock["date"]
+        start_time = _clock["start_time"]
+        set_at = _clock["set_at"]
+        speed = _clock["speed"]
+    date = clk_date if clk_dt == dt_id and clk_date else _default_day(dt_id)
+    h, m = map(int, start_time.split(":"))
+    elapsed = max(0.0, (time.time() - set_at) / 60 * speed)
+    minute = max(0, min(24 * 60 - 1, h * 60 + m + elapsed))
     return date, int(minute // 15)
 
 
@@ -141,15 +190,30 @@ def list_dts():
 
 @app.get("/api/dts/{dt_id}", response_model=DT)
 def get_dt(dt_id: str):
+    if not dt_id or not _SAFE_SEGMENT_RE.match(dt_id):
+        raise HTTPException(404, f"Unknown DT {dt_id}")
     for d in _load("dts.json"):
         if d["id"] == dt_id:
             return d
     raise HTTPException(404, f"Unknown DT {dt_id}")
 
 
+@app.get("/api/fleet")
+def fleet():
+    return _load("fleet.json")
+
+
 @app.get("/api/dts/{dt_id}/days")
 def list_days(dt_id: str):
+    get_dt(dt_id)
     return _load(f"dt_{dt_id}", "days.json")
+
+
+@app.get("/api/dts/{dt_id}/band")
+def band_schedule(dt_id: str):
+    get_dt(dt_id)
+    profiles = _load(f"dt_{dt_id}", "household_profiles.json")
+    return {"dt_id": dt_id, "date": profiles.get("date"), "band_w_by_block": profiles.get("band_w_by_block", [])}
 
 
 @app.get("/api/dts/{dt_id}/state", response_model=DTState)
@@ -168,10 +232,13 @@ def dt_state(dt_id: str, at: Optional[str] = Query(None, description="ISO time; 
 
 
 @app.get("/api/dts/{dt_id}/timeseries")
-def timeseries(dt_id: str, date: Optional[str] = None, from_: Optional[int] = Query(None, alias="from"),
-               to: Optional[int] = None):
+def timeseries(dt_id: str, date: Optional[str] = None,
+               from_: Optional[int] = Query(None, alias="from", ge=0, le=95),
+               to: Optional[int] = Query(None, ge=0, le=95)):
     """Per-block series for a replay day. ``from``/``to`` are block indices (0-95)."""
     get_dt(dt_id)
+    if from_ is not None and to is not None and from_ > to:
+        raise HTTPException(422, "'from' must be less than or equal to 'to'")
     day = _load(f"dt_{dt_id}", f"day_{date or _default_day(dt_id)}.json")
     blocks = day["blocks"][from_ or 0:(to + 1) if to is not None else None]
     return {"dt_id": dt_id, "date": day["date"], "day_type": day["day_type"], "label": day["label"], "blocks": blocks}
@@ -185,8 +252,13 @@ def forecast(dt_id: str, date: Optional[str] = None):
 
 
 @app.get("/api/events")
-def list_events(dt_id: Optional[str] = None, date: Optional[str] = None, limit: int = 200):
-    dts = [dt_id] if dt_id else [d["id"] for d in _load("dts.json")]
+def list_events(dt_id: Optional[str] = None, date: Optional[str] = None,
+                limit: int = Query(1000, ge=1, le=5000)):
+    if dt_id:
+        get_dt(dt_id)
+        dts = [dt_id]
+    else:
+        dts = [d["id"] for d in _load("dts.json")]
     out = []
     for d in dts:
         for ev in _load(f"dt_{d}", "events.json"):
@@ -198,7 +270,8 @@ def list_events(dt_id: Optional[str] = None, date: Optional[str] = None, limit: 
 
 
 def _status(ev):
-    acts = _actions.get(ev["id"], [])
+    with _state_lock:
+        acts = list(_actions.get(ev["id"], []))
     return acts[-1]["status"] if acts else ev["status"]
 
 
@@ -213,17 +286,22 @@ def _find_event(event_id):
 @app.get("/api/events/{event_id}")
 def get_event(event_id: str):
     ev = _find_event(event_id)
-    log = ev["decision_log"] + [a["log"] for a in _actions.get(event_id, [])]
-    return ev | {"status": _status(ev), "decision_log": log}
+    with _state_lock:
+        extra = [a["log"] for a in _actions.get(event_id, [])]
+        status = _actions[event_id][-1]["status"] if _actions.get(event_id) else ev["status"]
+    log = ev["decision_log"] + extra
+    return ev | {"status": status, "decision_log": log}
 
 
 def _act(event_id, status, text, operator):
     ev = _find_event(event_id)
-    if _status(ev) == "cancelled":
-        raise HTTPException(409, f"Event {event_id} is {_status(ev)}; it can no longer be changed.")
-    entry = {"status": status, "log": {"time": datetime.now().strftime("%H:%M") + " IST", "by": operator,
+    entry = {"status": status, "log": {"time": datetime.now(IST_TZ).strftime("%H:%M") + " IST", "by": operator,
                                         "kind": "operator", "text": text}}
-    _actions.setdefault(event_id, []).append(entry)
+    with _state_lock:
+        cur = _actions[event_id][-1]["status"] if _actions.get(event_id) else ev["status"]
+        if cur == "cancelled":
+            raise HTTPException(409, f"Event {event_id} is {cur}; it can no longer be changed.")
+        _actions.setdefault(event_id, []).append(entry)
     return get_event(event_id)
 
 
@@ -252,6 +330,7 @@ def cancel(event_id: str, body: OperatorNote = OperatorNote()):
 
 @app.get("/api/households")
 def households(dt_id: str, segment: Optional[str] = None, q: Optional[str] = None):
+    get_dt(dt_id)
     rows = _load(f"dt_{dt_id}", "households.json")
     if segment:
         rows = [r for r in rows if r["segment"] == segment]
@@ -262,8 +341,11 @@ def households(dt_id: str, segment: Optional[str] = None, q: Optional[str] = Non
 
 @app.get("/api/households/{household_id}")
 def household(household_id: str):
-    dt_num = household_id.split("-")[1]
-    dt_id = f"DT-{dt_num}"
+    m = _HH_ID_RE.match(household_id)
+    if not m:
+        raise HTTPException(404, f"Unknown household {household_id}")
+    dt_id = f"DT-{m.group(1)}"
+    get_dt(dt_id)
     for r in _load(f"dt_{dt_id}", "households.json"):
         if r["id"] == household_id:
             profiles = _load(f"dt_{dt_id}", "household_profiles.json")
@@ -273,6 +355,7 @@ def household(household_id: str):
 
 @app.get("/api/reports/monthly")
 def monthly_report(dt_id: str):
+    get_dt(dt_id)
     return _load(f"dt_{dt_id}", "reports.json")
 
 
@@ -283,11 +366,18 @@ def protocol_samples():
 
 @app.post("/api/sim/clock")
 def set_clock(body: ClockSetting):
-    _clock.update({k: v for k, v in body.model_dump().items() if v is not None})
-    _clock["set_at"] = time.time()
-    return {k: v for k, v in _clock.items() if k != "set_at"}
+    if body.dt_id is not None:
+        get_dt(body.dt_id)
+    data = body.model_dump()
+    with _state_lock:
+        for k in ("dt_id", "date", "speed", "start_time"):
+            if k in body.model_fields_set or data[k] is not None:
+                _clock[k] = data[k]
+        _clock["set_at"] = time.time()
+        return {k: v for k, v in _clock.items() if k != "set_at"}
 
 
 @app.get("/api/sim/clock")
 def get_clock():
-    return {k: v for k, v in _clock.items() if k != "set_at"}
+    with _state_lock:
+        return {k: v for k, v in _clock.items() if k != "set_at"}

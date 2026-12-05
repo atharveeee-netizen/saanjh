@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { API, apiJson } from "./api";
 
 export interface FleetRow {
   dt_id: string;
@@ -12,7 +13,7 @@ export interface FleetRow {
   p_any: number;
   forecast_p50: number[];
   drillable: boolean;
-  outage_hours_year: number;
+  outage_hours_year: number | null;
 }
 
 export interface FleetBundle {
@@ -25,9 +26,11 @@ export function useFleet() {
   return useQuery({
     queryKey: ["fleet"],
     queryFn: () =>
-      fetch("./data/fleet.json").then((r) => {
-        if (!r.ok) throw new Error("fleet.json is missing. Run python backend/export.py.");
-        return r.json() as Promise<FleetBundle>;
-      }),
+      API
+        ? apiJson<FleetBundle>("/api/fleet")
+        : fetch("./data/fleet.json").then((r) => {
+            if (!r.ok) throw new Error("fleet.json is missing. Run python backend/export.py.");
+            return r.json() as Promise<FleetBundle>;
+          }),
   });
 }

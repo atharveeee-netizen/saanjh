@@ -36,11 +36,12 @@ export default function Shell() {
   const [theme, setTheme] = useState(readTheme);
   const pending = useRef<string | null>(null);
 
-  // Keyboard shortcuts: g then o/e/f/h/r/t/s navigates; "/" focuses search.
+  // Keyboard shortcuts: g then o/e/f/h/r/t/p/w/s navigates; "/" focuses search.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
       if (pending.current === "g") {
         const hit = NAV.find((n) => n.key === e.key);
         pending.current = null;
@@ -113,7 +114,7 @@ export default function Shell() {
         </div>
       </header>
 
-      <div className="flex flex-1">
+      <div className="relative flex flex-1">
         <nav aria-label="Main" className={cx("no-print hidden shrink-0 border-r border-rule bg-raised lg:flex lg:flex-col", collapsed ? "w-14" : "w-56")}>
           {navList}
           <div className="mt-auto p-2">
@@ -123,7 +124,7 @@ export default function Shell() {
           </div>
         </nav>
         {mobileNav && (
-          <nav aria-label="Main" className="fixed inset-x-0 top-[52px] z-30 border-b border-rule bg-raised shadow-float lg:hidden">{navList}</nav>
+          <nav aria-label="Main" className="absolute inset-x-0 top-0 z-30 border-b border-rule bg-raised shadow-float lg:hidden">{navList}</nav>
         )}
         <main className="min-w-0 flex-1 px-4 py-4 lg:px-6">
           <Outlet />

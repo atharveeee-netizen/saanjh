@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, DEvent } from "../data/api";
 import { useReplay } from "../data/replay";
 import { Button, Dialog, SegmentedControl, TextField, useToast } from "../design/primitives";
@@ -11,8 +11,14 @@ export function ModifyPlanDialog({ open, onOpenChange, event }: { open: boolean;
   const qc = useQueryClient();
   const toast = useToast();
   const [reserve, setReserve] = useState(String(Math.min(USABLE_KWH, Math.round(event.mv.deficit_kwh || 40))));
-  const [band, setBand] = useState("500");
+  const [band, setBand] = useState(String(event.plan.lowest_band_w || 500));
   const [note, setNote] = useState("");
+  useEffect(() => {
+    if (!open) return;
+    setReserve(String(Math.min(USABLE_KWH, Math.round(event.mv.deficit_kwh || 40))));
+    setBand(String(event.plan.lowest_band_w || 500));
+    setNote("");
+  }, [open, event.id, event.mv.deficit_kwh, event.plan.lowest_band_w]);
   const r = Number(reserve);
   const invalid = !Number.isFinite(r) || r < 0 || r > USABLE_KWH;
   const m = useMutation({

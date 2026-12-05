@@ -82,3 +82,13 @@ def test_dashboard_renders_headlessly():
     assert not at.exception, at.exception
     assert len(at.title) == 1
     assert len(at.tabs) >= 7
+
+
+def test_load_all_does_not_mutate_module_paths(tmp_path):
+    from dashboard import data as dash_data
+
+    orig_res, orig_gw = dash_data.RESULTS_DIR, dash_data.GATEWAY_DIR
+    custom = load_all(results_dir=str(tmp_path), gateway_dir=str(tmp_path))
+    assert custom.mode == "no gateway run"
+    assert dash_data.RESULTS_DIR == orig_res
+    assert dash_data.GATEWAY_DIR == orig_gw

@@ -35,7 +35,7 @@ export default function Portfolio() {
   const totalKva = rawRows.reduce((acc, r) => acc + r.rating_kva, 0);
   const aggRiskP90 = rawRows.reduce((acc, r) => acc + r.risk_p90_kwh, 0);
   const weightedOutage = totalHomes
-    ? rawRows.reduce((acc, r) => acc + r.outage_hours_year * r.homes, 0) / totalHomes
+    ? rawRows.reduce((acc, r) => acc + (r.outage_hours_year ?? 0) * r.homes, 0) / totalHomes
     : 0;
   const atRiskCount = rawRows.filter((r) => r.risk_p90_kwh > 40).length;
 
@@ -51,7 +51,7 @@ export default function Portfolio() {
   const rows: FleetRow[] = [...rawRows].sort((a, b) => {
     const dir = sortDir === "asc" ? 1 : -1;
     if (sortKey === "dt_id") return a.dt_id.localeCompare(b.dt_id) * dir;
-    return (a[sortKey] - b[sortKey]) * dir;
+    return ((a[sortKey] ?? -1) - (b[sortKey] ?? -1)) * dir;
   });
 
   return (

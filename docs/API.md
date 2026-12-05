@@ -12,8 +12,10 @@
 |---|---|---|---|
 | `GET` | `/api/meta` | Annual simulation metadata, scenarios, sensitivity and economics summary | — |
 | `GET` | `/api/dts` | List distribution transformers (`DT-0423`, `DT-0187`) | — |
+| `GET` | `/api/fleet` | Portfolio DFPO summary across sub-division DTs | — |
 | `GET` | `/api/dts/{dt_id}` | Metadata for one DT | Path `dt_id` |
 | `GET` | `/api/dts/{dt_id}/days` | Available replay dates and day types for a DT | Path `dt_id` |
+| `GET` | `/api/dts/{dt_id}/band` | Per-block essential-band schedule (`band_w_by_block`) for household drawer charts | Path `dt_id` |
 | `GET` | `/api/dts/{dt_id}/state` | Current 15-minute DT telemetry & dispatch state | Optional `?at=ISO8601` |
 | `GET` | `/api/dts/{dt_id}/timeseries` | 15-minute block series for one replay day | `?date=YYYY-MM-DD&from=0&to=95` |
 | `GET` | `/api/dts/{dt_id}/forecast` | Day-ahead P10/P50/P90 load and deficit forecast for a day | `?date=YYYY-MM-DD` |
