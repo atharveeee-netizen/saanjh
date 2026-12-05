@@ -23,7 +23,7 @@ allocation, and B, feeder opening. See
 [`OPERATIONS.md`](OPERATIONS.md#8-operating-model-from-sldc-instruction-to-per-dt-caps).
 
 **3. How does an SLDC instruction become a DT cap?**
-The operator enters the MW, feeder and window in the console (`#/portfolio`). The cut is
+The operator enters the MW, feeder and window in the console (`#/fleet`). The cut is
 split across the feeder's DTs in proportion to their forecast load, and the caps are
 exported for the head-end. Each DT gateway turns its cap into a band and dispatches its
 battery and relays.

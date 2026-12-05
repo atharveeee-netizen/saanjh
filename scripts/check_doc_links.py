@@ -3,10 +3,11 @@
     python scripts/check_doc_links.py
 
 Checks Markdown links and images ``[text](target)`` and HTML ``src=``/``href=``
-attributes whose target is a relative path (http(s), mailto and pure ``#anchor``
-links are skipped). For ``file.md#anchor`` the file must exist and, if it is
-Markdown, contain a heading whose GitHub slug matches the anchor. Exit code 1 on
-any broken link.
+attributes whose target is a relative path (http(s) and mailto links are skipped).
+For ``file.md#anchor`` the file must exist and, if it is Markdown, contain a heading
+whose GitHub slug matches the anchor; a pure ``#anchor`` must match a heading in the
+same file. Covers README.md, docs/*.md, remediation/*.md and the component READMEs.
+Exit code 1 on any broken link.
 """
 from __future__ import annotations
 
@@ -64,14 +65,22 @@ def targets(path: str):
 
 def main() -> int:
     files = [os.path.join(ROOT, "README.md")] + sorted(glob.glob(os.path.join(ROOT, "docs", "*.md")))
-    files += [os.path.join(ROOT, "ai_forecasting", "README.md"), os.path.join(ROOT, "data", "samples", "README.md")]
+    files += sorted(glob.glob(os.path.join(ROOT, "remediation", "*.md")))
+    files += [os.path.join(ROOT, *p) for p in (("ai_forecasting", "README.md"), ("data", "samples", "README.md"),
+                                               ("firmware", "rak4631_node", "README.md"),
+                                               ("firmware", "rak4631_node", "BENCH_ONE_BOARD.md"))]
     broken, checked = [], 0
     for md in files:
         if not os.path.exists(md):
             continue
         base = os.path.dirname(md)
         for no, t in targets(md):
-            if re.match(r"^[a-z][a-z0-9+.-]*:", t, re.I) or t.startswith("#") or t.startswith("//"):
+            if re.match(r"^[a-z][a-z0-9+.-]*:", t, re.I) or t.startswith("//"):
+                continue
+            if t.startswith("#"):
+                checked += 1
+                if unquote(t[1:]) not in anchors(md):
+                    broken.append(f"{os.path.relpath(md, ROOT)}:{no}: no heading for {t} in this file")
                 continue
             checked += 1
             file_part, _, anchor = unquote(t).partition("#")

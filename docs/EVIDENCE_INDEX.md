@@ -4,7 +4,9 @@
 label that applies and the command that reproduces it. If a claim is not in this index,
 do not quote it.
 
-**Last verified:** verified on the remediation branch; see `remediation/verify_report.txt`.
+**Last verified:** see [`remediation/VERIFY_REPORT.md`](../remediation/VERIFY_REPORT.md), the committed
+output of `WRITE_MD=1 remediation/verify.sh .` on the final remediation commit. It names the
+commit it verified; if that is not the commit you are reading, re-run the script.
 **Repository:** `https://github.com/atharveeee-netizen/saanjh`
 
 ## 1. Labels
@@ -92,7 +94,7 @@ headline.
 | OpenAPI parity | `scripts/export_openapi.py`, `tests/test_openapi.py` | `python scripts/export_openapi.py --check` | TESTED |
 | SQLite backup and restore | `gateway/backup.py`, `tests/test_backup.py` | `pytest tests/test_backup.py -q` | TESTED |
 | Fault injection and soak invariants | `tests/test_fault_injection.py`, `tests/test_soak.py` | `pytest tests/test_fault_injection.py tests/test_soak.py -q` | TESTED |
-| Python suite | `tests/` | `pytest -q` | 178 collected |
+| Python suite | `tests/` | `pytest -q` | 187 collected |
 | Native firmware suite | `firmware/rak4631_node/test/` | `pio test -e native` | 72 passed |
 | Firmware images build | `platformio.ini` | `pio run -e node101 -e node102 -e node103 -e bench1` | TESTED |
 

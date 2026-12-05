@@ -113,7 +113,7 @@ Every decision is logged with its reason, and the operator console shows it.
 | Community battery | 100 kWh / 40 kW LFP, 85% round-trip, 10–90% usable; new and second-life packs compared, plus right-sized options | ASSUMPTION (0–200 kWh tested) |
 | Inverter battery | 1.8 kWh lead-acid, 80% round-trip, reserve 70% | ASSUMPTION |
 | Baseline policies | Today's practice (rotation of whole LT feeders) and per-home rotation at the same smart-meter granularity SAANJH uses | SIMULATED |
-| 11 kV feeder opening | A share of shortfall events opens the whole 11 kV feeder; the DT is dead and the battery is locked out (anti-islanding) | ASSUMPTION, varied in sensitivity |
+| 11 kV feeder opening | Regime B: every shortfall event opens the whole 11 kV feeder (share 1.0); the DT is dead and the battery is locked out (anti-islanding). Intermediate shares are a sensitivity row | ASSUMPTION, varied in sensitivity |
 | Meter load limit | IS 16444 trip-and-reconnect after a grace time; trips count as outage | ASSUMPTION |
 | DT loading | Dispatch keeps loading ≤ 90% (CEA: > 80% monitor, > 90% augment) | SOURCE: CEA advisory |
 
@@ -420,7 +420,7 @@ use hash routes (`#/…`), so every screen has a URL:
   90% loading bands;
 - `#/events/<id>`: the event, its decision log, plan modification, named approval and the
   per-event household list as CSV;
-- `#/portfolio`: SLDC/ALDC instruction intake that splits a MW cut into per-DT caps, with
+- `#/fleet`: the transformer list, and the SLDC/ALDC instruction intake that splits a MW cut into per-DT caps, with
   the feeder-open state;
 - `#/households`, `#/reports`: the household table and SAIFI/SAIDI/CAIDI per LT feeder;
 - `#/operator`: the local operator's field app in English, Hindi and Marathi. It works

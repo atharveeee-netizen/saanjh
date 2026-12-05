@@ -16,11 +16,11 @@ Work backwards from **7 December 18:00 IST**, not 23:59.
 | 2 | Both operating regimes: DT-level allocation and 11 kV feeder opening | `results.json`, [`OPERATIONS.md`](OPERATIONS.md#8-operating-model-from-sldc-instruction-to-per-dt-caps) | ✅ (final numbers from WS-B) |
 | 3 | Battery vs deferred energy reconciliation | `simulation/results/energy_balance.json` | ✅ |
 | 4 | Economics: NPV with replacement, new vs second-life battery, no-DFPO case | `results.json` → `economics`, [`OWNERSHIP_MODEL.md`](OWNERSHIP_MODEL.md) | ✅ |
-| 5 | DISCOM workflow: SLDC intake, named approval, per-event household CSV, SAIFI/SAIDI | React console (`#/portfolio`, `#/events/<id>`, `#/reports`) | ✅ |
+| 5 | DISCOM workflow: SLDC intake, named approval, per-event household CSV, SAIFI/SAIDI | React console (`#/fleet`, `#/events/<id>`, `#/reports`) | ✅ |
 | 6 | Household channels: USSD, SMS in en/hi/mr with STOP, separate non-inverter flow | `#/household/ussd`, `#/household/messages` | ✅ (native-speaker review open) |
 | 7 | Offline operator app | `#/operator`; service worker + IndexedDB queue, production builds only | ✅ |
 | 8 | Authenticated LoRa protocol (v2), fail-safe gateway, watchdog, heartbeat | `gateway/`, `firmware/rak4631_node/` | ✅ TESTED in logic |
-| 9 | Tests and fresh-clone runnability | 178 Python tests collected, 72 native firmware tests, 36 Playwright e2e tests; CI | ✅ |
+| 9 | Tests and fresh-clone runnability | 187 Python tests collected, 72 native firmware tests, 36 Playwright e2e tests; CI | ✅ |
 | 10 | One-board bench demonstrator | `env:bench1`, `scripts/bench_demo.py`; 7/7 in loopback | ⚠️ built; **not yet run on the board** |
 | 11 | Control-path bench build: 2–3 RAK4631 nodes with INA226, relay, LiFePO4 pack, dummy load | [`HARDWARE.md`](HARDWARE.md), [`BOM.md`](BOM.md) | ⬜ **pending** |
 | 12 | Demo video | [`DEMO.md`](DEMO.md) | ⬜ record |
@@ -109,7 +109,7 @@ cd ui && npm ci && npm run typecheck && npm run build && npm run test:e2e
 Acceptance gates:
 
 * `run_all.py --quick` ends with `All requested stages completed.`
-* `pytest -q` passes (178 tests collected at the time of writing).
+* `pytest -q` passes (187 tests collected at the time of writing).
 * `pio test -e native` reports **72 test cases, 72 succeeded**.
 * `npm run test:e2e` reports **36 passed**.
 * `python scripts/render_results.py --check` exits 0.

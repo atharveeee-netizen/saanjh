@@ -39,11 +39,11 @@ Recording:
 |---|---|---|
 | 0:00–0:30 | `#/` (Overview) | The problem and the DT at a glance |
 | 0:30–1:20 | `#/events` → `#/events/<id>` | Event detail, modify the plan, named approval |
-| 1:20–2:00 | `#/portfolio` | SLDC/ALDC instruction intake → per-DT caps |
+| 1:20–2:00 | `#/fleet` | SLDC/ALDC instruction intake → per-DT caps |
 | 2:00–2:30 | `#/events/<id>` → `#/households` | Per-event household list and CSV |
 | 2:30–3:00 | `#/reports` | SAIFI / SAIDI per LT feeder |
 | 3:00–3:50 | `#/household/ussd`, `#/household/messages` | USSD and SMS in Hindi and Marathi |
-| 3:50–4:30 | `#/operator` | Offline operator app: enrol offline, reload, sync |
+| 3:50–4:30 | `#/operator` | Offline operator app: enrol offline, reload, automatic sync |
 | 4:30–5:00 | `docs/LIMITATIONS.md` | What is simulated and what is pending |
 
 ## The script
@@ -73,9 +73,10 @@ shows **"Approved by Asha, SDO"**, and the button is disabled.
 
 > "Every approval is named, and every change is logged with its reason."
 
-### 1:20–2:00: SLDC intake (`#/portfolio`)
+### 1:20–2:00: SLDC intake (`#/fleet`)
 
-In **SLDC / ALDC instruction intake**, enter a feeder, "Reduce by 0.2 MW" and a window
+Open `#/fleet` (the transformer list for the sub-division). Below the list, in
+**SLDC / ALDC instruction intake**, enter a feeder, "Reduce by 0.2 MW" and a window
 such as 19:00–22:00.
 
 > "The despatch centre gives us megawatts. Instead of opening the feeder, the console
@@ -126,7 +127,9 @@ Open `#/operator` once while online. Then, in DevTools → Network, select **Off
 1. Enrol a household. The sync badge shows **Offline · 1 waiting to sync**.
 2. Reload the page. The app still loads, and the queued enrolment is still there
    (IndexedDB).
-3. Go back online and press the badge. The queue empties.
+3. Go back online (DevTools → Network → **No throttling**). The app syncs by itself when
+   the connection returns; there is nothing to press. Watch the badge: the queue empties.
+   In this static demo there is no server, so say that the upload is simulated.
 
 > "The local operator often works without signal. The app shell, fonts and data are
 > cached by a service worker, and enrolments wait in a queue on the phone until there is
@@ -194,7 +197,7 @@ been run on the board, do not show it. `--loopback` output is a host build, not 
 | Operator app does not work offline | You are on `npm run dev`, or the page was never opened online. Use `npm run build` + `vite preview` and open `#/operator` once online |
 | Old URL such as `#overview` | It redirects to `#/`; the legacy short hashes still work |
 | Port 4173 busy | `npx vite preview --port 4174` |
-| Approval shows "unnamed operator" | Set the name in `#/settings` |
+| Approval is blocked or carries no operator name | Set the name in `#/settings` |
 
 ## Appendix: Streamlit evidence console (optional)
 

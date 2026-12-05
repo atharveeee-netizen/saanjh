@@ -102,7 +102,7 @@ SAANJH can only act if the DISCOM **keeps the 11 kV feeder energised and trims l
 DT**:
 
 1. **Intake.** The operator enters the SLDC/ALDC instruction (feeder, MW, window) in the
-   console (`#/portfolio`, "SLDC / ALDC instruction intake"). The console splits the MW
+   console (`#/fleet`, "SLDC / ALDC instruction intake" below the transformer list). The console splits the MW
    into per-DT cuts in proportion to each DT's forecast P50 load at the peak hour of the
    window (cap = forecast − cut), and exports the caps as CSV. With "whole feeder open"
    ticked, every DT goes to 0 kW and the batteries are locked out. This is decision support, not dispatch.
@@ -118,9 +118,12 @@ The simulation reports both operating regimes:
 
 * **Regime A, DT-level allocation (the SAANJH case).** The feeder stays on and each DT
   gets a cap. This is the headline.
-* **Regime B, 11 kV feeder opening (today's practice).** An assumed share of shortfall
-  events opens the whole feeder. No DT-level scheme, SAANJH included, can help during
-  those hours.
+* **Regime B, 11 kV feeder opening (today's practice).** Every shortfall event opens the
+  whole 11 kV feeder (feeder-open share 1.0). The DT is dead, so the band cannot act and
+  the community battery is locked out (anti-islanding). No DT-level scheme, SAANJH
+  included, can help during those hours. Homes with their own inverter ride through, but
+  they do so under every policy, so SAANJH's gain over the baselines in regime B is zero.
+  Intermediate feeder-open shares appear only in the sensitivity sweep.
 
 See the generated results blocks in the [README](../README.md) and
 [`WRITEUP.md`](WRITEUP.md).

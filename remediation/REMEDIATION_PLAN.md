@@ -91,7 +91,7 @@ Status is filled in at the end of verification. See §Status.
 | DOC-01 | Med | "11 years' simple payback" contradicts 146.5 years / negative NPV | Single source: results.json | T:DOC01 |
 | DOC-02 | Med | "HIL" label on a seeded software replay | Rename | T:DOC02 |
 | DOC-03 | Low | Docs cite commits not in history | Remove | T:DOC03 |
-| DOC-04 | Low | DEMO.md replay numbers stale; demo walks Streamlit, not the React UI | Regenerate; React walkthrough | T:DOC04 |
+| DOC-04 | Low | DEMO.md replay numbers stale; demo walks Streamlit, not the React UI | Regenerate; React walkthrough | T:DOC10 (DOC04's tautology removed) |
 | DOC-05 | Med | "Hardware-enforced 70% floor" | "Firmware-enforced on estimated SoC" | T:DOC05 |
 | DOC-06 | Med | Missing prior art (TPDDL, ADB, JVVNL, Brookings 2014, Reguant & Wagner, Eskom, Kilokari) | RELATED_WORK | T:DOC06 |
 | DOC-07 | Med | Offline claim vs implementation | Consistent | T:DOC07 |
@@ -101,7 +101,7 @@ Status is filled in at the end of verification. See §Status.
 | DOC-11 | Low | LIMITATIONS "simple payback not NPV" vs WRITEUP NPV; DATA_SOURCES "no per-phase imbalance" | Reconcile | R |
 | DOC-12 | Low | README quick-start must run `scripts/sync_ui_data.py` before the UI build | Document | R |
 | DOC-13 | Med | Equity: Vidyut Sakhi / DAY-NRLM models, renters excluded from PM Surya Ghar, cap compensation, Gini rise | EQUITY, OWNERSHIP_MODEL | R |
-| DOC-14 | Low | Headline/test-count badges must match the new results and counts | Update | R |
+| DOC-14 | Low | Headline/test-count badges must match the new results and counts | Update | T:doc_test_counts_match_the_suites |
 
 ## E. Out-of-repo actions (code cannot close these; docs state them as open)
 - **Bench evidence:** relay click, refusal at the 70% floor, RSSI/SNR log (a 2-minute clip).
@@ -112,4 +112,147 @@ Status is filled in at the end of verification. See §Status.
 - **Protection:** a coordination study for the battery inverter against LT fuses and the 11 kV drop-out fuse.
 
 ## Status
-To be filled in after verification.
+
+Filled in after the final `WRITE_MD=1 remediation/verify.sh .` run. **Status** is one of
+`closed` (fixed and verified), `open` (stated as open in the docs) or `pending-final-verify`
+(fixed on a branch, not yet verified on the final commit). **Evidence** names the test, the
+verify.sh step or the reviewed file; the full run is in
+[`VERIFY_REPORT.md`](VERIFY_REPORT.md).
+
+### Issue register (sections A–D)
+
+| ID | Verify | Status | Evidence |
+|---|---|---|---|
+| GW-01 | T:GW01 | pending-final-verify | |
+| GW-02 | T:GW02, GW02b | pending-final-verify | |
+| GW-03 | T:GW03×3, U:hmac, replay | pending-final-verify | |
+| GW-04 | T:GW04 | pending-final-verify | |
+| GW-05 | T:GW05, U:limit | pending-final-verify | |
+| GW-06 | T:GW06 | pending-final-verify | |
+| GW-07 | T:GW07 | pending-final-verify | |
+| GW-08 | T:GW08 | pending-final-verify | |
+| GW-09 | verify.sh replay_deterministic | pending-final-verify | |
+| GW-10 | R | pending-final-verify | |
+| GW-11 | R | pending-final-verify | |
+| GW-12 | R | pending-final-verify | |
+| FW-01 | T:FW01 | pending-final-verify | |
+| FW-02 | T:FW02 | pending-final-verify | |
+| FW-03 | U | pending-final-verify | |
+| FW-04 | U | pending-final-verify | |
+| SEC-01 | R + test_api | pending-final-verify | |
+| SEC-02 | R | pending-final-verify | |
+| DOC-A | T:DOC03, DOC05, DOC08 | pending-final-verify | |
+| EX-01 | T:EX01×2 | pending-final-verify | |
+| SIM-01 | T:SIM01 | pending-final-verify | |
+| SIM-02 | T:SIM02 | pending-final-verify | |
+| SIM-03 | T:SIM03 | pending-final-verify | |
+| SIM-04 | T:SIM04 | pending-final-verify | |
+| SIM-05 | T:SIM05 | pending-final-verify | |
+| SIM-06 | R + results field | pending-final-verify | |
+| SIM-07 | R | pending-final-verify | |
+| SIM-08 | R | pending-final-verify | |
+| SIM-09 | R | pending-final-verify | |
+| ECO-01 | T:ECO01 | pending-final-verify | |
+| ECO-02 | T:ECO02 | pending-final-verify | |
+| ECO-03 | T:ECO03 | pending-final-verify | |
+| ECO-04 | R | pending-final-verify | |
+| ECO-05 | R | pending-final-verify | |
+| FC-01 | R | pending-final-verify | |
+| DATA-01 | R + E | pending-final-verify | |
+| UI-01 | E | pending-final-verify | |
+| UI-02 | E | pending-final-verify | |
+| UI-03 | E | pending-final-verify | |
+| UI-04 | E | pending-final-verify | |
+| UI-05 | E | pending-final-verify | |
+| UI-06 | E | pending-final-verify | |
+| UI-07 | E/R | pending-final-verify | |
+| UI-08 | T:DOC09 | pending-final-verify | |
+| UI-09 | R | pending-final-verify | |
+| UI-10 | R | pending-final-verify | |
+| UI-11 | E (axe) | pending-final-verify | |
+| UI-12 | E/R | pending-final-verify | |
+| UI-13 | E + T:DOC07 | pending-final-verify | |
+| UI-14 | R/E | pending-final-verify | |
+| UI-15 | R | pending-final-verify | |
+| UI-16 | R | pending-final-verify | |
+| I18N-01 | T:I18N01 | pending-final-verify | |
+| I18N-02 | T:I18N02 | pending-final-verify | |
+| I18N-03 | T:I18N03 | pending-final-verify | |
+| UI-17 | verify.sh audit, E | pending-final-verify | |
+| DOC-01 | T:DOC01 | pending-final-verify | |
+| DOC-02 | T:DOC02 | pending-final-verify | |
+| DOC-03 | T:DOC03 | pending-final-verify | |
+| DOC-04 | T:DOC10 (DOC04's tautology removed) | pending-final-verify | |
+| DOC-05 | T:DOC05 | pending-final-verify | |
+| DOC-06 | T:DOC06 | pending-final-verify | |
+| DOC-07 | T:DOC07 | pending-final-verify | |
+| DOC-08 | T:DOC08 | pending-final-verify | |
+| DOC-09 | R | pending-final-verify | |
+| DOC-10 | R | pending-final-verify | |
+| DOC-11 | R | pending-final-verify | |
+| DOC-12 | R | pending-final-verify | |
+| DOC-13 | R | pending-final-verify | |
+| DOC-14 | T:doc_test_counts_match_the_suites | pending-final-verify | |
+
+### Fix round (verification findings)
+
+| ID | Area | Status | Evidence |
+|---|---|---|---|
+| I1 | Investor | pending-final-verify | |
+| I2 | Investor | pending-final-verify | |
+| I3 | Investor | pending-final-verify | |
+| I4 | Investor | pending-final-verify | |
+| I5 | Investor | pending-final-verify | |
+| D1 | DISCOM | pending-final-verify | |
+| D2 | DISCOM | pending-final-verify | |
+| D3 | DISCOM | pending-final-verify | |
+| D4 | DISCOM | pending-final-verify | |
+| D5 | DISCOM | pending-final-verify | |
+| D6 | DISCOM | pending-final-verify | |
+| D7 | DISCOM | pending-final-verify | |
+| D8 | DISCOM | pending-final-verify | |
+| S1 | Simulation | pending-final-verify | |
+| S2 | Simulation | pending-final-verify | |
+| S3 | Simulation | pending-final-verify | |
+| S4 | Simulation | pending-final-verify | |
+| S5 | Simulation | pending-final-verify | |
+| S6 | Simulation | pending-final-verify | |
+| J1 | Judge | pending-final-verify | |
+| J2 | Judge | pending-final-verify | |
+| J3 | Judge | pending-final-verify | |
+| J4 | Judge | pending-final-verify | |
+| J5 | Judge | pending-final-verify | |
+| J6 | Judge | pending-final-verify | |
+| J7 | Judge | pending-final-verify | |
+| H1 | Household/SHG | pending-final-verify | |
+| H2 | Household/SHG | pending-final-verify | |
+| H3 | Household/SHG | pending-final-verify | |
+| H4 | Household/SHG | pending-final-verify | |
+| H5 | Household/SHG | pending-final-verify | |
+| H6 | Household/SHG | pending-final-verify | |
+| H7 | Household/SHG | pending-final-verify | |
+| T1 | Tests/claims | pending-final-verify | |
+| T2 | Tests/claims | pending-final-verify | |
+| T3 | Tests/claims | pending-final-verify | |
+| T4 | Tests/claims | pending-final-verify | |
+| T5 | Tests/claims | pending-final-verify | |
+| T6 | Tests/claims | pending-final-verify | |
+| F1 | Front end | pending-final-verify | |
+| F2 | Front end | pending-final-verify | |
+| F3 | Front end | pending-final-verify | |
+| F4 | Front end | pending-final-verify | |
+| F5 | Front end | pending-final-verify | |
+| F6 | Front end | pending-final-verify | |
+| F7 | Front end | pending-final-verify | |
+| F8 | Front end | pending-final-verify | |
+
+### Out-of-repo actions (section E)
+
+| Action | Status | Evidence |
+|---|---|---|
+| Bench evidence | pending-final-verify | |
+| DISCOM letter and AMISP latency trial | pending-final-verify | |
+| SERC approval | pending-final-verify | |
+| Translation review | pending-final-verify | |
+| USSD short code | pending-final-verify | |
+| Protection study | pending-final-verify | |

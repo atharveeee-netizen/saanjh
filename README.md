@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/PlatformIO-RAK4631%20SX1262-FF7F00?style=for-the-badge&logo=platformio&logoColor=white" alt="PlatformIO RAK4631 firmware" />
   <img src="https://img.shields.io/badge/FastAPI-OpenAPI%203.1-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
   <img src="https://img.shields.io/badge/OpenADR-2.0b%20XML-1B5E8C?style=for-the-badge" alt="OpenADR 2.0b" />
-  <img src="https://img.shields.io/badge/Tests-178%20Py%20%7C%2072%20C%2B%2B%20%7C%2036%20E2E-brightgreen?style=for-the-badge" alt="Tests: 178 Python collected, 72 native C++, 36 end-to-end" />
+  <img src="https://img.shields.io/badge/Tests-187%20Py%20%7C%2072%20C%2B%2B%20%7C%2036%20E2E-brightgreen?style=for-the-badge" alt="Tests: 187 Python collected, 72 native C++, 36 end-to-end" />
   <img src="https://img.shields.io/badge/Hardware-bench%20pending-lightgrey?style=for-the-badge" alt="Hardware: control-path bench pending" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License MIT" />
 </p>
@@ -104,10 +104,10 @@ without a flexibility credit. It is argued as a public-good reliability service.
   <img src="docs/figures/ui_overview.png" alt="Operator console overview" width="880" />
 </p>
 
-### Portfolio with SLDC intake (`#/portfolio`) and what-if (`#/what-if`)
+### Portfolio (`#/portfolio`) and what-if (`#/what-if`); SLDC intake is on `#/fleet`
 
 <p align="center">
-  <img src="docs/figures/ui_portfolio.png" alt="Portfolio and SLDC intake" width="49%" />
+  <img src="docs/figures/ui_portfolio.png" alt="Portfolio" width="49%" />
   <img src="docs/figures/ui_whatif.png" alt="What-if energy balance" width="49%" />
 </p>
 
@@ -215,7 +215,7 @@ More diagrams (event sequence, data model, failure propagation, cash flows) are 
 
 | Gate | Command | Result | Label |
 |---|---|---|---|
-| Python suite | `pytest -q` | 178 tests collected (contracts, physics, gateway, API, remediation regressions) | `TESTED` |
+| Python suite | `pytest -q` | 187 tests collected (contracts, physics, gateway, API, remediation regressions) | `TESTED` |
 | Native firmware tests | `cd firmware/rak4631_node && pio test -e native` | 72 test cases, 72 succeeded (CRC, golden v2 frames, HMAC, anti-replay, 70% reserve, heartbeat, plausibility, OCV) | `TESTED` |
 | Firmware images | `pio run -e node101 -e node102 -e node103 -e bench1` | Build in CI | `TESTED` |
 | React UI | `python scripts/sync_ui_data.py && cd ui && npm run typecheck && npm run build && npm run test:e2e` | 36 Playwright tests (routing, charts, approvals, SLDC split, Marathi, offline operator app, axe) | `TESTED` |
@@ -334,7 +334,7 @@ of gateway silence or the 70% reserve all return the load to grid.
 | What | Status |
 |---|---|
 | Firmware for three nodes and the bench image | Builds; 72 native tests pass |
-| One-board bench demonstrator (one RAK4631 + TMP117, commands over USB, injected SoC) | Built; 7/7 in loopback on the host; **not yet run on the board**. Proves the protocol and safety logic on the MCU; does not prove RF, power switching or measured SoC |
+| One-board bench demonstrator (one RAK4631 + TMP117, commands over USB, injected SoC) | Built. It runs the same firmware logic compiled for the host (loopback), 7/7 there; **not yet run on the MCU**. Once run on the board it would show the protocol and safety logic on the MCU; it cannot show RF, power switching or measured SoC |
 | Control-path bench (second radio, INA226, relay, pack, load) | **Pending** |
 | Radio, power or SoC measurements | **None in this repository** |
 
@@ -350,6 +350,12 @@ See [`docs/HARDWARE.md`](docs/HARDWARE.md) and [`docs/BOM.md`](docs/BOM.md).
 - **Tested:** the control logic (70% reserve, opt-out, expiry, heartbeat, protocol v2
   authentication and anti-replay, fail-safe gateway) in Python, C++ and the browser.
 - **Seeded software replay:** the gateway packet path, with no hardware.
+- **Security limits:** radio frames are authenticated (truncated HMAC, anti-replay), not
+  encrypted, so anyone in range can read them. One static key covers a whole deployment;
+  it has to be rotated before the 16-bit sequence number wraps (procedure in
+  [`docs/SECURITY.md`](docs/SECURITY.md)). A node with no saved replay floor accepts a
+  replayed command until it has seen its first fresh one. See
+  [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md#communications-and-security).
 - **Pending:**
   - the control-path bench;
   - a DISCOM partner and an AMISP latency trial;

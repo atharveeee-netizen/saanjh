@@ -16,7 +16,9 @@ cloud is lost. The cloud side does forecasting, planning, measurement and verifi
 and settlement, none of which are needed second-by-second.
 
 The original prototype used RAKwireless WisBlock RAK4631 nodes (nRF52840 MCU, SX1262 LoRa
-radio, 865–867 MHz licence-exempt band) at homes and a Raspberry Pi CM4 with an SX1262 HAT
+radio, 865–867 MHz, inside the 865–868 MHz band that the DoT's Short Range Devices
+(Exemption from Licence) Rules, 2021, G.S.R. 853(E), exempt from licensing; see
+`LIMITATIONS.md` for their power and duty-cycle limits) at homes and a Raspberry Pi CM4 with an SX1262 HAT
 as the gateway. The current design relies first on the smart meters already being installed
 under RDSS for load limiting, and uses a LoRa relay node only at homes that offer inverter
 flexibility. The Prototype Phase includes that bench prototype as firmware and gateway

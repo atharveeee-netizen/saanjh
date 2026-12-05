@@ -5,6 +5,11 @@
 accommodations it needs, and where the gaps are. This is not legal advice. Before a pilot,
 the host DISCOM and the state commission must confirm every point.
 
+**Single source for policy facts.** The state-by-state status in section 2.5 (which
+regulations are final, notified or draft, and their targets) is authoritative for this
+repository. Every other document and the console's policy text (`#/portfolio`) must
+match it; when a state changes, update this file first.
+
 ## 1. Executive summary
 
 SAANJH aligns with four existing policy directions:
@@ -344,7 +349,7 @@ shaving.
 | **IS 12360 / CEA Distribution Code** | LV nominal voltage and limits | Used in the simulation; confirm the state limit |
 
 SAANJH deliberately implements OpenADR 2.0b and not IEEE 2030.5. The project brief records
-that Rajasthan's draft rules name both; a state that requires IEEE 2030.5 would need an
+that Rajasthan's DF/DSM rules (draft stage; final in April 2026) name both; a state that requires IEEE 2030.5 would need an
 additional adapter. Claiming both without code would be dishonest.
 
 ## 7. Data protection and consumer protection
