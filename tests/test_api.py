@@ -135,3 +135,22 @@ def test_cors_is_strict():
     r = client.options("/api/sim/clock", headers={
         "Origin": "http://localhost:5173", "Access-Control-Request-Method": "DELETE"})
     assert r.status_code == 400
+
+
+def test_modify_is_not_approval(dt_id):
+    """A modified plan waits for an explicit approval (matches the UI lifecycle)."""
+    evs = client.get("/api/events", params={"dt_id": dt_id}).json()
+    eid = evs[1]["id"]
+    r = client.post(f"/api/events/{eid}/modify", json={"band_floor_w": 500}, headers=AUTH)
+    assert r.status_code == 200 and r.json()["status"] == "modified"
+    r = client.post(f"/api/events/{eid}/approve", json={}, headers=AUTH)
+    assert r.json()["status"] == "approved"
+
+
+def test_operator_sync_requires_token_and_is_idempotent():
+    item = {"id": "q-1", "kind": "enrol", "created": "2026-12-05T10:00:00Z", "payload": {"home": "H-1"}}
+    assert client.post("/api/operator/sync", json=[item]).status_code in (401, 503)
+    r = client.post("/api/operator/sync", json=[item, item], headers=AUTH)
+    assert r.status_code == 200 and r.json()["count"] == 2
+    bad = dict(item, kind="delete-everything")
+    assert client.post("/api/operator/sync", json=[bad], headers=AUTH).status_code == 422

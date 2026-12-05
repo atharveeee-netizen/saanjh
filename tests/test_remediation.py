@@ -397,3 +397,25 @@ def test_FW02_no_sensor_bypass_not_in_release_envs():
     ini = _read("firmware/rak4631_node/platformio.ini")
     for env in re.findall(r"\[env:(node\d+)\](.*?)(?=\n\[|\Z)", ini, re.S):
         assert "SAANJH_ALLOW_NO_SENSOR=1" not in env[1], f"{env[0]} ships with sensor bypass"
+
+
+def test_DOC10_replay_figures_in_docs_match_summary():
+    """DOC-04/10: every replay figure quoted in docs must equal gateway/data/replay_summary.json."""
+    s = _json("gateway/data/replay_summary.json")
+    ok_ms = {f"{s['mean_command_latency_ms']:.1f}", f"{s['p95_command_latency_ms']:.1f}"}
+    ok_pct = {f"{s['packet_success_pct']:.2f}".rstrip("0").rstrip("."), f"{s['packet_success_pct']:.1f}"}
+    ok_kwh = {f"{s['battery_energy_delivered_kwh']:.3f}"}
+    bad = []
+    for d in DOCS:
+        t = _read(d)
+        for m in re.finditer(r"([0-9]{2,3}\.[0-9]) ms", t):
+            ctx = t[max(0, m.start() - 200):m.end() + 40].lower()
+            if ("replay" in ctx or "latency" in ctx) and m.group(1) not in ok_ms:
+                bad.append((d, m.group(0)))
+        for m in re.finditer(r"([0-9]{2}\.[0-9]{1,2}) ?%`? telemetry", t):
+            if m.group(1) not in ok_pct:
+                bad.append((d, m.group(0)))
+        for m in re.finditer(r"`?([0-9]\.[0-9]{3}) kWh`? delivered", t):
+            if m.group(1) not in ok_kwh:
+                bad.append((d, m.group(0)))
+    assert not bad, f"stale replay figures: {bad}"

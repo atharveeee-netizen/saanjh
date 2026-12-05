@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { API } from "./api";
+import { API, apiHeaders } from "./api";
 import { idb } from "./idb";
 
 export type QueueKind = "enrol" | "install" | "call";
@@ -17,7 +17,7 @@ async function writeQueue(items: QueuedItem[]) {
 /** Upload queued items. Static demo has no server: the upload is simulated once the browser is online. */
 async function upload(items: QueuedItem[]) {
   if (API) {
-    const r = await fetch(`${API}/api/operator/sync`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(items) });
+    const r = await fetch(`${API}/api/operator/sync`, { method: "POST", headers: apiHeaders(), body: JSON.stringify(items) });
     if (!r.ok) throw new Error(`Sync failed (HTTP ${r.status}).`);
     return;
   }

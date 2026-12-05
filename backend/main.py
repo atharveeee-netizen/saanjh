@@ -367,7 +367,32 @@ def modify(event_id: str, body: EventModify, operator: str = Depends(require_ope
     if body.exclude_homes:
         parts.append(f"{len(body.exclude_homes)} homes excluded from banding")
     text = "Plan modified: " + (", ".join(parts) if parts else "no changes") + (f". {body.note}" if body.note else ".")
-    return _act(event_id, "approved", text, operator)
+    # A modification is not an approval: the plan needs an explicit approve afterwards.
+    return _act(event_id, "modified", text + " Awaiting approval.", operator)
+
+
+class OperatorSyncItem(BaseModel):
+    id: str = Field(..., max_length=64)
+    kind: Literal["enrol", "install", "call"]
+    created: str = Field(..., max_length=40)
+    payload: dict = {}
+
+
+_operator_inbox: dict[str, dict] = {}
+
+
+@app.post("/api/operator/sync")
+def operator_sync(items: list[OperatorSyncItem], operator: str = Depends(require_operator)):
+    """Receive the field operator app's offline queue. Idempotent on item id."""
+    if len(items) > 500:
+        raise HTTPException(413, "Too many items in one sync (max 500).")
+    accepted = []
+    with _state_lock:
+        for it in items:
+            if it.id not in _operator_inbox:
+                _operator_inbox[it.id] = it.model_dump() | {"received_by": operator}
+            accepted.append(it.id)
+    return {"accepted": accepted, "count": len(accepted)}
 
 
 @app.post("/api/events/{event_id}/cancel")

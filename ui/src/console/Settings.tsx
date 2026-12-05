@@ -13,6 +13,7 @@ export default function Settings() {
   const savedName = useOperatorName();
   const [name, setName] = useState(savedName);
   const [apiUrl, setApiUrl] = useState(() => { try { return localStorage.getItem("saanjh.api") || ""; } catch { return ""; } });
+  const [apiToken, setApiToken] = useState(() => { try { return localStorage.getItem("saanjh.api_token") || ""; } catch { return ""; } });
   const saveApi = () => {
     const clean = apiUrl.trim().replace(/\/+$/, "");
     if (clean && !/^https?:\/\//i.test(clean) && !clean.startsWith("/")) {
@@ -22,6 +23,8 @@ export default function Settings() {
     try {
       setApiUrl(clean);
       if (clean) localStorage.setItem("saanjh.api", clean); else localStorage.removeItem("saanjh.api");
+      const tok = apiToken.trim();
+      if (tok) localStorage.setItem("saanjh.api_token", tok); else localStorage.removeItem("saanjh.api_token");
       toast({ title: "Data source saved", body: "Reload the page to switch." });
     } catch { toast({ title: "Could not save", body: "This browser blocks local storage.", tone: "warn" }); }
   };
@@ -45,6 +48,9 @@ export default function Settings() {
           <p className="text-sm text-muted">Now reading: <b className="text-ink">{mode === "api" ? "SAANJH API" : "bundled replay data"}</b>. Every value is simulated on inputs calibrated to real data.</p>
           <TextField id="api-url" label="API address (leave empty for bundled data)" placeholder="http://localhost:8000"
             value={apiUrl} onChange={(e) => setApiUrl(e.target.value)} hint="Start the API with: uvicorn backend.main:app --port 8000" />
+          <TextField id="api-token" type="password" label="API token (write access)" value={apiToken} autoComplete="off"
+            onChange={(e) => setApiToken(e.target.value)}
+            hint="Bearer token issued via SAANJH_API_TOKEN on the server. Approvals are logged under the name tied to this token. Stored in this browser only." />
           <div><Button onClick={saveApi}>Save data source</Button></div>
         </div>
       </Panel>

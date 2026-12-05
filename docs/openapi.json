@@ -303,6 +303,42 @@
         "title": "OperatorNote",
         "type": "object"
       },
+      "OperatorSyncItem": {
+        "properties": {
+          "created": {
+            "maxLength": 40,
+            "title": "Created",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 64,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "enrol",
+              "install",
+              "call"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "default": {},
+            "title": "Payload",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "created"
+        ],
+        "title": "OperatorSyncItem",
+        "type": "object"
+      },
       "PhaseReading": {
         "properties": {
           "b": {
@@ -1122,6 +1158,52 @@
           }
         },
         "summary": "Meta"
+      }
+    },
+    "/api/operator/sync": {
+      "post": {
+        "description": "Receive the field operator app's offline queue. Idempotent on item id.",
+        "operationId": "operator_sync_api_operator_sync_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/OperatorSyncItem"
+                },
+                "title": "Items",
+                "type": "array"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Operator Sync"
       }
     },
     "/api/protocol/samples": {

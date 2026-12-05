@@ -131,8 +131,14 @@ async function optionalStaticJson(path: string): Promise<unknown | null> {
     return await r.json();
   } catch { return null; }
 }
+/** Bearer token for the write API (Settings → API token). Never bundled; kept in this browser only. */
+export function apiHeaders(): Record<string, string> {
+  const h: Record<string, string> = { "Content-Type": "application/json" };
+  try { const t = localStorage.getItem("saanjh.api_token"); if (t) h.Authorization = `Bearer ${t}`; } catch { /* storage unavailable */ }
+  return h;
+}
 async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(`${API}${path}`, { headers: { "Content-Type": "application/json" }, ...init });
+  const r = await fetch(`${API}${path}`, { ...init, headers: { ...apiHeaders(), ...(init?.headers as Record<string, string> | undefined) } });
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `Request failed (HTTP ${r.status}).`);
   return r.json();
 }
