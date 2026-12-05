@@ -154,3 +154,78 @@ def test_operator_sync_requires_token_and_is_idempotent():
     assert r.status_code == 200 and r.json()["count"] == 2
     bad = dict(item, kind="delete-everything")
     assert client.post("/api/operator/sync", json=[bad], headers=AUTH).status_code == 422
+
+
+# ---------------------------------------------------------------- bounds (fix round FR-A)
+
+def _fresh_event(dt_id, index):
+    evs = client.get("/api/events", params={"dt_id": dt_id}).json()
+    return evs[index]["id"]
+
+
+def test_insecure_dev_never_overrides_configured_tokens(event, monkeypatch):
+    monkeypatch.setenv("SAANJH_API_INSECURE_DEV", "1")
+    wrong = {"Authorization": "Bearer nope"}
+    assert client.post("/api/sim/clock", json={"speed": 60}, headers=wrong).status_code == 401
+    assert client.post("/api/sim/clock", json={"speed": 60}).status_code == 401
+    assert client.post("/api/sim/clock", json={"speed": 60}, headers=AUTH).status_code == 200
+
+
+def test_approve_twice_is_409_with_approver(dt_id):
+    eid = _fresh_event(dt_id, 2)
+    assert client.post(f"/api/events/{eid}/approve", json={}, headers=AUTH).status_code == 200
+    r = client.post(f"/api/events/{eid}/approve", json={},
+                    headers={"Authorization": "Bearer other-token"})
+    assert r.status_code == 409
+    assert "already approved by Test Operator" in r.json()["detail"]
+    assert client.get(f"/api/events/{eid}").json()["status"] == "approved"
+    # Modify re-opens the plan; approve is then allowed again.
+    assert client.post(f"/api/events/{eid}/modify", json={}, headers=AUTH).status_code == 200
+    assert client.post(f"/api/events/{eid}/approve", json={}, headers=AUTH).status_code == 200
+
+
+def test_modify_bounds(dt_id):
+    eid = _fresh_event(dt_id, 3)
+    hh = [f"HH-{dt_id.split('-', 1)[1]}-{i:04d}" for i in range(300)]
+    assert client.post(f"/api/events/{eid}/modify", json={"exclude_homes": hh},
+                       headers=AUTH).status_code == 200
+    assert client.post(f"/api/events/{eid}/modify", json={"exclude_homes": hh + [hh[0]]},
+                       headers=AUTH).status_code == 422
+    assert client.post(f"/api/events/{eid}/modify", json={"exclude_homes": ["../etc/passwd"]},
+                       headers=AUTH).status_code == 422
+    assert client.post(f"/api/events/{eid}/modify", json={"note": "n" * 501},
+                       headers=AUTH).status_code == 422
+    assert client.post(f"/api/events/{eid}/modify", json={"note": "n" * 500},
+                       headers=AUTH).status_code == 200
+    assert client.post(f"/api/events/{eid}/cancel", json={"note": "x" * 501},
+                       headers=AUTH).status_code == 422
+
+
+def test_request_body_limit():
+    big = [{"id": "a", "kind": "call", "created": "t", "payload": {"x": "A" * 2_000_000}}]
+    assert client.post("/api/operator/sync", json=big, headers=AUTH).status_code == 413
+
+
+def test_operator_sync_item_payload_limit():
+    ok = {"id": "p-ok", "kind": "call", "created": "t", "payload": {"x": "A" * 16_000}}
+    assert client.post("/api/operator/sync", json=[ok], headers=AUTH).status_code == 200
+    big = {"id": "p-big", "kind": "call", "created": "t", "payload": {"x": "A" * 16_400}}
+    assert client.post("/api/operator/sync", json=[big], headers=AUTH).status_code == 422
+    too_many = [{"id": f"m-{i}", "kind": "call", "created": "t"} for i in range(501)]
+    assert client.post("/api/operator/sync", json=too_many, headers=AUTH).status_code == 413
+
+
+def test_operator_inbox_is_capped(monkeypatch):
+    import backend.main as M
+    monkeypatch.setattr(M, "_operator_inbox", {})
+    monkeypatch.setattr(M, "MAX_OPERATOR_INBOX", 600)
+
+    def batch(k):
+        return [{"id": f"{k}-{i}", "kind": "call", "created": "t"} for i in range(300)]
+
+    assert client.post("/api/operator/sync", json=batch("a"), headers=AUTH).status_code == 200
+    assert client.post("/api/operator/sync", json=batch("b"), headers=AUTH).status_code == 200
+    r = client.post("/api/operator/sync", json=batch("c"), headers=AUTH)
+    assert r.status_code == 507 and len(M._operator_inbox) == 600
+    # Re-sending items already held is still idempotent and accepted.
+    assert client.post("/api/operator/sync", json=batch("a"), headers=AUTH).status_code == 200
