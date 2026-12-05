@@ -5,9 +5,16 @@
 
 namespace saanjh {
 
+// Protocol v2: header(6) | payload | mac(4) | crc16(2).
+// mac = first 4 bytes of HMAC-SHA256(key, header|payload); CRC-16/CCITT-FALSE covers
+// header|payload|mac. v1 frames (no MAC) are rejected. Keep in sync with
+// gateway/protocol.py; golden frames in test_protocol.cpp pin both sides.
 constexpr uint8_t MAGIC0 = 'S';
 constexpr uint8_t MAGIC1 = 'J';
-constexpr uint8_t VERSION = 1;
+constexpr uint8_t VERSION = 2;
+constexpr size_t MAC_LEN = 4;
+constexpr size_t MIN_KEY_LEN = 16;
+constexpr size_t MAX_KEY_LEN = 64;
 
 constexpr uint8_t MSG_TELEMETRY = 0x01;
 constexpr uint8_t MSG_COMMAND = 0x02;
@@ -28,6 +35,7 @@ constexpr uint8_t ACK_REFUSED_RESERVE = 1;
 constexpr uint8_t ACK_REFUSED_OPT_OUT = 2;
 constexpr uint8_t ACK_DONE = 3;
 constexpr uint8_t ACK_ERROR = 4;
+constexpr uint8_t ACK_REFUSED_REPLAY = 5;
 
 constexpr size_t HEADER_LEN = 6;
 constexpr size_t TELEMETRY_PAYLOAD_LEN = 11;
@@ -68,9 +76,18 @@ struct Ack {
 
 uint16_t crc16(const uint8_t* data, size_t len);
 
+// Network key used by the encoders and decode_command(). Until a valid key
+// (16..64 bytes) is set, every encode returns 0 and every decode fails "no key".
+bool set_key(const uint8_t* key, size_t len);
+bool set_key_hex(const char* hex);
+bool key_is_set();
+void clear_key();
+void compute_mac(const uint8_t* data, size_t len, uint8_t out[MAC_LEN]);
+
 size_t encode_telemetry(const Telemetry& t, uint8_t* out, size_t cap);
 size_t encode_ack(const Ack& a, uint8_t* out, size_t cap);
 
+// Checks magic, version 2, type, CRC and MAC, then the payload length.
 bool decode_command(const uint8_t* raw, size_t len, Command& out,
                     const char** error = nullptr);
 

@@ -1,8 +1,14 @@
 """OpenADR 2.0b XML adapter (VTN <-> SAANJH DT gateway VEN).
 
 Produces and parses OpenADR 2.0b `oadrDistributeEvent`, `oadrCreatedEvent`, and
-`oadrUpdateReport` payloads using Python's standard `xml.etree.ElementTree` (no
-new runtime dependency).
+`oadrUpdateReport` payloads. XML is built with `xml.etree.ElementTree`; incoming XML is
+parsed with `defusedxml` when it is installed (requirements.txt), which forbids DTDs,
+entity expansion and external references. Without it, a stdlib fallback rejects any
+DOCTYPE/ENTITY declaration before parsing.
+
+Signatures: payloads are wrapped in `oadrSignedObject` as the schema requires, but
+this module neither creates nor verifies XML signatures. Authenticity must come from
+the transport (mTLS between VTN and VEN) until XML-DSig verification is added.
 
 Scope note: this implements the OpenADR 2.0b message mapping used for DISCOM
 interoperability testing; it is not OpenADR Alliance certified and requires mTLS
@@ -18,6 +24,13 @@ from datetime import datetime
 import re
 import uuid
 import xml.etree.ElementTree as ET
+
+try:  # hardened parser when available
+    from defusedxml import DefusedXmlException as _DefusedError
+    from defusedxml.ElementTree import fromstring as _safe_fromstring
+except ImportError:  # pragma: no cover - exercised only without defusedxml
+    _DefusedError = None
+    _safe_fromstring = None
 
 NS = {
     "oadr": "http://openadr.org/oadr-2.0b/2012/07",
@@ -240,9 +253,13 @@ def from_oadr_event(xml_text: str) -> DemandResponseEvent:
     if not xml_text or "<!DOCTYPE" in xml_text.upper() or "<!ENTITY" in xml_text.upper():
         raise ValueError("invalid or unsafe XML input")
     try:
-        root = ET.fromstring(xml_text)
+        root = _safe_fromstring(xml_text) if _safe_fromstring else ET.fromstring(xml_text)
     except ET.ParseError as exc:
         raise ValueError(f"malformed XML: {exc}") from exc
+    except Exception as exc:  # defusedxml raises its own exception types
+        if _DefusedError is not None and isinstance(exc, _DefusedError):
+            raise ValueError(f"invalid or unsafe XML input: {exc}") from exc
+        raise
 
     ei_ev = root.find(".//ei:eiEvent", NS)
     if ei_ev is None:

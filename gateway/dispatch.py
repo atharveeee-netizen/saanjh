@@ -8,14 +8,25 @@ household below its 70 % reserve.
 Decision order:
     1. count relief already being delivered by energised relays;
     2. command idle nodes with SoC above the reserve, least-used first;
-    3. cap each command at the home's measured load and the inverter rating;
-    4. never promise more energy than the battery can deliver for the full duration;
+    3. the relay moves the home's WHOLE load to the battery, so the relief a node gives
+       is its measured load (or the nominal backup load if it was never measured); a
+       node whose load exceeds the inverter rating is skipped;
+    4. the command duration is cut to what the battery above its reserve can carry at
+       that load; nodes that cannot carry it for MIN_COMMAND_S are skipped;
     5. report the residual gap honestly for the DISCOM recommendation.
+
+``power_limit_w`` semantics: it is the load the gateway budgeted for, not a throttle.
+The firmware stops the discharge (ACK_ERROR) if the measured load stays above
+``power_limit_w + max(50 W, 20 %)`` for more than 5 s. For a node with a measured load
+the limit is that load; for a never-measured node it is the inverter rating.
 """
 from dataclasses import dataclass, field
 
 from gateway.protocol import Command, C_CANCEL, C_DISCHARGE
 from simulation.config import load_config
+
+MIN_COMMAND_S = 300       # do not send a command the battery can carry for < 5 min
+MIN_LOAD_W = 50
 
 
 @dataclass
@@ -29,6 +40,7 @@ class DispatchDecision:
     residual_kw: float
     commands: list = field(default_factory=list)
     reason: str = ""
+    expected_w: dict = field(default_factory=dict)   # command_id -> expected relief (W)
 
     def summary(self):
         return {
@@ -70,32 +82,37 @@ class GatewayDispatcher:
         already = sum(n.load_w for n in nodes if n.relay and n.online and not n.opted_out) / 1000.0
         remaining = max(0.0, gap - already)
         commands = []
+        expected = {}
         if remaining > 1e-6:
             candidates = sorted(
                 [n for n in nodes if n.online and not n.opted_out and not n.relay
+                 and not getattr(n, "fault", False)
                  and n.soc > self.reserve_soc + 0.1],
                 key=lambda n: (n.discharged_kwh, -n.soc))
             for n in candidates:
                 if remaining <= 1e-6:
                     break
-                usable_kwh = max(0.0, n.soc - self.reserve_soc) / 100.0 * n.capacity_wh / 1000.0 * 0.9
-                max_by_energy_w = usable_kwh * 3_600_000.0 / duration_s if duration_s else 0.0
-                power_w = min(n.max_discharge_w, n.load_w, max_by_energy_w,
-                              remaining * 1000.0)
-                if power_w < 50:
+                load_w = float(n.load_w)
+                if load_w < MIN_LOAD_W or load_w > n.max_discharge_w:
                     continue
-                cmd = Command(n.node_id, 0, self._new_id(), duration_s,
-                              int(round(power_w)), C_DISCHARGE)
+                usable_wh = max(0.0, n.soc - self.reserve_soc) / 100.0 * n.capacity_wh * 0.9
+                run_s = min(duration_s, int(usable_wh * 3600.0 / load_w))
+                if run_s < min(MIN_COMMAND_S, duration_s):
+                    continue
+                measured = getattr(n, "load_measured", False)
+                limit_w = int(round(load_w if measured else n.max_discharge_w))
+                cmd = Command(n.node_id, 0, self._new_id(), run_s, limit_w, C_DISCHARGE)
                 commands.append(cmd)
-                remaining -= power_w / 1000.0
-        commanded = sum(c.power_limit_w for c in commands) / 1000.0
+                expected[cmd.command_id] = load_w
+                remaining -= load_w / 1000.0
+        commanded = sum(expected.values()) / 1000.0
         relief = already + commanded
         dur_min = int(round(duration_s / 60))
         decision = DispatchDecision(
             grid_load_kw=float(grid_load_kw), limit_kw=self.limit_kw, gap_kw=gap,
             already_kw=already, commanded_kw=commanded, expected_relief_kw=relief,
-            residual_kw=max(0.0, gap - relief), commands=commands,
-            reason=(f"Dispatch {commanded:.2f} kW for {dur_min} min across "
+            residual_kw=max(0.0, gap - relief), commands=commands, expected_w=expected,
+            reason=(f"Dispatch {commanded:.2f} kW for up to {dur_min} min across "
                     f"{len(commands)} nodes; {relief:.2f} kW expected relief, "
                     f"{max(0.0, gap - relief):.2f} kW residual."),
         )

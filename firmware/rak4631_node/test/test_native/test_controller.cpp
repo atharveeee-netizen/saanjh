@@ -89,12 +89,13 @@ void test_cancel_opens_relay() {
 }
 
 void test_duplicate_does_not_extend_deadline() {
+  // A keepalive re-sends the same command_id with a fresh seq.
   NodeController c(101, 70.0f, 100.0f);
   c.begin(0, 100.0f, false);
   c.apply_command(discharge(101, 7, 60, 300), 0, 100.0f, true);
-  TEST_ASSERT_EQUAL_UINT8(ACK_ACCEPTED,
-                          c.apply_command(discharge(101, 7, 600, 300), 30000,
-                                          100.0f, true));
+  Command again = discharge(101, 7, 600, 300);
+  again.seq = 8;
+  TEST_ASSERT_EQUAL_UINT8(ACK_ACCEPTED, c.apply_command(again, 30000, 100.0f, true));
   TEST_ASSERT_EQUAL_UINT32(60000, c.deadline_ms());
 }
 
@@ -151,4 +152,160 @@ void test_reserve_ok_boundary() {
   NodeController c(101, 70.0f, 100.0f);
   TEST_ASSERT_FALSE(c.reserve_ok(70.0f));
   TEST_ASSERT_TRUE(c.reserve_ok(70.001f));
+}
+
+// ---- FW-05: anti-replay window -------------------------------------------------
+
+void test_replayed_seq_refused() {
+  NodeController c(101, 70.0f, 100.0f);
+  c.begin(0, 100.0f, false);
+  TEST_ASSERT_EQUAL_UINT8(ACK_ACCEPTED,
+                          c.apply_command(discharge(101, 5, 60, 300), 0, 100.0f, true));
+  Command cancel{};
+  cancel.node_id = 101;
+  cancel.seq = 6;
+  cancel.command_id = 6;
+  cancel.flags = C_CANCEL;
+  TEST_ASSERT_EQUAL_UINT8(ACK_ACCEPTED, c.apply_command(cancel, 1000, 100.0f, true));
+  TEST_ASSERT_FALSE(c.relay_on());
+  // The captured discharge frame (seq 5) replayed later is refused, relay stays off.
+  TEST_ASSERT_EQUAL_UINT8(ACK_REFUSED_REPLAY,
+                          c.apply_command(discharge(101, 5, 60, 300), 900000, 100.0f,
+                                          true));
+  TEST_ASSERT_FALSE(c.relay_on());
+  // Same for a replayed cancel.
+  TEST_ASSERT_EQUAL_UINT8(ACK_REFUSED_REPLAY, c.apply_command(cancel, 900000, 100.0f, true));
+}
+
+void test_replay_window_allows_reorder_but_not_old() {
+  NodeController c(101, 70.0f, 100.0f);
+  c.begin(0, 100.0f, false);
+  TEST_ASSERT_TRUE(c.seq_is_fresh(100));
+  c.apply_command(discharge(101, 100, 60, 300), 0, 100.0f, true);
+  TEST_ASSERT_FALSE(c.seq_is_fresh(100));
+  TEST_ASSERT_TRUE(c.seq_is_fresh(99));      // late but inside the window, unseen
+  TEST_ASSERT_TRUE(c.seq_is_fresh(101));
+  TEST_ASSERT_FALSE(c.seq_is_fresh(36));     // 64 behind: outside the window
+  c.apply_command(discharge(101, 99, 60, 300), 0, 100.0f, true);
+  TEST_ASSERT_FALSE(c.seq_is_fresh(99));
+}
+
+void test_replay_window_wraps() {
+  NodeController c(101, 70.0f, 100.0f);
+  c.begin(0, 100.0f, false);
+  c.apply_command(discharge(101, 65535, 60, 300), 0, 100.0f, true);
+  TEST_ASSERT_TRUE(c.seq_is_fresh(1));
+  TEST_ASSERT_FALSE(c.seq_is_fresh(65535));
+}
+
+void test_restored_seq_floor_blocks_old_frames_after_reboot() {
+  NodeController c(101, 70.0f, 100.0f);
+  c.begin(0, 100.0f, false);
+  c.restore_seq_floor(500);
+  TEST_ASSERT_EQUAL_UINT8(ACK_REFUSED_REPLAY,
+                          c.apply_command(discharge(101, 450, 60, 300), 0, 100.0f, true));
+  TEST_ASSERT_EQUAL_UINT8(ACK_REFUSED_REPLAY,
+                          c.apply_command(discharge(101, 500, 60, 300), 0, 100.0f, true));
+  TEST_ASSERT_EQUAL_UINT8(ACK_ACCEPTED,
+                          c.apply_command(discharge(101, 501, 60, 300), 0, 100.0f, true));
+}
+
+void test_keepalive_does_not_restart_finished_command() {
+  NodeController c(101, 70.0f, 100.0f);
+  c.begin(0, 100.0f, false);
+  c.apply_command(discharge(101, 1, 60, 300), 0, 100.0f, true);
+  c.tick(60000, 100.0f, true);
+  TEST_ASSERT_FALSE(c.relay_on());
+  Command ka = discharge(101, 1, 60, 300);
+  ka.seq = 2;
+  TEST_ASSERT_EQUAL_UINT8(ACK_DONE, c.apply_command(ka, 61000, 100.0f, true));
+  TEST_ASSERT_FALSE(c.relay_on());
+}
+
+// ---- FW-03: gateway heartbeat --------------------------------------------------
+
+void test_gateway_timeout_stops_discharge() {
+  NodeController c(101, 70.0f, 100.0f);
+  c.begin(0, 90.0f, false);
+  c.apply_command(discharge(101, 1, 3600, 300), 0, 90.0f, true);
+  TEST_ASSERT_EQUAL(static_cast<int>(ControllerEvent::None),
+                    static_cast<int>(c.tick(SAANJH_GATEWAY_TIMEOUT_MS - 1, 90.0f, true)));
+  TEST_ASSERT_EQUAL(static_cast<int>(ControllerEvent::GatewayTimeout),
+                    static_cast<int>(c.tick(SAANJH_GATEWAY_TIMEOUT_MS, 90.0f, true)));
+  TEST_ASSERT_FALSE(c.relay_on());
+}
+
+void test_gateway_contact_keeps_discharge_alive() {
+  NodeController c(101, 70.0f, 100.0f);
+  c.begin(0, 90.0f, false);
+  c.apply_command(discharge(101, 1, 3600, 300), 0, 90.0f, true);
+  c.note_gateway_contact(100000);
+  TEST_ASSERT_EQUAL(static_cast<int>(ControllerEvent::None),
+                    static_cast<int>(c.tick(200000, 90.0f, true)));
+  // A keepalive (same id, new seq) also counts as contact.
+  Command ka = discharge(101, 1, 3600, 300);
+  ka.seq = 2;
+  TEST_ASSERT_EQUAL_UINT8(ACK_ACCEPTED, c.apply_command(ka, 210000, 90.0f, true));
+  TEST_ASSERT_EQUAL(static_cast<int>(ControllerEvent::None),
+                    static_cast<int>(c.tick(210000 + SAANJH_GATEWAY_TIMEOUT_MS - 1, 90.0f,
+                                            true)));
+  TEST_ASSERT_TRUE(c.relay_on());
+}
+
+void test_replayed_frame_is_not_gateway_contact() {
+  NodeController c(101, 70.0f, 100.0f);
+  c.begin(0, 90.0f, false);
+  c.apply_command(discharge(101, 1, 3600, 300), 0, 90.0f, true);
+  c.apply_command(discharge(101, 1, 3600, 300), 100000, 90.0f, true);  // replay
+  TEST_ASSERT_EQUAL(static_cast<int>(ControllerEvent::GatewayTimeout),
+                    static_cast<int>(c.tick(SAANJH_GATEWAY_TIMEOUT_MS, 90.0f, true)));
+}
+
+// ---- GW-05: power_limit_w is enforced -------------------------------------------
+
+void test_over_limit_stops_after_hold() {
+  NodeController c(101, 70.0f, 100.0f);
+  c.begin(0, 90.0f, false);
+  c.apply_command(discharge(101, 1, 600, 300), 0, 90.0f, true);
+  // 300 W limit -> margin max(50 W, 60 W) -> stop above 360 W for > 5 s.
+  TEST_ASSERT_FALSE(c.over_limit(360.0f));
+  TEST_ASSERT_TRUE(c.over_limit(361.0f));
+  TEST_ASSERT_EQUAL(static_cast<int>(ControllerEvent::None),
+                    static_cast<int>(c.tick(1000, 90.0f, true, 500.0f)));
+  TEST_ASSERT_EQUAL(static_cast<int>(ControllerEvent::None),
+                    static_cast<int>(c.tick(6000, 90.0f, true, 500.0f)));
+  TEST_ASSERT_EQUAL(static_cast<int>(ControllerEvent::OverLimitStop),
+                    static_cast<int>(c.tick(6001, 90.0f, true, 500.0f)));
+  TEST_ASSERT_FALSE(c.relay_on());
+}
+
+void test_over_limit_transient_tolerated() {
+  NodeController c(101, 70.0f, 100.0f);
+  c.begin(0, 90.0f, false);
+  c.apply_command(discharge(101, 1, 600, 300), 0, 90.0f, true);
+  c.tick(1000, 90.0f, true, 900.0f);  // motor inrush
+  c.tick(4000, 90.0f, true, 310.0f);  // back under the limit: timer resets
+  c.tick(8000, 90.0f, true, 900.0f);
+  TEST_ASSERT_EQUAL(static_cast<int>(ControllerEvent::None),
+                    static_cast<int>(c.tick(12000, 90.0f, true, 900.0f)));
+  TEST_ASSERT_TRUE(c.relay_on());
+}
+
+// ---- FW-04: coulomb-counter plausibility ----------------------------------------
+
+void test_soc_rising_while_discharging_is_fault() {
+  NodeController c(101, 70.0f, 100.0f);
+  c.begin(0, 80.0f, false);
+  c.apply_command(discharge(101, 1, 600, 300), 0, 80.0f, true);
+  TEST_ASSERT_EQUAL(static_cast<int>(ControllerEvent::None),
+                    static_cast<int>(c.tick(1000, 79.0f, true)));
+  TEST_ASSERT_EQUAL(static_cast<int>(ControllerEvent::None),
+                    static_cast<int>(c.tick(2000, 79.5f, true)));  // within noise
+  TEST_ASSERT_EQUAL(static_cast<int>(ControllerEvent::FaultStop),
+                    static_cast<int>(c.tick(3000, 80.5f, true)));
+  TEST_ASSERT_FALSE(c.relay_on());
+  TEST_ASSERT_TRUE(c.sensor_fault());
+  // Latched: further discharge is refused until reboot (begin()).
+  TEST_ASSERT_EQUAL_UINT8(ACK_ERROR,
+                          c.apply_command(discharge(101, 2, 600, 300), 4000, 90.0f, true));
 }

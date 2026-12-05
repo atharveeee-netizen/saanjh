@@ -5,6 +5,13 @@ from fastapi.testclient import TestClient
 from backend.main import app
 
 client = TestClient(app)
+AUTH = {"Authorization": "Bearer test-token"}
+
+
+@pytest.fixture(autouse=True)
+def api_token(monkeypatch):
+    monkeypatch.setenv("SAANJH_API_TOKEN", "test-token:Test Operator, other-token")
+    monkeypatch.delenv("SAANJH_API_INSECURE_DEV", raising=False)
 
 
 @pytest.fixture(scope="module")
@@ -50,13 +57,16 @@ def test_events_and_actions(event):
     eid = event["id"]
     detail = client.get(f"/api/events/{eid}").json()
     assert detail["decision_log"] and "mv" in detail
-    r = client.post(f"/api/events/{eid}/approve", json={"operator": "test", "note": ""})
+    # The body's "operator" is ignored; the identity comes from the token config.
+    r = client.post(f"/api/events/{eid}/approve", json={"operator": "spoofed", "note": ""},
+                    headers=AUTH)
     assert r.status_code == 200 and r.json()["status"] == "approved"
-    r = client.post(f"/api/events/{eid}/modify", json={"band_floor_w": 750})
+    assert r.json()["decision_log"][-1]["by"] == "Test Operator"
+    r = client.post(f"/api/events/{eid}/modify", json={"band_floor_w": 750}, headers=AUTH)
     assert "band floor set to 750 W" in r.json()["decision_log"][-1]["text"]
-    r = client.post(f"/api/events/{eid}/cancel", json={"operator": "test", "note": "supply restored"})
+    r = client.post(f"/api/events/{eid}/cancel", json={"note": "supply restored"}, headers=AUTH)
     assert r.json()["status"] == "cancelled"
-    assert client.post(f"/api/events/{eid}/approve", json={}).status_code == 409
+    assert client.post(f"/api/events/{eid}/approve", json={}, headers=AUTH).status_code == 409
 
 
 def test_households(dt_id):
@@ -71,7 +81,8 @@ def test_reports_protocol_clock(dt_id):
     assert len(rep["months"]) == 12
     p = client.get("/api/protocol/samples").json()
     assert "openadr_event" in p and "ieee2030_5_dercontrol" in p
-    c = client.post("/api/sim/clock", json={"dt_id": dt_id, "speed": 120, "start_time": "18:00"}).json()
+    c = client.post("/api/sim/clock", json={"dt_id": dt_id, "speed": 120, "start_time": "18:00"},
+                    headers=AUTH).json()
     assert c["speed"] == 120 and client.get("/api/sim/clock").json()["start_time"] == "18:00"
 
 
@@ -86,8 +97,41 @@ def test_fleet_band_and_validation_guards(dt_id):
     assert client.get("/api/reports/monthly", params={"dt_id": "DT-9999"}).status_code == 404
     assert client.get(f"/api/dts/{dt_id}/timeseries", params={"from": -1}).status_code == 422
     assert client.get(f"/api/dts/{dt_id}/timeseries", params={"from": 20, "to": 10}).status_code == 422
-    assert client.post("/api/sim/clock", json={"start_time": "99:99"}).status_code == 422
-    assert client.post("/api/sim/clock", json={"speed": -5}).status_code == 422
+    assert client.post("/api/sim/clock", json={"start_time": "99:99"}, headers=AUTH).status_code == 422
+    assert client.post("/api/sim/clock", json={"speed": -5}, headers=AUTH).status_code == 422
 
-    reset = client.post("/api/sim/clock", json={"dt_id": None, "date": None}).json()
+    reset = client.post("/api/sim/clock", json={"dt_id": None, "date": None}, headers=AUTH).json()
     assert reset["dt_id"] is None and reset["date"] is None
+
+
+def test_state_changing_routes_require_token(event, monkeypatch):
+    eid = event["id"]
+    writes = [("/api/events/%s/approve" % eid, {}), ("/api/events/%s/modify" % eid, {}),
+              ("/api/events/%s/cancel" % eid, {}), ("/api/sim/clock", {"speed": 60})]
+    for path, body in writes:
+        r = client.post(path, json=body)
+        assert r.status_code == 401, path
+        assert r.headers.get("www-authenticate") == "Bearer"
+        r = client.post(path, json=body, headers={"Authorization": "Bearer wrong"})
+        assert r.status_code == 401, path
+    # A bare token (no ":name") gets the default operator identity.
+    r = client.post("/api/sim/clock", json={"speed": 60},
+                    headers={"Authorization": "Bearer other-token"})
+    assert r.status_code == 200
+    # No token configured at all: writes are disabled, not open.
+    monkeypatch.delenv("SAANJH_API_TOKEN")
+    assert client.post("/api/sim/clock", json={"speed": 60}).status_code == 503
+    # Explicit local-demo escape hatch.
+    monkeypatch.setenv("SAANJH_API_INSECURE_DEV", "1")
+    assert client.post("/api/sim/clock", json={"speed": 60}).status_code == 200
+    # Reads stay open.
+    assert client.get("/api/sim/clock").status_code == 200
+
+
+def test_cors_is_strict():
+    r = client.options("/api/sim/clock", headers={
+        "Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
+    assert "access-control-allow-origin" not in r.headers
+    r = client.options("/api/sim/clock", headers={
+        "Origin": "http://localhost:5173", "Access-Control-Request-Method": "DELETE"})
+    assert r.status_code == 400

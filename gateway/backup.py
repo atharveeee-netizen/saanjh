@@ -18,6 +18,15 @@ import sqlite3
 import sys
 
 
+def _ro_uri(path: Path) -> str:
+    """Read-only SQLite URI for ``path`` with the path percent-escaped.
+
+    A raw f-string breaks on paths containing ``?``, ``#`` or ``%`` (SQLite would
+    treat the rest as URI parameters), so build it with ``Path.as_uri()``.
+    """
+    return f"{Path(path).resolve().as_uri()}?mode=ro"
+
+
 def verify_database(path: str | Path) -> tuple[bool, str]:
     """Run PRAGMA integrity_check on a SQLite database file."""
     db_path = Path(path)
@@ -28,7 +37,7 @@ def verify_database(path: str | Path) -> tuple[bool, str]:
 
     conn: sqlite3.Connection | None = None
     try:
-        conn = sqlite3.connect(f"file:{db_path.resolve()}?mode=ro", uri=True)
+        conn = sqlite3.connect(_ro_uri(db_path), uri=True)
         rows = conn.execute("PRAGMA integrity_check").fetchall()
         messages = [r[0] for r in rows]
         if messages == ["ok"]:
@@ -60,7 +69,7 @@ def backup_database(src: str | Path, dst: str | Path) -> Path:
     src_conn: sqlite3.Connection | None = None
     dst_conn: sqlite3.Connection | None = None
     try:
-        src_conn = sqlite3.connect(f"file:{src_path.resolve()}?mode=ro", uri=True)
+        src_conn = sqlite3.connect(_ro_uri(src_path), uri=True)
         dst_conn = sqlite3.connect(str(tmp_path))
         src_conn.backup(dst_conn)
         dst_conn.commit()
@@ -98,7 +107,7 @@ def restore_database(backup: str | Path, dst: str | Path) -> Path:
     bak_conn: sqlite3.Connection | None = None
     tmp_conn: sqlite3.Connection | None = None
     try:
-        bak_conn = sqlite3.connect(f"file:{backup_path.resolve()}?mode=ro", uri=True)
+        bak_conn = sqlite3.connect(_ro_uri(backup_path), uri=True)
         tmp_conn = sqlite3.connect(str(tmp_path))
         bak_conn.backup(tmp_conn)
         tmp_conn.commit()

@@ -68,6 +68,15 @@ IRQ_TIMEOUT = 0x0200
 IRQ_ALL = 0x03FF
 
 
+def _packet_params(payload_len: int) -> list:
+    """SetPacketParams for LoRa (SX126x datasheet 13.4.6): 6 parameter bytes.
+
+    PreambleLength MSB, LSB, HeaderType (0 = explicit), PayloadLength,
+    CRCType (1 = on), InvertIQ (0 = standard).
+    """
+    return [(PREAMBLE >> 8) & 0xFF, PREAMBLE & 0xFF, 0x00, payload_len & 0xFF, 0x01, 0x00]
+
+
 class RadioDriver:
     def send(self, payload: bytes) -> None:
         raise NotImplementedError
@@ -144,7 +153,7 @@ class SX1262Driver(RadioDriver):
         self._cmd(SET_TX_PARAMS, [self.tx_dbm, 0x04])
         self._cmd(SET_BUFFER_BASE, [0x00, 0x00])
         self._cmd(SET_MODULATION, [SF, BW, CR, 0x00])
-        self._cmd(SET_PACKET_PARAMS, [PREAMBLE, 0x00, 0xFF, 0x01, 0x00])
+        self._cmd(SET_PACKET_PARAMS, _packet_params(0xFF))
         self._cmd(SET_DIO_IRQ, list(IRQ_ALL.to_bytes(2, "big")) * 2 + [0, 0, 0, 0])
         self._cmd(WRITE_REGISTER, [0x07, 0x40, (SYNC_WORD >> 8) & 0xFF, SYNC_WORD & 0xFF])
 
@@ -165,7 +174,7 @@ class SX1262Driver(RadioDriver):
         self._cmd(SET_STANDBY, [0x00])
         self._cmd(SET_BUFFER_BASE, [0x00, 0x00])
         self._cmd(WRITE_BUFFER, [0x00] + list(payload))
-        self._cmd(SET_PACKET_PARAMS, [PREAMBLE, 0x00, len(payload), 0x01, 0x00])
+        self._cmd(SET_PACKET_PARAMS, _packet_params(len(payload)))
         self._clear()
         self._set_txen(transmitting=True)
         try:
@@ -182,7 +191,7 @@ class SX1262Driver(RadioDriver):
 
     def recv(self, timeout_s: float = 1.0):
         self._clear()
-        self._cmd(SET_PACKET_PARAMS, [PREAMBLE, 0x00, 0xFF, 0x01, 0x00])
+        self._cmd(SET_PACKET_PARAMS, _packet_params(0xFF))
         self._set_txen(transmitting=False)
         self._cmd(SET_RX, [0xFF, 0xFF, 0xFF])
         t0 = time.time()
@@ -198,11 +207,17 @@ class SX1262Driver(RadioDriver):
             return None
         if not irq & IRQ_RX_DONE:
             return None
+        # GetRxBufferStatus (datasheet 13.5.2): Status, PayloadLengthRx,
+        # RxStartBufferPointer -- length first, then start.
         buf = self._read_cmd(GET_RX_BUFFER, 2)
-        start, length = buf[0], buf[1]
-        rx = self.spi.xfer2([READ_BUFFER, start] + [0x00] * length)
+        length, start = buf[0], buf[1]
+        if length == 0:
+            return None
+        # ReadBuffer (13.2.4): opcode, offset, then one NOP while the chip
+        # returns status; payload bytes start at rx[3].
+        rx = self.spi.xfer2([READ_BUFFER, start, 0x00] + [0x00] * length)
         self._wait_busy()
-        return bytes(rx[2:])
+        return bytes(rx[3:3 + length])
 
     def packet_status(self):
         raw = self._read_cmd(GET_PACKET_STATUS, 3)

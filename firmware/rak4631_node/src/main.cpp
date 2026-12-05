@@ -3,6 +3,7 @@
 #include <Wire.h>
 #include <math.h>
 #include <stddef.h>
+#include <string.h>
 
 #include <RadioLib.h>
 
@@ -41,6 +42,9 @@ static bool g_ina_ok = false;
 static bool g_radio_ok = false;
 static bool g_rx_armed = false;
 static uint16_t g_telemetry_seq = 1;
+static uint16_t g_tel_seq_floor = 0;   // persisted: telemetry seqs below it were used
+static uint16_t g_cmd_seq_floor = 0;   // persisted: command seqs at/below it refused
+static bool g_cmd_floor_valid = false;
 static uint32_t g_next_telemetry_ms = 0;
 static uint32_t g_last_radio_retry_ms = 0;
 static uint32_t g_tx_ok = 0;
@@ -51,13 +55,26 @@ static uint32_t g_rx_bad = 0;
 namespace {
 constexpr const char* CFG_PATH = "/saanjh.cfg";
 constexpr uint32_t CFG_MAGIC = 0x534A4346UL;
-constexpr uint16_t CFG_VERSION = 1;
+constexpr uint16_t CFG_VERSION = 2;
+constexpr uint16_t SEQ_BLOCK = 256;
 
-struct __attribute__((packed)) PersistConfig {
+// v1 layout (fw 1.x): opt-out only. Still read so an upgrade keeps consent.
+struct __attribute__((packed)) PersistConfigV1 {
   uint32_t magic;
   uint16_t version;
   uint8_t opted_out;
   uint8_t reserved;
+  uint16_t crc;
+};
+
+// v2 adds the anti-replay floors so a reboot cannot be used to replay old frames.
+struct __attribute__((packed)) PersistConfig {
+  uint32_t magic;
+  uint16_t version;
+  uint8_t opted_out;
+  uint8_t cmd_floor_valid;
+  uint16_t cmd_seq_floor;
+  uint16_t tel_seq_floor;
   uint16_t crc;
 };
 }
@@ -78,12 +95,15 @@ static const char* event_name(ControllerEvent ev) {
     case ControllerEvent::Completed: return "completed";
     case ControllerEvent::ReserveStop: return "reserve_stop";
     case ControllerEvent::FaultStop: return "fault_stop";
+    case ControllerEvent::GatewayTimeout: return "gateway_timeout";
+    case ControllerEvent::OverLimitStop: return "over_limit_stop";
     default: return "none";
   }
 }
 
 #if SAANJH_PERSIST_OPT_OUT
-static bool load_opt_out() {
+// Returns the opted-out state; fills the anti-replay floors when stored.
+static bool load_config() {
   if (!InternalFS.begin()) {
     Serial.println("CFG littlefs begin failed; consent not persisted");
     return false;
@@ -99,6 +119,15 @@ static bool load_opt_out() {
   PersistConfig cfg{};
   const int n = f.read(&cfg, sizeof(cfg));
   f.close();
+  if (n == static_cast<int>(sizeof(PersistConfigV1))) {
+    PersistConfigV1 v1{};
+    memcpy(&v1, &cfg, sizeof(v1));
+    if (v1.magic == CFG_MAGIC && v1.version == 1 &&
+        v1.crc == crc16(reinterpret_cast<const uint8_t*>(&v1),
+                        offsetof(PersistConfigV1, crc))) {
+      return v1.opted_out != 0;
+    }
+  }
   if (n != static_cast<int>(sizeof(cfg)) || cfg.magic != CFG_MAGIC ||
       cfg.version != CFG_VERSION ||
       cfg.crc != crc16(reinterpret_cast<const uint8_t*>(&cfg),
@@ -106,10 +135,13 @@ static bool load_opt_out() {
     Serial.println("CFG invalid; defaulting to opted-out");
     return true;
   }
+  g_cmd_floor_valid = cfg.cmd_floor_valid != 0;
+  g_cmd_seq_floor = cfg.cmd_seq_floor;
+  g_tel_seq_floor = cfg.tel_seq_floor;
   return cfg.opted_out != 0;
 }
 
-static bool save_opt_out(bool opted_out) {
+static bool save_config() {
   if (!InternalFS.begin()) {
     return false;
   }
@@ -121,7 +153,10 @@ static bool save_opt_out(bool opted_out) {
   PersistConfig cfg{};
   cfg.magic = CFG_MAGIC;
   cfg.version = CFG_VERSION;
-  cfg.opted_out = opted_out ? 1 : 0;
+  cfg.opted_out = controller.opted_out() ? 1 : 0;
+  cfg.cmd_floor_valid = g_cmd_floor_valid ? 1 : 0;
+  cfg.cmd_seq_floor = g_cmd_seq_floor;
+  cfg.tel_seq_floor = g_tel_seq_floor;
   cfg.crc = crc16(reinterpret_cast<const uint8_t*>(&cfg),
                   offsetof(PersistConfig, crc));
   const size_t n = f.write(reinterpret_cast<const uint8_t*>(&cfg), sizeof(cfg));
@@ -129,8 +164,50 @@ static bool save_opt_out(bool opted_out) {
   return n == sizeof(cfg);
 }
 #else
-static bool load_opt_out() { return false; }
-static bool save_opt_out(bool) { return false; }
+static bool load_config() { return false; }
+static bool save_config() { return false; }
+#endif
+
+// Persist anti-replay high-water marks in blocks of SEQ_BLOCK so flash is written
+// once per 256 frames, not per frame. After a reboot the node refuses any command
+// seq at or before the stored floor (the gateway skips ahead on ACK_REFUSED_REPLAY)
+// and resumes its telemetry seq at the floor, past every value it may have sent.
+static void persist_seq_floors() {
+  bool dirty = false;
+  if (static_cast<uint16_t>(g_telemetry_seq - g_tel_seq_floor) < 0x8000) {
+    g_tel_seq_floor = static_cast<uint16_t>(g_telemetry_seq + SEQ_BLOCK);
+    dirty = true;
+  }
+  if (controller.has_seq()) {
+    const uint16_t seen = controller.highest_seq();
+    if (!g_cmd_floor_valid ||
+        (seen != g_cmd_seq_floor &&
+         static_cast<uint16_t>(seen - g_cmd_seq_floor) < 0x8000)) {
+      g_cmd_seq_floor = static_cast<uint16_t>(seen + SEQ_BLOCK);
+      g_cmd_floor_valid = true;
+      dirty = true;
+    }
+  }
+  if (dirty) {
+    save_config();
+  }
+}
+
+// nRF52 hardware watchdog (FW-01). Once started it cannot be stopped; a missed feed
+// resets the MCU, the relay pin floats and the external gate pull-down drops the
+// relay to the grid contact.
+#if defined(NRF_WDT)
+static void watchdog_start() {
+  NRF_WDT->CONFIG = (WDT_CONFIG_HALT_Pause << WDT_CONFIG_HALT_Pos) |
+                    (WDT_CONFIG_SLEEP_Run << WDT_CONFIG_SLEEP_Pos);
+  NRF_WDT->CRV = SAANJH_WDT_TIMEOUT_S * 32768UL - 1UL;
+  NRF_WDT->RREN = WDT_RREN_RR0_Enabled << WDT_RREN_RR0_Pos;
+  NRF_WDT->TASKS_START = 1;
+}
+static void watchdog_feed() { NRF_WDT->RR[0] = WDT_RR_RR_Reload; }
+#else
+static void watchdog_start() {}
+static void watchdog_feed() {}
 #endif
 
 static bool radio_init() {
@@ -174,17 +251,18 @@ static void send_telemetry() {
                  : 0;
   t.soc_pct = static_cast<uint8_t>(constrain(lroundf(g_soc_pct), 0L, 100L));
   t.flags = 0;
-  if (g_sensor_ok && controller.reserve_ok(g_soc_pct)) t.flags |= F_RESERVE_OK;
+  if (g_sensor_ok && !controller.sensor_fault() && controller.reserve_ok(g_soc_pct))
+    t.flags |= F_RESERVE_OK;
   if (controller.opted_out()) t.flags |= F_OPTED_OUT;
   if (controller.relay_on()) t.flags |= F_RELAY_ENERGISED;
-  if (!g_sensor_ok) t.flags |= F_FAULT;
+  if (!g_sensor_ok || controller.sensor_fault()) t.flags |= F_FAULT;
   t.temp_c = SAANJH_TEMP_PLACEHOLDER_C;
   t.reserved = 0;
 
   uint8_t frame[MAX_FRAME];
   const size_t n = encode_telemetry(t, frame, sizeof(frame));
   if (n == 0) {
-    Serial.println("TX encode failed");
+    Serial.println("TX encode failed (no key?)");
     return;
   }
 
@@ -199,6 +277,9 @@ static void send_telemetry() {
   }
   Serial.printf("TX seq=%u soc=%.1f mv=%u w=%u a=%.2f flags=0x%02X\n", t.seq,
                 g_soc_pct, g_mv, t.load_w, g_current_a, t.flags);
+  if (static_cast<uint16_t>(g_telemetry_seq - g_tel_seq_floor) < 0x8000) {
+    persist_seq_floors();
+  }
   g_next_telemetry_ms = millis() + SAANJH_TELEMETRY_MS;
 }
 
@@ -273,12 +354,19 @@ static void handle_frame(const uint8_t* raw, size_t len) {
     return;
   }
   ++g_rx_ok;
+  // MAC verified by decode_command(); apply_command() runs the anti-replay window
+  // and, if the seq is fresh, records gateway contact for the heartbeat timeout.
   Serial.printf("RX cmd id=%u dur=%us limit=%uW flags=0x%02X\n", cmd.command_id,
                 cmd.duration_s, cmd.power_limit_w, cmd.flags);
 
   const uint8_t status =
       controller.apply_command(cmd, millis(), g_soc_pct, g_sensor_ok);
   apply_relay();
+  if (status == ACK_REFUSED_REPLAY) {
+    Serial.printf("RX replay refused seq=%u\n", cmd.seq);
+  } else {
+    persist_seq_floors();
+  }
   send_ack(cmd.seq, cmd.command_id, status);
   send_telemetry();
 }
@@ -310,7 +398,7 @@ static void button_tick() {
       fired = true;
       const bool opted_out = controller.toggle_opt_out(now);
       apply_relay();
-      const bool saved = save_opt_out(opted_out);
+      const bool saved = save_config();
       Serial.printf("OPT_OUT=%d persisted=%d\n", opted_out, saved);
       send_telemetry();
     }
@@ -322,7 +410,7 @@ static void button_tick() {
 
 static void led_tick() {
   const uint32_t now = millis();
-  const bool fault = !g_radio_ok || !g_sensor_ok;
+  const bool fault = !g_radio_ok || !g_sensor_ok || controller.sensor_fault();
   if (fault) {
     digitalWrite(PIN_LED_STATUS, LOW);
     digitalWrite(PIN_LED_FAULT, ((now / 100) % 2) ? HIGH : LOW);
@@ -365,8 +453,19 @@ void setup() {
   Serial.printf("INA226=%s mv=%u soc=%.1f%%\n", g_ina_ok ? "ok" : "MISSING",
                 g_mv, g_soc_pct);
 
-  const bool opted_out = load_opt_out();
+  if (!set_key_hex(SAANJH_LORA_KEY_HEX)) {
+    Serial.println("KEY invalid: no frame can be sent or accepted");
+  } else if (SAANJH_LORA_KEY_IS_DEV) {
+    Serial.println("KEY public development key: NOT for deployment");
+  }
+
+  const bool opted_out = load_config();
   controller.begin(millis(), g_soc_pct, opted_out);
+  if (g_cmd_floor_valid) {
+    controller.restore_seq_floor(g_cmd_seq_floor);
+  }
+  g_telemetry_seq = g_tel_seq_floor == 0 ? 1 : g_tel_seq_floor;
+  persist_seq_floors();
   apply_relay();
 
   g_radio_ok = radio_init();
@@ -375,18 +474,26 @@ void setup() {
   g_next_telemetry_ms = millis() + 1000;
   Serial.printf("CONSENT opted_out=%d relay=%s\n", controller.opted_out(),
                 controller.relay_on() ? "battery" : "grid");
+  watchdog_start();
 }
 
 void loop() {
+  watchdog_feed();
   button_tick();
   read_sensors();
 
-  const ControllerEvent ev = controller.tick(millis(), g_soc_pct, g_sensor_ok);
+  const float load_w = controller.relay_on() ? g_power_w : -1.0f;
+  const ControllerEvent ev =
+      controller.tick(millis(), g_soc_pct, g_sensor_ok, load_w);
   if (ev != ControllerEvent::None) {
     apply_relay();
     Serial.printf("COMMAND %s\n", event_name(ev));
+    const uint8_t status = (ev == ControllerEvent::FaultStop ||
+                            ev == ControllerEvent::OverLimitStop)
+                               ? ACK_ERROR
+                               : ACK_DONE;
     send_ack(controller.last_command_seq(), controller.last_command_id(),
-             ACK_DONE);
+             status);
     send_telemetry();
   }
 

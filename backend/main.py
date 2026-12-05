@@ -6,18 +6,33 @@ A simulated clock walks through a chosen day, so the console behaves like a live
 room. Data comes from backend/data/ (built by ``python backend/export.py`` from the
 simulation results). Every value is SIMULATED on inputs calibrated to real data; see
 docs/DATA_SOURCES.md. Operator actions are kept in memory for the life of the process.
+
+Authentication: every state-changing route (approve / modify / cancel an event, set the
+simulated clock) needs ``Authorization: Bearer <token>``. Tokens come from the
+environment, never from the request body:
+
+    SAANJH_API_TOKEN="tok-abc:Asha (SDO Lucknow),tok-def:Ravi (JE)"
+
+Each comma-separated entry is ``token`` or ``token:Operator name``; the operator name
+written to the decision log is the one configured for the token. With no token
+configured the write routes answer 503. ``SAANJH_API_INSECURE_DEV=1`` allows
+unauthenticated writes for a local demo only (logged as "local demo (insecure dev)").
+Read-only GET routes stay open. CORS allows only the configured origins, GET/POST, and
+the Authorization/Content-Type headers.
 """
 import json
 import os
 from pathlib import Path
 import re
+import secrets
 import threading
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, field_validator
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
@@ -58,8 +73,42 @@ app = FastAPI(
     version="1.0.0",
     description="Essential-supply layer for distribution transformers. Replay of simulated operations.",
 )
-app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS,
-                   allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=False,
+                   allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
+
+TOKEN_ENV = "SAANJH_API_TOKEN"
+INSECURE_ENV = "SAANJH_API_INSECURE_DEV"
+DEFAULT_OPERATOR = "SDO duty engineer"
+_bearer = HTTPBearer(auto_error=False, description="Operator token from SAANJH_API_TOKEN")
+
+
+def _configured_tokens() -> dict[str, str]:
+    """Parse SAANJH_API_TOKEN (read per request so a restart is not needed in tests)."""
+    tokens = {}
+    for item in os.environ.get(TOKEN_ENV, "").split(","):
+        item = item.strip()
+        if not item:
+            continue
+        token, _, name = item.partition(":")
+        if token.strip():
+            tokens[token.strip()] = name.strip() or DEFAULT_OPERATOR
+    return tokens
+
+
+def require_operator(creds: Optional[HTTPAuthorizationCredentials] = Depends(_bearer)) -> str:
+    """Authenticate a state-changing request and return the operator identity."""
+    tokens = _configured_tokens()
+    if creds is not None and creds.scheme.lower() == "bearer":
+        for token, name in tokens.items():
+            if secrets.compare_digest(creds.credentials.encode(), token.encode()):
+                return name
+    if os.environ.get(INSECURE_ENV) == "1":
+        return "local demo (insecure dev)"
+    if not tokens:
+        raise HTTPException(503, f"Write API disabled: set {TOKEN_ENV} (or {INSECURE_ENV}=1 "
+                                 f"for a local demo).")
+    raise HTTPException(401, "Missing or invalid bearer token",
+                        headers={"WWW-Authenticate": "Bearer"})
 
 
 class DT(BaseModel):
@@ -131,7 +180,7 @@ class EventModify(BaseModel):
 
 
 class OperatorNote(BaseModel):
-    operator: str = "SDO duty engineer"
+    """Free-text note. The operator identity comes from the bearer token, not the body."""
     note: str = ""
 
 
@@ -303,12 +352,13 @@ def _act(event_id, status, text, operator):
 
 
 @app.post("/api/events/{event_id}/approve")
-def approve(event_id: str, body: OperatorNote = OperatorNote()):
-    return _act(event_id, "approved", f"Plan approved. {body.note}".strip(), body.operator)
+def approve(event_id: str, body: OperatorNote = OperatorNote(),
+            operator: str = Depends(require_operator)):
+    return _act(event_id, "approved", f"Plan approved. {body.note}".strip(), operator)
 
 
 @app.post("/api/events/{event_id}/modify")
-def modify(event_id: str, body: EventModify):
+def modify(event_id: str, body: EventModify, operator: str = Depends(require_operator)):
     parts = []
     if body.battery_reserve_kwh is not None:
         parts.append(f"battery reserve set to {body.battery_reserve_kwh:.0f} kWh")
@@ -317,12 +367,13 @@ def modify(event_id: str, body: EventModify):
     if body.exclude_homes:
         parts.append(f"{len(body.exclude_homes)} homes excluded from banding")
     text = "Plan modified: " + (", ".join(parts) if parts else "no changes") + (f". {body.note}" if body.note else ".")
-    return _act(event_id, "approved", text, "SDO duty engineer")
+    return _act(event_id, "approved", text, operator)
 
 
 @app.post("/api/events/{event_id}/cancel")
-def cancel(event_id: str, body: OperatorNote = OperatorNote()):
-    return _act(event_id, "cancelled", f"Event cancelled. {body.note}".strip(), body.operator)
+def cancel(event_id: str, body: OperatorNote = OperatorNote(),
+           operator: str = Depends(require_operator)):
+    return _act(event_id, "cancelled", f"Event cancelled. {body.note}".strip(), operator)
 
 
 @app.get("/api/households")
@@ -362,7 +413,7 @@ def protocol_samples():
 
 
 @app.post("/api/sim/clock")
-def set_clock(body: ClockSetting):
+def set_clock(body: ClockSetting, operator: str = Depends(require_operator)):
     if body.dt_id is not None:
         get_dt(body.dt_id)
     data = body.model_dump()

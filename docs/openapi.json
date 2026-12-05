@@ -292,15 +292,11 @@
         "type": "object"
       },
       "OperatorNote": {
+        "description": "Free-text note. The operator identity comes from the bearer token, not the body.",
         "properties": {
           "note": {
             "default": "",
             "title": "Note",
-            "type": "string"
-          },
-          "operator": {
-            "default": "SDO duty engineer",
-            "title": "Operator",
             "type": "string"
           }
         },
@@ -369,6 +365,13 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "description": "Operator token from SAANJH_API_TOKEN",
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
@@ -843,8 +846,7 @@
               "schema": {
                 "$ref": "#/components/schemas/OperatorNote",
                 "default": {
-                  "note": "",
-                  "operator": "SDO duty engineer"
+                  "note": ""
                 }
               }
             }
@@ -870,6 +872,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Approve"
       }
     },
@@ -893,8 +900,7 @@
               "schema": {
                 "$ref": "#/components/schemas/OperatorNote",
                 "default": {
-                  "note": "",
-                  "operator": "SDO duty engineer"
+                  "note": ""
                 }
               }
             }
@@ -920,6 +926,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Cancel"
       }
     },
@@ -967,6 +978,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Modify"
       }
     },
@@ -1208,6 +1224,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Set Clock"
       }
     }
