@@ -13,7 +13,7 @@ Four transports implement the same small interface:
   (spidev + RPi.GPIO). Pins are configurable; defaults match the Waveshare
   SX1262 XXXM HAT sample (CS0, RESET 18, BUSY 20, DIO1 16, TXEN 6, RXEN -1).
 * ``SerialDriver`` reads hex frames from a USB-connected RAK4631 used as a radio bridge,
-  handy on a bench or on Windows.
+  handy on a bench or on Windows. ``#`` lines are node logs and are skipped.
 * ``LoopbackDriver`` is an in-memory pair used by tests and the replay service.
 
 The SPI register sequence follows the Semtech SX1261/2 datasheet. It is intentionally
@@ -295,15 +295,30 @@ class LoRaRfDriver(RadioDriver):
 
 
 class SerialDriver(RadioDriver):
-    """Hex-frame transport over USB serial (e.g. a RAK4631 USB bridge)."""
+    """Hex-frame transport over USB serial (e.g. a RAK4631 USB bridge).
 
-    def __init__(self, port, baud=115200, timeout=0.2):
-        if serial is None:
-            raise RuntimeError("pyserial is not installed: pip install pyserial")
-        self.ser = serial.Serial(port, baud, timeout=timeout)
+    One frame per line, hex-encoded. Lines starting with ``#`` are human-readable
+    logs from the node (the bench1 firmware prefixes every log line with ``#``);
+    they are never decoded as frames and are passed to ``on_log`` if given.
+    ``ser`` injects an already-open pyserial-like object (``readline``/``write``/
+    ``flush``/``close``), used by ``scripts/bench_demo.py --loopback``.
+    """
+
+    def __init__(self, port=None, baud=115200, timeout=0.2, ser=None, on_log=None):
+        if ser is None:
+            if serial is None:
+                raise RuntimeError("pyserial is not installed: pip install pyserial")
+            ser = serial.Serial(port, baud, timeout=timeout)
+        self.ser = ser
+        self.on_log = on_log
 
     def send(self, payload: bytes) -> None:
         self.ser.write(payload.hex().encode("ascii") + b"\n")
+        self.ser.flush()
+
+    def send_line(self, text: str) -> None:
+        """Send one raw text line (bench console commands such as ``#SOC 70``)."""
+        self.ser.write(text.strip().encode("ascii") + b"\n")
         self.ser.flush()
 
     def recv(self, timeout_s: float = 1.0):
@@ -311,6 +326,10 @@ class SerialDriver(RadioDriver):
         while time.time() - t0 < timeout_s:
             line = self.ser.readline().strip()
             if not line:
+                continue
+            if line.startswith(b"#"):
+                if self.on_log is not None:
+                    self.on_log(line.decode("utf-8", "replace"))
                 continue
             try:
                 return bytes.fromhex(line.decode("ascii"))

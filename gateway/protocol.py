@@ -43,6 +43,11 @@ F_OPTED_OUT = 1 << 1
 F_RELAY_ENERGISED = 1 << 2
 F_FAULT = 1 << 3
 
+# Telemetry ``reserved`` field bits (firmware saanjh_protocol.h R_* mirror these).
+R_TEMP_VALID = 1 << 0     # temp_c is a real sensor reading (bench1: TMP117)
+R_SOC_INJECTED = 1 << 1   # soc_pct is bench-injected, not measured (env:bench1 only);
+                          # the live gateway drops such telemetry unless --insecure-dev
+
 C_DISCHARGE = 1 << 0
 C_CANCEL = 1 << 1
 
@@ -99,6 +104,14 @@ class Telemetry:
     @property
     def fault(self) -> bool:
         return bool(self.flags & F_FAULT)
+
+    @property
+    def temp_valid(self) -> bool:
+        return bool(self.reserved & R_TEMP_VALID)
+
+    @property
+    def soc_injected(self) -> bool:
+        return bool(self.reserved & R_SOC_INJECTED)
 
     def to_dict(self):
         d = asdict(self)

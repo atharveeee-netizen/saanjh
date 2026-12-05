@@ -704,6 +704,12 @@ def _handle_live_frame(raw, now, ctx):
         return
     if frame.msg_type == TELEMETRY:
         tel = decode_telemetry(frame)
+        if tel.soc_injected and not getattr(args, "insecure_dev", False):
+            # bench1 demonstrator image: SoC is typed in, not measured. Never dispatch
+            # against it outside --insecure-dev (it also only speaks the DEV_KEY).
+            store.event(now, "soc_injected_rejected",
+                        f"Node {tel.node_id} reports a bench-injected SoC; ignored")
+            return
         if not registry.accept_seq(tel.node_id, tel.seq):
             rec.replay_rejected += 1
             store.event(now, "replay_rejected",
