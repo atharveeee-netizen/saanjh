@@ -75,48 +75,51 @@ On the simulated peri-urban low-income DT (250 homes), homes kept their essentia
 
 ```mermaid
 flowchart LR
-    subgraph UTILITY["DISCOM & Utility Tier"]
-        MV["11 kV Substation Feeder"]
-        ADMS["Utility VTN / ADMS\nOpenADR 2.0b XML (gateway/openadr.py)"]
-        HES["RDSS Smart Meter HES / MDM\nEssential Band Commands"]
+    subgraph C1["1 · Utility & Planning"]
+        direction TB
+        ADMS["DISCOM ADMS<br/>OpenADR 2.0b XML"]
+        FC["Forecaster & Sim<br/>Chronos-2 · XGBoost · PyPSA"]
+        HES["RDSS Meter HES<br/>Band Limits"]
+        MV["11 kV Feeder"]
     end
 
-    subgraph DTSITE["100 kVA Distribution Transformer Site"]
-        DT["100 kVA DT + Feeder Meter"]
-        BESS["Community Battery Model\n100 kWh / 40 kW Second-Life LFP"]
-        GW["SAANJH CM4 Edge Gateway\n• Safety Supervisor & 15-min Dispatcher\n• SQLite3 (6 tables) + CSV + Backup\n• FastAPI Replay & Streamlit Console"]
+    subgraph C2["2 · 100 kVA DT Site"]
+        direction TB
+        GW["SAANJH CM4 Gateway<br/>Safety · Dispatch · SQLite · API"]
+        DT["100 kVA DT + Meter<br/>+ 100 kWh / 40 kW LFP BESS<br/>4 LT Feeders · 95 kW Target"]
     end
 
-    subgraph FORECAST["Forecasting & Verification"]
-        FC["Day-Ahead Quantile Forecaster\nChronos-2 / XGBoost / CQR"]
-        SIM["Monte Carlo & PyPSA Validator\nsimulation/ + contracts.py"]
+    subgraph C3["3 · Homes & Edge (200–250 Consumers)"]
+        direction TB
+        NODE["RAK4631 LoRa Node<br/>SX1262 · INA226 0.05 Ω<br/>1.5 s Opt-Out Button"]
+        SM["RDSS Smart Meter<br/>1000 → 750 → 500 W<br/>Powers Essential Band"]
+        INV["Fail-Safe NC Relay & Inverter<br/>Grid Default · 70.0% SoC Floor<br/>Backed-Up Essentials"]
     end
 
-    subgraph HOMES["Neighbourhood Consumers (200-250 Homes)"]
-        SM["RDSS Smart Meter\n1000 -> 750 -> 500 W Band"]
-        ESS["Essential Circuits\nLights, Fans, Fridge, Phone"]
-        NODE["RAK4631 LoRa Node\nSX1262 + INA226 0.05 Ω + Button"]
-        RELAY["Fail-Safe NC Relay\nDefault to Grid on Fault/Reset"]
-        INV["Home Inverter Battery\nHard 70.0% SoC Reserve Floor"]
-    end
+    ADMS <-.->|"OpenADR 2.0b"| GW
+    FC -.->|"P10/P50/P90"| GW
+    GW -.->|"Band Cmd"| HES
 
-    MV --> DT --> SM
-    BESS <-->|"LV Bus / Charge & Discharge"| DT
-    SM --> ESS
-    SM -->|"Mains Input via NC Relay"| RELAY --> INV --> ESS
-    NODE <-->|"LoRa P2P 865.0625 MHz (CRC-16)"| GW
-    GW <-->|"OpenADR 2.0b XML"| ADMS
-    GW -.->|"Band Profiles"| HES -.-> SM
-    FC -->|"P10/P50/P90 Reserve Plan"| GW
-    SIM --> GW
+    GW <-.->|"LoRa 865 MHz · CRC-16"| NODE
+    HES -.->|"Band Limit"| SM
+    MV -->|"11 kV"| DT
+    DT -->|"415 / 230 V"| SM
+
+    NODE -.->|"GPIO17"| INV
+    SM -->|"NC Relay"| INV
+
+    classDef pwr fill:#F4F7F5,stroke:#1D2421,stroke-width:1.5px,color:#1D2421
+    classDef ctl fill:#EEF5FA,stroke:#1B5E8C,stroke-width:1.5px,color:#1D2421
+    classDef saf fill:#F2F8F4,stroke:#2F7A4F,stroke-width:1.5px,color:#1D2421
+    class MV,DT,SM pwr
+    class ADMS,FC,HES,GW ctl
+    class NODE,INV saf
+    style C1 fill:#FAFAFA,stroke:#CBD5E1,stroke-width:1px
+    style C2 fill:#F8FAFC,stroke:#93C5FD,stroke-width:1px
+    style C3 fill:#F7FAF8,stroke:#86EFAC,stroke-width:1px
 ```
 
-<p align="center">
-  <img src="docs/architecture/system_architecture.png" alt="SAANJH End-to-End Architecture Diagram" width="49%" />
-  <img src="docs/architecture/deficit_event_sequence.png" alt="SAANJH Deficit Event Sequence" width="49%" />
-</p>
-
-*(See [`docs/architecture/`](docs/architecture/) for data model, failure propagation, and cash-flow Mermaid/SVG diagrams.)*
+*(Additional sequence, data model, failure propagation, and cash-flow diagrams are in [`docs/architecture/`](docs/architecture/).)*
 
 ---
 
