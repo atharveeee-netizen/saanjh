@@ -12,8 +12,15 @@ every policy loses the whole DT: nothing is dispatched and the community battery
 out (anti-islanding); inverter homes ride through on their own batteries.
 
 IS 16444 meter behaviour: while an essential band is active, a home whose highest
-sustained demand inside a block exceeds its band trips and reconnects after a delay
-(config essential_band.meter_trip). Trip time is counted as lost essential supply.
+sustained demand exceeds its band trips and reconnects after a delay; after reconnecting
+it trips again if it is still over the band (a fresh peak-to-average draw), and after
+``lockout_after_trips`` trips in one event the meter stays open until the event ends
+(config essential_band.meter_trip). Trip and lockout time are outage: they count in
+outage_hours_per_home, SAIDI and lost essential supply.
+
+Disconnection rotation (baselines and SAANJH's last resort) runs in slots of
+grid.rotation_slot_min: a unit switched off stays off for up to one slot while the cut
+lasts. An interruption is counted once per contiguous spell off supply per home.
 
 Both policies see identical inputs for a given seed: the same homes, the same appliance
 use (generated per day from seeded streams), the same weather and the same supply
@@ -51,7 +58,7 @@ from simulation.weather import Weather
 COOLING = ("fans", "cooler", "ac", "ac_day")
 CALIBRATION_CACHE = repo_path("simulation", "results", "allocation_calibration.json")
 POLICIES = ("baseline", "baseline_per_home", "saanjh")
-STATE_NORMAL, STATE_BANDED, STATE_SHED, STATE_TRIPPED = 0, 1, 2, 3
+STATE_NORMAL, STATE_BANDED, STATE_SHED, STATE_TRIPPED, STATE_LOCKED = 0, 1, 2, 3, 4
 _CAL_MEMO = {}
 
 
@@ -94,6 +101,14 @@ def _clock(hour, end=False):
     return f"{int(hour):02d}:{int(round((hour % 1) * 60)):02d}"
 
 
+def _close_event(event):
+    event.pop("sig")
+    tripped = event.pop("_tripped")
+    event["homes_tripped"] = int(tripped.sum())
+    event["trips_per_tripped_home"] = (event["meter_trips"] / event["homes_tripped"]
+                                       if event["homes_tripped"] else 0.0)
+
+
 @dataclass
 class RunResult:
     scenario: str
@@ -128,6 +143,8 @@ class Scenario:
         self.rating_kw = self.sc.get("transformer_kva", self.cfg["transformer"]["rating_kva"]) \
             * self.cfg["electrical"]["power_factor"]
         self.dt_limit_kw = self.rating_kw * self.cfg["transformer"]["dispatch_target_pct"] / 100
+        self.slot_blocks = max(1, int(round(self.cfg["grid"].get("rotation_slot_min", 15)
+                                            / self.cfg["simulation"]["step_min"])))
         self.calibration = self._allocation()
 
     def day_inputs(self, day_index):
@@ -192,7 +209,7 @@ class Scenario:
                                   share * cat["daily_outage_min"], share * cat["evening_outage_min"],
                                   d_ref, oc["duration_mix"], steps_per_day=self.steps, seed=self.seed,
                                   feeder_open_share=self.cfg["grid"].get("feeder_open_share", 0.0),
-                                  depth=tuple(depth or (0.15, 0.45)))
+                                  depth=tuple(depth or (0.15, 0.45)), slot_blocks=self.slot_blocks)
         res.update({"signature": sig, "seed": self.seed, "esmi_category": self.sc["esmi_category"],
                     "deficit_share": share,
                     "feeder_open_share": self.cfg["grid"].get("feeder_open_share", 0.0),
@@ -272,9 +289,19 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                                     "interruptions", "blocks", "window_blocks", "window_supply_blocks",
                                     "window_ess_ok_blocks", "window_deficit_blocks",
                                     "window_deficit_ess_ok_blocks", "open_blocks", "interruptions_open",
-                                    "trip_count", "trip_minutes", "trip_unserved_kwh")}
-    prev_shed = np.zeros(n, dtype=bool)
-    tripped_event = np.zeros(n, dtype=bool)
+                                    "trip_count", "trip_minutes", "trip_unserved_kwh", "lockout_blocks",
+                                    "affected_events", "lockouts")}
+    prev_out = np.zeros(n, dtype=bool)        # off supply at the end of the previous block
+    feeder_spell = np.zeros(fleet.n_lt_feeders)
+    home_spell = np.zeros(n)
+    # meter-trip state for the current SAANJH event
+    blk_min = 60 * step_h
+    trip_n = np.zeros(n, dtype=int)           # trips so far in this event
+    locked = np.zeros(n, dtype=bool)          # meter locked out until the event ends
+    carry = np.zeros(n)                       # trip downtime spilling into the next block (min)
+    banded_ev = np.zeros(n, dtype=bool)       # home was under a band or tripped at some point in this event
+    lockout_n = int((mt or {}).get("lockout_after_trips", 0) or 0)
+    grace_min = cfg["essential_band"].get("grace_s", 30) / 60.0
     rows, log, action_rows = [], [], []
     home_states = {} if record_homes else None
     event = None
@@ -300,7 +327,8 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
         else:
             node_online = np.ones(n, dtype=bool)
         if record_homes and di in record:
-            home_states[di] = {"state": np.zeros((T, n), dtype=np.int8), "trip_min": np.zeros((T, n))}
+            home_states[di] = {"state": np.zeros((T, n), dtype=np.int8), "trip_min": np.zeros((T, n)),
+                              "trips": np.zeros((T, n), dtype=np.int8)}
         for t in range(T):
             hour = t * step_h
             d = loads.total[:, t]
@@ -313,9 +341,14 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
             inv.process_releases(t)
             hold = curtail = no_flags
             control_ok = np.ones(n, dtype=bool)
+            lock_shed = no_flags
             if is_open:
                 # 11 kV feeder open: no supply to the DT, for every policy. Nothing to
                 # dispatch; the community battery may not backfeed (anti-islanding).
+                feeder_spell[:] = 0
+                home_spell[:] = 0
+                if disp is not None:
+                    disp.spell[:] = 0
                 limit = 0.0
                 shed = np.ones(n, dtype=bool)
                 banded = np.zeros(n, bool)
@@ -334,7 +367,14 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                 limit = min(alloc[t], scenario.dt_limit_kw)
                 ev_need = plan["event_energy_kwh"][t] if plan and plan.get("event_energy_kwh") is not None else None
                 target = plan.get("charge_target_soc") if plan else None
-                dec = disp.plan(loads, t, hour, limit, pv, temp[t], ev_need, target, plan)
+                dec = disp.plan(loads, t, hour, limit, pv, temp[t], ev_need, target, plan,
+                                offline=locked if locked.any() else None)
+                if dec.gap_kw <= 0 and (trip_n.any() or banded_ev.any()):
+                    # event over: meters that locked out reconnect, trip counters reset
+                    acc["affected_events"] += banded_ev
+                    trip_n[:] = 0
+                    locked[:] = False
+                    banded_ev[:] = False
                 if comms is not None:
                     link_ok = comms_rng.random(n) >= comms.get("packet_loss", 0.0)
                     control_ok = node_online & link_ok
@@ -348,7 +388,8 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                     inv.open(np.where(opens)[0])
                 else:
                     inv.schedule_release(t, rng)
-                shed = dec.shed
+                lock_shed = locked.copy()
+                shed = dec.shed | lock_shed
                 hold, curtail = dec.hold, dec.curtail
                 banded = dec.banded
                 limits = band.limits_kw(dec.band_level_w) if dec.band_level_w else None
@@ -357,10 +398,12 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                 draw0 = d - pv + inv.expected_recharge_kw(step_h)
                 if policy == "baseline":
                     feeder_kw = np.bincount(fleet.feeder, weights=draw0, minlength=fleet.n_lt_feeders)
-                    shed_f = rotational_shedding(feeder_kw, alloc[t], feeder_cum)
+                    shed_f = rotational_shedding(feeder_kw, alloc[t], feeder_cum, feeder_spell,
+                                                 scenario.slot_blocks)
                     shed = shed_f[fleet.feeder]
                 else:
-                    shed = per_home_rotation(draw0, alloc[t], home_cum, fleet.critical)
+                    shed = per_home_rotation(draw0, alloc[t], home_cum, fleet.critical, home_spell,
+                                             scenario.slot_blocks)
                 banded = np.zeros(n, bool)
                 limits = None
                 dec = None
@@ -378,24 +421,43 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                 red = reb = np.zeros(n)
             pv_on = np.where(grid_on, pv, 0.0)
             draw_pre = np.where(grid_on, d - served_batt - red + reb - pv_on, 0.0)
-            tripped = np.zeros(n, dtype=bool)
-            trip_min = np.zeros(n)
+            # Downtime of a trip in the previous block that runs into this one.
+            trip_min = np.where(grid_on, np.minimum(carry, blk_min), 0.0)
+            carry = np.where(grid_on, np.maximum(carry - blk_min, 0.0), 0.0)
+            new_trips = np.zeros(n, dtype=int)
             if limits is not None:
+                banded_ev |= banded & grid_on
                 # Households above the band are notified and keep their mean at
                 # target_share x band; the meter enforces the band by tripping.
                 tgt = limits * (mt["target_share"] if mt else 1.0)
                 capped = np.where(banded, np.minimum(draw_pre, tgt), draw_pre)
                 if mt:
-                    par = trip_rng.lognormal(np.log(mt["peak_to_average_median"]), mt["peak_to_average_sigma"], n)
-                    peak = np.maximum(capped, 0.0) * par
-                    tripped = grid_on & ~tripped_event & (peak > limits + 1e-9)
-                    if tripped.any():
+                    cursor = trip_min.copy()  # minutes into the block at which the home is on supply
+                    for _ in range(8):
+                        live = grid_on & (cursor < blk_min - 1e-9)
+                        if not live.any():
+                            break
+                        par = trip_rng.lognormal(np.log(mt["peak_to_average_median"]),
+                                                 mt["peak_to_average_sigma"], n)
+                        over = live & (np.maximum(capped, 0.0) * par > limits + 1e-9)
+                        cursor = np.where(live & ~over, blk_min, cursor)
+                        if not over.any():
+                            break
+                        trip_n += over
+                        new_trips += over
+                        lock = over & (lockout_n > 0) & (trip_n >= lockout_n)
                         delay = mt["reconnect_delay_min"] + trip_rng.uniform(0, mt["reconnect_stagger_min"], n)
-                        trip_min = np.where(tripped, np.minimum(60 * step_h, delay), 0.0)
-                        tripped_event |= tripped
+                        down = np.where(lock, blk_min - cursor, delay)
+                        trip_min = trip_min + np.where(over, np.minimum(down, blk_min - cursor), 0.0)
+                        carry = np.where(over & ~lock, np.maximum(cursor + down - blk_min, 0.0), carry)
+                        locked |= lock
+                        acc["lockouts"] += lock
+                        cursor = np.where(over, cursor + down + grace_min, cursor)
             else:
                 capped = draw_pre
-                tripped_event[:] = False
+            trip_min = np.minimum(trip_min, blk_min)
+            tripped = trip_min > 0
+            banded_ev |= new_trips > 0
             band_cut = draw_pre - capped
             trip_frac = trip_min / (60 * step_h)
             trip_cut = np.maximum(capped, 0.0) * trip_frac
@@ -442,6 +504,7 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
             if saanjh:
                 if not is_open:
                     disp.cum_shed += shed
+                    disp.spell = np.where(shed & ~lock_shed, disp.spell + 1, 0)
                 if limits is not None and (banded & grid_on).any():
                     band_excess_max = max(band_excess_max, float((draw - limits)[banded & grid_on].max()))
                 if dec.shed.any() and not is_open:
@@ -457,16 +520,19 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
             acc["trip_unserved_kwh"] += trip_cut * step_h
             acc["band_curtailed_kwh"] += band_cut * step_h
             acc["shed_blocks"] += shed
+            acc["lockout_blocks"] += lock_shed
             acc["banded_blocks"] += banded & grid_on
             acc["blocks"] += 1
-            onset = shed & ~prev_shed
+            # one interruption per contiguous spell off supply: a disconnection that
+            # continues a trip, a lockout or an earlier disconnection is not a new one
+            onset = shed & ~prev_out
             acc["interruptions"] += onset
             if is_open:
                 acc["open_blocks"] += 1
                 acc["interruptions_open"] += onset
-            acc["trip_count"] += tripped
+            acc["trip_count"] += new_trips
             acc["trip_minutes"] += trip_min
-            prev_shed = shed
+            prev_out = shed | locked | (carry > 0)
             ess_now = (grid_on | (fleet.has_inverter & (served_batt >= 0.99 * bu))).astype(float)
             # A meter trip is lost essential supply, except where an inverter carries the
             # backed-up circuits through the few minutes until reconnection.
@@ -492,10 +558,11 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
             assert (served_batt <= bu + 1e-9).all()
 
             if record_homes and di in record:
-                st = np.where(shed, STATE_SHED, np.where(tripped, STATE_TRIPPED,
-                              np.where(banded & grid_on, STATE_BANDED, STATE_NORMAL)))
+                st = np.where(lock_shed, STATE_LOCKED, np.where(shed, STATE_SHED, np.where(
+                    tripped, STATE_TRIPPED, np.where(banded & grid_on, STATE_BANDED, STATE_NORMAL))))
                 home_states[di]["state"][t] = st
-                home_states[di]["trip_min"][t] = trip_min
+                home_states[di]["trip_min"][t] = np.where(lock_shed, blk_min, trip_min)
+                home_states[di]["trips"][t] = new_trips
 
             if saanjh:
                 active = dec.gap_kw > 0
@@ -504,22 +571,28 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                     event = {"id": f"EV-{scenario.name[:3].upper()}-{date:%m%d}-{t:02d}", "date": str(date),
                              "day": di, "start_step": t,
                              "start": _clock(hour), "entries": [], "peak_gap_kw": 0.0, "blocks": 0,
-                             "homes_banded_max": 0, "homes_shed_max": 0, "battery_kwh": 0.0,
+                             "homes_banded_max": 0, "homes_shed_max": 0, "homes_tripped_max": 0,
+                             "homes_locked_out_max": 0, "homes_tripped": 0, "battery_kwh": 0.0,
                              "relay_kwh": 0.0, "appliance_kwh": 0.0, "lowest_band_w": None,
                              "feeder_open": False, "feeder_open_blocks": 0,
-                             "meter_trip_home_minutes": 0.0, "meter_trips": 0, "sig": None}
+                             "meter_trip_home_minutes": 0.0, "meter_lockout_home_minutes": 0.0,
+                             "meter_trips": 0, "_tripped": np.zeros(n, dtype=bool), "sig": None}
                 if active:
                     event["blocks"] += 1
                     event["peak_gap_kw"] = max(event["peak_gap_kw"], dec.gap_kw)
                     event["homes_banded_max"] = max(event["homes_banded_max"], int(banded.sum()))
-                    event["homes_shed_max"] = max(event["homes_shed_max"], int(shed.sum()))
+                    event["homes_shed_max"] = max(event["homes_shed_max"], int((shed & ~lock_shed).sum()))
+                    event["homes_tripped_max"] = max(event["homes_tripped_max"], int((tripped | lock_shed).sum()))
+                    event["homes_locked_out_max"] = max(event["homes_locked_out_max"], int(lock_shed.sum()))
+                    event["_tripped"] |= tripped | lock_shed
                     event["battery_kwh"] += max(cb_kw, 0) * step_h
                     event["relay_kwh"] += float(served_batt[grid_on].sum()) * step_h
                     event["appliance_kwh"] += float(red.sum()) * step_h
                     event["feeder_open"] = event["feeder_open"] or is_open
                     event["feeder_open_blocks"] += int(is_open)
-                    event["meter_trip_home_minutes"] += float(trip_min.sum())
-                    event["meter_trips"] += int(tripped.sum())
+                    event["meter_trip_home_minutes"] += float(trip_min.sum() + lock_shed.sum() * blk_min)
+                    event["meter_lockout_home_minutes"] += float(lock_shed.sum() * blk_min)
+                    event["meter_trips"] += int(new_trips.sum())
                     if dec.band_level_w and (event["lowest_band_w"] is None or dec.band_level_w < event["lowest_band_w"]):
                         event["lowest_band_w"] = dec.band_level_w
                     if sig != event["sig"]:
@@ -528,7 +601,7 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                         event["sig"] = sig
                 elif event is not None:
                     event["end"] = _clock(hour, end=True)
-                    event.pop("sig")
+                    _close_event(event)
                     log.append({"kind": "event", **event})
                     event = None
 
@@ -543,7 +616,8 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                     "appliance_reduction_kw": float(red.sum()), "rebound_kw": float(reb.sum()),
                     "delivered_kw": float(served_batt[grid_on].sum() + red.sum() + max(cb_kw, 0.0)),
                     "net_kw": net, "reason": dec.reason, "feeder_open": is_open,
-                    "meter_trips": int(tripped.sum()),
+                    "meter_trips": int(new_trips.sum()), "homes_tripped": int(tripped.sum()),
+                    "homes_locked_out": int(lock_shed.sum()),
                 })
 
             if di in record:
@@ -559,7 +633,8 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                     "appliance_reduction_kw": float(red.sum()), "rebound_kw": float(reb.sum()),
                     "recharge_kw": float(rech.sum()), "band_level_w": dec.band_level_w if dec else np.nan,
                     "homes_banded": int((banded & grid_on).sum()), "homes_shed": int(shed.sum()),
-                    "meter_trips": int(tripped.sum()), "meter_trip_minutes": float(trip_min.sum()),
+                    "meter_trips": int(new_trips.sum()), "homes_tripped": int(tripped.sum()),
+                    "homes_locked_out": int(lock_shed.sum()), "meter_trip_minutes": float(trip_min.sum()),
                     "band_curtailed_kw": float(band_cut.sum()), "unserved_kw": float(unserved.sum() + trip_cut.sum()),
                     "loading_pct": abs(net) / scenario.rating_kw * 100, "tail_voltage_est_v": tail_v,
                     **_phase_feeder(fleet, draw, banded & grid_on, shed),
@@ -571,7 +646,7 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
             cb.apply_fade()
         if event is not None and di == len(scenario.dates) - 1:
             event["end"] = "24:00"
-            event.pop("sig")
+            _close_event(event)
             log.append({"kind": "event", **event})
             event = None
 

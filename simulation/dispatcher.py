@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from simulation.deficit import rotation_order
+
 
 @dataclass
 class Decision:
@@ -72,13 +74,20 @@ class DeficitDispatcher:
         self.assumed_blocks = cfg["dispatch"]["assumed_event_blocks"]
         n = fleet.n
         self.cum_shed = np.zeros(n)
+        self.spell = np.zeros(n)  # consecutive blocks each home has been disconnected
+        self.slot_blocks = max(1, int(round(cfg["grid"].get("rotation_slot_min", 15)
+                                            / cfg["simulation"]["step_min"])))
         self.event_age = 0
         self.charge_window = cfg["community_battery"]["charge_window_h"]
 
     def plan(self, loads, t, hour, limit_kw, pv_kw, temp_c, event_energy_kwh=None,
-             charge_target_soc=None, day_plan=None):
+             charge_target_soc=None, day_plan=None, offline=None):
+        """``offline``: homes whose meter is locked out after repeated load-limit trips;
+        they draw nothing and cannot be dispatched until the event ends."""
         n = self.fleet.n
         eligible = ~self.fleet.opted_out
+        if offline is not None:
+            eligible = eligible & ~offline
         d = loads.total[:, t]
         bu = loads.backed_up[:, t]
         rech = self.inv.expected_recharge_kw(self.step_h)
@@ -87,6 +96,9 @@ class DeficitDispatcher:
         else:
             reb = reb_forced = np.zeros(n)
         draw0 = d - pv_kw + rech + reb + reb_forced
+        if offline is not None and offline.any():
+            draw0 = np.where(offline, 0.0, draw0)
+            reb = np.where(offline, 0.0, reb)
         gap = float(draw0.sum() - limit_kw)
         dec = Decision(gap_kw=gap, hold=np.zeros(n, bool), open_relays=np.zeros(n, bool),
                        curtail=np.zeros(n, bool), banded=np.zeros(n, bool), shed=np.zeros(n, bool))
@@ -185,7 +197,8 @@ class DeficitDispatcher:
             saving = np.maximum(0.0, draw)
             cand = np.where(saving > 0)[0]
             crit = self.fleet.critical[cand]
-            order = cand[np.lexsort((-saving[cand], self.cum_shed[cand], crit))]
+            order = cand[rotation_order(saving[cand], self.cum_shed[cand], self.spell[cand],
+                                        self.slot_blocks, crit)]
             picked, got = _take_until(order, saving, remaining)
             dec.shed[picked] = True
             remaining -= got

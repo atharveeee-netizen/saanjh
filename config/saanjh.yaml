@@ -62,6 +62,11 @@ participation:
 
 grid:
   lt_feeders: 4                   # [ASSUMPTION] LT feeders ("ways") per DT; today's-practice baseline sheds at this granularity
+  # Rotation slot for the two baselines (and SAANJH's last-resort disconnection): a feeder
+  # or home that is switched off stays off for up to this long while the cut lasts, then
+  # the rotation moves on. Without a slot the least-cut-first rule rotates every 15-minute
+  # block, which inflates interruption counts (SAIFI). [ASSUMPTION] 1 h rotation slots.
+  rotation_slot_min: 60
   # Real Indian load shedding today mostly opens whole 11 kV feeders at the substation.
   # During a feeder-open event the DT has no supply at all: the smart-meter band does
   # nothing and the community battery is locked out (anti-islanding: no backfeed onto a
@@ -71,7 +76,10 @@ grid:
   # for two explicit regimes instead of a blend:
   #   dt_allocation  (share 0): the DISCOM keeps the 11 kV feeder on and trims supply per
   #                  transformer. This is SAANJH's operating precondition and the headline.
-  #   feeder_opening (share 1): today's practice; SAANJH can act only through inverter homes.
+  #   feeder_opening (share 1): today's practice. Every shortfall event opens the feeder, so
+  #                  SAANJH adds nothing (+0): the band and the community battery cannot act
+  #                  on a dead DT, and inverter homes ride through on their own batteries
+  #                  under every policy (that ride-through is policy-independent).
   # Intermediate shares (0.25 / 0.5 / 0.75) are in the sensitivity sweep.
   feeder_open_share: 0.0          # base = regime dt_allocation
   regimes:
@@ -90,20 +98,26 @@ essential_band:                   # smart-meter load limiting
   # IS 16444 smart meters enforce a load limit by TRIPPING the supply contactor when the
   # limit is exceeded for longer than the grace time, then reconnecting after a delay.
   # The 15-minute load model has no within-block detail, so a home's highest sustained
-  # (> grace_s) demand inside a block is its 15-minute mean x a peak-to-average factor,
-  # drawn per home and block from a lognormal. [ASSUMPTION: single-home 1-minute peaks are
-  # typically 1.2-2x the 15-minute mean; the median and spread below are a central guess]
+  # (> grace_s) demand is its 15-minute mean x a peak-to-average factor drawn from a
+  # lognormal. [ASSUMPTION: single-home 1-minute peaks are typically 1.2-2x the 15-minute
+  # mean; the median and spread below are a central guess]
   # A home whose demand is above the band is notified and keeps its mean at
-  # target_share x band [ASSUMPTION]. After a trip the household is assumed to switch the
-  # offending appliance off, so a home trips at most once per event [ASSUMPTION].
+  # target_share x band [ASSUMPTION, swept in sensitivity]. Repeated trips: after each
+  # reconnect the factor is drawn again (a fresh stretch of load); if the home is still
+  # over its band it trips again. After lockout_after_trips trips in one event the meter
+  # stays open until the event ends [ASSUMPTION, swept in sensitivity]; lockout time counts
+  # as outage. Trip and lockout time count in outage_hours_per_home and SAIDI.
   meter_trip:
     peak_to_average_median: 1.25
     peak_to_average_sigma: 0.2
-    target_share: 0.8
+    target_share: 0.8             # [ASSUMPTION] homes' self-limiting share of the band; sensitivity 0.6 / 0.9
+    lockout_after_trips: 3        # [ASSUMPTION] meter locks out after N trips in one event; sensitivity 1 / 5
     reconnect_delay_min: 5        # [ASSUMPTION] meter auto-reconnect delay after a load-limit trip
     reconnect_stagger_min: 2      # [ASSUMPTION] extra random 0-2 min so tripped homes do not reconnect together
 
-community_battery:                # second-life EV pack at the DT [ASSUMPTION sizes; varied in sensitivity]
+community_battery:                # DT battery as simulated [ASSUMPTION sizes; varied in sensitivity]. The economics
+                                  # base case is a right-sized NEW LFP pack (see config/economics.yaml and
+                                  # simulation/economics_engine.py); 100 kWh and second-life are compared options.
   capacity_kwh: 100
   power_kw: 40
   round_trip_efficiency: 0.85

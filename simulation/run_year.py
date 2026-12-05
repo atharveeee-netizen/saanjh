@@ -59,11 +59,11 @@ POLICY_LABELS = {
 }
 HEADLINE = [
     ("essential_supply_availability", "Essential-supply availability in shortfall windows", "%"),
-    ("outage_hours_per_home", "Outage hours per home per year (full disconnection, shortfall only)", "h"),
+    ("outage_hours_per_home", "Outage hours per home per year (off supply incl. meter trips, shortfall only)", "h"),
     ("outage_hours_in_deficit_per_home", "…of which in shortfall windows", "h"),
     ("feeder_open_hours_per_home", "…of which with the 11 kV feeder open", "h"),
     ("outage_hours_dt_level_per_home", "…of which disconnected at the DT", "h"),
-    ("meter_trip_hours_per_home", "Smart-meter load-limit trip hours per home per year", "h"),
+    ("meter_trip_hours_per_home", "…of which smart-meter load-limit trips and lockouts", "h"),
     ("banded_hours_per_home", "Hours on essential band per home per year", "h"),
     ("energy_not_served_kwh", "Energy not served (kWh/year)", "kWh"),
     ("energy_curtailed_above_band_kwh", "Energy curtailed above the band (kWh/year)", "kWh"),
@@ -73,8 +73,10 @@ HEADLINE = [
     ("low_voltage_hours", "Hours below 0.94 pu tail-end voltage (simplified model)", "h"),
 ]
 SENS_KEYS = ("essential_supply_availability", "outage_hours_per_home", "banded_hours_per_home",
-             "meter_trip_hours_per_home", "feeder_open_hours_per_home", "energy_not_served_kwh",
-             "essential_household_hours", "dt_peak_loading_pct")
+             "meter_trip_hours_per_home", "meter_lockout_hours_per_home", "meter_trips_per_home",
+             "meter_trips_per_affected_home_event", "feeder_open_hours_per_home", "energy_not_served_kwh",
+             "essential_household_hours", "dt_peak_loading_pct", "dt_overload_hours")
+RIGHT_SIZE_TARGET = 0.95
 
 
 def sensitivity_variants(name):
@@ -134,6 +136,16 @@ def sensitivity_variants(name):
             (1.1, {"essential_band": {"meter_trip": {"peak_to_average_median": 1.1}}}, None, S),
             (1.25, {}, None, BS),
             (1.5, {"essential_band": {"meter_trip": {"peak_to_average_median": 1.5}}}, None, S),
+        ],
+        "meter_target_share": [
+            (0.6, {"essential_band": {"meter_trip": {"target_share": 0.6}}}, None, S),
+            (0.8, {}, None, BS),
+            (0.9, {"essential_band": {"meter_trip": {"target_share": 0.9}}}, None, S),
+        ],
+        "meter_lockout_after_trips": [
+            (1, {"essential_band": {"meter_trip": {"lockout_after_trips": 1}}}, None, S),
+            (3, {}, None, BS),
+            (5, {"essential_band": {"meter_trip": {"lockout_after_trips": 5}}}, None, S),
         ],
     }
 
@@ -195,11 +207,16 @@ def metric_block(ms, flexibility=False):
     agg["fairness_curtailment_gini"] = summarise([m["fairness_total_curtailment_hours"]["gini"] for m in ms])
     agg["share_of_homes_with_outage"] = summarise([m["fairness_outage_hours"]["share_of_homes_affected"] for m in ms])
     agg["essential_household_hours"] = summarise([m["essential_household_hours"] for m in ms])
-    agg["meter_trips_per_home"] = summarise([m["meter_trips_per_home"] for m in ms])
+    for k in ("meter_trips_per_home", "meter_lockout_hours_per_home", "meter_lockouts_per_home",
+              "meter_trips_per_affected_home_event", "share_of_homes_capped"):
+        agg[k] = summarise([m.get(k) for m in ms])
     ri = [m["reliability_indices"] for m in ms]
-    agg["reliability_indices"] = {k: summarise([x[k] for x in ri])
+    agg["reliability_indices"] = {k: summarise([x.get(k) for x in ri])
                                   for k in ("saifi", "saidi_min", "caidi_min", "planned_min", "unplanned_min",
-                                            "meter_trip_min", "feeder_open_min")}
+                                            "meter_trip_min", "meter_lockout_min", "feeder_open_min",
+                                            "outage_hours_per_home")}
+    agg["reliability_indices"]["note"] = ("mean over seeds of per-run indices; saidi_min / 60 = "
+                                          "outage_hours_per_home (same runs)")
     agg["by_segment"] = {
         seg: {k: summarise([m["by_segment"][seg][k] for m in ms if seg in m["by_segment"]])
               for k in ("essential_supply_availability", "outage_hours_per_home", "banded_hours_per_home")}
@@ -274,7 +291,9 @@ def feeder_trip_model(cfg, annual_sc, sens_sc):
         "counting": (
             "Feeder-open blocks count as shortfall-window blocks and as full disconnection for every home "
             "(outage_hours_per_home includes feeder_open_hours_per_home). Homes with an inverter count as "
-            "having essential supply while their own battery carries the backed-up circuits."),
+            "having essential supply while their own battery carries the backed-up circuits. In a feeder-open "
+            "event SAANJH adds nothing (+0): that inverter ride-through happens identically under every "
+            "policy."),
         "feeder_open_hours_per_home": b["feeder_open_hours_per_home"],
         "effect_by_share": eff,
         "effect_seeds": None,
@@ -284,8 +303,22 @@ def feeder_trip_model(cfg, annual_sc, sens_sc):
 def regime_summary(block):
     """Compact per-policy numbers for one regime (for docs, UI meta and reports)."""
     keys = ("essential_supply_availability", "outage_hours_per_home", "feeder_open_hours_per_home",
-            "meter_trip_hours_per_home", "energy_not_served_kwh", "banded_hours_per_home")
+            "meter_trip_hours_per_home", "meter_trips_per_affected_home_event", "energy_not_served_kwh",
+            "banded_hours_per_home")
     return {lab: {k: block[lab][k]["mean"] for k in keys if block[lab].get(k)} for lab in POLICY_RUNS if lab in block}
+
+
+def right_size_choice(sens_rows, base_capacity, target=RIGHT_SIZE_TARGET):
+    """Smallest simulated battery (sensitivity sweep, regime dt_allocation) whose SAANJH
+    availability reaches ``target``; None if none does."""
+    ok = sorted((float(r["value"]), r["saanjh"]["essential_supply_availability"]["mean"]) for r in sens_rows
+                if "saanjh" in r and float(r["value"]) > 0)
+    for cap, avail in ok:
+        if avail >= target:
+            return {"capacity_kwh": cap, "sensitivity_availability": avail, "target": target,
+                    "rule": f"smallest simulated size with SAANJH availability >= {target:.0%} under DT-level "
+                            "allocation (feeder-open share 0) in the sensitivity sweep"}
+    return None
 
 
 def main(argv=None):
@@ -374,6 +407,26 @@ def main(argv=None):
                             row[lab]["inverter_relay_kwh"] = summarise([m["flexibility"]["inverter_relay_kwh"] for m in ms])
                     sens_out_json[name][param].append(row)
 
+    # Right-sized battery: rerun the chosen size on every headline seed (regime A).
+    rs_choice, rs_rows = {}, {}
+    if sens_out_json:
+        cb0 = cfg["community_battery"]
+        rs_tasks = []
+        for name in SCENARIOS:
+            ch = right_size_choice(sens_out_json[name].get("community_battery_kwh", []), cb0["capacity_kwh"])
+            if ch is None:
+                continue
+            ch["power_kw"] = ch["capacity_kwh"] * cb0["power_kw"] / cb0["capacity_kwh"]
+            rs_choice[name] = ch
+            ov = {"capacity_kwh": ch["capacity_kwh"], "power_kw": ch["power_kw"]}
+            rs_tasks += [(name, seed, ("saanjh",), {}, ov, False) for seed in range(a.seeds)]
+        if rs_tasks:
+            with ProcessPoolExecutor(max_workers=a.workers) as ex:
+                for rows, _ in ex.map(_task, rs_tasks, chunksize=1):
+                    for r in rows:
+                        rs_rows.setdefault(r["scenario"], []).append(r)
+        print(f"Right-sized runs done in {time.time() - t0:.0f} s", flush=True)
+
     annual = {"label": "SIMULATED on inputs CALIBRATED TO REAL DATA (see docs/DATA_SOURCES.md)",
               "seeds": a.seeds, "days": 365, "site": cfg["site"],
               "regime": "dt_allocation",
@@ -419,6 +472,17 @@ def main(argv=None):
                   for lab, ms in sens.get((name, "feeder_open_share", str(b_share)), {}).items() for m in ms]
         rb = aggregate(b_rows, name) if b_rows else {}
         ra = {lab: annual["scenarios"][name][lab] for lab in POLICY_RUNS}
+        if name in rs_rows:
+            base_rows = [r for r in main_rows if r["scenario"] == name and r["policy"] == "baseline"]
+            ms = [r["metrics"] for r in sorted(rs_rows[name], key=lambda r: r["seed"])]
+            rs_agg = aggregate(base_rows + [{**r, "policy": "saanjh"} for r in rs_rows[name]], name)
+            annual["scenarios"][name]["right_sized"] = {
+                **rs_choice[name], "seeds": len(ms), "regime": "dt_allocation",
+                "label": f"SAANJH with a right-sized {rs_choice[name]['capacity_kwh']:.0f} kWh / "
+                         f"{rs_choice[name]['power_kw']:.0f} kW battery, same seeds as the headline",
+                "saanjh": {"label": "SAANJH with the right-sized battery", **metric_block(ms, flexibility=True)},
+                "essential_household_hours_preserved": rs_agg["essential_household_hours_preserved"],
+            }
         annual["scenarios"][name]["regimes"] = {
             "dt_allocation": {
                 "label": regimes["dt_allocation"]["label"],

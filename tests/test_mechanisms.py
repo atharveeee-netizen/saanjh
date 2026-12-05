@@ -107,3 +107,55 @@ def test_community_battery_accounting():
     assert out == pytest.approx(cb.cell_out_kwh * cb.eta)
     assert e0 - cb.stored_kwh() == pytest.approx(cb.cell_out_kwh)
     assert cb.power_limit_kw(45) < cb.power_limit_kw(30)
+
+
+# --------------------------------------------------------------- meter trips (S2/S3/D4)
+
+def _trip_run(lockout, days=150):
+    from simulation.metrics import run_metrics
+    ov = {"essential_band": {"meter_trip": {"lockout_after_trips": lockout}}}
+    sc = Scenario("peri_urban_low_income", seed=0, overrides=ov, n_days=days)
+    r = run(sc, "saanjh", cb_override={"capacity_kwh": 0, "power_kw": 0}, record_days=[])
+    return r, run_metrics(r)
+
+
+@pytest.fixture(scope="module")
+def trip_runs():
+    return {k: _trip_run(k) for k in (1, 5)}
+
+
+def test_meter_retrips_after_reconnect_and_locks_out(trip_runs):
+    """A home still over its band re-trips after reconnecting; after N trips in one event
+    the meter locks out until the event ends (locked-out time is outage)."""
+    r1, m1 = trip_runs[1]
+    r5, m5 = trip_runs[5]
+    assert m1["meter_trips_per_affected_home_event"] <= 1.0 + 1e-9
+    assert m5["meter_trips_per_affected_home_event"] > 1.0, "no repeated trips modelled"
+    assert r1.homes["lockout_blocks"].sum() > 0 and m1["meter_lockout_hours_per_home"] > 0
+    assert r1.homes["trip_count"].sum() < r5.homes["trip_count"].sum()
+
+
+def test_trip_and_lockout_time_is_outage_and_saidi(trip_runs):
+    for r, m in trip_runs.values():
+        h = r.homes
+        expect = (h["shed_blocks"] * 0.25 + h["trip_minutes"] / 60).mean()
+        assert m["outage_hours_per_home"] == pytest.approx(expect)
+        assert m["outage_hours_per_home"] >= m["meter_trip_hours_per_home"] > 0
+        assert m["reliability_indices"]["saidi_min"] == pytest.approx(m["outage_hours_per_home"] * 60)
+        assert m["fairness_outage_hours"]["max"] >= m["outage_hours_per_home"]
+
+
+def test_rotation_slot_counts_one_interruption_per_spell():
+    from simulation.deficit import rotational_shedding
+    kw = np.array([10.0, 10.0, 10.0, 10.0])
+    cum, spell = np.zeros(4), np.zeros(4)
+    sheds = [rotational_shedding(kw, 30.0, cum, spell, slot_blocks=4) for _ in range(8)]
+    first = [int(np.argmax(s)) for s in sheds]
+    assert all(s.sum() == 1 for s in sheds)
+    assert len(set(first[:4])) == 1 and len(set(first[4:])) == 1 and first[0] != first[4]
+
+
+def test_baseline_interruptions_are_spells_not_blocks(runs):
+    _, b, _ = runs
+    h = b.homes
+    assert h["interruptions"].sum() < h["shed_blocks"].sum() / 2
