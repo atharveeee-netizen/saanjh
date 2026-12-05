@@ -117,8 +117,8 @@ Do not make these claims without new evidence:
 
 * "The hardware has been validated on a bench." It has not.
 * "The radio link delivers N% in the field." The replay figures are seeded draws.
-* "This is hardware-in-the-loop." It is a seeded software replay.
-* "The 70% floor is hardware-enforced." It is firmware-enforced on an estimated SoC.
+* "The replay runs on hardware." It does not: it is a seeded software replay, not hardware-in-the-loop.
+* "The 70% floor is enforced in hardware." It is firmware-enforced on an estimated SoC (OCV + coulomb counting).
 * "The relay switches a real household load." No relay has been switched.
 * "Households changed their behaviour." Behaviour is assumed.
 * "The DISCOM approved the tariff, the band or the battery." No approval exists.

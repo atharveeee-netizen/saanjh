@@ -67,8 +67,9 @@ its ±81.92 mV range up to 1.6 A.
 | 1 × gateway | 15,250 |
 | **Bench prototype** | **40,987** |
 
-For comparison, the annual simulation's shared-battery case costs about
-₹6,980 per home at 100% adoption, dominated by storage rather than radios. The
+For comparison, the community battery dominates the cost of the simulated
+DT scheme, not the radios (see the economics block in
+[`WRITEUP.md`](WRITEUP.md#8-ownership-operations-and-unit-economics)). The
 bench BOM is dominated by the CM4 and the three LiFePO4 packs; neither price
 scales to a production per-home cost.
 

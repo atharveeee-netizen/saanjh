@@ -112,13 +112,14 @@ zero. The replay reports zero.
 
 | Metric | Definition | Replay value |
 |---|---|---|
-| Telemetry success | `telemetry_received / telemetry_sent * 100` | 97.89% |
-| Command delivery | `commands_delivered / commands_sent * 100` | 97.06% |
-| Command ACK | `acks / commands_sent * 100` | 97.06% |
-| Mean command latency | Mean time from send to ACK | 154.2 ms |
-| p95 command latency | 95th percentile send-to-ACK time | 220.5 ms |
+| Telemetry success | `telemetry_received / telemetry_sent * 100` | 97.78% (6,336 / 6,480) |
+| Command delivery | `commands_delivered / commands_sent * 100` | 100.0% (18 / 18) |
+| Command ACK | `acks_received / commands_sent * 100` | 100.0% (18 / 18) |
+| Mean command latency | Mean time from send to ACK | 123.5 ms |
+| p95 command latency | 95th percentile send-to-ACK time | 239.4 ms |
 
-In replay these are seeded draws. In live mode they are measured from the radio. The two
+Replay values are from `gateway/data/replay_summary.json` (seed 7, 2% loss): a seeded
+software replay with no hardware. In replay these are seeded draws. In live mode they are measured from the radio. The two
 are never mixed in one summary. See `gateway/data/replay_summary.json` and
 `docs/LIMITATIONS.md`.
 
@@ -139,28 +140,33 @@ hours), which captures the burden of being on a band even when not disconnected.
 
 ## 4. Worked example from committed results
 
-Source: `simulation/results/results.json` -> `annual`, 30 seeds, 365 days.
+Source: `simulation/results/results.json` → `annual`, 30 seeds, 365 days. The values are
+not copied here, so that they cannot go stale. They are rendered into the generated
+`results:annual` block of [`WRITEUP.md`](WRITEUP.md#6-reliability-results-against-a-defined-baseline)
+for four policies: today's practice, per-home rotation, SAANJH without battery, and SAANJH.
 
-| Metric | Peri-urban baseline | Peri-urban SAANJH | Mixed urban baseline | Mixed urban SAANJH |
-|---|---:|---:|---:|---:|
-| Essential-supply availability (deficit blocks) | 59.3% | 98.2% | 61.6% | 99.6% |
-| SAIDI (hours/home/year) | 240.3 | 10.8 | 78.0 | 0.7 |
-| SAIFI (interruptions/home/year) | not in annual bundle | not in annual bundle | not in annual bundle | not in annual bundle |
-| Brownout hours/home/year | 0.0 | 1.2 | 0.0 | 0.2 |
-| Energy not served (kWh/year) | 11,457 | 527 | 3,019 | 36 |
-| DT peak loading | 86.9% | 93.4% | 83.1% | 91.8% |
-| Gini of outage hours | 0.0002 | 0.0163 | 0.0006 | 0.1675 |
-| Share of homes with any outage | 100% | 98.7% | 100% | 88.0% |
+| Metric | Key in `annual.scenarios.<dt>.<policy>` |
+|---|---|
+| Essential-supply availability (deficit blocks) | `essential_supply_availability` |
+| SAIDI (hours/home/year), of which 11 kV feeder open | `outage_hours_per_home`, `feeder_open_hours_per_home` |
+| Meter-trip hours/home/year | `meter_trip_hours_per_home` |
+| SAIFI / SAIDI / CAIDI (IEEE 1366) | `reliability_indices` |
+| Banded hours/home/year | `banded_hours_per_home` |
+| Energy not served (kWh/year) | `energy_not_served_kwh` |
+| DT peak loading | `dt_peak_loading_pct` (dispatch limit 90%; CEA 80% / 90%) |
+| Gini of outage hours | `fairness_outage_gini` |
+| Share of homes with any outage | `share_of_homes_with_outage` |
 
-The one-seed `reliability.json` bundle also reports SAIFI and CAIDI. It is a policy
-comparison, not the headline. Use the annual bundle for the headline and the reliability
-bundle for the episode counts.
+The console's `#/reports` screen shows SAIFI, SAIDI and CAIDI per LT feeder from the
+exported data bundle.
 
 ### 4.1 Reading the Gini rise
 
 The baseline Gini is near zero because rotational shedding disconnects everyone equally.
-SAANJH reduces total outage hours by more than 95%, but the residual outages are
-concentrated on a smaller share of homes. The Gini therefore rises even though the
+SAANJH reduces total outage hours, but the residual outages (last-resort disconnections
+and meter trips) are concentrated on a smaller share of homes. When 11 kV feeder-open
+events are included, those shared hours dominate, and the Gini stays near zero for every
+policy. The Gini therefore rises even though the
 absolute burden falls. This is a real trade-off:
 
 * **Absolute equity:** the worst-served home is much better off in hours.

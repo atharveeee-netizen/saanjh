@@ -11,8 +11,9 @@ installation.
 ## 1. Purpose
 
 The simulation says that an essential-supply layer on a distribution transformer (DT) can
-raise essential-supply availability from about 59% to about 98% on a peri-urban low-income
-DT. The pilot exists to test whether that result survives contact with real households,
+raise essential-supply availability on a peri-urban low-income DT, if the DISCOM keeps the
+11 kV feeder on and trims per DT (see the README results block and
+[`OPERATIONS.md`](OPERATIONS.md#8-operating-model-from-sldc-instruction-to-per-dt-caps)). The pilot exists to test whether that result survives contact with real households,
 real meters, real batteries and real DISCOM operations.
 
 The pilot is deliberately small. It is a **feasibility and effect-size study**, not a
