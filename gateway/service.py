@@ -22,6 +22,7 @@ the radio in live mode; the two are never mixed in a summary.
 """
 import argparse
 import csv
+import hashlib
 import json
 import os
 import random
@@ -29,6 +30,7 @@ import signal
 import sqlite3
 import sys
 import time
+from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -36,7 +38,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from gateway import lora_driver, profile
 from gateway.dispatch import GatewayDispatcher
 from gateway.nodes import NodeState, default_nodes
-from gateway.protocol import (ACK, ACK_ACCEPTED, ACK_DONE, ACK_REFUSED_REPLAY, C_CANCEL,
+from gateway.protocol import (ACK, ACK_ACCEPTED, ACK_DONE, ACK_ERROR, ACK_REFUSED_REPLAY,
+                              C_CANCEL,
                               COMMAND, DEV_KEY, TELEMETRY, Ack, AntiReplayFilter, Command,
                               decode_ack, decode_command, decode_frame, decode_telemetry,
                               encode_ack, encode_command, encode_telemetry, parse_key)
@@ -195,55 +198,183 @@ class Store:
             self.db.close()
 
 
-class SeqCounter:
-    """Gateway command sequence numbers: shared by commands, keepalives and cancels.
+def key_fingerprint(key):
+    """Short, non-secret tag of the network key (first 8 hex of SHA-256), or None."""
+    if not key:
+        return None
+    return hashlib.sha256(b"saanjh-key-fp|" + bytes(key)).hexdigest()[:8]
 
-    Values run 1..65535 and never 0. With ``state_path`` the counter survives a gateway
-    restart: a high-water mark is saved every 256 values and on resume the counter skips
-    512 ahead, so nodes never see a seq they already accepted (their window would refuse
-    it as a replay). ``jump`` is used when a node answers ACK_REFUSED_REPLAY.
+
+class SeqCounter:
+    """Gateway command sequence numbers plus the persisted anti-replay state.
+
+    Command seqs are shared by commands, keepalives and cancels; values run 1..65535
+    and never 0. With ``state_path`` the state survives a gateway restart: a high-water
+    mark is saved every 256 values and on resume the counter skips 512 ahead, so nodes
+    never see a seq they already accepted (their window would refuse it as a replay).
+
+    ``refused(epoch)`` moves the counter forward when a node answers ACK_REFUSED_REPLAY
+    to a frame the gateway really sent. It jumps at most once per jump epoch (a refusal
+    of a frame sent before the last jump is already covered by it) and at most
+    ``MAX_JUMPS`` times per session, so ACKs cannot be used to drive the counter
+    around the 16-bit space.
+
+    The same file holds each node's telemetry high-water mark (``telemetry_hwm``) so
+    the per-node telemetry filter also survives a restart, and the key fingerprint
+    with the number of seqs used since that key was installed. A key change (rotation)
+    resets the telemetry windows and the horizon counters; command seqs keep counting
+    so nodes that kept their saved floor accept them. See docs/SECURITY.md.
     """
 
     BLOCK = 256
+    MAX_JUMPS = 16
+    # A captured frame becomes "fresh" again once the counter has moved half the
+    # 16-bit space past it; warn at half of that so the key is rotated in time.
+    HORIZON = 0x8000
+    ROTATE_WARN = HORIZON // 2
 
-    def __init__(self, state_path=None, start=1):
+    def __init__(self, state_path=None, start=1, key=None):
         self.state_path = state_path
         self.value = start - 1
         self.next_command_id = None
+        self.jumps = 0
+        self.telemetry_hwm = {}
+        self.telemetry_since_key = {}
+        self.seqs_since_key = 0
+        self.key_fp = key_fingerprint(key)
+        self.key_rotated = False
+        self._dirty = False
         if state_path and os.path.exists(state_path):
             try:
                 with open(state_path, encoding="utf-8") as f:
                     state = json.load(f)
                 self.value = (int(state["seq"]) + 2 * self.BLOCK) % 0xFFFF
                 self.next_command_id = int(state.get("next_command_id", 1))
-            except (OSError, ValueError, KeyError, TypeError):
+                saved_fp = state.get("key_fp")
+                if saved_fp is not None and saved_fp != self.key_fp:
+                    # Key rotated: frames under the old key no longer verify, so the
+                    # telemetry windows and the replay horizon start again.
+                    self.key_rotated = True
+                else:
+                    self.seqs_since_key = int(state.get("seqs_since_key", 0))
+                    self.telemetry_hwm = {int(k): int(v) & 0xFFFF for k, v in
+                                          (state.get("telemetry_hwm") or {}).items()}
+                    self.telemetry_since_key = {int(k): int(v) for k, v in
+                                                (state.get("telemetry_since_key") or {}).items()}
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
                 self.value = start - 1
         self._saved_at = None
         self.save()
 
     def next(self):
         self.value = (self.value % 0xFFFF) + 1
+        self.seqs_since_key += 1
         if self._saved_at is None or (self.value - self._saved_at) % 0x10000 >= self.BLOCK:
             self.save()
         return self.value
 
     def jump(self, n=2 * BLOCK):
         self.value = (self.value + n) % 0xFFFF
+        self.seqs_since_key += n
+        self.jumps += 1
         self.save()
+
+    def refused(self, epoch):
+        """Jump once for a refused frame sent in jump epoch ``epoch``; True if it jumped."""
+        if epoch != self.jumps or self.jumps >= self.MAX_JUMPS:
+            return False
+        self.jump()
+        return True
+
+    def note_telemetry(self, node_id, seq):
+        """Record an accepted telemetry seq (high-water mark, saved with the state)."""
+        seq &= 0xFFFF
+        prev = self.telemetry_hwm.get(node_id)
+        if prev is None or 0 < (seq - prev) & 0xFFFF < 0x8000:
+            if prev is not None:
+                self.telemetry_since_key[node_id] = (self.telemetry_since_key.get(node_id, 0)
+                                                     + ((seq - prev) & 0xFFFF))
+            self.telemetry_hwm[node_id] = seq
+            self._dirty = True
+
+    def horizon_used(self):
+        """Largest number of seqs consumed under the current key (commands or any node)."""
+        return max([self.seqs_since_key] + list(self.telemetry_since_key.values()))
+
+    def rotation_due(self):
+        return self.horizon_used() >= self.ROTATE_WARN
+
+    def save_if_dirty(self):
+        if self._dirty:
+            self.save()
 
     def save(self, next_command_id=None):
         if next_command_id is not None:
             self.next_command_id = next_command_id
         self._saved_at = self.value
+        self._dirty = False
         if not self.state_path:
             return
         tmp = self.state_path + ".tmp"
         try:
             with open(tmp, "w", encoding="utf-8") as f:
-                json.dump({"seq": self.value, "next_command_id": self.next_command_id or 1}, f)
+                json.dump({"seq": self.value, "next_command_id": self.next_command_id or 1,
+                           "key_fp": self.key_fp, "seqs_since_key": self.seqs_since_key,
+                           "telemetry_hwm": {str(k): v for k, v in
+                                             sorted(self.telemetry_hwm.items())},
+                           "telemetry_since_key": {str(k): v for k, v in
+                                                   sorted(self.telemetry_since_key.items())}},
+                          f)
             os.replace(tmp, self.state_path)
         except OSError:
             pass
+
+
+class SentFrame:
+    __slots__ = ("cmd", "kind", "epoch", "sent_at", "expected_w")
+
+    def __init__(self, cmd, kind, epoch, sent_at, expected_w=None):
+        self.cmd, self.kind, self.epoch = cmd, kind, epoch
+        self.sent_at, self.expected_w = sent_at, expected_w
+
+
+class SentFrames:
+    """Command frames the gateway sent and has not yet seen answered.
+
+    An ACK is acted on only if its ``(node_id, seq, command_id)`` names a frame in
+    here; ``take`` removes it, so each frame is answered at most once and a replayed
+    ACK (captured earlier, or for a frame never sent) finds nothing. Entries older than
+    ``ttl_s`` or beyond ``max_entries`` are dropped and their late ACK is ignored.
+    """
+
+    def __init__(self, ttl_s=120.0, max_entries=1024):
+        self.ttl_s = ttl_s
+        self.max_entries = max_entries
+        self._frames = OrderedDict()
+
+    def __len__(self):
+        return len(self._frames)
+
+    def add(self, cmd, kind, epoch=0, sent_at=None, expected_w=None):
+        sent_at = time.monotonic() if sent_at is None else sent_at
+        key = (cmd.node_id, cmd.seq)
+        self._frames.pop(key, None)
+        self._frames[key] = SentFrame(cmd, kind, epoch, sent_at, expected_w)
+        while len(self._frames) > self.max_entries:
+            self._frames.popitem(last=False)
+
+    def take(self, ack, now=None):
+        now = time.monotonic() if now is None else now
+        while self._frames:
+            oldest = next(iter(self._frames.values()))
+            if now - oldest.sent_at <= self.ttl_s:
+                break
+            self._frames.popitem(last=False)
+        entry = self._frames.get((ack.node_id, ack.seq))
+        if entry is None or entry.cmd.command_id != ack.command_id:
+            return None
+        del self._frames[(ack.node_id, ack.seq)]
+        return entry
 
 
 class Recorder:
@@ -276,6 +407,8 @@ class Recorder:
         self.replay_rejected = 0
         self.auth_failures = 0
         self.bad_frames = 0
+        self.acks_ignored = 0
+        self.seq_jumps = 0
         self.limit_kw = dispatcher.limit_kw if dispatcher else None
         self.rating_kw = dispatcher.rating_kw if dispatcher else None
 
@@ -333,6 +466,8 @@ class Recorder:
             "replay_rejected": self.replay_rejected,
             "auth_failures": self.auth_failures,
             "bad_frames": self.bad_frames,
+            "acks_ignored": self.acks_ignored,
+            "seq_jumps": self.seq_jumps,
         }
 
 
@@ -364,8 +499,10 @@ def _expected_kwh(decision, cmd):
     return watts * cmd.duration_s / 3_600_000.0
 
 
-def _cancel(node_id, dispatcher, seqs):
-    return Command(node_id, seqs.next(), dispatcher._new_id(), 0, 0, C_CANCEL)
+def _cancel(node_id, dispatcher, seqs=None):
+    """A cancel command. Without ``seqs`` the seq is left 0 for the live ``send()``."""
+    return Command(node_id, seqs.next() if seqs is not None else 0, dispatcher._new_id(),
+                   0, 0, C_CANCEL)
 
 
 # --------------------------------------------------------------------------- replay
@@ -373,7 +510,7 @@ def _cancel(node_id, dispatcher, seqs):
 def run_replay(args):
     prof = profile.load_profile()
     key = DEV_KEY      # public dev key: exercises the authenticated v2 path
-    nodes = default_nodes(args.nodes, seed=args.seed)
+    nodes = default_nodes(args.nodes, seed=args.seed, require_sync=True)
     if len(nodes) >= 3:
         nodes[2].soc = 72.5
     node_by_id = {n.node_id: n for n in nodes}
@@ -455,15 +592,23 @@ def run_replay(args):
                 cid = node.command_id
                 ok = rng.random() >= args.packet_loss
                 if ok:
-                    ack = Ack(node.node_id, 0, cid, node.last_ack, int(round(node.soc)))
+                    ack = Ack(node.node_id, node.last_command_seq, cid, node.last_ack,
+                              int(round(node.soc)))
                     node_link.send(encode_ack(ack, key=key))
                     raw = gateway_link.recv(timeout_s=0)
                     if raw is not None:
                         got = decode_ack(decode_frame(raw, key=key))
-                        store.ack(now, got)
-                        if got.status == ACK_DONE:
-                            rec.commands_completed += 1
-                        active.pop(got.node_id, None)
+                        cur = active.get(got.node_id)
+                        # Same rule as live _handle_ack: a node-stop ACK must name the
+                        # active command and its seq.
+                        if (cur is not None and cur.command_id == got.command_id
+                                and cur.seq == got.seq):
+                            store.ack(now, got)
+                            if got.status == ACK_DONE:
+                                rec.commands_completed += 1
+                            active.pop(got.node_id, None)
+                        else:
+                            rec.acks_ignored += 1
 
         for node in nodes:
             tel = node.telemetry()
@@ -486,11 +631,20 @@ def run_replay(args):
                 rec.replay_rejected += 1
                 continue
             rec.telemetry_received += 1
+            first_heard = registry.get(decoded.node_id) is None
             registry.update_from_telemetry(decoded, now, capacity_wh=capacity_wh,
                                            max_discharge_w=node_by_id[decoded.node_id].max_discharge_w)
             if not decoded.relay_energised:
                 active.pop(decoded.node_id, None)
             store.telemetry(now, decoded)
+            if first_heard:
+                # Fresh-start handshake, as in live mode: a cancel sets the node's window.
+                sync = _cancel(decoded.node_id, dispatcher, seqs)
+                rec.cancels_sent += 1
+                res = node_receives(sync)
+                store.event(now, "sync",
+                            f"Node {decoded.node_id} first heard: sync cancel "
+                            f"{'delivered' if res else 'lost'}")
 
         for stale in registry.mark_stale(now):
             cancel = _cancel(stale.node_id, dispatcher, seqs)
@@ -601,7 +755,8 @@ def run_replay(args):
 
 # --------------------------------------------------------------------------- live
 
-def _deliver_live(driver, cmd, now, store, rec, pending, key=None, expected_w=None):
+def _deliver_live(driver, cmd, now, store, rec, pending, key=None, expected_w=None,
+                  sent=None, epoch=0):
     """Send one command packet. Delivery is recorded now; the ACK arrives later."""
     rec.commands_sent += 1
     try:
@@ -613,47 +768,84 @@ def _deliver_live(driver, cmd, now, store, rec, pending, key=None, expected_w=No
         return False
     rec.commands_delivered += 1
     pending[cmd.command_id] = (time.monotonic(), cmd, expected_w)
+    if sent is not None:
+        sent.add(cmd, "command", epoch, expected_w=expected_w)
     store.command(now, cmd, True, None, reason="live", acked=0)
     store.event(now, "command",
                 f"Sent limit {cmd.power_limit_w} W for {cmd.duration_s} s to node {cmd.node_id}")
     return True
 
 
-def _handle_ack(ack, now, store, rec, pending, active=None, seqs=None):
-    entry = pending.pop(ack.command_id, None)
-    latency = (time.monotonic() - entry[0]) * 1000.0 if entry else None
+def _handle_ack(ack, now, store, rec, pending, active=None, seqs=None, sent=None):
+    """Apply one authenticated ACK, but only if it answers something the gateway sent.
+
+    An ACK is matched against ``sent`` (frames sent and not yet answered) on
+    ``(node_id, seq, command_id)`` and consumes that entry. The only other ACK acted on
+    is the node's own stop report (DONE/ERROR when a command ends on the node): it
+    must name the command that is active for that node, with that command's seq, and
+    clears it. Anything else (a replayed capture, a duplicate, an ACK for a frame never
+    sent) is logged as ``ack_ignored`` and changes no state: no seq jump, no
+    ``active`` change, no statistics. The MAC only proves a node once sent the ACK,
+    not that it answers this gateway's current frame.
+    """
+    entry = sent.take(ack) if sent is not None else None
+    cur = active.get(ack.node_id) if active is not None else None
+    for_active = cur is not None and cur.command_id == ack.command_id
+    node_stop = (entry is None and for_active and cur.seq == ack.seq
+                 and ack.status in (ACK_DONE, ACK_ERROR))
+    if entry is None and not node_stop:
+        rec.acks_ignored += 1
+        store.event(now, "ack_ignored",
+                    f"ACK from node {ack.node_id} (seq {ack.seq}, command {ack.command_id}, "
+                    f"status {ack.status}) answers no outstanding frame; ignored")
+        return
+    kind = entry.kind if entry is not None else "node_stop"
     store.ack(now, ack)
-    rec.acks += 1
-    if latency is not None:
+    if kind == "command":
+        rec.acks += 1
+        pending.pop(ack.command_id, None)
+        latency = (time.monotonic() - entry.sent_at) * 1000.0
         rec.latencies.append(latency)
         store.update_command_ack(ack.command_id, ack.node_id, round(latency, 1), ack.status)
     if ack.status == ACK_ACCEPTED:
-        rec.commands_accepted += 1
-        if entry:
-            cmd = entry[1]
-            watts = entry[2] if len(entry) > 2 and entry[2] is not None else cmd.power_limit_w
+        if kind == "command":
+            rec.commands_accepted += 1
+            cmd = entry.cmd
+            watts = entry.expected_w if entry.expected_w is not None else cmd.power_limit_w
             rec.accepted_kwh += watts * cmd.duration_s / 3_600_000.0
             if active is not None and not cmd.cancel:
                 active[cmd.node_id] = cmd
-    elif ack.status == ACK_DONE:
-        rec.commands_completed += 1
-        if active is not None:
+        return               # keepalive / cancel / sync answered: nothing else changes
+    if ack.status == ACK_DONE:
+        if for_active or kind == "command":
+            rec.commands_completed += 1
+            store.event(now, "command_done",
+                        f"Node {ack.node_id} completed command {ack.command_id} "
+                        f"at SoC {ack.soc_pct}%")
+        if for_active:
             active.pop(ack.node_id, None)
-        store.event(now, "command_done",
-                    f"Node {ack.node_id} completed command {ack.command_id} "
-                    f"at SoC {ack.soc_pct}%")
-    else:
+        return
+    if kind == "command":
         rec.commands_refused += 1
-        if active is not None:
-            active.pop(ack.node_id, None)
-        if ack.status == ACK_REFUSED_REPLAY and seqs is not None:
-            seqs.jump()
-        store.event(now, "command_refused",
-                    f"Node {ack.node_id} refused command {ack.command_id}: "
-                    f"status {ack.status}, SoC {ack.soc_pct}%")
+    if for_active:
+        active.pop(ack.node_id, None)
+    if ack.status == ACK_REFUSED_REPLAY and seqs is not None and entry is not None:
+        if seqs.refused(entry.epoch):
+            rec.seq_jumps += 1
+            store.event(now, "seq_jump",
+                        f"Node {ack.node_id} refused seq {ack.seq} as a replay; command seq "
+                        f"moved to {seqs.value} (jump {seqs.jumps}/{seqs.MAX_JUMPS})")
+        elif seqs.jumps >= seqs.MAX_JUMPS:
+            store.event(now, "seq_jump_capped",
+                        f"Node {ack.node_id} refused seq {ack.seq}; seq jump cap "
+                        f"{seqs.MAX_JUMPS} reached this session, not jumping")
+    store.event(now, "command_refused",
+                f"Node {ack.node_id} refused {kind} {ack.command_id}: "
+                f"status {ack.status}, SoC {ack.soc_pct}%")
 
 
-def _write_live_summary(rec, registry, args, start, pending, complete, authenticated=True):
+def _write_live_summary(rec, registry, args, start, pending, complete, authenticated=True,
+                        seqs=None):
     """Write live evidence atomically; a partial file is still honest evidence.
 
     During a run the dashboard needs a summary before the process exits, and a
@@ -672,6 +864,9 @@ def _write_live_summary(rec, registry, args, start, pending, complete, authentic
         "session_open": not complete,
         "nodes": [n.summary() for n in registry.all()],
         "pending_commands_at_exit": len(pending) if complete else None,
+        "seq_horizon_used": seqs.horizon_used() if seqs is not None else None,
+        "seq_horizon": SeqCounter.HORIZON,
+        "key_rotation_due": seqs.rotation_due() if seqs is not None else None,
         "note": ("Latency and packet success are measured from the radio, not simulated."
                  if complete else
                  "Session in progress: this summary refreshes every 10 s."),
@@ -717,6 +912,7 @@ def _handle_live_frame(raw, now, ctx):
             return
         existing = registry.get(tel.node_id)
         prev_seq = existing.last_seq if existing else None
+        ctx["seqs"].note_telemetry(tel.node_id, tel.seq)
         node = registry.update_from_telemetry(
             tel, now, capacity_wh=args.capacity_wh, max_discharge_w=args.max_discharge_w)
         if not tel.relay_energised:
@@ -732,12 +928,20 @@ def _handle_live_frame(raw, now, ctx):
         if node.soc < supervisor.reserve_soc - 0.05:
             rec.reserve_breaches += 1
         store.telemetry(now, tel)
+        if existing is None and ctx.get("send") is not None:
+            # Fresh-start handshake: a node with no saved seq floor (first boot, flash
+            # loss) refuses discharge until an authenticated command has set its
+            # anti-replay window. A cancel is safe in every state, so send one now.
+            try:
+                ctx["send"](_cancel(tel.node_id, ctx["dispatcher"]), "sync")
+                rec.cancels_sent += 1
+                store.event(now, "sync", f"Node {tel.node_id} first heard: sync cancel sent")
+            except Exception as exc:  # noqa: BLE001
+                store.event(now, "sync_error", f"Node {tel.node_id}: {exc}")
     elif frame.msg_type == ACK:
         ack = decode_ack(frame)
-        kind = ctx["sent_kind"].get(ack.seq)
-        if kind == "keepalive" and ack.status == ACK_ACCEPTED:
-            return            # keepalive answered; not a new command result
-        _handle_ack(ack, now, store, rec, ctx["pending"], ctx["active"], ctx["seqs"])
+        _handle_ack(ack, now, store, rec, ctx["pending"], ctx["active"], ctx["seqs"],
+                    ctx["sent"])
     elif frame.msg_type == COMMAND:
         store.event(now, "unexpected_frame", f"Command frame heard from node id {frame.node_id}")
 
@@ -770,19 +974,22 @@ def run_live(args):
     for sig in (signal.SIGINT, signal.SIGTERM):
         previous[sig] = signal.signal(sig, _stop)
 
-    seqs = SeqCounter(state_path=os.path.join(DATA_DIR, "live_seq_state.json"))
+    seqs = SeqCounter(state_path=os.path.join(DATA_DIR, "live_seq_state.json"), key=key)
     if seqs.next_command_id:
         dispatcher._next_id = max(1, min(65535, seqs.next_command_id))
+    for node_id, hwm in seqs.telemetry_hwm.items():
+        registry.restore_seq(node_id, hwm)
+    sent = SentFrames()
     ctx = {"key": key, "registry": registry, "rec": rec, "args": args,
            "supervisor": supervisor, "pending": pending, "active": {}, "seqs": seqs,
-           "sent_kind": {}}
+           "sent": sent, "dispatcher": dispatcher}
 
     def send(cmd, kind):
         cmd.seq = seqs.next()
-        ctx["sent_kind"][cmd.seq] = kind
-        if len(ctx["sent_kind"]) > 4096:
-            ctx["sent_kind"].pop(next(iter(ctx["sent_kind"])))
+        sent.add(cmd, kind, seqs.jumps)
         driver.send(encode_command(cmd, key=key))
+
+    ctx["send"] = send
 
     try:
         store = Store(reset=True, commit_interval_s=COMMIT_EVERY_S)
@@ -790,6 +997,11 @@ def run_live(args):
         if key is None:
             store.event(start, "insecure_dev",
                         "No LoRa key: frames are NOT authenticated (development only).")
+        if seqs.key_rotated:
+            store.event(start, "key_rotated",
+                        "Network key changed since the last run: telemetry replay windows "
+                        "and the seq horizon restart; command seqs keep counting.")
+        rotation_warned = False
         t0 = time.time()
         next_dispatch = 0.0
         next_sample = 0.0
@@ -823,9 +1035,9 @@ def run_live(args):
                     rec.commanded_kwh += sum(_expected_kwh(decision, c) for c in decision.commands)
                     for cmd in decision.commands:
                         cmd.seq = seqs.next()
-                        ctx["sent_kind"][cmd.seq] = "command"
                         _deliver_live(driver, cmd, now, store, rec, pending, key=key,
-                                      expected_w=decision.expected_w.get(cmd.command_id))
+                                      expected_w=decision.expected_w.get(cmd.command_id),
+                                      sent=sent, epoch=seqs.jumps)
                     store.dispatch(now, decision, dispatcher.discom_recommendation(decision))
 
             if elapsed >= next_keepalive:
@@ -845,7 +1057,7 @@ def run_live(args):
                 if cmd is None:
                     continue
                 try:
-                    send(_cancel(cmd.node_id, dispatcher, seqs), "cancel")
+                    send(_cancel(cmd.node_id, dispatcher), "cancel")
                     rec.cancels_sent += 1
                     detail = f"Command {command_id} timed out without an ACK; cancel sent."
                 except Exception as exc:  # noqa: BLE001
@@ -860,13 +1072,19 @@ def run_live(args):
                 rec.grid_after.append(max(0.0, grid_kw - relief))
                 store.grid(now, grid_kw, relief)
                 rec.delivered_kwh = sum(n.discharged_kwh for n in nodes)
+                seqs.save_if_dirty()
+                if not rotation_warned and seqs.rotation_due():
+                    rotation_warned = True
+                    store.event(now, "key_rotation_due",
+                                f"{seqs.horizon_used()} seqs used under this key (horizon "
+                                f"{seqs.HORIZON}); rotate SAANJH_LORA_KEY, see docs/SECURITY.md")
                 _write_live_summary(rec, registry, args, start, pending, complete=False,
-                                    authenticated=key is not None)
+                                    authenticated=key is not None, seqs=seqs)
 
             for n in registry.mark_stale(now):
                 ctx["active"].pop(n.node_id, None)
                 try:
-                    send(_cancel(n.node_id, dispatcher, seqs), "cancel")
+                    send(_cancel(n.node_id, dispatcher), "cancel")
                     rec.cancels_sent += 1
                     rec.stale_cancels += 1
                     detail = (f"Node {n.node_id} missed the 30 s telemetry window; cancel "
@@ -880,7 +1098,7 @@ def run_live(args):
         reason = {signal.SIGTERM: "SIGTERM", signal.SIGINT: "SIGINT"}.get(stop["signal"], "exit")
         for node in registry.all():
             try:
-                send(_cancel(node.node_id, dispatcher, seqs), "cancel")
+                send(_cancel(node.node_id, dispatcher), "cancel")
                 rec.cancels_sent += 1
                 if store is not None:
                     store.event(datetime.now(IST), "shutdown",
@@ -892,7 +1110,7 @@ def run_live(args):
         seqs.save(next_command_id=dispatcher._next_id)
         try:
             summary = _write_live_summary(rec, registry, args, start, pending, complete=True,
-                                          authenticated=key is not None)
+                                          authenticated=key is not None, seqs=seqs)
         except Exception as exc:  # noqa: BLE001
             print(f"live summary write failed: {exc}", file=sys.stderr)
         if store is not None:

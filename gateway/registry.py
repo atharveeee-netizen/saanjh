@@ -74,6 +74,18 @@ class NodeRegistry:
         flt = self._replay.setdefault(node_id, AntiReplayFilter(window_size=64))
         return flt.check_and_update(seq)
 
+    def restore_seq(self, node_id: int, hwm: int) -> None:
+        """Restore a node's telemetry window after a gateway restart.
+
+        Every seq at or before ``hwm`` (the persisted high-water mark) counts as seen,
+        so telemetry captured before the restart cannot be replayed into the new
+        session. The node resumes above it (its own telemetry floor is persisted too).
+        """
+        flt = AntiReplayFilter(window_size=64)
+        flt.last_seq = hwm & 0xFFFF
+        flt.bitmap = (1 << flt.window_size) - 1
+        self._replay[node_id] = flt
+
     def mark_stale(self, now: datetime) -> list[NodeState]:
         """Mark nodes stale and return those that just crossed the threshold.
 

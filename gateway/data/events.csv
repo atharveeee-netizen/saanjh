@@ -1,4 +1,7 @@
 ts,kind,detail
+2026-05-20T16:00:00+05:30,sync,Node 101 first heard: sync cancel delivered
+2026-05-20T16:00:00+05:30,sync,Node 102 first heard: sync cancel delivered
+2026-05-20T16:00:00+05:30,sync,Node 103 first heard: sync cancel delivered
 2026-05-20T17:00:00+05:30,dispatch,"Dispatch 0.90 kW for up to 45 min across 3 nodes; 0.90 kW expected relief, 1.18 kW residual."
 2026-05-20T17:15:00+05:30,dispatch,"Dispatch 0.00 kW for up to 45 min across 0 nodes; 1.05 kW expected relief, 5.18 kW residual."
 2026-05-20T17:30:00+05:30,dispatch,"Dispatch 0.00 kW for up to 45 min across 0 nodes; 0.65 kW expected relief, 13.80 kW residual."

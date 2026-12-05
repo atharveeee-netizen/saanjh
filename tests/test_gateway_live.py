@@ -54,7 +54,7 @@ class FakeRadio:
             return protocol.encode_ack(
                 protocol.Ack(
                     node_id=cmd.node_id,
-                    seq=1,
+                    seq=cmd.seq,          # a real node echoes the command's seq
                     command_id=cmd.command_id,
                     status=protocol.ACK_ACCEPTED,
                     soc_pct=80,

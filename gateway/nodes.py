@@ -46,6 +46,7 @@ class NodeState:
     temp_c: float = 31.0
     seq: int = 0
     command_id: int = 0
+    last_command_seq: int = 0
     command_remaining_s: float = 0.0
     commanded_w: float = 0.0
     discharged_kwh: float = 0.0
@@ -59,6 +60,10 @@ class NodeState:
     over_limit_s: float = 0.0
     fault: bool = False
     load_measured: bool = False
+    # Fresh-start handshake (firmware NodeController::require_fresh_start): a node with
+    # no saved seq floor refuses discharge until one authenticated command has set its
+    # anti-replay window. The replay's nodes start like that (first boot).
+    require_sync: bool = False
     rng: random.Random = field(default_factory=random.Random, repr=False)
     replay_filter: AntiReplayFilter = field(default_factory=AntiReplayFilter, repr=False)
 
@@ -84,10 +89,15 @@ class NodeState:
             return ACK_ERROR
         if not self.replay_filter.check_and_update(cmd.seq):
             return ACK_REFUSED_REPLAY
+        if self.require_sync:
+            self.require_sync = False
+            if not cmd.cancel:
+                return ACK_REFUSED_REPLAY
         self.note_gateway_contact()
         if cmd.cancel:
             self._stop()
             self.command_id = cmd.command_id
+            self.last_command_seq = cmd.seq
             self.last_ack = ACK_ACCEPTED
             return ACK_ACCEPTED
         if not cmd.discharge:
@@ -106,6 +116,7 @@ class NodeState:
             return ACK_ERROR
         self.relay = True
         self.command_id = cmd.command_id
+        self.last_command_seq = cmd.seq
         self.command_remaining_s = float(min(cmd.duration_s, MAX_DURATION_S))
         self.commanded_w = float(cmd.power_limit_w)
         self.over_limit_s = 0.0
@@ -197,13 +208,14 @@ class NodeState:
         }
 
 
-def default_nodes(count=3, seed=7, gateway_timeout_s=GATEWAY_TIMEOUT_S):
+def default_nodes(count=3, seed=7, gateway_timeout_s=GATEWAY_TIMEOUT_S, require_sync=False):
     rng = random.Random(seed)
     nodes = []
     for i in range(count):
         nodes.append(NodeState(node_id=101 + i, load_w=300 + 50 * i,
                                soc=96.0 - 2 * i, temp_c=30 + rng.random(),
                                gateway_timeout_s=gateway_timeout_s,
+                               require_sync=require_sync,
                                rng=random.Random(seed * 100 + i)))
     return nodes
 
