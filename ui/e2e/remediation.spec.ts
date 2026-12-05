@@ -28,11 +28,16 @@ const END_LABEL = END_B >= 96 ? "24:00" : hhmm(END_B);
 // A past event (earlier date) and, if any, an earlier event on the featured day.
 const PAST = [...EVENTS].filter((e) => e.date < FEATURED_DAY.date).pop()!.id;
 const SAME_DAY_EARLIER = EVENTS.find((e) => e.date === FEATURED_DAY.date && (e.start_block ?? toBlock(e.start)) < START_B)?.id;
-const SAVED_KEYS = ["saanjh.actions.v1", "saanjh.operator"];
+const SAVED_KEYS = ["saanjh.actions.v1", "saanjh.operator", "saanjh.sldc.log.v1", "saanjh.household.demo.v1", "saanjh.dt"];
+export const OPERATOR = "A. Verma, JE-0423";
 
-async function fresh(page: Page, hash = "#/") {
+/** Clear this browser's stored actions; with `operator`, also sign in under that name (approval needs one). */
+async function fresh(page: Page, hash = "#/", operator?: string) {
   await page.goto(`/${hash}`);
-  await page.evaluate((keys) => keys.forEach((k) => localStorage.removeItem(k)), SAVED_KEYS);
+  await page.evaluate(([keys, op]) => {
+    (keys as string[]).forEach((k) => localStorage.removeItem(k));
+    if (op) localStorage.setItem("saanjh.operator", op as string);
+  }, [SAVED_KEYS, operator ?? ""] as const);
   await page.reload();
 }
 
@@ -137,7 +142,7 @@ test.describe("operator actions", () => {
   });
 
   test("modify: empty reserve disables Save; a modification is not an approval", async ({ page }) => {
-    await fresh(page, `#/events/${EV}`);
+    await fresh(page, `#/events/${EV}`, OPERATOR);
     const modify = page.getByRole("button", { name: "Modify plan" });
     await modify.click();
     const reserve = page.getByLabel("Community battery energy kept for this window (kWh)");
@@ -155,17 +160,29 @@ test.describe("operator actions", () => {
     await expect(page.getByRole("button", { name: "Approve plan" })).toBeEnabled();
     await expect(page.getByText("Community battery energy kept (modified)")).toBeVisible();
     await expect(page.getByText("30.0 kWh").first()).toBeVisible();
+    // D7: the projection is the original plan's, and says so; no 300 W band (the ladder is 1000/750/500).
+    await expect(page.getByTestId("mv-not-recalculated")).toBeVisible();
+    await modify.click();
+    await expect(page.getByRole("radio", { name: "300 W" })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "500 W" })).toBeVisible();
+    // F6: one Escape closes the dialog (no tooltip on the auto-focused Close button to swallow it).
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
     await page.getByRole("button", { name: "Approve plan" }).click();
     await expect(page.getByTestId("event-detail")).toHaveAttribute("data-status", "Approved");
   });
 
   test("bulk approve across transformers", async ({ page }) => {
-    await fresh(page, "#/fleet");
+    await fresh(page, "#/fleet", OPERATOR);
     await page.getByLabel("Select DT-0423 for bulk approval").check();
     await page.getByLabel("Select DT-0187 for bulk approval").check();
     await page.getByRole("button", { name: /Approve pending plans \(2 DTs\)/ }).click();
     const list = page.getByTestId("bulk-pending");
     await expect(list).toContainText("DT-0423");
+    // D8: per-DT impact (band, banded, off) before approving.
+    await expect(page.getByTestId("bulk-DT-0423")).toContainText(/Lowest band (\d[\d,]* W|not needed)/);
+    await expect(page.getByTestId("bulk-DT-0423")).toContainText(/homes banded/);
+    await expect(page.getByTestId("bulk-DT-0423")).toContainText(/homes off/);
     const confirm = page.getByRole("button", { name: /^Approve \d+ plans$/ });
     await expect(confirm).toBeEnabled();
     const n = Number((await confirm.textContent())!.match(/\d+/)![0]);
@@ -225,20 +242,30 @@ test("language switch to Marathi changes the household text", async ({ page }) =
 });
 
 test("SLDC instruction: per-DT cuts add up to the requested MW", async ({ page }) => {
-  await page.goto("/#/fleet");
-  await page.getByLabel("Reduce by (MW)").fill("0.12");
+  // The SAANJH DTs on DT-0423's feeder, from the bundle; request 25% of their combined forecast at 20:00.
+  const dts = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "public/data/dts.json"), "utf8")) as { id: string; feeder_11kv: string }[];
+  const fleet = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "public/data/fleet.json"), "utf8")) as { rows: { dt_id: string; drillable: boolean; forecast_p50: number[]; feeder_11kv?: string }[] };
+  const feeder = dts.find((d) => d.id === "DT-0423")!.feeder_11kv;
+  const onFeeder = fleet.rows.filter((r) => r.drillable && (r.feeder_11kv ?? dts.find((d) => d.id === r.dt_id)?.feeder_11kv) === feeder);
+  const kw = Math.floor(onFeeder.reduce((s, r) => s + r.forecast_p50[20], 0) * 0.25);
+  await fresh(page, "#/fleet");
+  await page.getByLabel("From (IST)").fill("20:00");
+  await page.getByLabel("To (IST)").fill("21:00");
+  await page.getByLabel("Reduce by (MW)").fill(String(kw / 1000));
   const res = page.getByTestId("sldc-result");
-  await expect(res).toHaveAttribute("data-requested-kw", "120.000", { timeout: 20_000 });
-  await expect(res).toHaveAttribute("data-total-cut-kw", "120.000");
+  await expect(res).toHaveAttribute("data-requested-kw", kw.toFixed(3), { timeout: 20_000 });
+  await expect(res).toHaveAttribute("data-total-cut-kw", kw.toFixed(3));
   const cuts = await res.locator("[data-cut-kw]").evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-cut-kw"))));
-  expect(cuts.length).toBeGreaterThan(1);
-  expect(Math.abs(cuts.reduce((a, b) => a + b, 0) - 120)).toBeLessThan(0.01);
+  expect(cuts.length).toBe(onFeeder.length);
+  expect(Math.abs(cuts.reduce((a, b) => a + b, 0) - kw)).toBeLessThan(0.01);
   await page.getByText("Whole feeder open").click();
-  await expect(page.getByText(/community batteries locked out/)).toBeVisible();
+  await expect(page.getByText(/community batteries are locked out/)).toBeVisible();
+  // The summary no longer reads "N kW of M kW requested" when the feeder is open.
+  await expect(page.getByTestId("sldc-summary")).toContainText("Feeder open: all of");
 });
 
 test.describe("accessibility (axe)", () => {
-  const ROUTES = ["#/", "#/events", `#/events/${EV}`, "#/household/ussd", "#/operator", "#/household/status", "#/household/messages"];
+  const ROUTES = ["#/", "#/events", `#/events/${EV}`, "#/what-if", "#/reports", "#/fleet", "#/household/ussd", "#/operator", "#/household/status", "#/household/messages"];
   for (const r of ROUTES) {
     test(`no critical or serious violations on ${r}`, async ({ page }) => {
       await page.goto(`/${r}`);
@@ -280,15 +307,20 @@ test.describe("offline operator app", () => {
     await page.reload();
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 20_000 }).toBe(true);
 
+    const missed: string[] = [];
+    page.on("response", (r) => { if (r.status() >= 500 && /\.(woff2|js|css)$/.test(new URL(r.url()).pathname)) missed.push(r.url()); });
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByRole("heading", { level: 1, name: "Local operator app" })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId("op-next-window")).toHaveText(`${EVO.start}–${END_LABEL}`);
+    // Fonts and scripts come from the precache even though they are CORS requests (Vary: Origin).
+    expect(missed).toEqual([]);
     const badge = page.getByTestId("sync-badge");
     await expect(badge).toHaveAttribute("data-state", "offline");
 
     await page.getByRole("button", { name: "नामांकन" }).click();
     await page.locator("#op-consent").check();
+    await page.locator("#op-meter").fill("4291 0063 77");
     await page.getByRole("button", { name: "घर का नामांकन करें" }).click();
     await expect(badge).toHaveAttribute("data-queued", "1");
     await expect(badge).not.toContainText("सब भेज दिया गया");
@@ -300,7 +332,10 @@ test.describe("offline operator app", () => {
     await expect(page.getByTestId("payouts")).toContainText("₹");
 
     await context.setOffline(false);
-    await expect(page.getByTestId("sync-badge")).toHaveAttribute("data-state", "synced", { timeout: 20_000 });
+    // Bundled-data demo: no server, so the item moves to the phone's sent log, labelled as such (never "synced").
+    await expect(page.getByTestId("sync-badge")).toHaveAttribute("data-state", "sent-local", { timeout: 20_000 });
     await expect(page.getByTestId("sync-badge")).toHaveAttribute("data-queued", "0");
+    await expect(page.getByTestId("sync-badge")).toHaveAttribute("data-sent", "1");
+    await expect(page.getByTestId("sync-badge")).toContainText("डेमो");
   });
 });
