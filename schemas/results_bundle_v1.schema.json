@@ -20,6 +20,9 @@
         "feeder_trip_model": {
           "$ref": "#/$defs/FeederTripModel"
         },
+        "regimes": {
+          "$ref": "#/$defs/Regimes"
+        },
         "saanjh": {
           "$ref": "#/$defs/SaanjhMetrics"
         },
@@ -29,6 +32,7 @@
       },
       "required": [
         "calibration",
+        "regimes",
         "baseline",
         "baseline_per_home",
         "saanjh_no_battery",
@@ -264,6 +268,15 @@
           "title": "No Dfpo Npv",
           "type": "number"
         },
+        "regime": {
+          "title": "Regime",
+          "type": "string"
+        },
+        "regime_feeder_opening": {
+          "additionalProperties": true,
+          "title": "Regime Feeder Opening",
+          "type": "object"
+        },
         "reliability_only": {
           "$ref": "#/$defs/EconomicsMode"
         },
@@ -275,7 +288,9 @@
         "reliability_only",
         "with_peak_shaving",
         "no_dfpo_npv",
-        "battery_options"
+        "battery_options",
+        "regime",
+        "regime_feeder_opening"
       ],
       "title": "EconomicsScenario",
       "type": "object"
@@ -406,6 +421,121 @@
         "by_segment"
       ],
       "title": "PolicyMetrics",
+      "type": "object"
+    },
+    "RegimeA": {
+      "additionalProperties": true,
+      "properties": {
+        "feeder_open_share": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Feeder Open Share",
+          "type": "number"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "same_as_top_level": {
+          "title": "Same As Top Level",
+          "type": "boolean"
+        },
+        "seeds": {
+          "minimum": 1,
+          "title": "Seeds",
+          "type": "integer"
+        },
+        "summary": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "title": "Summary",
+          "type": "object"
+        }
+      },
+      "required": [
+        "label",
+        "feeder_open_share",
+        "seeds",
+        "same_as_top_level",
+        "summary"
+      ],
+      "title": "RegimeA",
+      "type": "object"
+    },
+    "RegimeB": {
+      "additionalProperties": true,
+      "properties": {
+        "baseline": {
+          "$ref": "#/$defs/PolicyMetrics"
+        },
+        "baseline_per_home": {
+          "$ref": "#/$defs/PolicyMetrics"
+        },
+        "feeder_open_share": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Feeder Open Share",
+          "type": "number"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "saanjh": {
+          "$ref": "#/$defs/SaanjhMetrics"
+        },
+        "saanjh_no_battery": {
+          "$ref": "#/$defs/SaanjhMetrics"
+        },
+        "seeds": {
+          "minimum": 1,
+          "title": "Seeds",
+          "type": "integer"
+        },
+        "summary": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "title": "Summary",
+          "type": "object"
+        }
+      },
+      "required": [
+        "label",
+        "feeder_open_share",
+        "seeds",
+        "summary",
+        "baseline",
+        "baseline_per_home",
+        "saanjh_no_battery",
+        "saanjh"
+      ],
+      "title": "RegimeB",
+      "type": "object"
+    },
+    "Regimes": {
+      "additionalProperties": true,
+      "description": "dt_allocation: the DISCOM trims supply per transformer (headline, equal to the\ntop-level policy blocks). feeder_opening: today's 11 kV feeder opening.",
+      "properties": {
+        "dt_allocation": {
+          "$ref": "#/$defs/RegimeA"
+        },
+        "feeder_opening": {
+          "$ref": "#/$defs/RegimeB"
+        }
+      },
+      "required": [
+        "dt_allocation",
+        "feeder_opening"
+      ],
+      "title": "Regimes",
       "type": "object"
     },
     "SaanjhMetrics": {
