@@ -1,6 +1,6 @@
 # SAANJH RAK4631 node firmware
 
-Firmware for the hardware-in-the-loop prototype: one RAK4631 WisBlock node per
+Firmware for the bench prototype (not yet run on hardware): one RAK4631 WisBlock node per
 household, a 12 V DC dummy load, a 12 V battery and a fail-safe relay. The node
 sends telemetry every 10 s over LoRa P2P at 865.0625 MHz, accepts discharge
 commands from the CM4 gateway, acknowledges them, and refuses to discharge at or
@@ -98,8 +98,9 @@ pio device monitor -b 115200
 Expected boot output:
 
 ```
-SAANJH node 101 fw 1.0.0
+SAANJH node 101 fw 2.0.0
 INA226=ok mv=13320 soc=82.0%
+KEY public development key: NOT for deployment
 RADIO ok 865.0625 MHz SF9 BW125 CR4/5
 CONSENT opted_out=0 relay=grid
 TX seq=1 soc=82.0 mv=13320 w=0 a=0.00 flags=0x01
@@ -133,13 +134,37 @@ pio test -e native
 
 The tests cover:
 
-* CRC-16/CCITT-FALSE check value and the three golden frames shared with
-  `gateway/protocol.py`;
-* rejection of bad magic, bad CRC, short frames and wrong message types;
+* CRC-16/CCITT-FALSE check value and the three protocol-v2 golden frames
+  shared with `gateway/protocol.py` (MAC included);
+* SHA-256 (FIPS 180-4) and HMAC-SHA256 (RFC 4231 cases 1, 2, 6) known answers;
+* rejection of bad magic, bad CRC, bad MAC, wrong key, v1 frames, a missing
+  key, short frames and wrong message types;
+* the anti-replay window (`ACK_REFUSED_REPLAY`), wrap-around and the
+  post-reboot floor;
+* the 120 s gateway heartbeat, keepalives that neither extend nor restart a
+  command, the power-limit overrun stop and the coulomb-counter fault;
 * the exact 70.0% reserve boundary;
 * opt-out refusal and immediate relay opening;
 * command expiry, duplicate-command handling and duration clamping;
 * coulomb counting, OCV interpolation and implausible-battery handling.
+
+## Network key and protocol v2
+
+Frames are `header | payload | 4-byte HMAC-SHA256 | CRC-16`. Build each node with
+the deployment key (hex, 16–64 bytes) and give the gateway the same value in
+`SAANJH_LORA_KEY`:
+
+```bash
+PLATFORMIO_BUILD_FLAGS='-DSAANJH_LORA_KEY_HEX=\"<hex>\"' pio run -e node101 -t upload
+```
+
+Without it the build uses a public development key and prints a warning. The
+SHA-256/HMAC code in `src/saanjh_hmac.cpp` is self-contained; see the NOTICE in
+`include/saanjh_hmac.h`.
+
+The nRF52 hardware watchdog (8 s) is started at the end of `setup()` and fed
+every loop pass. The relay gate has an external 10 kΩ pull-down, so a reset
+leaves the coil off and the load on the grid contact.
 
 ## Bench validation checklist
 
@@ -151,8 +176,8 @@ The tests cover:
    **battery**, the ACK is `accepted`, and the load current appears in telemetry.
 4. Hold the button 1.5 s. Confirm the relay opens within one loop, telemetry
    shows `F_OPTED_OUT`, and the state survives a power cycle.
-5. Opt back in, command discharge, then disconnect the gateway. Confirm the node
-   opens the relay when the command duration expires (max 60 min).
+5. Opt back in, command discharge, then switch the gateway off. Confirm the
+   node opens the relay within 120 s (gateway heartbeat timeout).
 6. Run the pack down to 70.0% (or bench-test with the OCV table) and confirm the
    next command is refused with `ACK_REFUSED_RESERVE` and the relay stays on
    grid.
