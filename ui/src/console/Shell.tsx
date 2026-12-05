@@ -48,7 +48,8 @@ function MeterAge({ block, lastBlockWithData, hasDay }: { block: number; lastBlo
   if (lastBlockWithData == null) return <StatusBadge status="stale" label="No meter data yet" />;
   // Age at the end of the current replay block, measured from the end of the block the last reading covers.
   const age = (block - lastBlockWithData) * 15;
-  if (age <= 0) return <span className="text-muted" data-testid="meter-age">Meter data current to {blockTime(block + 1)} IST</span>;
+  // Same clock as the header time next to it: the reading for the current block (HH:MM–HH:MM+15).
+  if (age <= 0) return <span className="text-muted" data-testid="meter-age">Meter data current ({blockTime(block)} block)</span>;
   return <StatusBadge status="stale" label={`Meter data ${age} min old`} />;
 }
 

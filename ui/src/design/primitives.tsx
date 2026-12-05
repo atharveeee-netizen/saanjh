@@ -196,7 +196,8 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
               <RDialog.Title className="text-md font-semibold">{title}</RDialog.Title>
               {description && <RDialog.Description className="mt-1 text-sm text-muted">{description}</RDialog.Description>}
             </div>
-            <RDialog.Close asChild><IconButton label="Close"><X size={16} /></IconButton></RDialog.Close>
+            {/* No tooltip on Close: it gets focus when the dialog opens, and an open tooltip would eat the first Escape. */}
+            <RDialog.Close aria-label="Close" className="inline-flex h-8 w-8 items-center justify-center rounded-ctl text-muted hover:bg-sunken hover:text-ink"><X size={16} aria-hidden /></RDialog.Close>
           </div>
           <div className="overflow-y-auto px-5 py-4">{children}</div>
           {footer && <div className="flex justify-end gap-2 border-t border-rule px-5 py-3">{footer}</div>}
@@ -219,7 +220,7 @@ export function Drawer({ open, onOpenChange, title, subtitle, children }:
               <RDialog.Title className="text-md font-semibold">{title}</RDialog.Title>
               {subtitle && <RDialog.Description className="mt-0.5 text-sm text-muted">{subtitle}</RDialog.Description>}
             </div>
-            <RDialog.Close asChild><IconButton label="Close panel"><X size={16} /></IconButton></RDialog.Close>
+            <RDialog.Close aria-label="Close panel" className="inline-flex h-8 w-8 items-center justify-center rounded-ctl text-muted hover:bg-sunken hover:text-ink"><X size={16} aria-hidden /></RDialog.Close>
           </div>
           <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
         </RDialog.Content>

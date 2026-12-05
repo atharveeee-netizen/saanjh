@@ -2,12 +2,15 @@ import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useEvents } from "../data/hooks";
-import { eventEndLabel, eventLifecycle, mvPendingReexport } from "../data/lifecycle";
+import { AUTO_RUN_NOTE, eventEndLabel, eventLifecycle, mvPendingReexport } from "../data/lifecycle";
 import { useReplay } from "../data/replay";
 import { EmptyState, ErrorState, Panel, Reading, Skeleton, StatusBadge } from "../design/data";
 import { fmt, fmtDate, monthName } from "../design/format";
 import { Select } from "../design/primitives";
 import { Table } from "../design/Table";
+
+/** Rotated off plus meter-tripped homes (trips are disconnections too); tripped count only when exported. */
+const homesOff = (e: { plan: { homes_shed_max: number; homes_tripped_max?: number } }) => e.plan.homes_shed_max + (e.plan.homes_tripped_max ?? 0);
 
 export default function Events() {
   const { dt, date: replayDate, block } = useReplay();
@@ -38,8 +41,8 @@ export default function Events() {
           <Reading label="Hours under shortfall" value={fmt.num1(all.reduce((s, e) => s + e.duration_min, 0) / 60)} unit="h" />
           <Reading label="Household outage hours avoided" value={fmt.int(avoided / 60)} unit="h"
             delta={pendingFix ? `Completed events only; ${pendingFix} midnight events await re-export` : "Completed events only"} />
-          <Reading label="Events that needed disconnections" value={fmt.int(all.filter((e) => e.plan.homes_shed_max > 0).length)}
-            status={all.some((e) => e.plan.homes_shed_max > 0) ? "warn" : "ok"} />
+          <Reading label="Events that needed disconnections" value={fmt.int(all.filter((e) => homesOff(e) > 0).length)}
+            status={all.some((e) => homesOff(e) > 0) ? "warn" : "ok"} delta="Rotation or meter trips" />
         </div>
       </Panel>
       <Panel title="All events" actions={
@@ -62,7 +65,7 @@ export default function Events() {
               { header: "Peak gap", accessorKey: "peak_gap_kw", cell: (c) => fmt.kw(c.getValue() as number), meta: { align: "right" } },
               { header: "Battery", id: "batt", accessorFn: (e) => e.plan.battery_kwh, cell: (c) => fmt.kwh(c.getValue() as number), meta: { align: "right" } },
               { header: "Lowest band", id: "band", accessorFn: (e) => e.plan.lowest_band_w ?? 0, cell: (c) => (c.getValue() ? fmt.watts(c.getValue() as number) : "Not needed") },
-              { header: "Homes off (max)", id: "shed", accessorFn: (e) => e.plan.homes_shed_max, meta: { align: "right" } },
+              { header: "Homes off (max)", id: "shed", accessorFn: (e) => homesOff(e), meta: { align: "right" } },
               { header: "Outage avoided", id: "avoided", accessorFn: (e) => (e.lc.past ? e.mv.outage_minutes_avoided / 60 : -1), meta: { align: "right" },
                 cell: (c) => {
                   const e = c.row.original;
@@ -72,7 +75,12 @@ export default function Events() {
                 } },
               { header: "Status", id: "status", accessorFn: (e) => e.lc.label, cell: (c) => {
                 const e = c.row.original;
-                return <span data-testid={`status-${e.id}`}><StatusBadge status={e.lc.tone} label={e.lc.label} /></span>;
+                return (
+                  <span className="inline-flex flex-col">
+                    <span data-testid={`status-${e.id}`}><StatusBadge status={e.lc.tone} label={e.lc.label} /></span>
+                    {e.lc.autoRun && <span className="text-xs text-muted" title={AUTO_RUN_NOTE} data-testid={`auto-${e.id}`}>Auto, no approval recorded</span>}
+                  </span>
+                );
               } },
             ]} />
         ) : <div className="p-4"><EmptyState title="No events match" body="Clear the search or choose All months." /></div>}

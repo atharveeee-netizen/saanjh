@@ -1,7 +1,9 @@
 /** CSV cell with formula-injection guard (spreadsheet apps execute cells starting with = + - @). */
 export function csvCell(v: unknown): string {
-  const s = String(v ?? "");
-  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  const s = typeof v === "number" ? (Number.isFinite(v) ? String(v) : "") : String(v ?? "");
+  // A plain number (including a negative one such as -12.5) is data, not a formula: leave it numeric.
+  const numeric = /^-?\d+(\.\d+)?([eE][-+]?\d+)?$/.test(s);
+  const safe = !numeric && /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 

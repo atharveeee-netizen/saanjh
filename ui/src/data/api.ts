@@ -27,13 +27,19 @@ export interface Day {
 }
 export interface DayInfo { date: string; day_type: string; season: string; deficit_kwh: number; featured: boolean; events: string[] }
 export interface LogEntry { time: string; by: string; kind: "automatic" | "operator"; text: string }
-export interface PlanModification { battery_reserve_kwh?: number; band_floor_w?: number; note?: string }
+export interface PlanModification {
+  battery_reserve_kwh?: number; band_floor_w?: number; note?: string;
+  /** DT import cap from an SLDC/ALDC instruction (Transformers → instruction intake). */
+  dt_cap_kw?: number; sldc_ref?: string;
+}
 export interface DEvent {
   id: string; dt_id: string; date: string; start: string; end: string; duration_min: number;
   status: string; peak_gap_kw: number;
   start_block?: number; end_block?: number; feeder_open?: boolean;
   plan: { battery_kwh: number; relay_kwh: number; appliance_kwh: number; lowest_band_w: number | null;
-    homes_banded_max: number; homes_shed_max: number };
+    homes_banded_max: number; homes_shed_max: number;
+    /** Homes whose smart meter tripped under the band at the worst block (FR-B export; absent in older bundles). */
+    homes_tripped_max?: number };
   mv: { baseline_outage_home_minutes: number; saanjh_outage_home_minutes: number; outage_minutes_avoided: number;
     deficit_kwh: number; battery_kwh: number; dfpo_kwh: number; essential_supply_pct: number;
     baseline_essential_supply_pct: number; meter_trip_home_minutes?: number };
@@ -41,10 +47,18 @@ export interface DEvent {
   /** Operator modification applied in this browser (static mode) or by the API. */
   modification?: PlanModification;
   approved_by?: string;
+  /** Replay-clock time of the approval in this browser (static mode). */
+  approved_at?: string;
+  /** False when the export did not write event_households/<id>.json for this event (FR-B). */
+  households_exported?: boolean;
+  /** "seed0_replay" | "mean_30_seeds" (FR-B). */
+  basis?: string;
 }
 export interface EventHousehold {
   home_id: string; consumer_no: string; phase: string; lt_feeder: number; segment: string;
   state: string; minutes_banded: number; minutes_shed: number; minutes_tripped: number; reconnect_time: string | null;
+  /** The households.json id of the same home, when the export provides it. */
+  household_ref?: string;
 }
 export interface Household {
   id: string; segment: string; lt_feeder: number; phase: string; enrolment: string; flexibility: string;
@@ -65,6 +79,7 @@ export interface Report {
     saanjh_outage_hours_per_home: number; banded_home_hours: number; demand_flexibility_kwh: number;
     community_battery_kwh: number }[];
   reliability_indices?: unknown;
+  basis?: string;
 }
 
 export const SYNC_HINT = "Run python scripts/sync_ui_data.py from the repository root to rebuild ui/public/data.";
@@ -74,14 +89,24 @@ type Guard<T> = (x: unknown) => x is T;
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const isNum = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
 const isStr = (x: unknown): x is string => typeof x === "string";
+/** Absent, null or a finite number. A string or NaN in a numeric field is a broken export. */
+const optNum = (x: unknown) => x === undefined || x === null || isNum(x);
 
 export const guards = {
-  dt: ((x: unknown) => isObj(x) && isStr(x.id) && isNum(x.rating_kva) && isNum(x.homes)) as Guard<DT>,
+  dt: ((x: unknown) => isObj(x) && isStr(x.id) && isNum(x.rating_kva) && x.rating_kva > 0 && isNum(x.homes)
+    && optNum(x.battery_usable_kwh) && optNum(x.battery_power_kw) && optNum(x.dispatch_loading_limit_pct)
+    && optNum(x.cea_monitor_pct) && optNum(x.cea_augment_pct)) as Guard<DT>,
   dayInfo: ((x: unknown) => isObj(x) && isStr(x.date) && Array.isArray(x.events)) as Guard<DayInfo>,
   day: ((x: unknown) => isObj(x) && isStr(x.date) && Array.isArray(x.blocks) && isObj(x.forecast)
-    && (x.blocks as unknown[]).every((b) => isObj(b) && isNum(b.t) && isNum(b.net_kw) && Array.isArray(b.phase_a))) as Guard<Day>,
+    && (x.blocks as unknown[]).every((b) => isObj(b) && isNum(b.t) && isNum(b.net_kw) && isNum(b.loading_pct)
+      && Array.isArray(b.phase_a) && (b.phase_a as unknown[]).every(isNum) && optNum(b.imbalance_pct) && optNum(b.neutral_a)
+      && optNum(b.meter_trips))) as Guard<Day>,
   event: ((x: unknown) => isObj(x) && isStr(x.id) && isStr(x.date) && isStr(x.start) && isStr(x.end)
-    && isObj(x.plan) && isObj(x.mv) && Array.isArray(x.decision_log)) as Guard<DEvent>,
+    && isNum(x.duration_min) && isNum(x.peak_gap_kw) && optNum(x.start_block) && optNum(x.end_block)
+    && isObj(x.plan) && isNum(x.plan.battery_kwh) && isNum(x.plan.homes_banded_max) && isNum(x.plan.homes_shed_max)
+    && optNum(x.plan.homes_tripped_max) && optNum(x.plan.lowest_band_w)
+    && isObj(x.mv) && isNum(x.mv.essential_supply_pct) && isNum(x.mv.outage_minutes_avoided) && optNum(x.mv.meter_trip_home_minutes)
+    && Array.isArray(x.decision_log)) as Guard<DEvent>,
   household: ((x: unknown) => isObj(x) && isStr(x.id) && isNum(x.lt_feeder) && isObj(x.consent)) as Guard<Household>,
   report: ((x: unknown) => isObj(x) && Array.isArray(x.months)) as Guard<Report>,
   eventHousehold: ((x: unknown) => isObj(x) && isStr(x.home_id) && isStr(x.state)) as Guard<EventHousehold>,
@@ -149,30 +174,48 @@ export { apiJson };
 const ACT_KEY = "saanjh.actions.v1";
 export type ActionKind = "approve" | "modify" | "cancel";
 type Action = { status: string; log: LogEntry; mods?: PlanModification; by?: string };
-function loadActions(): Record<string, Action[]> {
-  try { return JSON.parse(localStorage.getItem(ACT_KEY) || "{}"); } catch { return {}; }
+type ActionStore = Record<string, Action[]>;
+/**
+ * Always read from storage: another tab may have written since this one loaded. Writes are
+ * read-modify-write (see act), so two tabs never overwrite each other's approvals.
+ */
+function loadActions(): ActionStore {
+  try { return JSON.parse(localStorage.getItem(ACT_KEY) || "{}"); } catch { return memoryActions; }
 }
-let actions = loadActions();
-function saveActions() {
-  try { localStorage.setItem(ACT_KEY, JSON.stringify(actions)); } catch { /* storage unavailable: keep in memory */ }
+let memoryActions: ActionStore = {};
+function saveActions(a: ActionStore) {
+  memoryActions = a;
+  try { localStorage.setItem(ACT_KEY, JSON.stringify(a)); } catch { /* storage unavailable: keep in memory */ }
 }
-export function resetActions() { actions = {}; saveActions(); }
+export function resetActions() { saveActions({}); }
+/** Calls back when another tab changes the stored operator actions (the `storage` event). */
+export function onActionsChangedElsewhere(cb: () => void) {
+  const h = (e: StorageEvent) => { if (e.key === ACT_KEY || e.key === null) cb(); };
+  window.addEventListener("storage", h);
+  return () => window.removeEventListener("storage", h);
+}
 
-function withActions(ev: DEvent): DEvent {
-  const a = actions[ev.id] || [];
+/** Raised when an approval is asked for twice; carries who approved it and when. */
+export class AlreadyDoneError extends Error {
+  constructor(message: string) { super(message); this.name = "AlreadyDoneError"; }
+}
+
+function withActions(ev: DEvent, store: ActionStore = loadActions()): DEvent {
+  const a = store[ev.id] || [];
   if (!a.length) return ev;
   let mods: PlanModification | undefined;
   let approvedBy: string | undefined;
+  let approvedAt: string | undefined;
   for (const x of a) {
     if (x.mods) mods = { ...mods, ...x.mods };
-    if (x.status === "approved") approvedBy = x.by;
-    if (x.status === "modified") approvedBy = undefined;
+    if (x.status === "approved") { approvedBy = x.by; approvedAt = x.log.time; }
+    if (x.status === "modified") { approvedBy = undefined; approvedAt = undefined; }
   }
   const plan = { ...ev.plan };
   if (mods?.battery_reserve_kwh != null) plan.battery_kwh = mods.battery_reserve_kwh;
   if (mods?.band_floor_w != null && plan.lowest_band_w != null) plan.lowest_band_w = Math.max(plan.lowest_band_w, mods.band_floor_w);
   return {
-    ...ev, plan, modification: mods, approved_by: approvedBy,
+    ...ev, plan, modification: mods, approved_by: approvedBy, approved_at: approvedAt,
     status: a[a.length - 1].status, decision_log: [...ev.decision_log, ...a.map((x) => x.log)],
   };
 }
@@ -199,7 +242,8 @@ export const api = {
   },
   events: async (dt: string): Promise<DEvent[]> => {
     if (API) return apiJson<DEvent[]>(`/api/events?dt_id=${dt}&limit=1000`);
-    return (await ensureEvents(dt)).map(withActions);
+    const store = loadActions();
+    return (await ensureEvents(dt)).map((e) => withActions(e, store));
   },
   event: async (dt: string, id: string): Promise<DEvent> => {
     if (API) return apiJson<DEvent>(`/api/events/${id}`);
@@ -215,19 +259,31 @@ export const api = {
   },
   act: async (dt: string, id: string, kind: ActionKind, body: PlanModification = {}, ctx: ActContext): Promise<DEvent> => {
     if (API) return apiJson<DEvent>(`/api/events/${id}/${kind}`, { method: "POST", body: JSON.stringify({ ...body, by: ctx.by }) });
-    const ev = await api.event(dt, id);
+    if (!ctx.by.trim()) throw new Error("Set your operator name in Settings before acting on a plan.");
+    // Read-modify-write against the stored actions, so an approval made in another tab is seen here.
+    const base = (await ensureEvents(dt)).find((e) => e.id === id);
+    if (!base) throw new Error(`Event ${id} was not found for ${dt}.`);
+    const store = loadActions();
+    const ev = withActions(base, store);
     if (ev.status === "cancelled") throw new Error(`Event ${id} is cancelled; it can no longer be changed.`);
-    if (kind === "approve" && ev.status === "approved") throw new Error(`Event ${id} is already approved.`);
+    if (kind === "approve" && ev.status === "approved") {
+      throw new AlreadyDoneError(`Already approved by ${ev.approved_by ?? "another operator"} at ${ev.approved_at ?? "an earlier time"}.`);
+    }
     const note = body.note ? ` ${body.note}` : "";
     const text = kind === "approve" ? `Plan approved by ${ctx.by}.${note}`
       : kind === "cancel" ? `Event cancelled by ${ctx.by}.${note}`
       : `Plan modified by ${ctx.by}, awaiting approval: ${[body.battery_reserve_kwh != null && `battery reserve set to ${body.battery_reserve_kwh} kWh`,
-          body.band_floor_w != null && `lowest band set to ${body.band_floor_w} W`].filter(Boolean).join(", ") || "no changes"}.${note}`;
+          body.band_floor_w != null && `lowest band set to ${body.band_floor_w} W`,
+          body.dt_cap_kw != null && `DT import capped at ${body.dt_cap_kw} kW${body.sldc_ref ? ` (SLDC/ALDC instruction ${body.sldc_ref})` : ""}`,
+        ].filter(Boolean).join(", ") || "no changes"}.${note}`;
     const status = kind === "cancel" ? "cancelled" : kind === "modify" ? "modified" : "approved";
-    const mods = kind === "modify" ? { battery_reserve_kwh: body.battery_reserve_kwh, band_floor_w: body.band_floor_w } : undefined;
-    (actions[id] ||= []).push({ status, mods, by: ctx.by, log: { time: ctx.time, by: ctx.by, kind: "operator", text } });
-    saveActions();
-    return api.event(dt, id);
+    const mods = kind === "modify"
+      ? Object.fromEntries(Object.entries({ battery_reserve_kwh: body.battery_reserve_kwh, band_floor_w: body.band_floor_w, dt_cap_kw: body.dt_cap_kw, sldc_ref: body.sldc_ref })
+        .filter(([, v]) => v != null)) as PlanModification
+      : undefined;
+    (store[id] ||= []).push({ status, mods, by: ctx.by, log: { time: ctx.time, by: ctx.by, kind: "operator", text } });
+    saveActions(store);
+    return withActions(base, store);
   },
   households: (dt: string) => (API ? apiJson<Household[]>(`/api/households?dt_id=${dt}`)
     : staticJson(`dt_${dt}/households.json`).then((d) => checkList(`dt_${dt}/households.json`, d, guards.household))),

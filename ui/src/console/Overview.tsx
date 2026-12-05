@@ -1,11 +1,12 @@
 import { RotateCcw, ZapOff } from "lucide-react";
 import { Fragment, useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Block, DEvent, DT, SYNC_HINT } from "../data/api";
-import { useEventAction, useEvents, useHouseholds } from "../data/hooks";
+import { AlreadyDoneError, Block, DEvent, DT, SYNC_HINT } from "../data/api";
+import { useEventAction, useEvents, useHouseholds, useOperatorName } from "../data/hooks";
 import { eventBlocks, eventEndLabel, eventLifecycle } from "../data/lifecycle";
 import { useReplay } from "../data/replay";
-import { loadingLimits, loadingStatus } from "../data/thresholds";
+import { blockAlarms, IMBALANCE_ALARM_PCT, loadingLimits, loadingStatus, neutralLimitA, NEUTRAL_ALARM_PCT_OF_RATED, powerFactor } from "../data/thresholds";
+import { NameGate } from "./NameGate";
 import { EmptyState, ErrorState, Panel, PhaseReading, Reading, Skeleton, StatusBadge } from "../design/data";
 import { blockTime, fmt, fmtDate } from "../design/format";
 import { Button, Drawer, useToast } from "../design/primitives";
@@ -34,7 +35,9 @@ function planSteps(fc: { step: string; detail: string }[] | null, ev: DEvent) {
     if (/reserve/i.test(s.step) && m.battery_reserve_kwh != null) return { step: s.step, detail: `${fmt.int(m.battery_reserve_kwh)} kWh (modified by the operator)` };
     if (/band/i.test(s.step) && m.band_floor_w != null) return { step: s.step, detail: `${s.detail}; lowest band allowed ${fmt.watts(m.band_floor_w)} (modified)` };
     return s;
-  });
+  }).concat(m.dt_cap_kw != null
+    ? [{ step: "DT import cap (SLDC/ALDC)", detail: `${fmt.kw(m.dt_cap_kw)}${m.sldc_ref ? `, instruction ${m.sldc_ref}` : ""} (awaiting approval)` }]
+    : []);
 }
 
 function NextWindow({ events }: { events: DEvent[] }) {
@@ -42,6 +45,7 @@ function NextWindow({ events }: { events: DEvent[] }) {
   const toast = useToast();
   const nav = useNavigate();
   const act = useEventAction();
+  const operator = useOperatorName();
   const [modify, setModify] = useState(false);
   const next = nextEvent(events, day?.date, block);
   if (!day || !dt) return <Skeleton className="h-64" />;
@@ -64,10 +68,11 @@ function NextWindow({ events }: { events: DEvent[] }) {
   const hasProb = win.some((b) => b.deficit_prob != null);
   const mean = Math.max(0, ...win.map((b) => b.deficit_mean_kw ?? b.deficit_p50_kw ?? 0));
   const p90 = Math.max(0, ...win.map((b) => b.deficit_p90_kw ?? 0));
-  const canApprove = lc.canAct && next.status !== "approved";
+  const canApprove = lc.canAct && next.status !== "approved" && !!operator;
   const approve = () => act.mutate({ dtId: dt.id, ev: next, kind: "approve" }, {
     onSuccess: () => toast({ title: "Plan approved", body: `${next.id} will run as planned.` }),
-    onError: (e: Error) => toast({ title: "Could not approve the plan", body: e.message, tone: "alarm" }),
+    onError: (e: Error) => toast(e instanceof AlreadyDoneError ? { title: "Already approved", body: e.message, tone: "warn" }
+      : { title: "Could not approve the plan", body: e.message, tone: "alarm" }),
   });
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "a" && canApprove && !(e.target as HTMLElement).closest("input,textarea")) { e.preventDefault(); approve(); }
@@ -100,11 +105,12 @@ function NextWindow({ events }: { events: DEvent[] }) {
             ))}
           </ol>
         </div>
-        {next.approved_by && <p className="text-sm text-muted">Approved by <b className="text-ink">{next.approved_by}</b>.</p>}
+        {next.approved_by && <p className="text-sm text-muted">Approved by <b className="text-ink">{next.approved_by}</b>{next.approved_at ? ` at ${next.approved_at}` : ""}.</p>}
+        {lc.canAct && <NameGate />}
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" loading={act.isPending} disabled={!canApprove} onClick={approve}
             data-shortcut="approve">{next.status === "approved" ? "Plan approved" : "Approve plan"}</Button>
-          <Button variant="secondary" disabled={!lc.canAct} onClick={() => setModify(true)}>Modify</Button>
+          <Button variant="secondary" disabled={!lc.canAct || !operator} onClick={() => setModify(true)}>Modify</Button>
           <Button variant="quiet" onClick={() => nav(`/events/${next.id}`)}>Open event</Button>
         </div>
         {!lc.canAct && next.status !== "cancelled" && <p className="text-sm text-muted">This event is already running, so its plan can no longer be changed.</p>}
@@ -150,6 +156,38 @@ function ElementDrawer({ el, onClose, b }: { el: SldElement | null; onClose: () 
         ))}
       </dl>
     </Drawer>
+  );
+}
+
+/**
+ * DT alarms at the replay time, and how many blocks of the day breached each limit. Loading is on a kVA
+ * basis at the stated power factor; the imbalance and neutral limits are labelled assumptions.
+ */
+function Alarms({ dt, b, blocks }: { dt: DT; b: Block; blocks: Block[] }) {
+  const now = blockAlarms(b, dt);
+  const day = { loading: 0, imbalance: 0, neutral: 0 };
+  for (const x of blocks) for (const a of blockAlarms(x, dt)) day[a.key]++;
+  const lim = loadingLimits(dt);
+  const pf = powerFactor(dt);
+  return (
+    <Panel title={`Alarms at ${b.time} IST`} actions={<StatusBadge status={now.some((a) => a.status === "alarm") ? "alarm" : now.length ? "warn" : "ok"} label={now.length ? `${now.length} active` : "None active"} />}>
+      <div className="flex flex-col gap-3 p-4" data-testid="alarms">
+        {now.length ? (
+          <ul className="flex flex-col gap-1">
+            {now.map((a) => <li key={a.key} data-alarm={a.key}><StatusBadge status={a.status} label={a.text} /></li>)}
+          </ul>
+        ) : <p className="text-sm">No loading, imbalance or neutral alarm in this block.</p>}
+        <p className="text-sm text-muted">
+          Blocks of this day in alarm: loading {day.loading}, imbalance {day.imbalance}, neutral {day.neutral} (of {blocks.length}).
+        </p>
+        <p className="text-xs text-muted">
+          Loading: CEA practice, monitor above {lim.monitor}% and plan augmentation above {lim.augment}% of rated kVA; kW converted to kVA at a
+          power factor of {pf} (stated assumption). Imbalance above {IMBALANCE_ALARM_PCT}% and neutral current above {NEUTRAL_ALARM_PCT_OF_RATED}% of rated
+          phase current ({Math.round(neutralLimitA(dt.rating_kva))} A for {fmt.int(dt.rating_kva)} kVA) are SAANJH assumptions, not CEA figures.
+          {b.imbalance_pct == null && " This data bundle has no imbalance or neutral readings, so only loading is checked."}
+        </p>
+      </div>
+    </Panel>
   );
 }
 
@@ -261,6 +299,8 @@ export default function Overview() {
             delta={`Baseline today: ${b.baseline_homes_shed}`} />
         </div>
       </Panel>
+
+      <Alarms dt={dt} b={b} blocks={day.blocks} />
 
       <Panel title="Event log" actions={<Button size="sm" variant="quiet" onClick={() => nav("/events")}>All events</Button>}>
         {logRows.length ? (

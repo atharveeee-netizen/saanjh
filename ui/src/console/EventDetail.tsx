@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Download } from "lucide-react";
-import { useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { api, EventHousehold } from "../data/api";
-import { useEvent, useEventAction } from "../data/hooks";
-import { eventBlocks, eventEndLabel, eventLifecycle, LIFECYCLE_STEPS, mvPendingReexport } from "../data/lifecycle";
+import { ArrowLeft, Download, Link2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { AlreadyDoneError, api, DEvent, EventHousehold } from "../data/api";
+import { useEvent, useEventAction, useOperatorName } from "../data/hooks";
+import { dtFromEventId, toHouseholdId } from "../data/ids";
+import { AUTO_RUN_NOTE, BLOCKS_PER_DAY, eventBlocks, eventEndLabel, eventLifecycle, LIFECYCLE_STEPS, mvPendingReexport } from "../data/lifecycle";
 import { useReplay } from "../data/replay";
 import { downloadCsv } from "../design/csv";
 import { ErrorState, Panel, Reading, Skeleton, StatusBadge, Stepper } from "../design/data";
@@ -13,45 +14,98 @@ import { Button, Dialog, TextField, useToast } from "../design/primitives";
 import { Table } from "../design/Table";
 import { TimeSeriesChart } from "../design/TimeSeriesChart";
 import { ModifyPlanDialog } from "./ModifyPlanDialog";
+import { NameGate } from "./NameGate";
 
 const STATE_WORD: Record<string, string> = { banded: "Essential band", shed: "Disconnected", tripped: "Meter tripped", normal: "Full supply" };
 
-function EventHouseholds({ dtId, id }: { dtId: string; id: string }) {
-  const q = useQuery({ queryKey: ["event-households", dtId, id], queryFn: () => api.eventHouseholds(dtId, id) });
+/** A home was affected if it was banded, disconnected or tripped at any point in the event. */
+export const isAffected = (h: EventHousehold) =>
+  h.state !== "normal" || h.minutes_banded > 0 || h.minutes_shed > 0 || h.minutes_tripped > 0;
+
+function useEventHouseholds(dtId: string, id: string) {
+  return useQuery({ queryKey: ["event-households", dtId, id], queryFn: () => api.eventHouseholds(dtId, id), enabled: !!dtId && !!id });
+}
+
+function EventHouseholds({ dtId, ev }: { dtId: string; ev: DEvent }) {
+  const q = useEventHouseholds(dtId, ev.id);
+  if (q.isLoading) return <Skeleton className="h-32" />;
   const rows = q.data;
-  if (!rows || !rows.length) return null; // Older bundles have no per-event household file: hide the panel.
-  const cols: (keyof EventHousehold)[] = ["consumer_no", "home_id", "phase", "lt_feeder", "segment", "state", "minutes_banded", "minutes_shed", "minutes_tripped", "reconnect_time"];
+  if (!rows || ev.households_exported === false) {
+    return (
+      <Panel title="Households">
+        <p className="p-4 text-sm text-muted" data-testid="households-not-exported">
+          Household list not exported for this event. The export writes per-home lists for the replay days only; the event totals above still apply.
+        </p>
+      </Panel>
+    );
+  }
+  const affected = rows.filter(isAffected).map((h) => ({ ...h, household_id: h.household_ref ?? toHouseholdId(h.home_id) }));
+  const cols: (keyof (typeof affected)[number] & string)[] = ["consumer_no", "household_id", "home_id", "phase", "lt_feeder", "segment", "state",
+    "minutes_banded", "minutes_shed", "minutes_tripped", "reconnect_time"];
   return (
-    <Panel title={`Households affected (${rows.length})`} actions={
-      <Button size="sm" icon={<Download size={14} />} onClick={() => downloadCsv(`${id}-households.csv`, cols, rows)}>Export CSV</Button>}>
-      <p className="px-4 pt-3 text-xs text-muted">Consumer numbers are synthetic (simulation), not real DISCOM accounts.</p>
-      <Table caption={`Households affected by ${id}`} data={rows} density="compact" maxHeight={360}
-        columns={[
-          { header: "Consumer no.", accessorKey: "consumer_no" },
-          { header: "Phase", accessorKey: "phase" },
-          { header: "LT feeder", accessorKey: "lt_feeder", cell: (c) => `LT-${c.getValue()}` },
-          { header: "State", accessorKey: "state", cell: (c) => STATE_WORD[c.getValue() as string] ?? String(c.getValue()) },
-          { header: "Banded (min)", accessorKey: "minutes_banded", meta: { align: "right" } },
-          { header: "Off (min)", accessorKey: "minutes_shed", meta: { align: "right" } },
-          { header: "Tripped (min)", accessorKey: "minutes_tripped", meta: { align: "right" } },
-          { header: "Reconnected", accessorKey: "reconnect_time", cell: (c) => (c.getValue() as string | null) ?? "–" },
-        ]} />
+    <Panel title={`Households affected (${affected.length})`} actions={affected.length > 0 &&
+      <Button size="sm" icon={<Download size={14} />} onClick={() => downloadCsv(`${ev.id}-households.csv`, cols, affected)}>Export CSV</Button>}>
+      <p className="px-4 pt-3 text-xs text-muted" data-testid="households-summary">
+        {affected.length} of {rows.length} homes on this transformer were banded, disconnected or tripped; the other {rows.length - affected.length} kept full supply.
+        Consumer numbers are synthetic (simulation), not real DISCOM accounts.
+      </p>
+      {affected.length ? (
+        <Table caption={`Households affected by ${ev.id}`} data={affected} density="compact" maxHeight={360}
+          columns={[
+            { header: "Consumer no.", accessorKey: "consumer_no" },
+            { header: "Home", accessorKey: "household_id" },
+            { header: "Phase", accessorKey: "phase" },
+            { header: "LT feeder", accessorKey: "lt_feeder", cell: (c) => `LT-${c.getValue()}` },
+            { header: "State", accessorKey: "state", cell: (c) => STATE_WORD[c.getValue() as string] ?? String(c.getValue()) },
+            { header: "Banded (min)", accessorKey: "minutes_banded", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
+            { header: "Off (min)", accessorKey: "minutes_shed", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
+            { header: "Tripped (min)", accessorKey: "minutes_tripped", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
+            { header: "Reconnected", accessorKey: "reconnect_time", cell: (c) => (c.getValue() as string | null) ?? "–" },
+          ]} />
+      ) : <p className="p-4 text-sm">No home was banded, disconnected or tripped.</p>}
     </Panel>
   );
 }
 
+/**
+ * Disconnections = homes rotated off + homes whose meter tripped under the band. A trip is a full outage for
+ * that home until the meter reconnects, so it counts. Uses plan.homes_tripped_max when the export has it,
+ * else the per-home list.
+ */
+function disconnections(ev: DEvent, homes: EventHousehold[] | null | undefined) {
+  const shed = ev.plan.homes_shed_max;
+  if (typeof ev.plan.homes_tripped_max === "number") return { shed, tripped: ev.plan.homes_tripped_max, known: true };
+  if (homes) return { shed, tripped: homes.filter((h) => h.state === "tripped" || h.minutes_tripped > 0).length, known: true, fromList: true };
+  return { shed, tripped: 0, known: !(ev.mv.meter_trip_home_minutes && ev.mv.meter_trip_home_minutes > 0) };
+}
+
+function dayOfYear(date: string) {
+  return Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${date.slice(0, 4)}-01-01T00:00:00Z`)) / 86_400_000);
+}
+
 export default function EventDetail() {
   const { id = "" } = useParams();
-  const { dt, days, date: replayDate, block } = useReplay();
+  const [params] = useSearchParams();
+  const { dt, dts, setDtId, days, date: replayDate, block } = useReplay();
+  const operator = useOperatorName();
   const nav = useNavigate();
   const toast = useToast();
   const [modify, setModify] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState("");
-  const q = useEvent(id);
+
+  // The transformer comes from the link (?dt=DT-0187) or the event ID itself (EV-0187-…), so a shared
+  // link opens on the right DT whatever this browser last looked at.
+  const wantDt = params.get("dt") ?? dtFromEventId(id);
+  const dtKnown = !!wantDt && dts.some((d) => d.id === wantDt);
+  useEffect(() => { if (dtKnown && dt && dt.id !== wantDt) setDtId(wantDt!); }, [dtKnown, wantDt, dt, setDtId]);
+  const switching = dtKnown && dt?.id !== wantDt;
+
+  const q = useEvent(switching ? "" : id);
   const ev = q.data;
   const hasDay = !!ev && days.some((d) => d.date === ev.date);
-  const dayQ = useQuery({ queryKey: ["day", dt?.id, ev?.date], queryFn: () => api.day(dt!.id, ev!.date), enabled: hasDay && !!dt });
+  const dayQ = useQuery({ queryKey: ["day", dt?.id, ev?.date], queryFn: () => api.day(dt!.id, ev!.date), enabled: hasDay && !!dt && !switching });
+  const homesQ = useEventHouseholds(dt?.id ?? "", ev?.id ?? "");
   const act = useEventAction();
   const run = (kind: "approve" | "cancel") => {
     if (!dt || !ev) return;
@@ -61,8 +115,19 @@ export default function EventDetail() {
           : { title: "Event cancelled", body: `${id} will not be dispatched. Normal supply rules apply.`, tone: "warn" });
         setCancelOpen(false);
       },
-      onError: (e: Error) => toast({ title: "Action failed", body: e.message, tone: "alarm" }),
+      onError: (e: Error) => toast(e instanceof AlreadyDoneError ? { title: "Already approved", body: e.message, tone: "warn" }
+        : { title: "Action failed", body: e.message, tone: "alarm" }),
     });
+  };
+  const copyLink = async () => {
+    if (!dt) return;
+    const url = `${window.location.origin}${window.location.pathname}#/events/${encodeURIComponent(id)}?dt=${encodeURIComponent(dt.id)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast({ title: "Link copied", body: url });
+    } catch {
+      toast({ title: "Copy this link", body: url, tone: "warn" });
+    }
   };
 
   const chart = useMemo(() => {
@@ -84,14 +149,25 @@ export default function EventDetail() {
   }, [dayQ.data, ev]);
 
   if (q.error) return <ErrorState title="Event did not load" body={(q.error as Error).message} />;
-  if (!ev || !dt) return <Skeleton className="h-96" />;
+  if (wantDt && dts.length && !dtKnown) return <ErrorState title="Transformer not in this data bundle" body={`${wantDt} (from the link) is not one of the transformers in this bundle.`} />;
+  if (!ev || !dt || switching) return <Skeleton className="h-96" />;
 
   const lc = eventLifecycle(ev, replayDate, block);
   const hours = ev.duration_min / 60;
   const pending = mvPendingReexport(ev);
+  const off = disconnections(ev, homesQ.data);
+  const offTotal = off.shed + off.tripped;
+  const approved = ev.status === "approved";
+  // Gateway log lines for an event that has not reached them on the replay clock are the plan, not history.
+  const nowAbs = replayDate ? dayOfYear(replayDate) * BLOCKS_PER_DAY + block : Number.POSITIVE_INFINITY;
+  const evStartAbs = dayOfYear(ev.date) * BLOCKS_PER_DAY + eventBlocks(ev).start;
+  const isPlanned = (l: DEvent["decision_log"][number] & { block?: number }) =>
+    l.kind === "automatic" && (typeof l.block === "number" ? l.block >= nowAbs : evStartAbs > nowAbs);
+  const plannedSteps = ev.decision_log.filter(isPlanned);
+  const history = ev.decision_log.filter((l) => !isPlanned(l));
 
   return (
-    <div className="flex flex-col gap-4" data-testid="event-detail" data-status={lc.label}>
+    <div className="flex flex-col gap-4" data-testid="event-detail" data-status={lc.label} data-dt={dt.id}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Button variant="quiet" size="sm" icon={<ArrowLeft size={14} />} onClick={() => nav("/events")}>All events</Button>
@@ -100,14 +176,17 @@ export default function EventDetail() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={lc.tone} label={lc.label} />
-          <Button variant="primary" disabled={!lc.canAct || ev.status === "approved"} loading={act.isPending && act.variables?.kind === "approve"}
-            onClick={() => run("approve")}>{ev.status === "approved" ? "Plan approved" : "Approve plan"}</Button>
-          <Button variant="secondary" disabled={!lc.canAct} onClick={() => setModify(true)}>Modify plan</Button>
-          <Button variant="destructive" disabled={!lc.canAct} onClick={() => setCancelOpen(true)}>Cancel event</Button>
+          <Button variant="quiet" size="sm" icon={<Link2 size={14} />} onClick={copyLink}>Copy link</Button>
+          <Button variant="primary" disabled={!lc.canAct || approved || !operator} loading={act.isPending && act.variables?.kind === "approve"}
+            onClick={() => run("approve")}>{approved ? "Plan approved" : "Approve plan"}</Button>
+          <Button variant="secondary" disabled={!lc.canAct || !operator} onClick={() => setModify(true)}>Modify plan</Button>
+          <Button variant="destructive" disabled={!lc.canAct || !operator} onClick={() => setCancelOpen(true)}>Cancel event</Button>
         </div>
       </div>
+      {lc.canAct && <NameGate />}
       {!lc.canAct && ev.status !== "cancelled" && <p className="text-sm text-muted">This event has already been dispatched, so its plan can no longer be changed.</p>}
-      {ev.approved_by && <p className="text-sm text-muted">Approved by <b className="text-ink">{ev.approved_by}</b>.</p>}
+      {lc.autoRun && <p className="text-sm font-semibold text-warn" data-testid="auto-run">{AUTO_RUN_NOTE}.</p>}
+      {ev.approved_by && <p className="text-sm text-muted">Approved by <b className="text-ink">{ev.approved_by}</b>{ev.approved_at ? ` at ${ev.approved_at}` : ""}.</p>}
       {ev.feeder_open && (
         <ErrorState title="Feeder open (11 kV), battery locked out"
           body="The whole 11 kV feeder was opened at the substation. The transformer had no supply, the community battery was locked out by anti-islanding, and essential bands could not help." />
@@ -127,13 +206,30 @@ export default function EventDetail() {
             {ev.modification?.band_floor_w != null && (<>
               <dt className="text-muted">Lowest band allowed (modified)</dt><dd className="num m-0 text-right font-semibold">{fmt.watts(ev.modification.band_floor_w)}</dd>
             </>)}
+            {ev.modification?.dt_cap_kw != null && (<>
+              <dt className="text-muted">DT import cap (SLDC/ALDC{ev.modification.sldc_ref ? ` ${ev.modification.sldc_ref}` : ""})</dt>
+              <dd className="num m-0 text-right font-semibold" data-testid="plan-dt-cap">{fmt.kw(ev.modification.dt_cap_kw)}</dd>
+            </>)}
             <dt className="text-muted">Critical-load homes</dt><dd className="num m-0 text-right font-semibold">Keep 1,000 W band</dd>
             <dt className="text-muted">Disconnections</dt>
-            <dd className="m-0 text-right"><StatusBadge status={ev.plan.homes_shed_max ? "warn" : "ok"} label={ev.plan.homes_shed_max ? `Up to ${ev.plan.homes_shed_max} homes, rotated` : "None"} /></dd>
+            <dd className="m-0 text-right" data-testid="plan-disconnections" data-count={offTotal}>
+              <StatusBadge status={offTotal || !off.known ? "warn" : "ok"}
+                label={offTotal ? `Up to ${offTotal} homes` : off.known ? "None" : "Meter trips (count not exported)"} />
+              {offTotal > 0 && (
+                <span className="block text-xs text-muted">
+                  {off.shed} rotated off · {off.tripped} meter trip{off.tripped === 1 ? "" : "s"}{off.fromList ? " (from the household list)" : ""}
+                </span>
+              )}
+            </dd>
           </dl>
         </Panel>
         <Panel title={lc.past ? "Measurement and verification" : "Projected outcome (simulated, not yet measured)"}>
           {!lc.past && <p className="px-4 pt-3 text-xs text-muted" data-testid="mv-projected">This event has not run yet at the replay time. These figures are the simulation's projection; measured M&amp;V replaces them after the event.</p>}
+          {ev.modification && (
+            <p className="mx-4 mt-3 rounded-ctl border border-l-4 border-rule border-l-warn px-3 py-2 text-sm" data-testid="mv-not-recalculated">
+              Projection not recalculated after modification: these figures are for the original plan. The gateway re-plans with the modified limits at dispatch.
+            </p>
+          )}
           {pending && <p className="px-4 pt-3 text-xs text-warn">This event ends at midnight. Its M&amp;V figures come from an export with a known midnight bug; re-run the export to correct them.</p>}
           <div className="grid grid-cols-2 gap-4 p-4">
             <Reading label="Essential supply, SAANJH" value={fmt.pct(ev.mv.essential_supply_pct)} status={ev.mv.essential_supply_pct >= 99 ? "ok" : "warn"} />
@@ -172,18 +268,35 @@ export default function EventDetail() {
         </Panel>
       )}
 
-      <EventHouseholds dtId={dt.id} id={ev.id} />
+      <EventHouseholds dtId={dt.id} ev={ev} />
+
+      {plannedSteps.length > 0 && (
+        <Panel title="Planned steps (not yet executed)">
+          <p className="px-4 pt-3 text-xs text-muted">What the gateway will do at dispatch if the plan stands. These have not happened at the replay time.</p>
+          <ol className="divide-y divide-[var(--rule)]" data-testid="planned-steps">
+            {plannedSteps.map((l, i) => (
+              <li key={i} className="grid gap-1 px-4 py-3 sm:grid-cols-[150px_200px_1fr]">
+                <span className="num text-sm font-semibold">{l.time} (planned)</span>
+                <span className="text-sm text-muted">{l.by}</span>
+                <span className="text-sm">{l.text}</span>
+              </li>
+            ))}
+          </ol>
+        </Panel>
+      )}
 
       <Panel title="Decision log">
-        <ol className="divide-y divide-[var(--rule)]" data-testid="decision-log">
-          {ev.decision_log.map((l, i) => (
-            <li key={i} className="grid gap-1 px-4 py-3 sm:grid-cols-[150px_200px_1fr]">
-              <span className="num text-sm font-semibold">{l.time}</span>
-              <span className="text-sm text-muted">{l.by}</span>
-              <span className="text-sm">{l.text}</span>
-            </li>
-          ))}
-        </ol>
+        {history.length ? (
+          <ol className="divide-y divide-[var(--rule)]" data-testid="decision-log">
+            {history.map((l, i) => (
+              <li key={i} className="grid gap-1 px-4 py-3 sm:grid-cols-[150px_200px_1fr]">
+                <span className="num text-sm font-semibold">{l.time}</span>
+                <span className="text-sm text-muted">{l.by}</span>
+                <span className="text-sm">{l.text}</span>
+              </li>
+            ))}
+          </ol>
+        ) : <p className="p-4 text-sm text-muted" data-testid="decision-log">Nothing logged yet.</p>}
       </Panel>
 
       <ModifyPlanDialog open={modify} onOpenChange={setModify} event={ev} />
