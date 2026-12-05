@@ -1,7 +1,33 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, Page, test } from "@playwright/test";
 
-const EV = "EV-0423-1115-1915"; // featured replay day 15 Nov 2023, 19:15–22:15
+import fs from "node:fs";
+import path from "node:path";
+
+// Everything about the featured event is read from the synced data bundle, so the tests
+// survive a regenerated export (run `python scripts/sync_ui_data.py` first).
+type Ev = { id: string; date: string; start: string; end: string; start_block?: number; end_block?: number; duration_min: number };
+const DATA = path.resolve(process.cwd(), "public/data/dt_DT-0423");
+const DAYS = JSON.parse(fs.readFileSync(`${DATA}/days.json`, "utf8")) as { date: string; featured: boolean; events: string[]; featured_event?: string | null }[];
+const EVENTS = ((raw) => (Array.isArray(raw) ? raw : raw.events))(JSON.parse(fs.readFileSync(`${DATA}/events.json`, "utf8"))) as Ev[];
+const FEATURED_DAY = DAYS.find((d) => d.featured)!;
+const toBlock = (hhmm: string) => (hhmm === "24:00" ? 96 : Number(hhmm.slice(0, 2)) * 4 + Number(hhmm.slice(3)) / 15);
+// The event the UI opens by default: the first event on the featured day starting at or after 17:00
+// (same rule as the replay clock's default block and pickEvent()).
+const DAY_EVENTS = EVENTS.filter((e) => e.date === FEATURED_DAY.date);
+const EVO = DAY_EVENTS.find((e) => (e.start_block ?? toBlock(e.start)) >= 68) ?? DAY_EVENTS[0];
+const EV = EVO.id;
+const hhmm = (b: number) => (b >= 96 ? "24:00" : `${String(Math.floor(b / 4)).padStart(2, "0")}:${String((b % 4) * 15).padStart(2, "0")}`);
+const START_B = EVO.start_block ?? toBlock(EVO.start);
+const END_B = EVO.end_block ?? START_B + EVO.duration_min / 15;
+const WINDOW = `${hhmm(START_B)}-${hhmm(Math.min(END_B, 96))}`;
+const X_FROM = hhmm(Math.max(0, START_B - 8));
+const DEFAULT_B = Math.max(0, START_B - 4); // replay clock starts one hour before the event
+const DAY_LABEL = new Date(`${FEATURED_DAY.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const END_LABEL = END_B >= 96 ? "24:00" : hhmm(END_B);
+// A past event (earlier date) and, if any, an earlier event on the featured day.
+const PAST = [...EVENTS].filter((e) => e.date < FEATURED_DAY.date).pop()!.id;
+const SAME_DAY_EARLIER = EVENTS.find((e) => e.date === FEATURED_DAY.date && (e.start_block ?? toBlock(e.start)) < START_B)?.id;
 const SAVED_KEYS = ["saanjh.actions.v1", "saanjh.operator"];
 
 async function fresh(page: Page, hash = "#/") {
@@ -54,8 +80,8 @@ test.describe("charts use the block offset", () => {
   test("event-detail tooltip at the left edge shows the event's own time window", async ({ page }) => {
     await page.goto(`/#/events/${EV}`);
     const fig = page.getByTestId("event-chart").locator("figure");
-    await expect(fig).toHaveAttribute("data-windows", "19:15-22:15", { timeout: 20_000 });
-    await expect(fig).toHaveAttribute("data-x-from", "17:15");
+    await expect(fig).toHaveAttribute("data-windows", new RegExp(WINDOW), { timeout: 20_000 });
+    await expect(fig).toHaveAttribute("data-x-from", X_FROM);
     const over = page.getByTestId("event-chart").locator(".u-over");
     await over.scrollIntoViewIfNeeded();
     const box = (await over.boundingBox())!;
@@ -64,20 +90,20 @@ test.describe("charts use the block offset", () => {
     await expect(tip).toBeVisible();
     const time = (await tip.getAttribute("data-time"))!;
     expect(time).not.toBe("00:00");
-    expect(time >= "17:15" && time <= "24:00").toBeTruthy();
+    expect(time >= X_FROM && time <= "24:00").toBeTruthy();
   });
 
   test("zoomed Overview keeps the shortfall shading", async ({ page }) => {
     await page.goto("/#/");
     const host = page.getByTestId("overview-chart");
     const fig = host.locator("figure");
-    await expect(fig).toHaveAttribute("data-windows", /19:15-22:15/, { timeout: 20_000 });
+    await expect(fig).toHaveAttribute("data-windows", new RegExp(WINDOW), { timeout: 20_000 });
     const over = host.locator(".u-over");
     await over.scrollIntoViewIfNeeded();
     // A replay step only redraws the chart; it must not rebuild the uPlot instance.
     const builds = await host.locator("[data-chart-host]").getAttribute("data-builds");
     await page.getByRole("button", { name: "Forward 15 minutes" }).click();
-    await expect(fig).toHaveAttribute("data-now", "18:30");
+    await expect(fig).toHaveAttribute("data-now", hhmm(DEFAULT_B + 1));
     expect(await host.locator("[data-chart-host]").getAttribute("data-builds")).toBe(builds);
     await over.scrollIntoViewIfNeeded();
     const box = (await over.boundingBox())!;
@@ -89,7 +115,7 @@ test.describe("charts use the block offset", () => {
     await expect(page.getByRole("button", { name: "Reset zoom" })).toBeVisible();
     const from = (await fig.getAttribute("data-x-from"))!;
     expect(from > "12:00").toBeTruthy();
-    await expect(fig).toHaveAttribute("data-windows", /^19:15-/);
+    await expect(fig).toHaveAttribute("data-windows", new RegExp(`^${hhmm(START_B)}-`));
   });
 });
 
@@ -107,7 +133,7 @@ test.describe("operator actions", () => {
     await expect(page.getByTestId("event-detail")).toHaveAttribute("data-status", "Approved");
     await expect(page.getByRole("button", { name: "Plan approved" })).toBeDisabled();
     await expect(page.getByTestId("decision-log")).toContainText("Plan approved by A. Verma, JE-0423");
-    await expect(page.getByTestId("decision-log")).toContainText("15 Nov 2023, 18:15 IST");
+    await expect(page.getByTestId("decision-log")).toContainText(`${DAY_LABEL}, ${hhmm(DEFAULT_B)} IST`);
   });
 
   test("modify: empty reserve disables Save; a modification is not an approval", async ({ page }) => {
@@ -153,14 +179,14 @@ test.describe("operator actions", () => {
 
 test("events list status agrees with event detail", async ({ page }) => {
   await fresh(page, "#/events");
-  const ids = ["EV-0423-1115-0115", EV, "EV-0423-0802-1915"];
+  const ids = [...(SAME_DAY_EARLIER ? [SAME_DAY_EARLIER] : []), EV, PAST];
   const list: Record<string, string> = {};
   for (const id of ids) {
     const cell = page.getByTestId(`status-${id}`);
     await expect(cell).toBeVisible({ timeout: 20_000 });
     list[id] = (await cell.textContent())!.trim();
   }
-  expect(list["EV-0423-0802-1915"]).toBe("Verified");
+  expect(list[PAST]).toBe("Verified");
   expect(list[EV]).toBe("Planned");
   for (const id of ids) {
     await page.goto(`/#/events/${id}`);
@@ -173,7 +199,7 @@ test("an event ending at midnight is still the next shortfall at 23:30", async (
   await page.route("**/data/dt_DT-0423/events.json", async (route) => {
     const res = await route.fetch();
     const events = (await res.json()) as { id: string; end: string; duration_min: number; end_block?: number }[];
-    for (const e of events) if (e.id === EV) { e.end = "00:00"; e.duration_min = 285; delete e.end_block; }
+    for (const e of events) if (e.id === EV) { e.end = "00:00"; e.duration_min = (96 - START_B) * 15; delete e.end_block; }
     await route.fulfill({ response: res, json: events });
   });
   await page.goto("/#/");
@@ -182,7 +208,7 @@ test("an event ending at midnight is still the next shortfall at 23:30", async (
   await page.locator("#replay-slider").fill("94");
   await expect(page.getByTestId("replay-time")).toHaveText("23:30 IST");
   await expect(panel).toHaveAttribute("data-event-id", EV);
-  await expect(panel).toContainText("19:15–24:00 IST");
+  await expect(panel).toContainText(`${hhmm(START_B)}–24:00 IST`);
   await expect(page.getByText("No shortfall expected for the rest of this day")).toHaveCount(0);
 });
 
@@ -257,7 +283,7 @@ test.describe("offline operator app", () => {
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByRole("heading", { level: 1, name: "Local operator app" })).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByTestId("op-next-window")).toHaveText("19:15–22:15");
+    await expect(page.getByTestId("op-next-window")).toHaveText(`${EVO.start}–${END_LABEL}`);
     const badge = page.getByTestId("sync-badge");
     await expect(badge).toHaveAttribute("data-state", "offline");
 

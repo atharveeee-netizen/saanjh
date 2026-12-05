@@ -15,6 +15,6 @@ export default defineConfig({
     serviceWorkers: "block",
     ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
-  webServer: { command: "npx vite preview --port 4173 --strictPort", port: 4173, reuseExistingServer: true },
+  webServer: { command: "npx vite preview --port 4173 --strictPort", port: 4173, reuseExistingServer: false },
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
 });
