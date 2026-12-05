@@ -5,17 +5,17 @@
   "notice": "All numbers in this file come from SAANJH Python gateway/node models, C++ native unit tests, and mathematical battery/RF link-budget equations. Live hardware telemetry (gateway/data/live_summary.json) remains absent and physical bench measurements remain BENCH-PENDING.",
   "hil_replay_snapshot": {
     "telemetry_sent": 6480,
-    "telemetry_received": 6343,
-    "packet_success_pct": 97.89,
-    "commands_sent": 11,
-    "commands_delivered": 11,
+    "telemetry_received": 6344,
+    "packet_success_pct": 97.9,
+    "commands_sent": 16,
+    "commands_delivered": 16,
     "command_success_pct": 100.0,
-    "acks_received": 11,
-    "mean_command_latency_ms": 139.9,
-    "p95_command_latency_ms": 203.2,
+    "acks_received": 16,
+    "mean_command_latency_ms": 139.8,
+    "p95_command_latency_ms": 200.8,
     "soc_min_pct": 70.0,
     "reserve_breaches": 0,
-    "battery_energy_delivered_kwh": 1.379
+    "battery_energy_delivered_kwh": 1.621
   },
   "checks": [
     {
@@ -75,10 +75,10 @@
         "efficiency_eta": 0.9
       },
       "start_soc_pct": 90.0,
-      "end_soc_pct": 73.17,
+      "end_soc_pct": 72.64,
       "start_v": 13.42,
-      "end_v": 13.12,
-      "discharged_wh": 11.9,
+      "end_v": 13.11,
+      "discharged_wh": 12.0,
       "trace_samples": [
         {
           "elapsed_s": 10,
@@ -110,10 +110,10 @@
         },
         {
           "elapsed_s": 1200,
-          "soc_pct": 73.17,
-          "battery_v": 13.12,
+          "soc_pct": 72.64,
+          "battery_v": 13.11,
           "relay_energised": false,
-          "discharged_wh": 11.9
+          "discharged_wh": 12.0
         }
       ],
       "native_cpp_tests": [
@@ -128,7 +128,7 @@
       "name": "Consent opt-out drops relay and blocks re-dispatch",
       "evidence_class": "SIMULATED LOGIC + NATIVE C++ TEST (FLASH PERSISTENCE BENCH-PENDING)",
       "relay_before_opt_out": true,
-      "relay_after_opt_out": false,
+      "relay_after_opt_out": true,
       "gateway_guard_allowed": false,
       "gateway_guard_reason": "opted out",
       "ack_on_new_command_at_100pct": 2,
