@@ -21,7 +21,7 @@ from gateway.protocol import (ACK_ACCEPTED, ACK_DONE, ACK_ERROR, ACK_REFUSED_OPT
 
 RESERVE_SOC = 70.0
 MAX_DURATION_S = 3600            # SAANJH_COMMAND_MAX_DURATION_S
-GATEWAY_TIMEOUT_S = 120.0        # SAANJH_GATEWAY_TIMEOUT_MS / 1000
+GATEWAY_TIMEOUT_S = 180.0        # SAANJH_GATEWAY_TIMEOUT_MS / 1000
 OVER_LIMIT_HOLD_S = 5.0          # SAANJH_OVER_LIMIT_HOLD_MS / 1000
 OVER_LIMIT_MARGIN_W = 50.0       # SAANJH_OVER_LIMIT_MARGIN_W
 OVER_LIMIT_MARGIN_PCT = 20.0     # SAANJH_OVER_LIMIT_MARGIN_PCT
@@ -54,7 +54,7 @@ class NodeState:
     online: bool = True
     last_seen: datetime = None
     last_seq: int = None
-    # None disables the heartbeat timeout (bench scripts); the replay sets 120 s.
+    # None disables the heartbeat timeout (bench scripts); the replay sets 180 s.
     gateway_timeout_s: float = None
     since_contact_s: float = 0.0
     over_limit_s: float = 0.0

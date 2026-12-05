@@ -24,6 +24,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import os
 import random
 import signal
@@ -36,6 +37,8 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from gateway import lora_driver, profile
+from gateway.airtime import (ACK_AIRTIME_MS, COMMAND_AIRTIME_MS, DUTY_BUDGET_PCT,
+                             TELEMETRY_AIRTIME_MS, DutyCycleBudget, keepalive_interval_s)
 from gateway.dispatch import GatewayDispatcher
 from gateway.nodes import NodeState, default_nodes
 from gateway.protocol import (ACK, ACK_ACCEPTED, ACK_DONE, ACK_ERROR, ACK_REFUSED_REPLAY,
@@ -50,8 +53,16 @@ DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 IST = timezone(timedelta(hours=5, minutes=30))
 DB_PATH = os.path.join(DATA_DIR, "gateway.sqlite")
 STEP_S = 10.0
+# Node telemetry period (firmware SAANJH_TELEMETRY_MS) and the gateway's stale limit.
+# 60 s keeps each node inside the 1 % duty cycle of G.S.R. 853(E) Table I.
+TELEMETRY_S = 60.0
+STALE_AFTER_S = 150.0
 DISPATCH_S = 900.0
-KEEPALIVE_S = 30.0          # re-send active commands; node times out after 120 s
+# Minimum keepalive period. The gateway also stays inside its own 1 % duty budget,
+# so with N active nodes the period is max(45 s, N x 185 ms / 0.9 %) (3 nodes: 62 s).
+# The node heartbeat timeout is 180 s (firmware SAANJH_GATEWAY_TIMEOUT_MS).
+KEEPALIVE_S = 45.0
+NODE_TIMEOUT_S = 180.0
 COMMIT_EVERY_ROWS = 200
 COMMIT_EVERY_S = 5.0
 REPLAY_LABEL = ("SEEDED SOFTWARE REPLAY (no hardware): simulated 154 kW feeder, "
@@ -401,6 +412,11 @@ class Recorder:
         self.commanded_kwh = 0.0
         self.accepted_kwh = 0.0
         self.keepalives_sent = 0
+        self.keepalives_deferred = 0
+        self.keepalive_interval_s = None
+        self.gateway_airtime_ms = 0.0
+        self.node_airtime_ms = {}
+        self.elapsed_s = 0.0
         self.keepalives_lost = 0
         self.cancels_sent = 0
         self.stale_cancels = 0
@@ -411,6 +427,15 @@ class Recorder:
         self.seq_jumps = 0
         self.limit_kw = dispatcher.limit_kw if dispatcher else None
         self.rating_kw = dispatcher.rating_kw if dispatcher else None
+
+    def node_tx(self, node_id, airtime_ms):
+        self.node_airtime_ms[node_id] = self.node_airtime_ms.get(node_id, 0.0) + airtime_ms
+
+    def duty_pct(self, airtime_ms):
+        """Mean duty cycle over the run (limit 1 %, G.S.R. 853(E) Table I)."""
+        if not self.elapsed_s:
+            return None
+        return round(100.0 * airtime_ms / (self.elapsed_s * 1000.0), 3)
 
     def packet_success_pct(self):
         return (100.0 * self.telemetry_received / self.telemetry_sent
@@ -460,6 +485,12 @@ class Recorder:
             "commanded_kwh": round(self.commanded_kwh, 3),
             "accepted_kwh": round(self.accepted_kwh, 3),
             "keepalives_sent": self.keepalives_sent,
+            "keepalives_deferred": self.keepalives_deferred,
+            "keepalive_interval_s": (round(self.keepalive_interval_s, 1)
+                                     if self.keepalive_interval_s is not None else None),
+            "gateway_duty_cycle_pct": self.duty_pct(self.gateway_airtime_ms),
+            "node_duty_cycle_pct_max": (self.duty_pct(max(self.node_airtime_ms.values()))
+                                        if self.node_airtime_ms else None),
             "keepalives_lost": self.keepalives_lost,
             "cancels_sent": self.cancels_sent,
             "stale_cancels": self.stale_cancels,
@@ -517,8 +548,10 @@ def run_replay(args):
     capacity_wh = float(getattr(args, "replay_capacity_wh", None) or nodes[0].capacity_wh)
     dispatcher = GatewayDispatcher(duration_min=args.duration_min)
     supervisor = SafetySupervisor(cfg=dispatcher.cfg)
-    registry = NodeRegistry(stale_after_s=30.0)
+    registry = NodeRegistry(stale_after_s=STALE_AFTER_S)
     store = Store(reset=True, deterministic=True)
+    gw_duty = DutyCycleBudget()
+    tel_every = max(1, int(round(TELEMETRY_S / STEP_S)))
     rec = Recorder(dispatcher)
     rng = random.Random(args.seed)
     seqs = SeqCounter()
@@ -539,8 +572,10 @@ def run_replay(args):
     event_log = []
     active = {}            # node_id -> Command the gateway believes is running
 
-    def node_receives(cmd):
+    def node_receives(cmd, t_s=None):
         """Send one command over the loopback link; return (status, latency) or None."""
+        gw_duty.record(t_s if t_s is not None else gw_duty.last_s, COMMAND_AIRTIME_MS)
+        rec.gateway_airtime_ms += COMMAND_AIRTIME_MS
         if rng.random() < args.packet_loss:
             return None
         gateway_link.send(encode_command(cmd, key=key))
@@ -553,6 +588,7 @@ def run_replay(args):
             return None
         node = node_by_id[got.node_id]
         status = node.apply_command(got)
+        rec.node_tx(node.node_id, ACK_AIRTIME_MS)
         node_link.send(encode_ack(Ack(node.node_id, got.seq, got.command_id, status,
                                       int(round(node.soc))), key=key))
         latency = rng.uniform(60, 240)
@@ -590,6 +626,7 @@ def run_replay(args):
                 # Node-side stop (done, reserve, heartbeat, over-limit): the firmware
                 # sends an ACK with the final status.
                 cid = node.command_id
+                rec.node_tx(node.node_id, ACK_AIRTIME_MS)
                 ok = rng.random() >= args.packet_loss
                 if ok:
                     ack = Ack(node.node_id, node.last_command_seq, cid, node.last_ack,
@@ -610,9 +647,14 @@ def run_replay(args):
                         else:
                             rec.acks_ignored += 1
 
-        for node in nodes:
+        step = t_s // int(STEP_S)
+        for i, node in enumerate(nodes):
+            # Each node reports every TELEMETRY_S, staggered so they do not collide.
+            if (step + 2 * i) % tel_every:
+                continue
             tel = node.telemetry()
             rec.telemetry_sent += 1
+            rec.node_tx(node.node_id, TELEMETRY_AIRTIME_MS)
             if rng.random() < args.packet_loss:
                 rec.telemetry_lost += 1
                 continue
@@ -641,7 +683,7 @@ def run_replay(args):
                 # Fresh-start handshake, as in live mode: a cancel sets the node's window.
                 sync = _cancel(decoded.node_id, dispatcher, seqs)
                 rec.cancels_sent += 1
-                res = node_receives(sync)
+                res = node_receives(sync, t_s)
                 store.event(now, "sync",
                             f"Node {decoded.node_id} first heard: sync cancel "
                             f"{'delivered' if res else 'lost'}")
@@ -650,10 +692,11 @@ def run_replay(args):
             cancel = _cancel(stale.node_id, dispatcher, seqs)
             rec.cancels_sent += 1
             rec.stale_cancels += 1
-            res = node_receives(cancel)
+            res = node_receives(cancel, t_s)
             active.pop(stale.node_id, None)
             store.event(now, "node_stale",
-                        f"Node {stale.node_id} missed the 30 s telemetry window; cancel "
+                        f"Node {stale.node_id} missed the {STALE_AFTER_S:.0f} s telemetry "
+                        f"window; cancel "
                         f"{'delivered' if res else 'lost'} (node heartbeat timeout is the backstop).")
 
         if t_s >= next_dispatch:
@@ -666,7 +709,7 @@ def run_replay(args):
             for cmd in decision.commands:
                 cmd.seq = seqs.next()
                 rec.commands_sent += 1
-                res = node_receives(cmd)
+                res = node_receives(cmd, t_s)
                 if res is None:
                     rec.command_losses += 1
                     store.command(now, cmd, False, None, reason="command packet lost")
@@ -699,12 +742,19 @@ def run_replay(args):
                       f"residual {decision.residual_kw:.1f} kW")
 
         if t_s >= next_keepalive:
-            next_keepalive += KEEPALIVE_S
+            # Keepalive cadence inside the gateway's own duty budget, on the step grid.
+            interval = keepalive_interval_s(len(active), KEEPALIVE_S)
+            interval = math.ceil(interval / STEP_S) * STEP_S
+            rec.keepalive_interval_s = max(rec.keepalive_interval_s or 0.0, interval)
+            next_keepalive += interval
             for node_id, cmd in sorted(active.items()):
+                if not gw_duty.can_send(t_s, COMMAND_AIRTIME_MS):
+                    rec.keepalives_deferred += 1
+                    continue
                 ka = Command(cmd.node_id, seqs.next(), cmd.command_id, cmd.duration_s,
                              cmd.power_limit_w, cmd.flags)
                 rec.keepalives_sent += 1
-                res = node_receives(ka)
+                res = node_receives(ka, t_s)
                 if res is None:
                     rec.keepalives_lost += 1
                 elif res[0] != ACK_ACCEPTED:
@@ -715,6 +765,7 @@ def run_replay(args):
         rec.grid_after.append(max(0.0, grid_kw - relief))
         store.grid(now, grid_kw, relief)
         rec.delivered_kwh = sum(n.discharged_kwh for n in nodes)
+        rec.elapsed_s = t_s + STEP_S
 
     for node in nodes:
         node._stop()
@@ -729,6 +780,9 @@ def run_replay(args):
         "packet_loss": args.packet_loss,
         "seed": args.seed,
         "protocol_version": 2,
+        "telemetry_period_s": TELEMETRY_S,
+        "duty_cycle_limit_pct": 1.0,
+        "duty_cycle_budget_pct": DUTY_BUDGET_PCT,
         "nodes": [n.summary() for n in nodes],
         "reserve_rule": (f"node refuses or stops discharge at or below "
                          f"{supervisor.reserve_soc:.0f}% SoC (model SoC is exact; on "
@@ -958,8 +1012,10 @@ def run_live(args):
     prof = profile.load_profile()
     dispatcher = GatewayDispatcher(duration_min=args.duration_min)
     supervisor = SafetySupervisor(cfg=dispatcher.cfg)
-    registry = NodeRegistry(stale_after_s=30.0)
+    registry = NodeRegistry(stale_after_s=STALE_AFTER_S)
     store = None
+    duty_pct = float(getattr(args, "duty_cycle_pct", None) or DUTY_BUDGET_PCT)
+    gw_duty = DutyCycleBudget(pct=duty_pct, now_s=time.monotonic())
     rec = Recorder(dispatcher)
     start = datetime.now(IST)
     pending = {}
@@ -985,9 +1041,18 @@ def run_live(args):
            "sent": sent, "dispatcher": dispatcher}
 
     def send(cmd, kind):
+        """Transmit a command frame. Keepalives are non-urgent: they wait for duty
+        credit (returns False); commands and cancels always go out and are counted."""
+        now_m = time.monotonic()
+        if kind == "keepalive" and not gw_duty.can_send(now_m, COMMAND_AIRTIME_MS):
+            rec.keepalives_deferred += 1
+            return False
         cmd.seq = seqs.next()
         sent.add(cmd, kind, seqs.jumps)
+        gw_duty.record(now_m, COMMAND_AIRTIME_MS)
+        rec.gateway_airtime_ms += COMMAND_AIRTIME_MS
         driver.send(encode_command(cmd, key=key))
+        return True
 
     ctx["send"] = send
 
@@ -1035,19 +1100,28 @@ def run_live(args):
                     rec.commanded_kwh += sum(_expected_kwh(decision, c) for c in decision.commands)
                     for cmd in decision.commands:
                         cmd.seq = seqs.next()
+                        gw_duty.record(time.monotonic(), COMMAND_AIRTIME_MS)
+                        rec.gateway_airtime_ms += COMMAND_AIRTIME_MS
                         _deliver_live(driver, cmd, now, store, rec, pending, key=key,
                                       expected_w=decision.expected_w.get(cmd.command_id),
                                       sent=sent, epoch=seqs.jumps)
                     store.dispatch(now, decision, dispatcher.discom_recommendation(decision))
 
             if elapsed >= next_keepalive:
-                next_keepalive += KEEPALIVE_S
+                interval = keepalive_interval_s(len(ctx["active"]), KEEPALIVE_S, duty_pct)
+                if interval > NODE_TIMEOUT_S / 2 and interval != rec.keepalive_interval_s:
+                    store.event(now, "keepalive_budget",
+                                f"{len(ctx['active'])} active nodes: the duty budget allows a "
+                                f"keepalive every {interval:.0f} s; one lost keepalive will "
+                                f"trip the {NODE_TIMEOUT_S:.0f} s node heartbeat (fail-safe)")
+                rec.keepalive_interval_s = interval
+                next_keepalive += interval * args.speed
                 for node_id, cmd in sorted(ctx["active"].items()):
                     ka = Command(cmd.node_id, 0, cmd.command_id, cmd.duration_s,
                                  cmd.power_limit_w, cmd.flags)
                     try:
-                        send(ka, "keepalive")
-                        rec.keepalives_sent += 1
+                        if send(ka, "keepalive"):
+                            rec.keepalives_sent += 1
                     except Exception as exc:  # noqa: BLE001
                         rec.keepalives_lost += 1
                         store.event(now, "keepalive_error", f"Node {node_id}: {exc}")
@@ -1065,6 +1139,7 @@ def run_live(args):
                 ctx["active"].pop(cmd.node_id, None)
                 store.event(now, "command_expired", detail)
 
+            rec.elapsed_s = time.time() - t0
             if elapsed >= next_sample:
                 next_sample += STEP_S
                 relief = _relief_kw(nodes)
@@ -1087,11 +1162,13 @@ def run_live(args):
                     send(_cancel(n.node_id, dispatcher), "cancel")
                     rec.cancels_sent += 1
                     rec.stale_cancels += 1
-                    detail = (f"Node {n.node_id} missed the 30 s telemetry window; cancel "
-                              f"sent (node's own heartbeat timeout is the backstop).")
+                    detail = (f"Node {n.node_id} missed the {STALE_AFTER_S:.0f} s telemetry "
+                              f"window; cancel sent (node's own heartbeat timeout is the "
+                              f"backstop).")
                 except Exception as exc:  # noqa: BLE001
-                    detail = (f"Node {n.node_id} missed the 30 s telemetry window; cancel "
-                              f"send failed ({exc}); relying on node heartbeat timeout.")
+                    detail = (f"Node {n.node_id} missed the {STALE_AFTER_S:.0f} s telemetry "
+                              f"window; cancel send failed ({exc}); relying on node "
+                              f"heartbeat timeout.")
                 store.event(now, "node_stale", detail)
             store.maybe_commit()
     finally:
@@ -1165,6 +1242,8 @@ def main(argv=None):
     # Default = firmware SAANJH_BATTERY_CAPACITY_WH (bench node battery).
     ap.add_argument("--capacity-wh", type=float, default=76.8)
     ap.add_argument("--max-discharge-w", type=float, default=700.0)
+    ap.add_argument("--duty-cycle-pct", type=float, default=DUTY_BUDGET_PCT,
+                    help="gateway airtime budget in %% (G.S.R. 853(E) Table I limit: 1)")
     ap.add_argument("--insecure-dev", action="store_true",
                     help="live mode without SAANJH_LORA_KEY (unauthenticated, dev only)")
     a = ap.parse_args(argv)

@@ -20,7 +20,11 @@ NOMINAL_BACKUP_LOAD_W = 300.0
 
 
 class NodeRegistry:
-    def __init__(self, stale_after_s: float = 30.0):
+    # 2.5 x the 60 s node telemetry period (firmware SAANJH_TELEMETRY_MS): one lost
+    # frame does not mark a node stale, two do.
+    DEFAULT_STALE_AFTER_S = 150.0
+
+    def __init__(self, stale_after_s: float = DEFAULT_STALE_AFTER_S):
         self.stale_after_s = stale_after_s
         self._nodes: dict[int, NodeState] = {}
         self._replay: dict[int, AntiReplayFilter] = {}

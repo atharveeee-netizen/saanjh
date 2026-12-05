@@ -14,7 +14,11 @@ def test_replay_produces_commands_and_respects_reserve(tmp_path, monkeypatch, ca
     capsys.readouterr()
 
     assert summary["mode"] == "replay"
-    assert summary["telemetry_sent"] == summary["telemetry_received"] == 270
+    # 15 min, 3 nodes, one telemetry frame per node per 60 s (duty-cycle budget).
+    assert summary["telemetry_sent"] == summary["telemetry_received"] == 45
+    assert summary["telemetry_period_s"] == 60.0
+    assert 0 < summary["node_duty_cycle_pct_max"] < 1.0
+    assert 0 < summary["gateway_duty_cycle_pct"] < 1.0
     assert summary["commands_sent"] > 0
     assert summary["commands_delivered"] == summary["commands_sent"]
     assert summary["commands_accepted"] > 0

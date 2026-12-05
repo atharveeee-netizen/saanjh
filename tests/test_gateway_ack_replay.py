@@ -40,13 +40,14 @@ class Radio:
         pass
 
 
-def _live(monkeypatch, tmp_path, radio, hours=0.0005, capacity_wh=76.8, key=KEY):
+def _live(monkeypatch, tmp_path, radio, hours=0.0005, capacity_wh=76.8, key=KEY,
+          duty_cycle_pct=None):
     monkeypatch.setattr(service, "DATA_DIR", str(tmp_path))
     monkeypatch.setattr(service.lora_driver, "from_env", lambda transport: radio)
     monkeypatch.setattr(service.signal, "signal", lambda *a: None)
     args = SimpleNamespace(transport="serial", duration_min=45, start_hour=19.4, hours=hours,
                            speed=1.0, capacity_wh=capacity_wh, max_discharge_w=700.0,
-                           key=key, insecure_dev=False)
+                           key=key, insecure_dev=False, duty_cycle_pct=duty_cycle_pct)
     return service.run_live(args)
 
 
@@ -140,7 +141,9 @@ def test_replayed_done_ack_does_not_stop_keepalives(tmp_path, monkeypatch, capsy
         out.mkdir()
         state, react = _accepting_node(replay)
         radio = Radio([TEL], react=react)
-        summary = _live(monkeypatch, out, radio, hours=0.0006, capacity_wh=1800.0)
+        # Seconds-long run: lift the airtime budget so keepalives follow KEEPALIVE_S.
+        summary = _live(monkeypatch, out, radio, hours=0.0006, capacity_wh=1800.0,
+                        duty_cycle_pct=100.0)
         capsys.readouterr()
         ka = [c for c in _cmds(radio) if c.discharge and c.command_id == state["cid"]
               and c.seq != state["seq"]]

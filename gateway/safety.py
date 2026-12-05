@@ -24,7 +24,7 @@ from simulation.config import load_config
 
 class SafetySupervisor:
     def __init__(self, cfg=None, reserve_soc: Optional[float] = None,
-                 stale_after_s: float = 30.0, command_timeout_s: float = 90.0):
+                 stale_after_s: float = 150.0, command_timeout_s: float = 90.0):
         self.cfg = cfg or load_config()
         self.reserve_soc = (float(reserve_soc) if reserve_soc is not None
                             else float(self.cfg["inverter_battery"]["reserve_soc"]) * 100.0)

@@ -10,9 +10,21 @@
 #define SAANJH_RESERVE_PCT 70.0f
 #endif
 
+// Telemetry period. 60 s keeps the node inside the 1 % duty cycle of G.S.R. 853(E)
+// Table I with keepalive ACKs included: telemetry 205.8 ms / 60 s = 0.34 %, ACKs
+// 185.3 ms per gateway keepalive (>= 45 s) = 0.41 %, total 0.76 %. See HARDWARE.md.
 #ifndef SAANJH_TELEMETRY_MS
-#define SAANJH_TELEMETRY_MS 10000UL
+#define SAANJH_TELEMETRY_MS 60000UL
 #endif
+
+// Duty-cycle budget the node plans to (legal limit 1 %; 10 % margin) and the token
+// bucket's burst cap. Periodic telemetry is deferred while over budget; ACKs and
+// state-change telemetry are always sent and counted.
+#ifndef SAANJH_DUTY_CYCLE_PCT
+#define SAANJH_DUTY_CYCLE_PCT 0.9f
+#endif
+#define SAANJH_DUTY_CAP_MS 2000.0f
+#define SAANJH_TELEMETRY_RETRY_MS 5000UL
 
 #ifndef SAANJH_BATTERY_CAPACITY_WH
 #define SAANJH_BATTERY_CAPACITY_WH 76.8f
@@ -55,9 +67,11 @@ static_assert(sizeof(SAANJH_LORA_KEY_HEX) >= 33 && sizeof(SAANJH_LORA_KEY_HEX) <
 
 // Gateway heartbeat: with the relay on, stop if no authenticated, fresh frame has
 // arrived from the gateway for this long. The gateway re-sends the active command
-// (same command_id, new seq) every 30 s as a keepalive.
+// (same command_id, new seq) as a keepalive every 45 s, or slower when its own 1 %
+// duty budget is shared by several active nodes (3 nodes: ~62 s); 180 s tolerates
+// one lost keepalive at up to 90 s spacing (4 active nodes per gateway).
 #ifndef SAANJH_GATEWAY_TIMEOUT_MS
-#define SAANJH_GATEWAY_TIMEOUT_MS 120000UL
+#define SAANJH_GATEWAY_TIMEOUT_MS 180000UL
 #endif
 
 // power_limit_w: the relay moves the whole load, it cannot throttle. If the measured
