@@ -98,8 +98,15 @@ export default function Messages() {
   const capped = meta.data?.household_compensation_month_rs as number | undefined;
   const money = inverter ? rupees(64) : rupees(capped);
   const m = messages(lang, s, e, d, 185, money, inverter, BAND_W);
+  // The example meter trip happens inside the window (start + 45 min), never before it.
+  const tripAt = (() => {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(s);
+    if (!m) return s;
+    const t = (Number(m[1]) * 60 + Number(m[2]) + 45) % (24 * 60);
+    return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+  })();
   const flows: [Key, string, string][] = [
-    ["dayahead", "Day-ahead notice", "Previous day, 19:00"], ["start", "Start of window", s], ["trip", "Meter trip (if use goes over the band)", "20:02"],
+    ["dayahead", "Day-ahead notice", "Previous day, 19:00"], ["start", "Start of window", s], ["trip", "Meter trip (if use goes over the band)", tripAt],
     ["end", "End of window", e], ["monthly", inverter ? "Monthly summary with credits (inverter owners)" : "Monthly summary with compensation (capped homes)", "1st of the month"],
   ];
   const deva = lang !== "en" ? "font-deva" : "";

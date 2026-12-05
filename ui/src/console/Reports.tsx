@@ -65,9 +65,13 @@ const isRel = (x: unknown): x is ReliabilityBlock =>
 export function reliabilityCases(raw: unknown): { name: string; r: ReliabilityBlock }[] {
   if (isRel(raw)) return [{ name: "SAANJH", r: raw }];
   if (typeof raw !== "object" || raw === null) return [];
-  const names: Record<string, string> = { baseline: "Baseline (feeder-level shedding)", saanjh: "SAANJH" };
+  const names: Record<string, string> = {
+    baseline: "Today's practice (LT-feeder rotation)", baseline_per_home: "Baseline (per-home rotation)",
+    saanjh_no_battery: "SAANJH without community battery", saanjh: "SAANJH",
+  };
+  const pretty = (k: string) => k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
   return Object.entries(raw as Record<string, unknown>).filter(([, v]) => isRel(v))
-    .map(([k, v]) => ({ name: names[k] ?? k, r: v as ReliabilityBlock }));
+    .map(([k, v]) => ({ name: names[k] ?? pretty(k), r: v as ReliabilityBlock }));
 }
 
 function ReliabilityIndices({ raw, dtId }: { raw: unknown; dtId: string }) {

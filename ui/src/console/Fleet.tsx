@@ -13,8 +13,11 @@ import { fmt, fmtDate } from "../design/format";
 import { Button, Dialog, useToast } from "../design/primitives";
 import { SldcIntake } from "./SldcIntake";
 
+/** Pending plans in the operating horizon: the replay day and the next day only, not the whole year. */
 function pendingOf(events: DEvent[] | undefined, date: string | null, block: number) {
-  return (events ?? []).filter((e) => e.status !== "approved" && e.status !== "cancelled" && eventLifecycle(e, date, block).canAct);
+  const next = date ? new Date(new Date(`${date}T00:00:00Z`).getTime() + 86_400_000).toISOString().slice(0, 10) : null;
+  return (events ?? []).filter((e) => (e.date === date || e.date === next)
+    && e.status !== "approved" && e.status !== "cancelled" && eventLifecycle(e, date, block).canAct);
 }
 
 function BulkApprove({ selected, onDone }: { selected: string[]; onDone: () => void }) {
@@ -55,7 +58,7 @@ function BulkApprove({ selected, onDone }: { selected: string[]; onDone: () => v
         Approve pending plans ({selected.length} DT{selected.length === 1 ? "" : "s"})
       </Button>
       <Dialog open={open} onOpenChange={setOpen} title="Approve all pending plans for the selected transformers?"
-        description={`Pending = not yet approved, not cancelled, and not yet started by the replay clock (${replayStamp(date, block)}). Logged as approved by ${by}.`}
+        description={`Pending = plans for the replay day and the next day that are not yet approved, not cancelled and not yet started by the replay clock (${replayStamp(date, block)}). Logged as approved by ${by}.`}
         footer={<>
           <Button variant="secondary" onClick={() => setOpen(false)}>Keep as is</Button>
           <Button variant="primary" loading={busy} disabled={loading || !total} onClick={run}>Approve {total} plans</Button>

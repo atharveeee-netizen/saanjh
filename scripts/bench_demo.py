@@ -152,7 +152,8 @@ class StepFailed(Exception):
 
 
 class BenchDemo:
-    def __init__(self, driver_factory, speed=1.0, auto=False, quiet=False, out=print):
+    def __init__(self, driver_factory, speed=1.0, auto=False, quiet=False, out=print, loopback=False):
+        self.loopback = loopback  # no hardware: no filming cues or hardware caption
         self.speed = speed
         self.auto = auto
         self.quiet = quiet
@@ -268,7 +269,8 @@ class BenchDemo:
         self.out("")
         self.out("=" * 72)
         self.out(f" STEP {n}/7  {title}")
-        self.out(f" FILM: {film}")
+        if not self.loopback:
+            self.out(f" FILM: {film}")
         self.out("=" * 72)
         if not self.auto:
             try:
@@ -412,8 +414,11 @@ class BenchDemo:
     def run(self):
         self.out("SAANJH one-board bench demo (gateway side)")
         self.out("  key: gateway.protocol.DEV_KEY -- PUBLIC DEV-ONLY KEY, refused by the live gateway")
-        self.out("  caption: Single-board bench: real SAANJH firmware on RAK4631, commands over "
-                 "USB; radio link, battery and relay pending")
+        if self.loopback:
+            self.out("  mode: LOOPBACK (no hardware) -- firmware logic compiled for the host")
+        else:
+            self.out("  caption: Single-board bench: real SAANJH firmware on RAK4631, commands over "
+                     "USB; radio link, battery and relay pending")
         self.pump(1.5)  # boot banner
         steps = [("1 boot + telemetry", self.step1_boot),
                  ("2 signed discharge -> ACCEPTED", self.step2_discharge),
@@ -470,7 +475,7 @@ def main(argv=None):
     else:
         factory = lambda on_log: SerialDriver(a.port, a.baud, timeout=0.05, on_log=on_log)  # noqa: E731
         speed = 1.0
-    demo = BenchDemo(factory, speed=speed, auto=a.auto, quiet=a.quiet)
+    demo = BenchDemo(factory, speed=speed, auto=a.auto, quiet=a.quiet, loopback=a.loopback)
     try:
         ok = demo.run()
     finally:
