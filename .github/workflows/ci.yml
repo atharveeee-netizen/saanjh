@@ -73,6 +73,10 @@ jobs:
         working-directory: firmware/rak4631_node
         run: pio run -e node101 -e node102 -e node103
 
+      - name: Build the one-board bench demonstrator image
+        working-directory: firmware/rak4631_node
+        run: pio run -e bench1
+
       - name: Run native protocol, controller and battery tests
         working-directory: firmware/rak4631_node
         run: pio test -e native

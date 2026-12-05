@@ -6,6 +6,12 @@ sends telemetry every 10 s over LoRa P2P at 865.0625 MHz, accepts discharge
 commands from the CM4 gateway, acknowledges them, and refuses to discharge at or
 below **70% SoC** or when the household has opted out.
 
+> **Only one board?** [`BENCH_ONE_BOARD.md`](BENCH_ONE_BOARD.md) describes `env:bench1`.
+> It runs on one RAK4631 on a USB base, with USB serial instead of LoRa, an injected
+> SoC and the relay state shown on the LEDs. It runs the same protocol and safety
+> code, driven by `scripts/bench_demo.py`, and covers flashing, the demo and a
+> filming shot list.
+
 > **This is a ≤12 V DC bench prototype.** It does not switch mains. The relay
 > transfers a 12 V dummy load between a 12 V "grid" supply and a 12 V battery.
 > A production system needs a certified inverter/ESS and a licensed electrician.
@@ -80,6 +86,14 @@ pio run -e node102 -t upload
 pio run -e node103 -t upload
 ```
 
+One-board bench demonstrator (no second radio, battery or relay; see
+[`BENCH_ONE_BOARD.md`](BENCH_ONE_BOARD.md)):
+
+```bash
+pio run -e bench1 -t upload
+python ../../scripts/bench_demo.py --port /dev/ttyACM0
+```
+
 The RAK4631 bootloader exposes a USB CDC port. If upload fails, double-tap the
 reset button to enter DFU mode and retry.
 
@@ -146,7 +160,10 @@ The tests cover:
 * the exact 70.0% reserve boundary;
 * opt-out refusal and immediate relay opening;
 * command expiry, duplicate-command handling and duration clamping;
-* coulomb counting, OCV interpolation and implausible-battery handling.
+* coulomb counting, OCV interpolation and implausible-battery handling;
+* the `bench1` glue (`BenchNode`): injected-SoC drain, LED mapping, hex/`#`
+  line parser, TMP117 conversion and the reserve/replay/opt-out/heartbeat steps
+  over text lines.
 
 ## Network key and protocol v2
 
