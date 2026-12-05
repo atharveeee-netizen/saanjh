@@ -106,7 +106,7 @@ def _check_3_relay_transfer() -> dict:
     return {
         "check_id": 3,
         "name": "Relay transfers load to battery and tracks SoC",
-        "evidence_class": "SIMULATED + SEEDED HIL REPLAY (NOT HARDWARE DATA)",
+        "evidence_class": "SIMULATED + SEEDED SOFTWARE REPLAY (NOT HARDWARE DATA)",
         "simulated_inputs": {"pack_capacity_wh": 76.8, "dummy_load_w": 36.0, "duration_s": 1200, "efficiency_eta": 0.90},
         "start_soc_pct": start_soc,
         "end_soc_pct": round(node.soc, 2),

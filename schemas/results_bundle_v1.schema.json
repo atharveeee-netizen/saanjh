@@ -1,5 +1,44 @@
 {
   "$defs": {
+    "AnnualScenario": {
+      "additionalProperties": true,
+      "properties": {
+        "baseline": {
+          "$ref": "#/$defs/PolicyMetrics"
+        },
+        "baseline_per_home": {
+          "$ref": "#/$defs/PolicyMetrics"
+        },
+        "calibration": {
+          "additionalProperties": true,
+          "title": "Calibration",
+          "type": "object"
+        },
+        "essential_household_hours_preserved": {
+          "$ref": "#/$defs/Stat"
+        },
+        "feeder_trip_model": {
+          "$ref": "#/$defs/FeederTripModel"
+        },
+        "saanjh": {
+          "$ref": "#/$defs/SaanjhMetrics"
+        },
+        "saanjh_no_battery": {
+          "$ref": "#/$defs/SaanjhMetrics"
+        }
+      },
+      "required": [
+        "calibration",
+        "baseline",
+        "baseline_per_home",
+        "saanjh_no_battery",
+        "saanjh",
+        "feeder_trip_model",
+        "essential_household_hours_preserved"
+      ],
+      "title": "AnnualScenario",
+      "type": "object"
+    },
     "AnnualSection": {
       "additionalProperties": true,
       "properties": {
@@ -13,9 +52,15 @@
           "type": "string"
         },
         "scenarios": {
-          "additionalProperties": true,
+          "additionalProperties": {
+            "$ref": "#/$defs/AnnualScenario"
+          },
           "title": "Scenarios",
           "type": "object"
+        },
+        "scope": {
+          "title": "Scope",
+          "type": "string"
         },
         "seeds": {
           "minimum": 1,
@@ -33,9 +78,430 @@
         "seeds",
         "days",
         "site",
+        "scope",
         "scenarios"
       ],
       "title": "AnnualSection",
+      "type": "object"
+    },
+    "BatteryOption": {
+      "additionalProperties": true,
+      "properties": {
+        "capacity_kwh": {
+          "title": "Capacity Kwh",
+          "type": "number"
+        },
+        "capex": {
+          "title": "Capex",
+          "type": "number"
+        },
+        "no_dfpo_npv": {
+          "title": "No Dfpo Npv",
+          "type": "number"
+        },
+        "npv": {
+          "title": "Npv",
+          "type": "number"
+        },
+        "payback": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Payback"
+        },
+        "power_kw": {
+          "title": "Power Kw",
+          "type": "number"
+        }
+      },
+      "required": [
+        "capacity_kwh",
+        "power_kw",
+        "capex",
+        "npv",
+        "no_dfpo_npv"
+      ],
+      "title": "BatteryOption",
+      "type": "object"
+    },
+    "BatteryOptions": {
+      "additionalProperties": true,
+      "properties": {
+        "new_lfp": {
+          "$ref": "#/$defs/BatteryOption"
+        },
+        "right_sized_new_lfp": {
+          "additionalProperties": true,
+          "title": "Right Sized New Lfp",
+          "type": "object"
+        },
+        "second_life": {
+          "$ref": "#/$defs/BatteryOption"
+        }
+      },
+      "required": [
+        "new_lfp",
+        "second_life",
+        "right_sized_new_lfp"
+      ],
+      "title": "BatteryOptions",
+      "type": "object"
+    },
+    "EconomicsAnnual": {
+      "additionalProperties": true,
+      "properties": {
+        "benefit_dfpo": {
+          "title": "Benefit Dfpo",
+          "type": "number"
+        },
+        "benefits_total": {
+          "title": "Benefits Total",
+          "type": "number"
+        },
+        "cost_band_compensation": {
+          "minimum": 0,
+          "title": "Cost Band Compensation",
+          "type": "number"
+        },
+        "cost_battery_charging": {
+          "title": "Cost Battery Charging",
+          "type": "number"
+        },
+        "cost_energy_purchase": {
+          "minimum": 0,
+          "title": "Cost Energy Purchase",
+          "type": "number"
+        },
+        "opex_total": {
+          "title": "Opex Total",
+          "type": "number"
+        }
+      },
+      "required": [
+        "benefits_total",
+        "opex_total",
+        "cost_battery_charging",
+        "cost_energy_purchase",
+        "cost_band_compensation",
+        "benefit_dfpo"
+      ],
+      "title": "EconomicsAnnual",
+      "type": "object"
+    },
+    "EconomicsMode": {
+      "additionalProperties": true,
+      "properties": {
+        "annual": {
+          "$ref": "#/$defs/EconomicsAnnual"
+        },
+        "capex": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Capex",
+          "type": "object"
+        },
+        "discom_npv": {
+          "title": "Discom Npv",
+          "type": "number"
+        },
+        "no_dfpo_npv": {
+          "title": "No Dfpo Npv",
+          "type": "number"
+        },
+        "payback_note": {
+          "title": "Payback Note",
+          "type": "string"
+        },
+        "payback_years": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Payback Years"
+        },
+        "simple_payback_years": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Simple Payback Years"
+        }
+      },
+      "required": [
+        "annual",
+        "capex",
+        "discom_npv",
+        "no_dfpo_npv",
+        "payback_note"
+      ],
+      "title": "EconomicsMode",
+      "type": "object"
+    },
+    "EconomicsScenario": {
+      "additionalProperties": true,
+      "properties": {
+        "battery_options": {
+          "$ref": "#/$defs/BatteryOptions"
+        },
+        "no_dfpo_npv": {
+          "title": "No Dfpo Npv",
+          "type": "number"
+        },
+        "reliability_only": {
+          "$ref": "#/$defs/EconomicsMode"
+        },
+        "with_peak_shaving": {
+          "$ref": "#/$defs/EconomicsMode"
+        }
+      },
+      "required": [
+        "reliability_only",
+        "with_peak_shaving",
+        "no_dfpo_npv",
+        "battery_options"
+      ],
+      "title": "EconomicsScenario",
+      "type": "object"
+    },
+    "EconomicsSection": {
+      "additionalProperties": true,
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "scenarios": {
+          "additionalProperties": {
+            "$ref": "#/$defs/EconomicsScenario"
+          },
+          "title": "Scenarios",
+          "type": "object"
+        }
+      },
+      "required": [
+        "label",
+        "scenarios"
+      ],
+      "title": "EconomicsSection",
+      "type": "object"
+    },
+    "FeederTripModel": {
+      "additionalProperties": true,
+      "properties": {
+        "counting": {
+          "title": "Counting",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "effect_by_share": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Effect By Share",
+          "type": "array"
+        },
+        "feeder_open_share": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Feeder Open Share",
+          "type": "number"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "feeder_open_share",
+        "description",
+        "counting",
+        "effect_by_share"
+      ],
+      "title": "FeederTripModel",
+      "type": "object"
+    },
+    "PolicyMetrics": {
+      "additionalProperties": true,
+      "description": "One policy's annual metric block (all four policies share it).",
+      "properties": {
+        "banded_hours_per_home": {
+          "$ref": "#/$defs/Stat"
+        },
+        "by_segment": {
+          "additionalProperties": true,
+          "title": "By Segment",
+          "type": "object"
+        },
+        "dt_peak_loading_pct": {
+          "$ref": "#/$defs/Stat"
+        },
+        "energy_not_served_kwh": {
+          "$ref": "#/$defs/Stat"
+        },
+        "essential_supply_availability": {
+          "$ref": "#/$defs/Stat"
+        },
+        "feeder_open_hours_per_home": {
+          "$ref": "#/$defs/Stat"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "meter_trip_hours_per_home": {
+          "$ref": "#/$defs/Stat"
+        },
+        "outage_hours_dt_level_per_home": {
+          "$ref": "#/$defs/Stat"
+        },
+        "outage_hours_per_home": {
+          "$ref": "#/$defs/Stat"
+        },
+        "reliability_indices": {
+          "additionalProperties": true,
+          "title": "Reliability Indices",
+          "type": "object"
+        }
+      },
+      "required": [
+        "essential_supply_availability",
+        "outage_hours_per_home",
+        "feeder_open_hours_per_home",
+        "outage_hours_dt_level_per_home",
+        "meter_trip_hours_per_home",
+        "banded_hours_per_home",
+        "energy_not_served_kwh",
+        "dt_peak_loading_pct",
+        "reliability_indices",
+        "by_segment"
+      ],
+      "title": "PolicyMetrics",
+      "type": "object"
+    },
+    "SaanjhMetrics": {
+      "additionalProperties": true,
+      "properties": {
+        "banded_hours_per_home": {
+          "$ref": "#/$defs/Stat"
+        },
+        "by_segment": {
+          "additionalProperties": true,
+          "title": "By Segment",
+          "type": "object"
+        },
+        "dt_peak_loading_pct": {
+          "$ref": "#/$defs/Stat"
+        },
+        "energy_not_served_kwh": {
+          "$ref": "#/$defs/Stat"
+        },
+        "essential_supply_availability": {
+          "$ref": "#/$defs/Stat"
+        },
+        "feeder_open_hours_per_home": {
+          "$ref": "#/$defs/Stat"
+        },
+        "flexibility": {
+          "additionalProperties": true,
+          "title": "Flexibility",
+          "type": "object"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "meter_trip_hours_per_home": {
+          "$ref": "#/$defs/Stat"
+        },
+        "outage_hours_dt_level_per_home": {
+          "$ref": "#/$defs/Stat"
+        },
+        "outage_hours_per_home": {
+          "$ref": "#/$defs/Stat"
+        },
+        "reliability_indices": {
+          "additionalProperties": true,
+          "title": "Reliability Indices",
+          "type": "object"
+        }
+      },
+      "required": [
+        "essential_supply_availability",
+        "outage_hours_per_home",
+        "feeder_open_hours_per_home",
+        "outage_hours_dt_level_per_home",
+        "meter_trip_hours_per_home",
+        "banded_hours_per_home",
+        "energy_not_served_kwh",
+        "dt_peak_loading_pct",
+        "reliability_indices",
+        "by_segment",
+        "flexibility"
+      ],
+      "title": "SaanjhMetrics",
+      "type": "object"
+    },
+    "Stat": {
+      "additionalProperties": true,
+      "description": "Monte Carlo summary of one metric.",
+      "properties": {
+        "mean": {
+          "title": "Mean",
+          "type": "number"
+        },
+        "p10": {
+          "title": "P10",
+          "type": "number"
+        },
+        "p90": {
+          "title": "P90",
+          "type": "number"
+        }
+      },
+      "required": [
+        "mean",
+        "p10",
+        "p90"
+      ],
+      "title": "Stat",
       "type": "object"
     }
   },
@@ -47,9 +513,7 @@
       "$ref": "#/$defs/AnnualSection"
     },
     "economics": {
-      "additionalProperties": true,
-      "title": "Economics",
-      "type": "object"
+      "$ref": "#/$defs/EconomicsSection"
     },
     "evening_peak_case": {
       "additionalProperties": true,
@@ -70,6 +534,19 @@
       "additionalProperties": true,
       "title": "Load Calibration",
       "type": "object"
+    },
+    "pypsa_validation": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pypsa Validation"
     },
     "sensitivity": {
       "additionalProperties": true,

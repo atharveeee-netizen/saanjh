@@ -116,7 +116,7 @@ def realised_evening_deficit(sc):
     out = {}
     for d in range(len(sc.dates)):
         _, _, loads, pvk = sc.day_inputs(d)[:4]
-        _, depth, _ = sc.shortfall_day(d, loads, pvk)
+        _, depth, _, _ = sc.shortfall_day(d, loads, pvk)
         total = (loads.total - sc.fleet.pv_kwp[:, None] * pvk[None, :]).sum(axis=0)
         out[d] = float((depth * np.maximum(total, 0))[EVENING[0]:EVENING[1]].sum() * 0.25)
     return out
@@ -161,24 +161,54 @@ def main(argv=None):
             chronos_note = f"unavailable: {exc}"
             print("Chronos unavailable, continuing without it:", exc)
 
+    stored_chronos = {}
+    if chronos is None and not a.no_chronos:
+        # Chronos is not installed here. Seed 0's demand series does not depend on the
+        # shortfall model, so its committed Chronos demand forecasts are still valid:
+        # reuse them for accuracy and the seed-0 deficit forecast, not for decision value.
+        for name in SCENARIOS:
+            path = os.path.join(FC_DIR, f"{name}_seed0.json")
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as f:
+                    old = json.load(f).get("chronos2")
+                if old:
+                    stored_chronos[name] = {int(d): np.array(v["demand_q"]) for d, v in old.items()}
+        if stored_chronos:
+            chronos_note = ("amazon/chronos-2 (zero-shot): seed-0 demand forecasts reused from the committed run "
+                            "(seed-0 inputs are unchanged); Chronos was not re-run, so it is not in the "
+                            "decision-value runs")
     report = {"label": "Forecasts of SIMULATED DT demand on REAL weather (see ai_forecasting/README.md)",
-              "chronos": chronos_note, "accuracy": {}, "deficit_calibration": {}, "decision_value": {}}
+              "chronos": chronos_note,
+              "caveats": [
+                  "The demand series is simulated by the household model, not metered Indian data.",
+                  "The deficit forecast samples the same statistical shortfall model that generates the "
+                  "simulated shortfalls (it knows the true event rates, not the draws), so its calibration "
+                  "is circular: it shows the decision logic works, not that real shortfalls are forecastable.",
+                  "The one-step XGBoost model in artifacts/models/ (legacy evening case) is trained on one "
+                  "French household (UCI dataset): a methodology proxy, not an Indian-trained forecaster."],
+              "accuracy": {}, "deficit_calibration": {}, "decision_value": {}}
     decision_tasks = []
     for name in SCENARIOS:
         for seed in range(a.seeds):
             sc = Scenario(name, seed)
             df = build_series(name, seed, sc)
             fc = all_forecasts(df, chronos is not None, chronos, key=f"{name}_seed{seed}")
+            if seed == 0 and name in stored_chronos:
+                fc["chronos2"] = {d: q for d, q in stored_chronos[name].items() if d in fc["seasonal_naive"]}
             if seed == 0:
                 report["accuracy"][name] = accuracy(df, fc)
                 if chronos is not None:
                     report["accuracy"][name][chronos.name]["uses_covariates"] = chronos.uses_covariates
+                elif "chronos2" in fc:
+                    report["accuracy"][name]["chronos2"]["uses_covariates"] = True
                 realised = realised_evening_deficit(sc)
                 report["deficit_calibration"][name] = {}
                 save = {}
             planners = {"seasonal_naive": "seasonal_naive", "xgboost_quantile": "xgboost_quantile"}
             if chronos is not None:
                 planners[chronos.name] = chronos.name
+            elif "chronos2" in fc:
+                planners["chronos2"] = "chronos2"
             defs = {}
             for label, key in planners.items():
                 defs[label] = deficit_forecasts(sc, df, fc[key])
@@ -201,7 +231,8 @@ def main(argv=None):
                 os.makedirs(FC_DIR, exist_ok=True)
                 with open(os.path.join(FC_DIR, f"{name}_seed0.json"), "w", encoding="utf-8") as f:
                     json.dump(save, f)
-            slim = {label: {d: {"window_kwh_q": v["window_kwh_q"]} for d, v in dd.items()} for label, dd in defs.items()}
+            slim = {label: {d: {"window_kwh_q": v["window_kwh_q"]} for d, v in dd.items()} for label, dd in defs.items()
+                    if not (label == "chronos2" and chronos is None)}
             decision_tasks += [(name, seed, "full reserve (no peak shaving)", "full_reserve", None, None)]
             decision_tasks += [(name, seed, f"fixed {int(sh * 100)}% reserve (no forecast)", "fixed", None, sh)
                                for sh in (0.25, 0.5, 0.75)]

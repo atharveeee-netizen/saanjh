@@ -1,144 +1,144 @@
 {
  "label": "SIMULATED on inputs CALIBRATED TO REAL DATA (see docs/DATA_SOURCES.md)",
- "seeds": 1,
+ "seeds": 5,
  "window": "17:00-19:00",
  "scenarios": {
   "peri_urban_low_income": {
    "policies": {
     "baseline": {
      "essential_supply_availability_pct": {
-      "mean": 59.37204108977222,
-      "p10": 59.37204108977222,
-      "p90": 59.37204108977222,
-      "n": 1
+      "mean": 34.3325889962443,
+      "p10": 30.73888300312539,
+      "p90": 38.15035833558318,
+      "n": 5
      },
      "saidi_hours_per_home": {
-      "mean": 252.688,
-      "p10": 252.688,
-      "p90": 252.688,
-      "n": 1
+      "mean": 266.70020000000005,
+      "p10": 246.51299999999998,
+      "p90": 293.0996,
+      "n": 5
      },
      "saifi_interruptions_per_home": {
-      "mean": 836.944,
-      "p10": 836.944,
-      "p90": 836.944,
-      "n": 1
+      "mean": 349.42,
+      "p10": 323.9928,
+      "p90": 376.4488,
+      "n": 5
      },
      "brownout_hours_per_home": {
       "mean": 0.0,
       "p10": 0.0,
       "p90": 0.0,
-      "n": 1
+      "n": 5
      },
      "unserved_energy_kwh": {
-      "mean": 12130.403492587659,
-      "p10": 12130.403492587659,
-      "p90": 12130.403492587659,
-      "n": 1
+      "mean": 12498.0403556435,
+      "p10": 11828.647836752727,
+      "p90": 13130.861456559827,
+      "n": 5
      },
      "energy_not_delivered_kwh": {
-      "mean": 12130.403492587659,
-      "p10": 12130.403492587659,
-      "p90": 12130.403492587659,
-      "n": 1
+      "mean": 12498.0403556435,
+      "p10": 11828.647836752727,
+      "p90": 13130.861456559827,
+      "n": 5
      },
      "window_supply_availability_pct": {
-      "mean": 99.00780821917809,
-      "p10": 99.00780821917809,
-      "p90": 99.00780821917809,
-      "n": 1
+      "mean": 98.35268493150684,
+      "p10": 97.49482191780822,
+      "p90": 99.036,
+      "n": 5
      },
      "window_essential_availability_pct": {
-      "mean": 99.10205479452054,
-      "p10": 99.10205479452054,
-      "p90": 99.10205479452054,
-      "n": 1
+      "mean": 98.51161643835616,
+      "p10": 97.74126027397261,
+      "p90": 99.11084931506849,
+      "n": 5
      },
      "window_deficit_essential_availability_pct": {
-      "mean": 61.44117647058823,
-      "p10": 61.44117647058823,
-      "p90": 61.44117647058823,
-      "n": 1
+      "mean": 35.82628912395152,
+      "p10": 31.265714285714285,
+      "p90": 39.65115958668198,
+      "n": 5
      },
      "dt_peak_loading_pct": {
-      "mean": 84.43423369165639,
-      "p10": 84.43423369165639,
-      "p90": 84.43423369165639,
-      "n": 1
+      "mean": 88.67364483637824,
+      "p10": 85.6693666966342,
+      "p90": 92.08696436115856,
+      "n": 5
      },
      "dt_overload_hours": {
       "mean": 0.0,
       "p10": 0.0,
       "p90": 0.0,
-      "n": 1
+      "n": 5
      }
     },
     "saanjh": {
      "essential_supply_availability_pct": {
-      "mean": 98.61384546672622,
-      "p10": 98.61384546672622,
-      "p90": 98.61384546672622,
-      "n": 1
+      "mean": 54.144827764624345,
+      "p10": 48.343895155052905,
+      "p90": 59.75895127561839,
+      "n": 5
      },
      "saidi_hours_per_home": {
-      "mean": 8.632,
-      "p10": 8.632,
-      "p90": 8.632,
-      "n": 1
+      "mean": 186.0458,
+      "p10": 166.2502,
+      "p90": 215.5548,
+      "n": 5
      },
      "saifi_interruptions_per_home": {
-      "mean": 34.176,
-      "p10": 34.176,
-      "p90": 34.176,
-      "n": 1
+      "mean": 93.5376,
+      "p10": 88.5504,
+      "p90": 99.6464,
+      "n": 5
      },
      "brownout_hours_per_home": {
-      "mean": 1.104,
-      "p10": 1.104,
-      "p90": 1.104,
-      "n": 1
+      "mean": 0.14340000000000003,
+      "p10": 0.0844,
+      "p90": 0.20440000000000003,
+      "n": 5
      },
      "unserved_energy_kwh": {
-      "mean": 416.7478251581481,
-      "p10": 416.7478251581481,
-      "p90": 416.7478251581481,
-      "n": 1
+      "mean": 8743.274592908929,
+      "p10": 7753.758368447171,
+      "p90": 9908.857442208988,
+      "n": 5
      },
      "energy_not_delivered_kwh": {
-      "mean": 460.00179434645474,
-      "p10": 460.00179434645474,
-      "p90": 460.00179434645474,
-      "n": 1
+      "mean": 8751.818287232829,
+      "p10": 7764.115434491014,
+      "p90": 9914.994477370363,
+      "n": 5
      },
      "window_supply_availability_pct": {
-      "mean": 100.0,
-      "p10": 100.0,
-      "p90": 100.0,
-      "n": 1
+      "mean": 98.81506849315069,
+      "p10": 98.11643835616438,
+      "p90": 99.32191780821918,
+      "n": 5
      },
      "window_essential_availability_pct": {
-      "mean": 100.0,
-      "p10": 100.0,
-      "p90": 100.0,
-      "n": 1
+      "mean": 98.92972602739727,
+      "p10": 98.30293150684932,
+      "p90": 99.37476712328768,
+      "n": 5
      },
      "window_deficit_essential_availability_pct": {
-      "mean": 100.0,
-      "p10": 100.0,
-      "p90": 100.0,
-      "n": 1
+      "mean": 54.50840055151912,
+      "p10": 46.659415584415584,
+      "p90": 60.93161882893226,
+      "n": 5
      },
      "dt_peak_loading_pct": {
-      "mean": 93.63537099553044,
-      "p10": 93.63537099553044,
-      "p90": 93.63537099553044,
-      "n": 1
+      "mean": 88.82244587901587,
+      "p10": 87.52102874560518,
+      "p90": 89.86590569502019,
+      "n": 5
      },
      "dt_overload_hours": {
       "mean": 0.0,
       "p10": 0.0,
       "p90": 0.0,
-      "n": 1
+      "n": 5
      }
     }
    },
@@ -147,27 +147,131 @@
      "0": {
       "homes": 250,
       "period_days": 365.0,
-      "saidi_hours_per_home": 252.688,
-      "saifi_interruptions_per_home": 836.944,
-      "caidi_hours_per_interruption": 0.3019174520636984,
-      "asai_pct": 97.11543378995434,
-      "supply_availability_pct": 97.11543378995434,
+      "saidi_hours_per_home": 307.25,
+      "saifi_interruptions_per_home": 365.728,
+      "caidi_hours_per_interruption": 0.8401052148044448,
+      "asai_pct": 96.49257990867581,
+      "supply_availability_pct": 96.49257990867581,
       "brownout_hours_per_home": 0.0,
       "brownout_share_of_homes_pct": 0.0,
-      "unserved_energy_kwh": 12130.403492587659,
-      "unserved_energy_pct_of_demand": 4.049199839544211,
+      "unserved_energy_kwh": 13044.648557152803,
+      "unserved_energy_pct_of_demand": 4.354380204814285,
       "curtailed_energy_kwh": 0.0,
-      "energy_not_delivered_kwh": 12130.403492587659,
-      "energy_not_delivered_pct_of_demand": 4.049199839544211,
+      "energy_not_delivered_kwh": 13044.648557152803,
+      "energy_not_delivered_pct_of_demand": 4.354380204814285,
       "window_hours": "17:00-19:00",
       "window_hours_per_home": 730.0,
-      "window_supply_availability_pct": 99.00780821917809,
-      "window_essential_availability_pct": 99.10205479452054,
-      "window_deficit_essential_availability_pct": 61.44117647058823,
+      "window_supply_availability_pct": 96.96068493150685,
+      "window_essential_availability_pct": 97.26301369863015,
+      "window_deficit_essential_availability_pct": 28.642857142857142,
       "homes_with_any_interruption_pct": 100.0,
       "homes_with_any_brownout_pct": 0.0,
-      "essential_supply_availability_pct": 59.37204108977222,
-      "dt_peak_loading_pct": 84.43423369165639,
+      "essential_supply_availability_pct": 32.36161369193154,
+      "dt_peak_loading_pct": 88.17607363525646,
+      "dt_overload_hours": 0.0
+     },
+     "1": {
+      "homes": 250,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 260.626,
+      "saifi_interruptions_per_home": 383.596,
+      "caidi_hours_per_interruption": 0.6794283569171732,
+      "asai_pct": 97.02481735159817,
+      "supply_availability_pct": 97.02481735159817,
+      "brownout_hours_per_home": 0.0,
+      "brownout_share_of_homes_pct": 0.0,
+      "unserved_energy_kwh": 12101.186194819682,
+      "unserved_energy_pct_of_demand": 4.014999770693287,
+      "curtailed_energy_kwh": 0.0,
+      "energy_not_delivered_kwh": 12101.186194819682,
+      "energy_not_delivered_pct_of_demand": 4.014999770693287,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 98.4672602739726,
+      "window_essential_availability_pct": 98.64383561643835,
+      "window_deficit_essential_availability_pct": 40.8955223880597,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 0.0,
+      "essential_supply_availability_pct": 38.437116154873166,
+      "dt_peak_loading_pct": 90.59378212105011,
+      "dt_overload_hours": 0.0
+     },
+     "2": {
+      "homes": 250,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 271.874,
+      "saifi_interruptions_per_home": 312.972,
+      "caidi_hours_per_interruption": 0.8686847385708627,
+      "asai_pct": 96.89641552511415,
+      "supply_availability_pct": 96.89641552511415,
+      "brownout_hours_per_home": 0.0,
+      "brownout_share_of_homes_pct": 0.0,
+      "unserved_energy_kwh": 13188.336722831176,
+      "unserved_energy_pct_of_demand": 4.255922642266142,
+      "curtailed_energy_kwh": 0.0,
+      "energy_not_delivered_kwh": 13188.336722831176,
+      "energy_not_delivered_pct_of_demand": 4.255922642266142,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 98.93835616438355,
+      "window_essential_availability_pct": 99.0235616438356,
+      "window_deficit_essential_availability_pct": 35.199999999999996,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 0.0,
+      "essential_supply_availability_pct": 29.657062543921292,
+      "dt_peak_loading_pct": 86.20101422989038,
+      "dt_overload_hours": 0.0
+     },
+     "3": {
+      "homes": 250,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 248.688,
+      "saifi_interruptions_per_home": 340.524,
+      "caidi_hours_per_interruption": 0.7303097579025266,
+      "asai_pct": 97.16109589041095,
+      "supply_availability_pct": 97.16109589041095,
+      "brownout_hours_per_home": 0.0,
+      "brownout_share_of_homes_pct": 0.0,
+      "unserved_energy_kwh": 12509.074705372412,
+      "unserved_energy_pct_of_demand": 3.9024899284811565,
+      "curtailed_energy_kwh": 0.0,
+      "energy_not_delivered_kwh": 12509.074705372412,
+      "energy_not_delivered_pct_of_demand": 3.9024899284811565,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 98.29602739726027,
+      "window_essential_availability_pct": 98.4586301369863,
+      "window_deficit_essential_availability_pct": 36.608450704225355,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 0.0,
+      "essential_supply_availability_pct": 37.7202216066482,
+      "dt_peak_loading_pct": 93.08241918789754,
+      "dt_overload_hours": 0.0
+     },
+     "4": {
+      "homes": 250,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 245.063,
+      "saifi_interruptions_per_home": 344.28,
+      "caidi_hours_per_interruption": 0.711813059137911,
+      "asai_pct": 97.20247716894977,
+      "supply_availability_pct": 97.20247716894977,
+      "brownout_hours_per_home": 0.0,
+      "brownout_share_of_homes_pct": 0.0,
+      "unserved_energy_kwh": 11646.955598041424,
+      "unserved_energy_pct_of_demand": 3.7866748774221985,
+      "curtailed_energy_kwh": 0.0,
+      "energy_not_delivered_kwh": 11646.955598041424,
+      "energy_not_delivered_pct_of_demand": 3.7866748774221985,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 99.10109589041096,
+      "window_essential_availability_pct": 99.1690410958904,
+      "window_deficit_essential_availability_pct": 37.784615384615385,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 0.0,
+      "essential_supply_availability_pct": 33.48693098384729,
+      "dt_peak_loading_pct": 85.31493500779675,
       "dt_overload_hours": 0.0
      }
     },
@@ -175,55 +279,159 @@
      "0": {
       "homes": 250,
       "period_days": 365.0,
-      "saidi_hours_per_home": 8.632,
-      "saifi_interruptions_per_home": 34.176,
-      "caidi_hours_per_interruption": 0.25257490636704116,
-      "asai_pct": 99.90146118721461,
-      "supply_availability_pct": 99.90146118721461,
-      "brownout_hours_per_home": 1.104,
-      "brownout_share_of_homes_pct": 26.400000000000002,
-      "unserved_energy_kwh": 416.7478251581481,
-      "unserved_energy_pct_of_demand": 0.1391128685696172,
-      "curtailed_energy_kwh": 43.25396918830668,
-      "energy_not_delivered_kwh": 460.00179434645474,
-      "energy_not_delivered_pct_of_demand": 0.15355129720094543,
+      "saidi_hours_per_home": 221.128,
+      "saifi_interruptions_per_home": 96.464,
+      "caidi_hours_per_interruption": 2.2923370376513517,
+      "asai_pct": 97.47570776255708,
+      "supply_availability_pct": 97.47570776255708,
+      "brownout_hours_per_home": 0.137,
+      "brownout_share_of_homes_pct": 22.400000000000002,
+      "unserved_energy_kwh": 9346.19002029053,
+      "unserved_energy_pct_of_demand": 3.119813051036204,
+      "curtailed_energy_kwh": 10.424497489844594,
+      "energy_not_delivered_kwh": 9356.614517780376,
+      "energy_not_delivered_pct_of_demand": 3.123292809445642,
       "window_hours": "17:00-19:00",
       "window_hours_per_home": 730.0,
-      "window_supply_availability_pct": 100.0,
-      "window_essential_availability_pct": 100.0,
-      "window_deficit_essential_availability_pct": 100.0,
-      "homes_with_any_interruption_pct": 98.8,
-      "homes_with_any_brownout_pct": 26.400000000000002,
-      "essential_supply_availability_pct": 98.61384546672622,
-      "dt_peak_loading_pct": 93.63537099553044,
+      "window_supply_availability_pct": 97.63698630136986,
+      "window_essential_availability_pct": 97.87328767123287,
+      "window_deficit_essential_availability_pct": 44.55357142857143,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 22.400000000000002,
+      "essential_supply_availability_pct": 51.29568231203139,
+      "dt_peak_loading_pct": 89.31497888152316,
+      "dt_overload_hours": 0.0
+     },
+     "1": {
+      "homes": 250,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 165.543,
+      "saifi_interruptions_per_home": 89.1,
+      "caidi_hours_per_interruption": 1.8579461279461282,
+      "asai_pct": 98.11023972602739,
+      "supply_availability_pct": 98.11023972602739,
+      "brownout_hours_per_home": 0.163,
+      "brownout_share_of_homes_pct": 10.4,
+      "unserved_energy_kwh": 7635.475169808133,
+      "unserved_energy_pct_of_demand": 2.5333409933843885,
+      "curtailed_energy_kwh": 8.284542836517817,
+      "energy_not_delivered_kwh": 7643.759712644651,
+      "energy_not_delivered_pct_of_demand": 2.53608968570706,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 99.0068493150685,
+      "window_essential_availability_pct": 99.12205479452055,
+      "window_deficit_essential_availability_pct": 61.73731343283582,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 10.4,
+      "essential_supply_availability_pct": 60.87750647335511,
+      "dt_peak_loading_pct": 89.82697557553935,
+      "dt_overload_hours": 0.0
+     },
+     "2": {
+      "homes": 250,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 207.195,
+      "saifi_interruptions_per_home": 101.768,
+      "caidi_hours_per_interruption": 2.035954327489977,
+      "asai_pct": 97.6347602739726,
+      "supply_availability_pct": 97.6347602739726,
+      "brownout_hours_per_home": 0.052,
+      "brownout_share_of_homes_pct": 4.0,
+      "unserved_energy_kwh": 10283.969056821294,
+      "unserved_energy_pct_of_demand": 3.318672982129802,
+      "curtailed_energy_kwh": 3.278726942395347,
+      "energy_not_delivered_kwh": 10287.247783763689,
+      "energy_not_delivered_pct_of_demand": 3.319731038845005,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 99.17808219178083,
+      "window_essential_availability_pct": 99.24383561643836,
+      "window_deficit_essential_availability_pct": 49.81818181818182,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 4.0,
+      "essential_supply_availability_pct": 46.37603705040058,
+      "dt_peak_loading_pct": 87.44831206800714,
+      "dt_overload_hours": 0.0
+     },
+     "3": {
+      "homes": 250,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 167.311,
+      "saifi_interruptions_per_home": 88.184,
+      "caidi_hours_per_interruption": 1.897294293749433,
+      "asai_pct": 98.09005707762557,
+      "supply_availability_pct": 98.09005707762557,
+      "brownout_hours_per_home": 0.133,
+      "brownout_share_of_homes_pct": 17.2,
+      "unserved_energy_kwh": 8519.555551218957,
+      "unserved_energy_pct_of_demand": 2.6578688285783874,
+      "curtailed_energy_kwh": 7.2648534959124005,
+      "energy_not_delivered_kwh": 8526.820404714868,
+      "energy_not_delivered_pct_of_demand": 2.6601352646072254,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 98.83561643835617,
+      "window_essential_availability_pct": 98.94739726027397,
+      "window_deficit_essential_availability_pct": 56.709859154929575,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 17.2,
+      "essential_supply_availability_pct": 58.08111847901329,
+      "dt_peak_loading_pct": 89.89185910800742,
+      "dt_overload_hours": 0.0
+     },
+     "4": {
+      "homes": 250,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 169.052,
+      "saifi_interruptions_per_home": 92.172,
+      "caidi_hours_per_interruption": 1.8340927830577616,
+      "asai_pct": 98.07018264840183,
+      "supply_availability_pct": 98.07018264840183,
+      "brownout_hours_per_home": 0.232,
+      "brownout_share_of_homes_pct": 12.4,
+      "unserved_energy_kwh": 7931.183166405728,
+      "unserved_energy_pct_of_demand": 2.5785976250748988,
+      "curtailed_energy_kwh": 13.465850854831372,
+      "energy_not_delivered_kwh": 7944.649017260559,
+      "energy_not_delivered_pct_of_demand": 2.5829756617820774,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 99.41780821917808,
+      "window_essential_availability_pct": 99.46205479452055,
+      "window_deficit_essential_availability_pct": 59.723076923076924,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 12.4,
+      "essential_supply_availability_pct": 54.093794508321345,
+      "dt_peak_loading_pct": 87.63010376200225,
       "dt_overload_hours": 0.0
      }
     }
    },
    "delta": {
     "unserved_energy_kwh": {
-     "mean": 11713.65566742951,
-     "p10": 11713.65566742951,
-     "p90": 11713.65566742951,
-     "n": 1
+     "mean": 3754.765762734571,
+     "p10": 3222.0040143508386,
+     "p90": 4275.234276668311,
+     "n": 5
     },
     "saidi_hours_per_home": {
-     "mean": 244.05599999999998,
-     "p10": 244.05599999999998,
-     "p90": 244.05599999999998,
-     "n": 1
+     "mean": 80.65439999999998,
+     "p10": 69.21180000000001,
+     "p90": 91.49859999999998,
+     "n": 5
     },
     "brownout_hours_per_home": {
-     "mean": -1.104,
-     "p10": -1.104,
-     "p90": -1.104,
-     "n": 1
+     "mean": -0.14340000000000003,
+     "p10": -0.2044,
+     "p90": -0.0844,
+     "n": 5
     },
     "window_essential_availability_pct": {
-     "mean": 0.8979452054794592,
-     "p10": 0.8979452054794592,
-     "p90": 0.8979452054794592,
-     "n": 1
+     "mean": 0.41810958904110007,
+     "p10": 0.24936986301371178,
+     "p90": 0.5616712328767051,
+     "n": 5
     }
    },
    "scorecard": [
@@ -232,16 +440,16 @@
      "label": "Essential supply available in shortfall windows",
      "unit": "%",
      "baseline": {
-      "mean": 59.37204108977222,
-      "p10": 59.37204108977222,
-      "p90": 59.37204108977222,
-      "n": 1
+      "mean": 34.3325889962443,
+      "p10": 30.73888300312539,
+      "p90": 38.15035833558318,
+      "n": 5
      },
      "saanjh": {
-      "mean": 98.61384546672622,
-      "p10": 98.61384546672622,
-      "p90": 98.61384546672622,
-      "n": 1
+      "mean": 54.144827764624345,
+      "p10": 48.343895155052905,
+      "p90": 59.75895127561839,
+      "n": 5
      }
     },
     {
@@ -249,16 +457,16 @@
      "label": "SAIDI-style outage hours per home",
      "unit": "h",
      "baseline": {
-      "mean": 252.688,
-      "p10": 252.688,
-      "p90": 252.688,
-      "n": 1
+      "mean": 266.70020000000005,
+      "p10": 246.51299999999998,
+      "p90": 293.0996,
+      "n": 5
      },
      "saanjh": {
-      "mean": 8.632,
-      "p10": 8.632,
-      "p90": 8.632,
-      "n": 1
+      "mean": 186.0458,
+      "p10": 166.2502,
+      "p90": 215.5548,
+      "n": 5
      }
     },
     {
@@ -266,16 +474,16 @@
      "label": "SAIFI-style interruptions per home",
      "unit": "n",
      "baseline": {
-      "mean": 836.944,
-      "p10": 836.944,
-      "p90": 836.944,
-      "n": 1
+      "mean": 349.42,
+      "p10": 323.9928,
+      "p90": 376.4488,
+      "n": 5
      },
      "saanjh": {
-      "mean": 34.176,
-      "p10": 34.176,
-      "p90": 34.176,
-      "n": 1
+      "mean": 93.5376,
+      "p10": 88.5504,
+      "p90": 99.6464,
+      "n": 5
      }
     },
     {
@@ -286,13 +494,13 @@
       "mean": 0.0,
       "p10": 0.0,
       "p90": 0.0,
-      "n": 1
+      "n": 5
      },
      "saanjh": {
-      "mean": 1.104,
-      "p10": 1.104,
-      "p90": 1.104,
-      "n": 1
+      "mean": 0.14340000000000003,
+      "p10": 0.0844,
+      "p90": 0.20440000000000003,
+      "n": 5
      }
     },
     {
@@ -300,16 +508,16 @@
      "label": "Unserved energy",
      "unit": "kWh",
      "baseline": {
-      "mean": 12130.403492587659,
-      "p10": 12130.403492587659,
-      "p90": 12130.403492587659,
-      "n": 1
+      "mean": 12498.0403556435,
+      "p10": 11828.647836752727,
+      "p90": 13130.861456559827,
+      "n": 5
      },
      "saanjh": {
-      "mean": 416.7478251581481,
-      "p10": 416.7478251581481,
-      "p90": 416.7478251581481,
-      "n": 1
+      "mean": 8743.274592908929,
+      "p10": 7753.758368447171,
+      "p90": 9908.857442208988,
+      "n": 5
      }
     },
     {
@@ -317,16 +525,16 @@
      "label": "Energy not delivered (unserved + above-band)",
      "unit": "kWh",
      "baseline": {
-      "mean": 12130.403492587659,
-      "p10": 12130.403492587659,
-      "p90": 12130.403492587659,
-      "n": 1
+      "mean": 12498.0403556435,
+      "p10": 11828.647836752727,
+      "p90": 13130.861456559827,
+      "n": 5
      },
      "saanjh": {
-      "mean": 460.00179434645474,
-      "p10": 460.00179434645474,
-      "p90": 460.00179434645474,
-      "n": 1
+      "mean": 8751.818287232829,
+      "p10": 7764.115434491014,
+      "p90": 9914.994477370363,
+      "n": 5
      }
     },
     {
@@ -334,16 +542,16 @@
      "label": "Any supply available, 17:00-19:00",
      "unit": "%",
      "baseline": {
-      "mean": 99.00780821917809,
-      "p10": 99.00780821917809,
-      "p90": 99.00780821917809,
-      "n": 1
+      "mean": 98.35268493150684,
+      "p10": 97.49482191780822,
+      "p90": 99.036,
+      "n": 5
      },
      "saanjh": {
-      "mean": 100.0,
-      "p10": 100.0,
-      "p90": 100.0,
-      "n": 1
+      "mean": 98.81506849315069,
+      "p10": 98.11643835616438,
+      "p90": 99.32191780821918,
+      "n": 5
      }
     },
     {
@@ -351,16 +559,16 @@
      "label": "Essential supply available, 17:00-19:00",
      "unit": "%",
      "baseline": {
-      "mean": 99.10205479452054,
-      "p10": 99.10205479452054,
-      "p90": 99.10205479452054,
-      "n": 1
+      "mean": 98.51161643835616,
+      "p10": 97.74126027397261,
+      "p90": 99.11084931506849,
+      "n": 5
      },
      "saanjh": {
-      "mean": 100.0,
-      "p10": 100.0,
-      "p90": 100.0,
-      "n": 1
+      "mean": 98.92972602739727,
+      "p10": 98.30293150684932,
+      "p90": 99.37476712328768,
+      "n": 5
      }
     },
     {
@@ -368,16 +576,16 @@
      "label": "Essential supply available, 17:00-19:00 shortfall blocks",
      "unit": "%",
      "baseline": {
-      "mean": 61.44117647058823,
-      "p10": 61.44117647058823,
-      "p90": 61.44117647058823,
-      "n": 1
+      "mean": 35.82628912395152,
+      "p10": 31.265714285714285,
+      "p90": 39.65115958668198,
+      "n": 5
      },
      "saanjh": {
-      "mean": 100.0,
-      "p10": 100.0,
-      "p90": 100.0,
-      "n": 1
+      "mean": 54.50840055151912,
+      "p10": 46.659415584415584,
+      "p90": 60.93161882893226,
+      "n": 5
      }
     },
     {
@@ -385,16 +593,16 @@
      "label": "DT peak loading",
      "unit": "%",
      "baseline": {
-      "mean": 84.43423369165639,
-      "p10": 84.43423369165639,
-      "p90": 84.43423369165639,
-      "n": 1
+      "mean": 88.67364483637824,
+      "p10": 85.6693666966342,
+      "p90": 92.08696436115856,
+      "n": 5
      },
      "saanjh": {
-      "mean": 93.63537099553044,
-      "p10": 93.63537099553044,
-      "p90": 93.63537099553044,
-      "n": 1
+      "mean": 88.82244587901587,
+      "p10": 87.52102874560518,
+      "p90": 89.86590569502019,
+      "n": 5
      }
     },
     {
@@ -405,13 +613,13 @@
       "mean": 0.0,
       "p10": 0.0,
       "p90": 0.0,
-      "n": 1
+      "n": 5
      },
      "saanjh": {
       "mean": 0.0,
       "p10": 0.0,
       "p90": 0.0,
-      "n": 1
+      "n": 5
      }
     }
    ]
@@ -420,138 +628,138 @@
    "policies": {
     "baseline": {
      "essential_supply_availability_pct": {
-      "mean": 62.2694099378882,
-      "p10": 62.2694099378882,
-      "p90": 62.2694099378882,
-      "n": 1
+      "mean": 40.584372021959844,
+      "p10": 35.66339635854342,
+      "p90": 44.6738474069023,
+      "n": 5
      },
      "saidi_hours_per_home": {
-      "mean": 75.9375,
-      "p10": 75.9375,
-      "p90": 75.9375,
-      "n": 1
+      "mean": 64.7625,
+      "p10": 57.0375,
+      "p90": 72.25,
+      "n": 5
      },
      "saifi_interruptions_per_home": {
-      "mean": 221.75,
-      "p10": 221.75,
-      "p90": 221.75,
-      "n": 1
+      "mean": 86.6,
+      "p10": 63.9,
+      "p90": 101.9,
+      "n": 5
      },
      "brownout_hours_per_home": {
       "mean": 0.0,
       "p10": 0.0,
       "p90": 0.0,
-      "n": 1
+      "n": 5
      },
      "unserved_energy_kwh": {
-      "mean": 2994.18524120894,
-      "p10": 2994.18524120894,
-      "p90": 2994.18524120894,
-      "n": 1
+      "mean": 2705.3195650249145,
+      "p10": 2412.385574112101,
+      "p90": 2888.534970203894,
+      "n": 5
      },
      "energy_not_delivered_kwh": {
-      "mean": 2994.18524120894,
-      "p10": 2994.18524120894,
-      "p90": 2994.18524120894,
-      "n": 1
+      "mean": 2705.3195650249145,
+      "p10": 2412.385574112101,
+      "p90": 2888.534970203894,
+      "n": 5
      },
      "window_supply_availability_pct": {
-      "mean": 99.29794520547945,
-      "p10": 99.29794520547945,
-      "p90": 99.29794520547945,
-      "n": 1
+      "mean": 99.77226027397259,
+      "p10": 99.62328767123289,
+      "p90": 99.91095890410959,
+      "n": 5
      },
      "window_essential_availability_pct": {
-      "mean": 99.44058219178082,
-      "p10": 99.44058219178082,
-      "p90": 99.44058219178082,
-      "n": 1
+      "mean": 99.81095890410958,
+      "p10": 99.68876712328768,
+      "p90": 99.9292808219178,
+      "n": 5
      },
      "window_deficit_essential_availability_pct": {
-      "mean": 60.15853658536585,
-      "p10": 60.15853658536585,
-      "p90": 60.15853658536585,
-      "n": 1
+      "mean": 51.776835357624826,
+      "p10": 44.51140350877193,
+      "p90": 58.7,
+      "n": 5
      },
      "dt_peak_loading_pct": {
-      "mean": 83.46409706633115,
-      "p10": 83.46409706633115,
-      "p90": 83.46409706633115,
-      "n": 1
+      "mean": 82.8073957167664,
+      "p10": 78.84810912119936,
+      "p90": 86.70246607628096,
+      "n": 5
      },
      "dt_overload_hours": {
       "mean": 0.0,
       "p10": 0.0,
       "p90": 0.0,
-      "n": 1
+      "n": 5
      }
     },
     "saanjh": {
      "essential_supply_availability_pct": {
-      "mean": 99.95186335403726,
-      "p10": 99.95186335403726,
-      "p90": 99.95186335403726,
-      "n": 1
+      "mean": 60.00748451032191,
+      "p10": 52.079608908616194,
+      "p90": 68.05149540517962,
+      "n": 5
      },
      "saidi_hours_per_home": {
-      "mean": 0.1125,
-      "p10": 0.1125,
-      "p90": 0.1125,
-      "n": 1
+      "mean": 43.314,
+      "p10": 36.5,
+      "p90": 52.292,
+      "n": 5
      },
      "saifi_interruptions_per_home": {
-      "mean": 0.45,
-      "p10": 0.45,
-      "p90": 0.45,
-      "n": 1
+      "mean": 22.453,
+      "p10": 19.2,
+      "p90": 25.2,
+      "n": 5
      },
      "brownout_hours_per_home": {
-      "mean": 0.105,
-      "p10": 0.105,
-      "p90": 0.105,
-      "n": 1
+      "mean": 0.0225,
+      "p10": 0.0,
+      "p90": 0.0675,
+      "n": 5
      },
      "unserved_energy_kwh": {
-      "mean": 6.462383643474741,
-      "p10": 6.462383643474741,
-      "p90": 6.462383643474741,
-      "n": 1
+      "mean": 1796.9788747507203,
+      "p10": 1597.2821432447583,
+      "p90": 2085.2125450027484,
+      "n": 5
      },
      "energy_not_delivered_kwh": {
-      "mean": 9.714536584735498,
-      "p10": 9.714536584735498,
-      "p90": 9.714536584735498,
-      "n": 1
+      "mean": 1798.1551375029499,
+      "p10": 1597.2821432447583,
+      "p90": 2088.7413332594374,
+      "n": 5
      },
      "window_supply_availability_pct": {
-      "mean": 100.0,
-      "p10": 100.0,
-      "p90": 100.0,
-      "n": 1
+      "mean": 99.86986301369863,
+      "p10": 99.74657534246575,
+      "p90": 99.95205479452055,
+      "n": 5
      },
      "window_essential_availability_pct": {
-      "mean": 100.0,
-      "p10": 100.0,
-      "p90": 100.0,
-      "n": 1
+      "mean": 99.89202054794521,
+      "p10": 99.79037671232877,
+      "p90": 99.9613698630137,
+      "n": 5
      },
      "window_deficit_essential_availability_pct": {
-      "mean": 100.0,
-      "p10": 100.0,
-      "p90": 100.0,
-      "n": 1
+      "mean": 72.80151147098516,
+      "p10": 62.50350877192983,
+      "p90": 85.70769230769231,
+      "n": 5
      },
      "dt_peak_loading_pct": {
-      "mean": 93.42204650815866,
-      "p10": 93.42204650815866,
-      "p90": 93.42204650815866,
-      "n": 1
+      "mean": 82.69777183217812,
+      "p10": 78.84810912119936,
+      "p90": 86.33791384075703,
+      "n": 5
      },
      "dt_overload_hours": {
       "mean": 0.0,
       "p10": 0.0,
       "p90": 0.0,
-      "n": 1
+      "n": 5
      }
     }
    },
@@ -560,27 +768,131 @@
      "0": {
       "homes": 200,
       "period_days": 365.0,
-      "saidi_hours_per_home": 75.9375,
-      "saifi_interruptions_per_home": 221.75,
-      "caidi_hours_per_interruption": 0.34244644870349494,
-      "asai_pct": 99.13313356164383,
-      "supply_availability_pct": 99.13313356164383,
+      "saidi_hours_per_home": 70.1875,
+      "saifi_interruptions_per_home": 76.5,
+      "caidi_hours_per_interruption": 0.9174836601307189,
+      "asai_pct": 99.19877283105023,
+      "supply_availability_pct": 99.19877283105023,
       "brownout_hours_per_home": 0.0,
       "brownout_share_of_homes_pct": 0.0,
-      "unserved_energy_kwh": 2994.18524120894,
-      "unserved_energy_pct_of_demand": 1.0204291581872447,
+      "unserved_energy_kwh": 2920.880510646699,
+      "unserved_energy_pct_of_demand": 0.9954466409170146,
       "curtailed_energy_kwh": 0.0,
-      "energy_not_delivered_kwh": 2994.18524120894,
-      "energy_not_delivered_pct_of_demand": 1.0204291581872447,
+      "energy_not_delivered_kwh": 2920.880510646699,
+      "energy_not_delivered_pct_of_demand": 0.9954466409170146,
       "window_hours": "17:00-19:00",
       "window_hours_per_home": 730.0,
-      "window_supply_availability_pct": 99.29794520547945,
-      "window_essential_availability_pct": 99.44058219178082,
-      "window_deficit_essential_availability_pct": 60.15853658536585,
+      "window_supply_availability_pct": 99.91438356164383,
+      "window_essential_availability_pct": 99.93304794520547,
+      "window_deficit_essential_availability_pct": 60.9,
       "homes_with_any_interruption_pct": 100.0,
       "homes_with_any_brownout_pct": 0.0,
-      "essential_supply_availability_pct": 62.2694099378882,
-      "dt_peak_loading_pct": 83.46409706633115,
+      "essential_supply_availability_pct": 37.030812324929975,
+      "dt_peak_loading_pct": 84.96495238052425,
+      "dt_overload_hours": 0.0
+     },
+     "1": {
+      "homes": 200,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 63.0,
+      "saifi_interruptions_per_home": 101.0,
+      "caidi_hours_per_interruption": 0.6237623762376238,
+      "asai_pct": 99.28082191780821,
+      "supply_availability_pct": 99.28082191780821,
+      "brownout_hours_per_home": 0.0,
+      "brownout_share_of_homes_pct": 0.0,
+      "unserved_energy_kwh": 2826.1966573332807,
+      "unserved_energy_pct_of_demand": 0.92474024991147,
+      "curtailed_energy_kwh": 0.0,
+      "energy_not_delivered_kwh": 2826.1966573332807,
+      "energy_not_delivered_pct_of_demand": 0.92474024991147,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 99.90582191780823,
+      "window_essential_availability_pct": 99.92363013698629,
+      "window_deficit_essential_availability_pct": 55.400000000000006,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 0.0,
+      "essential_supply_availability_pct": 45.985449735449734,
+      "dt_peak_loading_pct": 87.86080854011875,
+      "dt_overload_hours": 0.0
+     },
+     "2": {
+      "homes": 200,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 53.0625,
+      "saifi_interruptions_per_home": 55.5,
+      "caidi_hours_per_interruption": 0.956081081081081,
+      "asai_pct": 99.39426369863014,
+      "supply_availability_pct": 99.39426369863014,
+      "brownout_hours_per_home": 0.0,
+      "brownout_share_of_homes_pct": 0.0,
+      "unserved_energy_kwh": 2182.919875350695,
+      "unserved_energy_pct_of_demand": 0.7736466403757952,
+      "curtailed_energy_kwh": 0.0,
+      "energy_not_delivered_kwh": 2182.919875350695,
+      "energy_not_delivered_pct_of_demand": 0.7736466403757952,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 99.75171232876713,
+      "window_essential_availability_pct": 99.78647260273974,
+      "window_deficit_essential_availability_pct": 48.041666666666664,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 0.0,
+      "essential_supply_availability_pct": 34.75178571428572,
+      "dt_peak_loading_pct": 78.49500197829198,
+      "dt_overload_hours": 0.0
+     },
+     "3": {
+      "homes": 200,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 73.625,
+      "saifi_interruptions_per_home": 97.5,
+      "caidi_hours_per_interruption": 0.7551282051282051,
+      "asai_pct": 99.15953196347031,
+      "supply_availability_pct": 99.15953196347031,
+      "brownout_hours_per_home": 0.0,
+      "brownout_share_of_homes_pct": 0.0,
+      "unserved_energy_kwh": 2840.016659539686,
+      "unserved_energy_pct_of_demand": 0.9773691799164121,
+      "curtailed_energy_kwh": 0.0,
+      "energy_not_delivered_kwh": 2840.016659539686,
+      "energy_not_delivered_pct_of_demand": 0.9773691799164121,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 99.53767123287672,
+      "window_essential_availability_pct": 99.62363013698629,
+      "window_deficit_essential_availability_pct": 42.1578947368421,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 0.0,
+      "essential_supply_availability_pct": 42.70644391408114,
+      "dt_peak_loading_pct": 79.37776983556043,
+      "dt_overload_hours": 0.0
+     },
+     "4": {
+      "homes": 200,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 63.9375,
+      "saifi_interruptions_per_home": 102.5,
+      "caidi_hours_per_interruption": 0.623780487804878,
+      "asai_pct": 99.27011986301369,
+      "supply_availability_pct": 99.27011986301369,
+      "brownout_hours_per_home": 0.0,
+      "brownout_share_of_homes_pct": 0.0,
+      "unserved_energy_kwh": 2756.584122254211,
+      "unserved_energy_pct_of_demand": 0.9365632689726036,
+      "curtailed_energy_kwh": 0.0,
+      "energy_not_delivered_kwh": 2756.584122254211,
+      "energy_not_delivered_pct_of_demand": 0.9365632689726036,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 99.75171232876713,
+      "window_essential_availability_pct": 99.78801369863014,
+      "window_deficit_essential_availability_pct": 52.38461538461539,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 0.0,
+      "essential_supply_availability_pct": 42.44736842105263,
+      "dt_peak_loading_pct": 83.33844584933657,
       "dt_overload_hours": 0.0
      }
     },
@@ -588,55 +900,159 @@
      "0": {
       "homes": 200,
       "period_days": 365.0,
-      "saidi_hours_per_home": 0.1125,
-      "saifi_interruptions_per_home": 0.45,
-      "caidi_hours_per_interruption": 0.25,
-      "asai_pct": 99.99871575342466,
-      "supply_availability_pct": 99.99871575342466,
-      "brownout_hours_per_home": 0.105,
-      "brownout_share_of_homes_pct": 17.0,
-      "unserved_energy_kwh": 6.462383643474741,
-      "unserved_energy_pct_of_demand": 0.0022024037158540582,
-      "curtailed_energy_kwh": 3.252152941260756,
-      "energy_not_delivered_kwh": 9.714536584735498,
-      "energy_not_delivered_pct_of_demand": 0.003310749199117132,
+      "saidi_hours_per_home": 53.32,
+      "saifi_interruptions_per_home": 23.265,
+      "caidi_hours_per_interruption": 2.291854717386632,
+      "asai_pct": 99.39132420091325,
+      "supply_availability_pct": 99.39132420091325,
+      "brownout_hours_per_home": 0.1125,
+      "brownout_share_of_homes_pct": 20.5,
+      "unserved_energy_kwh": 2201.9150456300754,
+      "unserved_energy_pct_of_demand": 0.7504206104178487,
+      "curtailed_energy_kwh": 5.881313761148664,
+      "energy_not_delivered_kwh": 2207.796359391224,
+      "energy_not_delivered_pct_of_demand": 0.7524249834164615,
       "window_hours": "17:00-19:00",
       "window_hours_per_home": 730.0,
-      "window_supply_availability_pct": 100.0,
-      "window_essential_availability_pct": 100.0,
-      "window_deficit_essential_availability_pct": 100.0,
-      "homes_with_any_interruption_pct": 45.0,
-      "homes_with_any_brownout_pct": 17.0,
-      "essential_supply_availability_pct": 99.95186335403726,
-      "dt_peak_loading_pct": 93.42204650815866,
+      "window_supply_availability_pct": 99.96575342465754,
+      "window_essential_availability_pct": 99.97260273972603,
+      "window_deficit_essential_availability_pct": 84.0,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 20.5,
+      "essential_supply_availability_pct": 52.156165128683355,
+      "dt_peak_loading_pct": 87.1342862083818,
+      "dt_overload_hours": 0.0
+     },
+     "1": {
+      "homes": 200,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 35.5,
+      "saifi_interruptions_per_home": 21.0,
+      "caidi_hours_per_interruption": 1.6904761904761905,
+      "asai_pct": 99.59474885844749,
+      "supply_availability_pct": 99.59474885844749,
+      "brownout_hours_per_home": 0.0,
+      "brownout_share_of_homes_pct": 0.0,
+      "unserved_energy_kwh": 1587.0505781609663,
+      "unserved_energy_pct_of_demand": 0.5192878366983528,
+      "curtailed_energy_kwh": 0.0,
+      "energy_not_delivered_kwh": 1587.0505781609663,
+      "energy_not_delivered_pct_of_demand": 0.5192878366983528,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 99.93150684931507,
+      "window_essential_availability_pct": 99.9445205479452,
+      "window_deficit_essential_availability_pct": 67.60000000000001,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 0.0,
+      "essential_supply_availability_pct": 69.55687830687832,
+      "dt_peak_loading_pct": 85.14335528931987,
+      "dt_overload_hours": 0.0
+     },
+     "2": {
+      "homes": 200,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 39.0,
+      "saifi_interruptions_per_home": 18.0,
+      "caidi_hours_per_interruption": 2.1666666666666665,
+      "asai_pct": 99.55479452054794,
+      "supply_availability_pct": 99.55479452054794,
+      "brownout_hours_per_home": 0.0,
+      "brownout_share_of_homes_pct": 0.0,
+      "unserved_energy_kwh": 1673.1404650303552,
+      "unserved_energy_pct_of_demand": 0.5929761849090207,
+      "curtailed_energy_kwh": 0.0,
+      "energy_not_delivered_kwh": 1673.1404650303552,
+      "energy_not_delivered_pct_of_demand": 0.5929761849090207,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 99.82876712328768,
+      "window_essential_availability_pct": 99.8527397260274,
+      "window_deficit_essential_availability_pct": 64.16666666666667,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 0.0,
+      "essential_supply_availability_pct": 52.028571428571425,
+      "dt_peak_loading_pct": 78.49500197829198,
+      "dt_overload_hours": 0.0
+     },
+     "3": {
+      "homes": 200,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 50.75,
+      "saifi_interruptions_per_home": 26.0,
+      "caidi_hours_per_interruption": 1.9519230769230769,
+      "asai_pct": 99.42066210045662,
+      "supply_availability_pct": 99.42066210045662,
+      "brownout_hours_per_home": 0.0,
+      "brownout_share_of_homes_pct": 0.0,
+      "unserved_energy_kwh": 1910.1587940617574,
+      "unserved_energy_pct_of_demand": 0.6573659798055048,
+      "curtailed_energy_kwh": 0.0,
+      "energy_not_delivered_kwh": 1910.1587940617574,
+      "energy_not_delivered_pct_of_demand": 0.6573659798055048,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 99.6917808219178,
+      "window_essential_availability_pct": 99.74880136986302,
+      "window_deficit_essential_availability_pct": 61.39473684210527,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 0.0,
+      "essential_supply_availability_pct": 60.502386634844875,
+      "dt_peak_loading_pct": 79.37776983556043,
+      "dt_overload_hours": 0.0
+     },
+     "4": {
+      "homes": 200,
+      "period_days": 365.0,
+      "saidi_hours_per_home": 38.0,
+      "saifi_interruptions_per_home": 24.0,
+      "caidi_hours_per_interruption": 1.5833333333333333,
+      "asai_pct": 99.56621004566209,
+      "supply_availability_pct": 99.56621004566209,
+      "brownout_hours_per_home": 0.0,
+      "brownout_share_of_homes_pct": 0.0,
+      "unserved_energy_kwh": 1612.6294908704463,
+      "unserved_energy_pct_of_demand": 0.5478989505229287,
+      "curtailed_energy_kwh": 0.0,
+      "energy_not_delivered_kwh": 1612.6294908704463,
+      "energy_not_delivered_pct_of_demand": 0.5478989505229287,
+      "window_hours": "17:00-19:00",
+      "window_hours_per_home": 730.0,
+      "window_supply_availability_pct": 99.93150684931507,
+      "window_essential_availability_pct": 99.94143835616438,
+      "window_deficit_essential_availability_pct": 86.84615384615385,
+      "homes_with_any_interruption_pct": 100.0,
+      "homes_with_any_brownout_pct": 0.0,
+      "essential_supply_availability_pct": 65.79342105263159,
+      "dt_peak_loading_pct": 83.33844584933657,
       "dt_overload_hours": 0.0
      }
     }
    },
    "delta": {
     "unserved_energy_kwh": {
-     "mean": 2987.7228575654653,
-     "p10": 2987.7228575654653,
-     "p90": 2987.7228575654653,
-     "n": 1
+     "mean": 908.3406902741941,
+     "p10": 593.4538321988532,
+     "p90": 1201.0695000568944,
+     "n": 5
     },
     "saidi_hours_per_home": {
-     "mean": 75.825,
-     "p10": 75.825,
-     "p90": 75.825,
-     "n": 1
+     "mean": 21.448500000000003,
+     "p10": 15.1845,
+     "p90": 26.875,
+     "n": 5
     },
     "brownout_hours_per_home": {
-     "mean": -0.105,
-     "p10": -0.105,
-     "p90": -0.105,
-     "n": 1
+     "mean": -0.0225,
+     "p10": -0.0675,
+     "p90": 0.0,
+     "n": 5
     },
     "window_essential_availability_pct": {
-     "mean": 0.5594178082191803,
-     "p10": 0.5594178082191803,
-     "p90": 0.5594178082191803,
-     "n": 1
+     "mean": 0.08106164383561917,
+     "p10": 0.028356164383569648,
+     "p90": 0.14212328767123666,
+     "n": 5
     }
    },
    "scorecard": [
@@ -645,16 +1061,16 @@
      "label": "Essential supply available in shortfall windows",
      "unit": "%",
      "baseline": {
-      "mean": 62.2694099378882,
-      "p10": 62.2694099378882,
-      "p90": 62.2694099378882,
-      "n": 1
+      "mean": 40.584372021959844,
+      "p10": 35.66339635854342,
+      "p90": 44.6738474069023,
+      "n": 5
      },
      "saanjh": {
-      "mean": 99.95186335403726,
-      "p10": 99.95186335403726,
-      "p90": 99.95186335403726,
-      "n": 1
+      "mean": 60.00748451032191,
+      "p10": 52.079608908616194,
+      "p90": 68.05149540517962,
+      "n": 5
      }
     },
     {
@@ -662,16 +1078,16 @@
      "label": "SAIDI-style outage hours per home",
      "unit": "h",
      "baseline": {
-      "mean": 75.9375,
-      "p10": 75.9375,
-      "p90": 75.9375,
-      "n": 1
+      "mean": 64.7625,
+      "p10": 57.0375,
+      "p90": 72.25,
+      "n": 5
      },
      "saanjh": {
-      "mean": 0.1125,
-      "p10": 0.1125,
-      "p90": 0.1125,
-      "n": 1
+      "mean": 43.314,
+      "p10": 36.5,
+      "p90": 52.292,
+      "n": 5
      }
     },
     {
@@ -679,16 +1095,16 @@
      "label": "SAIFI-style interruptions per home",
      "unit": "n",
      "baseline": {
-      "mean": 221.75,
-      "p10": 221.75,
-      "p90": 221.75,
-      "n": 1
+      "mean": 86.6,
+      "p10": 63.9,
+      "p90": 101.9,
+      "n": 5
      },
      "saanjh": {
-      "mean": 0.45,
-      "p10": 0.45,
-      "p90": 0.45,
-      "n": 1
+      "mean": 22.453,
+      "p10": 19.2,
+      "p90": 25.2,
+      "n": 5
      }
     },
     {
@@ -699,13 +1115,13 @@
       "mean": 0.0,
       "p10": 0.0,
       "p90": 0.0,
-      "n": 1
+      "n": 5
      },
      "saanjh": {
-      "mean": 0.105,
-      "p10": 0.105,
-      "p90": 0.105,
-      "n": 1
+      "mean": 0.0225,
+      "p10": 0.0,
+      "p90": 0.0675,
+      "n": 5
      }
     },
     {
@@ -713,16 +1129,16 @@
      "label": "Unserved energy",
      "unit": "kWh",
      "baseline": {
-      "mean": 2994.18524120894,
-      "p10": 2994.18524120894,
-      "p90": 2994.18524120894,
-      "n": 1
+      "mean": 2705.3195650249145,
+      "p10": 2412.385574112101,
+      "p90": 2888.534970203894,
+      "n": 5
      },
      "saanjh": {
-      "mean": 6.462383643474741,
-      "p10": 6.462383643474741,
-      "p90": 6.462383643474741,
-      "n": 1
+      "mean": 1796.9788747507203,
+      "p10": 1597.2821432447583,
+      "p90": 2085.2125450027484,
+      "n": 5
      }
     },
     {
@@ -730,16 +1146,16 @@
      "label": "Energy not delivered (unserved + above-band)",
      "unit": "kWh",
      "baseline": {
-      "mean": 2994.18524120894,
-      "p10": 2994.18524120894,
-      "p90": 2994.18524120894,
-      "n": 1
+      "mean": 2705.3195650249145,
+      "p10": 2412.385574112101,
+      "p90": 2888.534970203894,
+      "n": 5
      },
      "saanjh": {
-      "mean": 9.714536584735498,
-      "p10": 9.714536584735498,
-      "p90": 9.714536584735498,
-      "n": 1
+      "mean": 1798.1551375029499,
+      "p10": 1597.2821432447583,
+      "p90": 2088.7413332594374,
+      "n": 5
      }
     },
     {
@@ -747,16 +1163,16 @@
      "label": "Any supply available, 17:00-19:00",
      "unit": "%",
      "baseline": {
-      "mean": 99.29794520547945,
-      "p10": 99.29794520547945,
-      "p90": 99.29794520547945,
-      "n": 1
+      "mean": 99.77226027397259,
+      "p10": 99.62328767123289,
+      "p90": 99.91095890410959,
+      "n": 5
      },
      "saanjh": {
-      "mean": 100.0,
-      "p10": 100.0,
-      "p90": 100.0,
-      "n": 1
+      "mean": 99.86986301369863,
+      "p10": 99.74657534246575,
+      "p90": 99.95205479452055,
+      "n": 5
      }
     },
     {
@@ -764,16 +1180,16 @@
      "label": "Essential supply available, 17:00-19:00",
      "unit": "%",
      "baseline": {
-      "mean": 99.44058219178082,
-      "p10": 99.44058219178082,
-      "p90": 99.44058219178082,
-      "n": 1
+      "mean": 99.81095890410958,
+      "p10": 99.68876712328768,
+      "p90": 99.9292808219178,
+      "n": 5
      },
      "saanjh": {
-      "mean": 100.0,
-      "p10": 100.0,
-      "p90": 100.0,
-      "n": 1
+      "mean": 99.89202054794521,
+      "p10": 99.79037671232877,
+      "p90": 99.9613698630137,
+      "n": 5
      }
     },
     {
@@ -781,16 +1197,16 @@
      "label": "Essential supply available, 17:00-19:00 shortfall blocks",
      "unit": "%",
      "baseline": {
-      "mean": 60.15853658536585,
-      "p10": 60.15853658536585,
-      "p90": 60.15853658536585,
-      "n": 1
+      "mean": 51.776835357624826,
+      "p10": 44.51140350877193,
+      "p90": 58.7,
+      "n": 5
      },
      "saanjh": {
-      "mean": 100.0,
-      "p10": 100.0,
-      "p90": 100.0,
-      "n": 1
+      "mean": 72.80151147098516,
+      "p10": 62.50350877192983,
+      "p90": 85.70769230769231,
+      "n": 5
      }
     },
     {
@@ -798,16 +1214,16 @@
      "label": "DT peak loading",
      "unit": "%",
      "baseline": {
-      "mean": 83.46409706633115,
-      "p10": 83.46409706633115,
-      "p90": 83.46409706633115,
-      "n": 1
+      "mean": 82.8073957167664,
+      "p10": 78.84810912119936,
+      "p90": 86.70246607628096,
+      "n": 5
      },
      "saanjh": {
-      "mean": 93.42204650815866,
-      "p10": 93.42204650815866,
-      "p90": 93.42204650815866,
-      "n": 1
+      "mean": 82.69777183217812,
+      "p10": 78.84810912119936,
+      "p90": 86.33791384075703,
+      "n": 5
      }
     },
     {
@@ -818,13 +1234,13 @@
       "mean": 0.0,
       "p10": 0.0,
       "p90": 0.0,
-      "n": 1
+      "n": 5
      },
      "saanjh": {
       "mean": 0.0,
       "p10": 0.0,
       "p90": 0.0,
-      "n": 1
+      "n": 5
      }
     }
    ]

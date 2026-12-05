@@ -23,7 +23,8 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from simulation.config import load_config, repo_path
-from simulation.economics_engine import load_inputs
+from simulation.economics_engine import (battery_capex, battery_life, load_inputs,
+                                         payback_with_replacement)
 from simulation.engine import Scenario, run
 from simulation.metrics import reliability_metrics, run_metrics
 
@@ -66,6 +67,9 @@ def _job(args):
             ops["essential_supply_availability"] * 100
             if ops["essential_supply_availability"] is not None else None),
         "peak_flex_kw": peak_flex,
+        "cb_discharged_kwh": ops.get("community_battery", {}).get("discharged_kwh", 0.0),
+        "cb_charged_kwh": ops.get("community_battery", {}).get("charged_kwh", 0.0),
+        "cb_efc": ops.get("community_battery", {}).get("equivalent_full_cycles", 0.0),
         "n_inverter": int(sc.fleet.has_inverter.sum()),
         "n_actuator": int(sc.fleet.has_actuator.sum()),
         "n_homes": int(sc.fleet.n),
@@ -77,28 +81,31 @@ def _mean(rows, key):
     return float(np.mean(v)) if v else None
 
 
-def _battery_capex(e, capacity_kwh, power_kw):
-    if capacity_kwh <= 0:
-        return 0.0
-    hw = e["hardware"]
-    pack = capacity_kwh * (hw["lfp_new_pack_per_kwh"] * hw["second_life_share_of_new"]
-                           + hw["repurposing_bms_per_kwh"])
-    return float(pack + power_kw * hw["pcs_per_kw"] + hw["enclosure_fire_safety"]
-                 + hw["battery_installation_civil"])
-
-
 def _economics(e, group, adoption, rows, base_rows, n_homes, n_inverter, n_actuator, peak_flex):
-    hw, t = e["hardware"], e["tariffs"]
+    """DISCOM cash for one case, on the same conventions as simulation/economics_engine.py:
+    energy served that the baseline shed is sold at the tariff; the part not from the
+    community battery is bought at the evening price; battery charging is bought in solar
+    hours; DFPO credit at the configured value. Operating costs (operator, maintenance,
+    compensation) are NOT included here: see the economics section for the full NPV."""
+    hw, t, vs = e["hardware"], e["tariffs"], e["value_streams"]
+    cfg = load_config()
     shared = GROUPS[group]["battery"]
     relay_nodes = n_inverter * adoption
     edge = (hw["dt_gateway"] + hw["head_end_integration_per_dt"]
             + relay_nodes * hw["relay_node"])
-    battery = _battery_capex(e, BATTERY["capacity_kwh"], BATTERY["power_kw"]) if shared else 0.0
+    battery = battery_capex(e, "second_life", BATTERY["capacity_kwh"], BATTERY["power_kw"]) if shared else 0.0
     capex = edge + battery
     case_unserved = float(np.mean([r["reliability"]["unserved_energy_kwh"] for r in rows]))
     base_unserved = float(np.mean([r["reliability"]["unserved_energy_kwh"] for r in base_rows]))
     served_gain = max(0.0, base_unserved - case_unserved)
-    cash = served_gain * t["residential_tariff_per_kwh"] + peak_flex * 200 * 12
+    cb_out = float(np.mean([r.get("cb_discharged_kwh", 0.0) for r in rows]))
+    cb_in = float(np.mean([r.get("cb_charged_kwh", 0.0) for r in rows]))
+    efc = float(np.mean([r.get("cb_efc", 0.0) for r in rows]))
+    grid_kwh = max(0.0, served_gain - cb_out)
+    dfpo = peak_flex * vs["dfpo_value_per_kw_month"] * 12
+    cash = (served_gain * t["residential_tariff_per_kwh"] - grid_kwh * t["peak_power_purchase_per_kwh"]
+            - cb_in * t["solar_hours_purchase_per_kwh"] + dfpo)
+    life = battery_life(e, {**cfg["community_battery"], **BATTERY}, "second_life", efc) if shared else 99.0
     voll = served_gain * e["value_streams"]["voll_per_kwh"]["low_income"]
     return {
         "capex_inr": round(capex, 0),
@@ -110,9 +117,17 @@ def _economics(e, group, adoption, rows, base_rows, n_homes, n_inverter, n_actua
         "cost_per_home_inr": round(capex / n_homes, 0),
         "served_energy_gain_kwh_year": round(served_gain, 1),
         "annual_discom_cash_inr": round(cash, 0),
+        "annual_dfpo_credit_inr": round(dfpo, 0),
+        "payback_years": (round(p, 1) if (p := payback_with_replacement(capex, battery, cash, life)) is not None
+                          else None),
+        "payback_years_no_dfpo": (round(p, 1) if (p := payback_with_replacement(capex, battery, cash - dfpo, life))
+                                  is not None else None),
         "simple_payback_years": round(capex / cash, 1) if cash > 1 else None,
         "annual_societal_voll_inr": round(voll, 0),
-        "payback_note": "Simple payback on DISCOM cash only (energy sales + DFPO); VoLL excluded.",
+        "payback_note": ("payback_years: cumulative DISCOM cash (energy sales net of evening purchase and battery "
+                         "charging, plus DFPO credit) including battery replacement; excludes operating costs. "
+                         "simple_payback_years = capex / annual cash, EXCLUDES battery replacement and operating "
+                         "costs (comparison only). VoLL excluded."),
     }
 
 
@@ -142,7 +157,8 @@ def build(seeds=2, workers=None):
         },
         "notes": [
             "Homes without a battery still receive the smart-meter essential band; that is a load-limit function, not a battery.",
-            "Payback is a simple undiscounted capex / annual-cash ratio, not an NPV. It is shown to compare cases, not to promise a return.",
+            "payback_years counts battery replacement but not operating costs; simple_payback_years excludes both and is shown only to compare cases. Neither is an NPV: the full DISCOM NPV (with and without DFPO) is in results.json economics.",
+            "Uttar Pradesh has no Demand Flexibility Portfolio Obligation; payback_years_no_dfpo drops that credit.",
             "The DFPO value is the config's flexibility value per kW-month; it is a policy revenue stream, not a guaranteed market price.",
             "The shared battery dominates the capex. A low-income DT needs storage; relays alone cannot carry the evening.",
         ],
@@ -170,7 +186,7 @@ def build(seeds=2, workers=None):
     best = None
     for group, block in out["groups"].items():
         for pt in block["points"]:
-            key = (pt["essential_supply_availability_pct"] or 0, -(pt["simple_payback_years"] or 99))
+            key = (pt["essential_supply_availability_pct"] or 0, -(pt["payback_years"] or 99))
             if best is None or key > best[0]:
                 best = (key, group, pt)
     if best:
@@ -194,7 +210,7 @@ def main(argv=None):
         for pt in block["points"]:
             print(f"  adoption {pt['adoption']*100:3.0f}%  availability "
                   f"{pt['essential_supply_availability_pct']:.1f}%  peak flex {pt['peak_flex_kw']:.1f} kW  "
-                  f"capex Rs {pt['capex_inr']:,.0f}  Rs/kW {pt['cost_per_kw_inr']}  payback {pt['simple_payback_years']}")
+                  f"capex Rs {pt['capex_inr']:,.0f}  Rs/kW {pt['cost_per_kw_inr']}  payback incl. replacement {pt['payback_years']}")
     print(f"\nWrote {path}")
 
 

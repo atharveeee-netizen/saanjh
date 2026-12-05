@@ -5,7 +5,7 @@ Run it with:
     streamlit run dashboard/app.py
 
 This is the primary evidence UI for the Phase 1 prototype. It reads the
-committed simulation bundles and the hardware-in-the-loop logs written by
+committed simulation bundles and the seeded gateway-replay logs (software only, no hardware) written by
 ``python -m gateway.service``. It never claims a live utility feed.
 """
 from __future__ import annotations
@@ -40,7 +40,7 @@ BLUE = "#3B82F6"
 GREY = "#8899AC"
 
 st.set_page_config(
-    page_title="SAANJH | Reliability & HIL Console",
+    page_title="SAANJH | Reliability & gateway replay console",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -122,7 +122,7 @@ scenario_key = st.sidebar.selectbox(
 )
 scenario = data.scenario(scenario_key)
 
-st.title("⚡ SAANJH — reliability, economics and hardware-in-the-loop")
+st.title("⚡ SAANJH — reliability, economics and seeded gateway replay")
 mode = data.mode
 badge = {"live": "🟢 LIVE LoRa evidence", "replay": "🟡 Replay evidence",
          "no gateway run": "⚪ No gateway run yet"}[mode]
@@ -167,14 +167,14 @@ if not rows.empty:
     def _get(metric, field):
         return indexed.loc[metric, field] if metric in indexed.index else None
     availability = _get("Essential supply availability", "saanjh")
-    saidi = _get("Outage hours per home", "saanjh")
+    saidi = _get("Outage hours per home (shortfall only)", "saanjh")
     unserved = _get("Energy not served", "saanjh")
     peak = _get("DT peak loading", "saanjh")
     availability_before = _get("Essential supply availability", "baseline")
-    saidi_before = _get("Outage hours per home", "baseline")
+    saidi_before = _get("Outage hours per home (shortfall only)", "baseline")
     _metric_row([
         ("Essential supply availability", _num(availability, 1, "%"),
-         f"Baseline {_num(availability_before, 1, '%')}"),
+         f"Today (LT-feeder rotation) {_num(availability_before, 1, '%')}"),
         ("Outage hours per home", _num(saidi, 1, " h"),
          f"Baseline {_num(saidi_before, 1, ' h')}"),
         ("Energy not served", _num(unserved, 0, " kWh"), "Essential energy not delivered"),
@@ -187,7 +187,7 @@ tab_reliability, tab_energy, tab_low_income, tab_stress, tab_cal, tab_hil, tab_d
     "3 · Low-income economics",
     "4 · Overload & robustness",
     "5 · India calibration",
-    "6 · HIL gateway",
+    "6 · Gateway replay (seeded, no hardware)",
     "7 · DISCOM dispatch",
 ])
 
@@ -330,7 +330,7 @@ with tab_low_income:
                 "saidi_h_per_home": point.get("saidi_hours_per_home"),
                 "capex_inr": point.get("capex_inr"),
                 "cost_per_home_inr": point.get("cost_per_home_inr"),
-                "payback_years": point.get("simple_payback_years"),
+                "payback_incl_replacement_years": point.get("payback_years"),
             })
         _table(pd.DataFrame(rows))
 
@@ -340,7 +340,7 @@ with tab_low_income:
                 ("Best group", GROUP_LABELS.get(best.get("group", ""), best.get("group", "n/a")), None),
                 ("Availability", _num(best.get("essential_supply_availability_pct"), 1, "%"), None),
                 ("CAPEX", f"₹{_num(best.get('capex_inr'), 0)}", None),
-                ("Discom payback", _num(best.get("simple_payback_years"), 1, " y"), None),
+                ("DISCOM payback incl. battery replacement, excl. opex", _num(best.get("payback_years"), 1, " y") if best.get("payback_years") else "never", None),
             ])
     with st.expander("Assumptions and limits"):
         for note in data.low_income.get("notes", []):

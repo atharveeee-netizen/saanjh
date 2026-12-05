@@ -24,6 +24,11 @@ RES = os.path.join(ROOT, "simulation", "results")
 OUT = os.path.join(ROOT, "docs", "figures")
 
 SAANJH, BASE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
+PER_HOME, NO_BATT = "#f2a97e", "#9cc3ee"
+POLICIES = [("baseline", "Today's practice (LT-feeder rotation)", BASE),
+            ("baseline_per_home", "Per-home rotation", PER_HOME),
+            ("saanjh_no_battery", "SAANJH without battery", NO_BATT),
+            ("saanjh", "SAANJH", SAANJH)]
 INK, MUTED, GRID = "#1D2421", "#56605B", "#E2E5E2"
 SCEN_LABEL = {"peri_urban_low_income": "Peri-urban low-income DT", "mixed_urban": "Mixed urban DT"}
 SEG_LABEL = {"low_income": "Low-income", "middle": "Middle", "affluent": "Affluent"}
@@ -57,22 +62,24 @@ def fig_availability(res):
         for seg in ("low_income", "middle", "affluent"):
             if seg in s["baseline"]["by_segment"]:
                 rows.append((f"{SCEN_LABEL[sc]}\n{SEG_LABEL[seg]}",
-                             s["baseline"]["by_segment"][seg]["essential_supply_availability"]["mean"] * 100,
-                             s["saanjh"]["by_segment"][seg]["essential_supply_availability"]["mean"] * 100))
-    fig, ax = plt.subplots(figsize=(7.5, 0.55 * len(rows) + 1))
+                             [s[k]["by_segment"][seg]["essential_supply_availability"]["mean"] * 100
+                              if k in s else np.nan for k, _, _ in POLICIES]))
+    fig, ax = plt.subplots(figsize=(7.5, 0.95 * len(rows) + 1.2))
     y = np.arange(len(rows))[::-1]
-    h = 0.34
-    ax.barh(y + h / 2 + 0.02, [r[2] for r in rows], height=h, color=SAANJH, label="SAANJH")
-    ax.barh(y - h / 2 - 0.02, [r[1] for r in rows], height=h, color=BASE, label="Baseline (rotational shedding)")
-    for yi, r in zip(y, rows):
-        ax.text(r[2] + 0.8, yi + h / 2 + 0.02, f"{r[2]:.0f}%", va="center", fontsize=8.5, color=INK)
-        ax.text(r[1] + 0.8, yi - h / 2 - 0.02, f"{r[1]:.0f}%", va="center", fontsize=8.5, color=INK)
+    h = 0.2
+    for j, (k, label, color) in enumerate(POLICIES):
+        off = (1.5 - j) * h
+        vals = [r[1][j] for r in rows]
+        ax.barh(y + off, vals, height=h * 0.92, color=color, label=label)
+        for yi, v in zip(y, vals):
+            if not np.isnan(v):
+                ax.text(v + 0.8, yi + off, f"{v:.0f}%", va="center", fontsize=7.5, color=INK)
     ax.set_yticks(y, [r[0] for r in rows], fontsize=8.5, color=INK)
     ax.set_xlim(0, 108)
-    ax.set_xlabel("Essential-supply availability during deficit windows (%)")
+    ax.set_xlabel("Essential-supply availability during shortfall windows (%), incl. 11 kV feeder-open events")
     ax.grid(axis="x", color=GRID)
     ax.grid(axis="y", visible=False)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=9)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=8.5)
     save(fig, "availability_by_segment")
 
 
@@ -91,11 +98,12 @@ def fig_event_day(name="peri_urban_low_income"):
     hrs = s["hour"].to_numpy()
     fig, ax = plt.subplots(figsize=(8, 4))
     cut = s["cut_fraction"].to_numpy() > 0
+    is_open = s["feeder_open"].astype(bool).to_numpy() if "feeder_open" in s else np.zeros(len(s), bool)
     for i in np.where(cut)[0]:
-        ax.axvspan(hrs[i], hrs[i] + 0.25, color="#F1F2EF", lw=0)
+        ax.axvspan(hrs[i], hrs[i] + 0.25, color="#D9DCD8" if is_open[i] else "#F1F2EF", lw=0)
     unmanaged = s["demand_kw"] - s["pv_kw"]
     ax.plot(hrs, unmanaged, color=MUTED, lw=1.2, ls=(0, (2, 2)), label="Unmanaged demand")
-    alloc = np.where(cut, s["allocation_kw"], np.nan)
+    alloc = np.where(cut & ~is_open, s["allocation_kw"], np.nan)
     ax.step(hrs, alloc, where="post", color=INK, lw=1.2, label="Supply allocation during shortfall")
     ax.plot(hrs, b["net_kw"], color=BASE, lw=2, label="Baseline: DT load after shedding")
     ax.plot(hrs, s["net_kw"], color=SAANJH, lw=2, label="SAANJH: DT load")
@@ -104,7 +112,8 @@ def fig_event_day(name="peri_urban_low_income"):
     ax.set_xlim(0, 24)
     ax.set_xticks(range(0, 25, 3), [f"{h:02d}:00" for h in range(0, 25, 3)])
     ax.set_ylabel("Power (kW)")
-    ax.set_xlabel(f"Time of day, {s['date'].iloc[0]} ({s['day_type'].iloc[0]} day)")
+    ax.set_xlabel(f"Time of day, {s['date'].iloc[0]} ({s['day_type'].iloc[0]} day); light shading = DT-level "
+                  "cut, dark = 11 kV feeder open")
     ax.set_ylim(bottom=0)
     ax.legend(loc="upper left", fontsize=8.5)
     save(fig, f"event_day_{name}")
@@ -118,9 +127,10 @@ def fig_sensitivity(res):
     if not sens:
         return
     params = [("community_battery_kwh", "Community battery size (kWh)"),
-              ("essential_band_w", "Essential band floor (W)"),
-              ("inverter_relay_participation", "Share of inverter owners enrolled")]
-    fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.4))
+              ("community_battery_kwh_dt_level", "Battery size (kWh), no feeder-open events"),
+              ("feeder_open_share", "Share of events opening the 11 kV feeder"),
+              ("essential_band_w", "Essential band floor (W)")]
+    fig, axes = plt.subplots(1, 4, figsize=(13.5, 3.4))
     for ax, (param, xlabel) in zip(axes, params):
         for name, marker in (("peri_urban_low_income", "o"), ("mixed_urban", "s")):
             rows = sens[name].get(param, [])
@@ -134,7 +144,7 @@ def fig_sensitivity(res):
                     label=f"SAANJH, {SCEN_LABEL[name].split(' DT')[0].lower()}")
             ax.plot(xs, yb, color=BASE, lw=1.5, ls=ls, label=f"Baseline, {SCEN_LABEL[name].split(' DT')[0].lower()}")
         ax.set_xlabel(xlabel)
-        ax.set_ylim(40, 101)
+        ax.set_ylim(0, 101)
         ax.set_ylabel("Essential-supply availability (%)")
     axes[0].legend(fontsize=7.5, loc="lower right")
     fig.tight_layout()
@@ -150,8 +160,12 @@ def fig_monthly(name="peri_urban_low_income"):
     fig, ax = plt.subplots(figsize=(8, 3.4))
     x = b["month"].to_numpy()
     w = 0.38
-    ax.bar(x - w / 2 - 0.02, b["outage_hours_per_home"], width=w, color=BASE, label="Baseline")
+    ax.bar(x - w / 2 - 0.02, b["outage_hours_per_home"], width=w, color=BASE,
+           label="Today's practice (LT-feeder rotation)")
     ax.bar(x + w / 2 + 0.02, s["outage_hours_per_home"], width=w, color=SAANJH, label="SAANJH")
+    if "feeder_open_hours" in s:
+        ax.bar(x + w / 2 + 0.02, s["feeder_open_hours"], width=w, color="none", edgecolor=INK, hatch="///",
+               lw=0.6, label="…of which 11 kV feeder open (both policies)")
     ax.set_xticks(range(1, 13), ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])
     ax.set_ylabel("Outage hours per home")
     ax.legend(fontsize=8.5)

@@ -93,43 +93,75 @@ def _rng(block, key, scale=1.0, fmt="{:.1f}", unit=""):
     return f"{f(v['mean'])} ({f(v['p10'])}–{f(v['p90'])})"
 
 
+POL = [("baseline", "Today's practice (LT-feeder rotation)"),
+       ("baseline_per_home", "Per-home rotation"),
+       ("saanjh_no_battery", "SAANJH, no battery"),
+       ("saanjh", "SAANJH")]
+
+
 def render_annual(res):
     a = res["annual"]
+    mc = a.get("monte_carlo", {})
     lines = [f"*{a['label']}. Mean over {a['seeds']} Monte Carlo seeds, 365 days at 15-minute resolution, "
-             f"weather for {a['site']['name'].title()} {a['site']['year']}; P10–P90 across seeds in brackets.*", ""]
+             f"weather for {a['site']['name'].title()} {a['site']['year']} (seed 0; other seeds resample its days "
+             f"within each month); P10–P90 across seeds in brackets. {a.get('scope', '')} "
+             f"Calibration: {mc.get('calibration', 'seed 0')}.*", ""]
+    lims = a.get("dt_limits", {})
     for name, s in a["scenarios"].items():
+        pols = [(k, lab) for k, lab in POL if k in s]
         b, v = s["baseline"], s["saanjh"]
         cal = s["calibration"]
+        ftm = s.get("feeder_trip_model", {})
         lines += [
             f"**{SCEN.get(name, name)}**: {s['homes']} homes on a {s['transformer_kva']} kVA DT "
             f"(segment mix {', '.join(f'{SEG[k]} {int(round(x * 100))}%' for k, x in s['segment_mix'].items())}). "
-            f"Baseline calibrated to ESMI '{s['esmi_category'].replace('_', ' ')}' locations: "
+            f"The LT-feeder baseline is calibrated to ESMI '{s['esmi_category'].replace('_', ' ')}' locations: "
             f"{cal['evening_minutes']:.0f} shortfall outage minutes per evening (target {cal['target_evening_minutes']:.1f}), "
-            f"{cal['daily_minutes']:.0f} per day (target {cal['target_daily_minutes']:.1f}).",
+            f"{cal['daily_minutes']:.0f} per day (target {cal['target_daily_minutes']:.1f}). "
+            f"A share of {ftm.get('feeder_open_share', 0):.0%} of shortfall events opens the whole 11 kV feeder "
+            "[ASSUMPTION]; then no policy can supply the DT and the community battery is locked out.",
             "",
-            "| Metric | Baseline | SAANJH |",
-            "|---|---:|---:|",
-            f"| Essential-supply availability in deficit windows | {_rng(b, 'essential_supply_availability', 100, '{:.0f}', '%')} | {_rng(v, 'essential_supply_availability', 100, '{:.0f}', '%')} |",
-            f"| Outage hours per home per year (full disconnection) | {_rng(b, 'outage_hours_per_home')} | {_rng(v, 'outage_hours_per_home')} |",
-            f"| Hours on essential band per home per year | {_rng(b, 'banded_hours_per_home')} | {_rng(v, 'banded_hours_per_home')} |",
-            f"| Energy not served (kWh/year) | {_rng(b, 'energy_not_served_kwh', fmt='{:,.0f}')} | {_rng(v, 'energy_not_served_kwh', fmt='{:,.0f}')} |",
-            f"| Energy curtailed above the band (kWh/year) | {_rng(b, 'energy_curtailed_above_band_kwh', fmt='{:,.0f}')} | {_rng(v, 'energy_curtailed_above_band_kwh', fmt='{:,.0f}')} |",
-            f"| DT peak loading | {_m(b, 'dt_peak_loading_pct'):.0f}% | {_m(v, 'dt_peak_loading_pct'):.0f}% |",
-            f"| Fairness of outage hours across homes (Gini, 0 = equal) | {_m(b, 'fairness_outage_gini'):.2f} | {_m(v, 'fairness_outage_gini'):.2f} |",
+            "| Metric | " + " | ".join(lab for _, lab in pols) + " |",
+            "|---|" + "---:|" * len(pols),
+        ]
+
+        def row(label, key, scale=1.0, fmt="{:.1f}", unit=""):
+            return f"| {label} | " + " | ".join(_rng(s[k], key, scale, fmt, unit) for k, _ in pols) + " |"
+
+        lines += [
+            row("Essential-supply availability in shortfall windows", "essential_supply_availability", 100, "{:.0f}", "%"),
+            row("Outage hours per home per year (full disconnection, shortfall only)", "outage_hours_per_home"),
+            row("…of which 11 kV feeder open (same for every policy)", "feeder_open_hours_per_home"),
+            row("…of which disconnected at the DT", "outage_hours_dt_level_per_home"),
+            row("Smart-meter load-limit trip hours per home per year", "meter_trip_hours_per_home", fmt="{:.2f}"),
+            row("Hours on essential band per home per year", "banded_hours_per_home"),
+            row("Energy not served (kWh/year)", "energy_not_served_kwh", fmt="{:,.0f}"),
+            row("Energy curtailed above the band (kWh/year)", "energy_curtailed_above_band_kwh", fmt="{:,.0f}"),
+            f"| DT peak loading (dispatch limit {lims.get('dispatch_loading_limit_pct', 90):.0f}%; CEA: monitor above "
+            f"{lims.get('cea_monitor_pct', 80):.0f}%, augment above {lims.get('cea_augment_pct', 90):.0f}%) | "
+            + " | ".join(f"{_m(s[k], 'dt_peak_loading_pct'):.0f}%" for k, _ in pols) + " |",
+            "| Minimum tail-end voltage, simplified model (V) | "
+            + " | ".join(f"{_m(s[k], 'min_tail_voltage_v'):.0f}" if s[k].get('min_tail_voltage_v') else "–" for k, _ in pols) + " |",
+            "| Fairness of outage hours across homes (Gini, 0 = equal) | "
+            + " | ".join(f"{_m(s[k], 'fairness_outage_gini'):.2f}" for k, _ in pols) + " |",
+            "| SAIFI / SAIDI per home per year (interruptions / minutes, incl. meter trips) | "
+            + " | ".join(f"{s[k]['reliability_indices']['saifi']['mean']:.1f} / {s[k]['reliability_indices']['saidi_min']['mean']:,.0f}"
+                         if s[k].get("reliability_indices") else "–" for k, _ in pols) + " |",
             "",
-            "| Essential-supply availability by segment | Baseline | SAANJH |",
-            "|---|---:|---:|",
+            "| Essential-supply availability by segment | " + " | ".join(lab for _, lab in pols) + " |",
+            "|---|" + "---:|" * len(pols),
         ]
         for seg in [k for k in SEG if k in b["by_segment"]]:
-            sb, sv = b["by_segment"][seg], v["by_segment"][seg]
-            lines.append(f"| {SEG.get(seg, seg)} | {sb['essential_supply_availability']['mean'] * 100:.0f}% | "
-                         f"{sv['essential_supply_availability']['mean'] * 100:.0f}% |")
+            lines.append(f"| {SEG.get(seg, seg)} | " + " | ".join(
+                f"{s[k]['by_segment'][seg]['essential_supply_availability']['mean'] * 100:.0f}%" for k, _ in pols) + " |")
         f = v["flexibility"]
         cb = v.get("community_battery", {})
+        pres_ph = s.get("essential_household_hours_preserved_vs_per_home")
         lines += [
             "",
             f"Household-hours of essential supply preserved per year: "
-            f"{s['essential_household_hours_preserved']['mean']:,.0f}. "
+            f"{s['essential_household_hours_preserved']['mean']:,.0f} against the LT-feeder baseline"
+            + (f", {pres_ph['mean']:,.0f} against per-home rotation" if pres_ph else "") + ". "
             f"Flexibility delivered per year: {f['demand_flexibility_mwh']['mean']:.1f} MWh of demand flexibility "
             f"(inverter relays {f['inverter_relay_kwh']['mean'] / 1000:.1f} MWh, essential band "
             f"{f['essential_band_kwh']['mean'] / 1000:.2f} MWh, appliances "
@@ -148,14 +180,18 @@ def render_sensitivity(res):
     if not sens:
         return "*Sensitivity runs not yet available.*"
     label = {"essential_band_w": "Essential band floor (W)", "community_battery_kwh": "Community battery (kWh)",
+             "community_battery_kwh_dt_level": "Community battery (kWh), no feeder-open events",
              "inverter_relay_participation": "Inverter owners enrolled", "segment_mix": "Segment mix",
              "deficit_share": "Share of outages caused by shortfall", "shortfall_depth": "Shortfall depth",
+             "feeder_open_share": "Share of shortfall events that open the 11 kV feeder",
+             "meter_peak_to_average": "Meter-trip peak-to-average factor (median)",
              "forecast": "Battery reserve policy"}
-    lines = [f"*SIMULATED. Each row changes one input; mean of {sens['seeds']} seeds. "
-             "Availability = essential-supply availability in deficit windows.*", "",
-             "| Input | Value | " + " | ".join(f"{SCEN[n]}: baseline / SAANJH availability, SAANJH outage h" for n in sens["scenarios"]) + " |",
-             "|---|---|" + "---:|" * len(sens["scenarios"])]
     names = list(sens["scenarios"])
+    lines = [f"*SIMULATED. Each row changes one input; mean of {sens['seeds']} seeds. "
+             "Availability = essential-supply availability in shortfall windows. Inputs that cannot change the "
+             "LT-feeder baseline reuse its main runs.*", "",
+             "| Input | Value | " + " | ".join(f"{SCEN[n]}: baseline / SAANJH availability, SAANJH outage h" for n in names) + " |",
+             "|---|---|" + "---:|" * len(names)]
     params = list(sens["scenarios"][names[0]])
     for p in params:
         for i, row in enumerate(sens["scenarios"][names[0]][p]):
@@ -166,6 +202,19 @@ def render_sensitivity(res):
                              f"{r['saanjh']['essential_supply_availability']['mean'] * 100:.0f}%, "
                              f"{r['saanjh']['outage_hours_per_home']['mean']:.1f} h")
             lines.append(f"| {label.get(p, p)} | {row['value']} | " + " | ".join(cells) + " |")
+    fo = {n: sens["scenarios"][n].get("feeder_open_share") for n in names}
+    if all(fo.values()):
+        lines += ["", "Essential-supply availability by share of feeder-open events, all four policies "
+                  "(LT-feeder → per-home → SAANJH no battery → SAANJH):", "",
+                  "| Feeder-open share | " + " | ".join(SCEN[n] for n in names) + " |",
+                  "|---|" + "---:|" * len(names)]
+        for i, row in enumerate(fo[names[0]]):
+            cells = []
+            for n in names:
+                r = fo[n][i]
+                cells.append(" → ".join(f"{r[k]['essential_supply_availability']['mean'] * 100:.0f}%"
+                                        for k, _ in POL if k in r))
+            lines.append(f"| {row['value']} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
 
@@ -217,7 +266,9 @@ def main(argv=None):
             if args.check:
                 stale.append(rel)
             else:
-                with open(path, "w", encoding="utf-8") as f:
+                with open(path, "rb") as f:
+                    crlf = b"\r\n" in f.read()
+                with open(path, "w", encoding="utf-8", newline="\r\n" if crlf else "\n") as f:
                     f.write(new)
                 print(f"Updated {rel}")
     if stale:
