@@ -37,7 +37,7 @@ export function ModifyPlanDialog({ open, onOpenChange, event }: { open: boolean;
     if (invalid || !dt) return;
     act.mutate({ dtId: dt.id, ev: event, kind: "modify", body: { battery_reserve_kwh: r, band_floor_w: Number(band), note } }, {
       onSuccess: () => {
-        toast({ title: "Plan modified, awaiting approval", body: `Battery reserve ${r} kWh, lowest band ${band} W. The projected outcome is not recalculated. Approve the plan to dispatch it.`, tone: "warn" });
+        toast({ title: "Plan modified, awaiting approval", body: `Battery reserve ${r} kWh, lowest band ${band} W. Battery figures are re-estimated (labelled estimate); the rest of the projection is not recalculated. Approve the plan to dispatch it.`, tone: "warn" });
         onOpenChange(false);
       },
       onError: (e: Error) => toast({ title: "Could not modify the plan", body: e.message, tone: "alarm" }),

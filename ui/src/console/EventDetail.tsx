@@ -26,7 +26,17 @@ function useEventHouseholds(dtId: string, id: string) {
   return useQuery({ queryKey: ["event-households", dtId, id], queryFn: () => api.eventHouseholds(dtId, id), enabled: !!dtId && !!id });
 }
 
-function EventHouseholds({ dtId, ev }: { dtId: string; ev: DEvent }) {
+/**
+ * "N of M homes … the other K kept full supply". M is the transformer's homes (dts.json), not the length of the
+ * exported list: the list can hold only the homes the event touched.
+ */
+export function householdsSummary(affected: number, listed: number, dtHomes: number | undefined) {
+  const total = Math.max(dtHomes ?? 0, listed, affected);
+  if (affected === 0) return `No home on this transformer was banded, disconnected or tripped; all ${total} kept full supply.`;
+  return `${affected} of ${total} homes on this transformer were banded, disconnected or tripped; the other ${total - affected} kept full supply.`;
+}
+
+function EventHouseholds({ dtId, ev, dtHomes }: { dtId: string; ev: DEvent; dtHomes: number }) {
   const q = useEventHouseholds(dtId, ev.id);
   if (q.isLoading) return <Skeleton className="h-32" />;
   const rows = q.data;
@@ -46,7 +56,7 @@ function EventHouseholds({ dtId, ev }: { dtId: string; ev: DEvent }) {
     <Panel title={`Households affected (${affected.length})`} actions={affected.length > 0 &&
       <Button size="sm" icon={<Download size={14} />} onClick={() => downloadCsv(`${ev.id}-households.csv`, cols, affected)}>Export CSV</Button>}>
       <p className="px-4 pt-3 text-xs text-muted" data-testid="households-summary">
-        {affected.length} of {rows.length} homes on this transformer were banded, disconnected or tripped; the other {rows.length - affected.length} kept full supply.
+        {householdsSummary(affected.length, rows.length, dtHomes)}{" "}
         Consumer numbers are synthetic (simulation), not real DISCOM accounts.
       </p>
       {affected.length ? (
@@ -77,6 +87,20 @@ function disconnections(ev: DEvent, homes: EventHousehold[] | null | undefined) 
   if (typeof ev.plan.homes_tripped_max === "number") return { shed, tripped: ev.plan.homes_tripped_max, known: true };
   if (homes) return { shed, tripped: homes.filter((h) => h.state === "tripped" || h.minutes_tripped > 0).length, known: true, fromList: true };
   return { shed, tripped: 0, known: !(ev.mv.meter_trip_home_minutes && ev.mv.meter_trip_home_minutes > 0) };
+}
+
+/**
+ * After a battery-reserve modification: the battery can serve at most the new reserve, and essential supply moves
+ * proportionally toward the baseline for the share of battery energy lost. A rough estimate, labelled as such;
+ * null when the reserve was not lowered below what the original plan served.
+ */
+export function batteryEstimate(ev: DEvent) {
+  const reserve = ev.modification?.battery_reserve_kwh;
+  if (reserve == null || !(ev.mv.battery_kwh > 0) || reserve >= ev.mv.battery_kwh) return null;
+  const battery_kwh = Math.max(0, reserve);
+  const lostShare = (ev.mv.battery_kwh - battery_kwh) / ev.mv.battery_kwh;
+  const gain = Math.max(0, ev.mv.essential_supply_pct - ev.mv.baseline_essential_supply_pct);
+  return { battery_kwh, essential_pct: ev.mv.essential_supply_pct - gain * lostShare };
 }
 
 function dayOfYear(date: string) {
@@ -156,6 +180,7 @@ export default function EventDetail() {
   const hours = ev.duration_min / 60;
   const pending = mvPendingReexport(ev);
   const off = disconnections(ev, homesQ.data);
+  const mvEst = batteryEstimate(ev);
   const offTotal = off.shed + off.tripped;
   const approved = ev.status === "approved";
   // Gateway log lines for an event that has not reached them on the replay clock are the plan, not history.
@@ -209,6 +234,12 @@ export default function EventDetail() {
             {ev.modification?.dt_cap_kw != null && (<>
               <dt className="text-muted">DT import cap (SLDC/ALDC{ev.modification.sldc_ref ? ` ${ev.modification.sldc_ref}` : ""})</dt>
               <dd className="num m-0 text-right font-semibold" data-testid="plan-dt-cap">{fmt.kw(ev.modification.dt_cap_kw)}</dd>
+              <dt className="text-muted">Homes off under the cap (SLDC intake estimate)</dt>
+              <dd className="m-0 text-right" data-testid="plan-sldc-homes-off" data-count={ev.modification.sldc_homes_off_est ?? ""}>
+                {ev.modification.sldc_homes_off_est == null ? <span className="text-sm text-muted">Not estimated</span>
+                  : <StatusBadge status={ev.modification.sldc_homes_off_est > 0 ? "alarm" : "ok"}
+                    label={ev.modification.sldc_homes_off_est > 0 ? `About ${ev.modification.sldc_homes_off_est} homes` : "None (cap holds)"} />}
+              </dd>
             </>)}
             <dt className="text-muted">Critical-load homes</dt><dd className="num m-0 text-right font-semibold">Keep 1,000 W band</dd>
             <dt className="text-muted">Disconnections</dt>
@@ -227,16 +258,28 @@ export default function EventDetail() {
           {!lc.past && <p className="px-4 pt-3 text-xs text-muted" data-testid="mv-projected">This event has not run yet at the replay time. These figures are the simulation's projection; measured M&amp;V replaces them after the event.</p>}
           {ev.modification && (
             <p className="mx-4 mt-3 rounded-ctl border border-l-4 border-rule border-l-warn px-3 py-2 text-sm" data-testid="mv-not-recalculated">
-              Projection not recalculated after modification: these figures are for the original plan. The gateway re-plans with the modified limits at dispatch.
+              {ev.modification.dt_cap_kw != null ? (<>
+                <b>Projection not recalculated for this cap</b> ({fmt.kw(ev.modification.dt_cap_kw)}{ev.modification.sldc_ref ? `, SLDC/ALDC ${ev.modification.sldc_ref}` : ""}).{" "}
+                <span data-testid="mv-sldc-homes-off">{ev.modification.sldc_homes_off_est
+                  ? `The SLDC intake estimates about ${ev.modification.sldc_homes_off_est} homes off at this transformer under the cap; the figures below do not include them.`
+                  : "The SLDC intake estimates the cap holds with every home on its band."}</span>{" "}
+              </>) : "Projection not recalculated after modification. "}
+              {mvEst ? "Battery figures below are re-estimated for the new reserve (marked estimate); the rest are for the original plan." : "These figures are for the original plan."}
+              {" "}The gateway re-plans with the modified limits at dispatch.
             </p>
           )}
           {pending && <p className="px-4 pt-3 text-xs text-warn">This event ends at midnight. Its M&amp;V figures come from an export with a known midnight bug; re-run the export to correct them.</p>}
           <div className="grid grid-cols-2 gap-4 p-4">
-            <Reading label="Essential supply, SAANJH" value={fmt.pct(ev.mv.essential_supply_pct)} status={ev.mv.essential_supply_pct >= 99 ? "ok" : "warn"} />
+            {mvEst
+              ? <Reading label="Essential supply, SAANJH (estimate after modification)" value={fmt.pct(mvEst.essential_pct)} status={mvEst.essential_pct >= 99 ? "ok" : "warn"}
+                  delta={`Original plan ${fmt.pct(ev.mv.essential_supply_pct)}`} />
+              : <Reading label="Essential supply, SAANJH" value={fmt.pct(ev.mv.essential_supply_pct)} status={ev.mv.essential_supply_pct >= 99 ? "ok" : "warn"} />}
             <Reading label="Essential supply, baseline" value={fmt.pct(ev.mv.baseline_essential_supply_pct)} />
             <Reading label={lc.past ? "Household outage time avoided" : "Household outage time avoided (projected)"} value={fmt.hours(ev.mv.outage_minutes_avoided / 60)} />
             <Reading label="Deficit energy" value={fmt.kwh(ev.mv.deficit_kwh)} />
-            <Reading label="Served from community battery" value={fmt.kwh(ev.mv.battery_kwh)} />
+            {mvEst
+              ? <Reading label="Served from community battery (estimate after modification)" value={fmt.kwh(mvEst.battery_kwh)} delta={`Original plan ${fmt.kwh(ev.mv.battery_kwh)}`} />
+              : <Reading label="Served from community battery" value={fmt.kwh(ev.mv.battery_kwh)} />}
             <Reading label="Counted toward DFPO" value={fmt.kwh(ev.mv.dfpo_kwh)} delta="relays + appliances + band" />
             {ev.mv.meter_trip_home_minutes != null && <Reading label="Meter trips (home-hours)" value={fmt.num1(ev.mv.meter_trip_home_minutes / 60)} unit="h" />}
           </div>
@@ -268,7 +311,7 @@ export default function EventDetail() {
         </Panel>
       )}
 
-      <EventHouseholds dtId={dt.id} ev={ev} />
+      <EventHouseholds dtId={dt.id} ev={ev} dtHomes={dt.homes} />
 
       {plannedSteps.length > 0 && (
         <Panel title="Planned steps (not yet executed)">

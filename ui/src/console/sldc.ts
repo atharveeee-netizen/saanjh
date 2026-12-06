@@ -63,6 +63,11 @@ export interface SldcResult {
   total_cut_kw: number;
   /** The cut fits in the combined peak (else only opening the feeder meets it). */
   feasible: boolean;
+  /**
+   * kW of the instruction that SAANJH caps cannot meet (requested − total cut; 0 when feasible). Needs a manual
+   * cut or opening the feeder. DTs without a gateway are not capped, so their share is part of this residual.
+   */
+  unmet_kw: number;
   homes_off: number;
   rows: DtAllocation[];
   noGateway: NoGatewayDt[];
@@ -114,12 +119,14 @@ function batteryKw(d: SldcDt, window_h: number) {
 /**
  * Split an SLDC/ALDC "reduce feeder X by Y MW from–to" instruction across the SAANJH DTs on that feeder.
  *
- * - Only DTs on the instructed feeder count; DTs without a gateway cannot hold a cap and are listed as
- *   "shed by feeder"; DTs with no recorded feeder are left out and listed.
+ * - Only DTs on the instructed feeder count. DTs without a gateway cannot hold a cap: they are listed as
+ *   "not capped" and are NOT shed while the feeder stays on, so anything the gateway DTs cannot give is an
+ *   unmet residual (manual cut or feeder open). DTs with no recorded feeder are left out and listed.
  * - Feasibility uses the combined peak: the hour in the window where the gateway DTs' summed forecast is highest.
  * - Each DT can give its headroom (forecast at that hour − the lowest import it can hold with every home on
  *   the band, after its battery) without disconnecting anyone. The cut goes pro-rata to headroom first;
- *   anything beyond the total headroom is spread pro-rata to load and disconnects homes (estimated).
+ *   anything beyond the total headroom is spread pro-rata to load and disconnects homes (estimated). A cut
+ *   beyond the combined peak is capped there (every gateway DT at 0 kW) and the rest is reported as unmet_kw.
  * - Feeder open: every DT on the feeder goes to 0 kW and the batteries are locked out (anti-islanding).
  */
 export function allocateCut(dts: SldcDt[], ins: SldcInstruction): SldcOutcome {
@@ -163,7 +170,7 @@ export function allocateCut(dts: SldcDt[], ins: SldcInstruction): SldcOutcome {
     const rows = base.map((x) => ({ ...mk(x, x.load, 0), battery_kw: 0, min_hold_kw: x.floor, homes_off: x.d.homes, holds: false }));
     return {
       ok: true, ...span, peak_hour, pf, requested_kw: requested, combined_peak_kw: combined, headroom_kw: headroom,
-      total_cut_kw: open_kw, feasible: true, homes_off: onFeeder.reduce((s, d) => s + d.homes, 0), rows, noGateway, unmapped,
+      total_cut_kw: open_kw, feasible: true, unmet_kw: Math.max(0, requested - open_kw), homes_off: onFeeder.reduce((s, d) => s + d.homes, 0), rows, noGateway, unmapped,
       feederOpen: true, open_kw,
     };
   }
@@ -179,9 +186,10 @@ export function allocateCut(dts: SldcDt[], ins: SldcInstruction): SldcOutcome {
     cut = Math.min(x.load, cut);
     return mk(x, cut, Math.max(0, x.load - cut));
   });
+  const total = rows.reduce((s, r) => s + r.cut_kw, 0);
   return {
     ok: true, ...span, peak_hour, pf, requested_kw: requested, combined_peak_kw: combined, headroom_kw: headroom,
-    total_cut_kw: rows.reduce((s, r) => s + r.cut_kw, 0), feasible, homes_off: rows.reduce((s, r) => s + r.homes_off, 0),
+    total_cut_kw: total, feasible, unmet_kw: Math.max(0, requested - total), homes_off: rows.reduce((s, r) => s + r.homes_off, 0),
     rows, noGateway, unmapped, feederOpen: false, open_kw,
   };
 }
@@ -192,13 +200,13 @@ const r1 = (x: number) => Math.round(x * 10) / 10;
 export function capsCsv(res: SldcResult, ins: SldcInstruction) {
   const header = ["instruction_ref", "received", "feeder_11kv", "window_ist", "feeder_open", "dt_id", "saanjh_gateway",
     "forecast_p50_kw", "cut_kw", "cap_kw", "cap_kva", "cap_pct_of_rated_kva", "essential_floor_kw", "battery_kw_sustained",
-    "min_hold_kw", "homes_off_est", "power_factor"];
-  const common = { instruction_ref: ins.ref, received: ins.received, feeder_11kv: ins.feeder, window_ist: `${ins.from}-${ins.to}`, feeder_open: res.feederOpen ? "yes" : "no", power_factor: res.pf };
+    "min_hold_kw", "homes_off_est", "unmet_kw_instruction", "power_factor"];
+  const common = { instruction_ref: ins.ref, received: ins.received, feeder_11kv: ins.feeder, window_ist: `${ins.from}-${ins.to}`, feeder_open: res.feederOpen ? "yes" : "no", unmet_kw_instruction: r1(res.unmet_kw), power_factor: res.pf };
   const rows: Record<string, string | number>[] = [
     ...res.rows.map((r) => ({ ...common, dt_id: r.dt_id, saanjh_gateway: "yes", forecast_p50_kw: r1(r.forecast_kw), cut_kw: r1(r.cut_kw), cap_kw: r1(r.cap_kw),
       cap_kva: r1(r.cap_kva), cap_pct_of_rated_kva: r1(r.cap_pct_rating), essential_floor_kw: r1(r.essential_floor_kw), battery_kw_sustained: r1(r.battery_kw),
       min_hold_kw: r1(r.min_hold_kw), homes_off_est: r.homes_off })),
-    ...res.noGateway.map((r) => ({ ...common, dt_id: r.dt_id, saanjh_gateway: "no (shed by feeder)", forecast_p50_kw: r1(r.forecast_kw), cut_kw: "", cap_kw: "",
+    ...res.noGateway.map((r) => ({ ...common, dt_id: r.dt_id, saanjh_gateway: res.feederOpen ? "no (feeder open)" : "no (not capped; counts toward the unmet residual)", forecast_p50_kw: r1(r.forecast_kw), cut_kw: "", cap_kw: "",
       cap_kva: "", cap_pct_of_rated_kva: "", essential_floor_kw: "", battery_kw_sustained: "", min_hold_kw: "", homes_off_est: "" })),
   ];
   return { header, rows };

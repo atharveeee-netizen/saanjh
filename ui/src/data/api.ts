@@ -31,6 +31,8 @@ export interface PlanModification {
   battery_reserve_kwh?: number; band_floor_w?: number; note?: string;
   /** DT import cap from an SLDC/ALDC instruction (Transformers → instruction intake). */
   dt_cap_kw?: number; sldc_ref?: string;
+  /** The intake's estimate of homes disconnected at this DT under the cap (0 when the cap holds). */
+  sldc_homes_off_est?: number;
 }
 export interface DEvent {
   id: string; dt_id: string; date: string; start: string; end: string; duration_min: number;
@@ -290,7 +292,8 @@ export const api = {
         ].filter(Boolean).join(", ") || "no changes"}.${note}`;
     const status = kind === "cancel" ? "cancelled" : kind === "modify" ? "modified" : "approved";
     const mods = kind === "modify"
-      ? Object.fromEntries(Object.entries({ battery_reserve_kwh: body.battery_reserve_kwh, band_floor_w: body.band_floor_w, dt_cap_kw: body.dt_cap_kw, sldc_ref: body.sldc_ref })
+      ? Object.fromEntries(Object.entries({ battery_reserve_kwh: body.battery_reserve_kwh, band_floor_w: body.band_floor_w, dt_cap_kw: body.dt_cap_kw, sldc_ref: body.sldc_ref,
+        sldc_homes_off_est: body.dt_cap_kw != null ? body.sldc_homes_off_est : undefined })
         .filter(([, v]) => v != null)) as PlanModification
       : undefined;
     (store[id] ||= []).push({ status, mods, by: ctx.by, log: { time: ctx.time, by: ctx.by, kind: "operator", text } });

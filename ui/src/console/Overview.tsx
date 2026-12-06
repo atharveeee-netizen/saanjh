@@ -27,8 +27,23 @@ export function nextEvent(events: DEvent[], date: string | undefined, block: num
     .find((x) => x.end > block)?.e;
 }
 
+/**
+ * "Expected disconnections" from the event's own projection: homes rotated off plus homes whose smart meter
+ * trips under the band (a trip is a full outage for that home until it reconnects).
+ */
+export function expectedDisconnections(ev: DEvent) {
+  const shed = ev.plan.homes_shed_max ?? 0;
+  const tripped = ev.plan.homes_tripped_max ?? 0;
+  const total = shed + tripped;
+  if (!total) {
+    return ev.mv.meter_trip_home_minutes ? "Meter trips projected (count not in this data bundle)" : "None projected for this event";
+  }
+  const parts = [shed ? `${shed} rotated off` : null, tripped ? `${tripped} meter trip${tripped === 1 ? "" : "s"}` : null].filter(Boolean);
+  return `Up to ${total} homes (${parts.join(", ")}), simulated for this event`;
+}
+
 function planSteps(fc: { step: string; detail: string }[] | null, ev: DEvent) {
-  const steps = fc ?? [];
+  const steps = (fc ?? []).map((s) => (/disconnection/i.test(s.step) ? { step: s.step, detail: expectedDisconnections(ev) } : s));
   const m = ev.modification;
   if (!m) return steps;
   return steps.map((s) => {
@@ -36,7 +51,9 @@ function planSteps(fc: { step: string; detail: string }[] | null, ev: DEvent) {
     if (/band/i.test(s.step) && m.band_floor_w != null) return { step: s.step, detail: `${s.detail}; lowest band allowed ${fmt.watts(m.band_floor_w)} (modified)` };
     return s;
   }).concat(m.dt_cap_kw != null
-    ? [{ step: "DT import cap (SLDC/ALDC)", detail: `${fmt.kw(m.dt_cap_kw)}${m.sldc_ref ? `, instruction ${m.sldc_ref}` : ""} (awaiting approval)` }]
+    ? [{ step: "DT import cap (SLDC/ALDC)", detail: `${fmt.kw(m.dt_cap_kw)}${m.sldc_ref ? `, instruction ${m.sldc_ref}` : ""} (awaiting approval). `
+      + (m.sldc_homes_off_est ? `SLDC estimate: about ${m.sldc_homes_off_est} homes off under this cap. ` : m.sldc_homes_off_est === 0 ? "SLDC estimate: the cap holds with every home on its band. " : "")
+      + "Projection not recalculated for this cap." }]
     : []);
 }
 
@@ -98,7 +115,7 @@ function NextWindow({ events }: { events: DEvent[] }) {
           <h3 className="mb-2 text-sm font-semibold">{next.modification ? "Plan, as modified" : "Recommended plan"}</h3>
           <ol className="flex flex-col gap-2">
             {planSteps(fc.plan, next).map((s, i) => (
-              <li key={i} className="grid grid-cols-[20px_1fr] gap-2 text-sm">
+              <li key={i} data-step={s.step} className="grid grid-cols-[20px_1fr] gap-2 text-sm">
                 <span className="num text-muted">{i + 1}.</span>
                 <span><b className="font-semibold">{s.step}</b><br /><span className="text-muted">{s.detail}</span></span>
               </li>

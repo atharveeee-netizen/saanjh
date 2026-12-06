@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Download, Send } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "../data/api";
 import type { FleetRow } from "../data/fleet";
 import { replayStamp, useOperatorName } from "../data/hooks";
@@ -54,9 +54,17 @@ export function SldcIntake({ rows }: { rows: FleetRow[] }) {
   const out = useMemo(() => allocateCut(sldcDts, ins), [sldcDts, feeder, mwNum, from, to, feederOpen, pf]); // eslint-disable-line react-hooks/exhaustive-deps
   const res = out.ok ? out : null;
   const refMissing = !ins.ref;
+  // Caps below a DT's essential floor disconnect homes: Apply needs an explicit acknowledgement of that
+  // allocation. Any change to the split (MW, window, feeder) clears it.
+  const offRows = res && !res.feederOpen ? res.rows.filter((r) => r.homes_off > 0) : [];
+  const ackKey = res ? `${feeder}|${mwNum}|${from}|${to}|${offRows.map((r) => `${r.dt_id}:${r.homes_off}`).join(",")}` : "";
+  const [ack, setAck] = useState(false);
+  useEffect(() => setAck(false), [ackKey]);
+  const needsAck = offRows.length > 0;
+  const unmet = res && !res.feederOpen && res.unmet_kw > 0.05 ? res.unmet_kw : 0;
 
   const apply = async () => {
-    if (!res || res.feederOpen || refMissing || !operator) return;
+    if (!res || res.feederOpen || refMissing || !operator || (needsAck && !ack)) return;
     setBusy(true);
     const applied: string[] = [], noPlan: string[] = [];
     const fromM = toMinutes(from)!;
@@ -67,8 +75,10 @@ export function SldcIntake({ rows }: { rows: FleetRow[] }) {
         if (!pend.length) { noPlan.push(r.dt_id); continue; }
         for (const ev of pend) {
           await api.act(r.dt_id, ev.id, "modify", {
-            dt_cap_kw: Math.round(r.cap_kw * 10) / 10, sldc_ref: ins.ref,
-            note: `From SLDC/ALDC instruction ${ins.ref} (received ${received} IST): reduce ${feeder} by ${mw} MW, ${from}-${to} IST.`,
+            dt_cap_kw: Math.round(r.cap_kw * 10) / 10, sldc_ref: ins.ref, sldc_homes_off_est: r.homes_off,
+            note: `From SLDC/ALDC instruction ${ins.ref} (received ${received} IST): reduce ${feeder} by ${mw} MW, ${from}-${to} IST.`
+              + (r.homes_off > 0 ? ` Cap is below the essential floor: SLDC estimate about ${r.homes_off} homes off at ${r.dt_id} (accepted by ${operator}).` : "")
+              + (unmet > 0 ? ` ${fmt.num1(unmet)} of ${fmt.num1(res.requested_kw)} kW not met by SAANJH caps (manual cut or feeder open needed).` : ""),
           }, { by: operator, time: replayStamp(date, block) });
           applied.push(ev.id);
         }
@@ -96,7 +106,8 @@ export function SldcIntake({ rows }: { rows: FleetRow[] }) {
         <p className="max-w-prose text-sm text-muted">
           Enter the load-relief instruction as received. SAANJH looks up the transformers on that 11 kV feeder (dts.json), splits the cut across
           the ones with a SAANJH gateway, and checks each cap against the DT's essential floor and battery. Transformers without a gateway cannot
-          hold a cap: they are shed by the feeder as today. "Apply caps" adds the cap to each DT's pending plan as a modification awaiting approval.
+          hold a cap and stay on while the feeder is on, so their share is not met here: any residual needs a manual cut or opening the feeder.
+          "Apply caps" adds the cap to each DT's pending plan as a modification awaiting approval.
         </p>
         <form className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(e) => e.preventDefault()}>
           <TextField id="sldc-ref" label="Instruction reference" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="e.g. ALDC/LKO/2023/0412"
@@ -122,11 +133,6 @@ export function SldcIntake({ rows }: { rows: FleetRow[] }) {
                 {" "}{fmt.num1(res.requested_kw)} kW requested. Anti-islanding rules forbid the batteries from carrying the homes and essential bands do
                 nothing. Ask the SLDC/ALDC whether the same MW can be met by per-transformer caps instead (untick "Whole feeder open" to see them).
               </div>
-            ) : !res.feasible ? (
-              <div role="alert" className="rounded-ctl border border-l-4 border-rule border-l-alarm px-3 py-2 text-sm">
-                The instruction ({fmt.num1(res.requested_kw)} kW) is more than the combined forecast of the SAANJH transformers on {feeder} at their
-                combined peak ({fmt.num1(res.combined_peak_kw)} kW at {String(res.peak_hour).padStart(2, "0")}:00). Caps cannot meet it; the feeder would have to be opened.
-              </div>
             ) : res.homes_off > 0 ? (
               <div role="alert" className="rounded-ctl border border-l-4 border-rule border-l-alarm px-3 py-2 text-sm" data-testid="sldc-floor-warning">
                 <b>Cap below essential floor → disconnections.</b> The cut is {fmt.num1(res.requested_kw)} kW but the transformers can give only
@@ -134,6 +140,14 @@ export function SldcIntake({ rows }: { rows: FleetRow[] }) {
                 disconnected (rotated) to hold the caps.
               </div>
             ) : null}
+            {unmet > 0 && (
+              <div role="alert" className="rounded-ctl border border-l-4 border-rule border-l-alarm px-3 py-2 text-sm" data-testid="sldc-unmet" data-unmet-kw={unmet.toFixed(3)}>
+                <b>{fmt.num1(unmet)} of {fmt.num1(res.requested_kw)} kW could not be met by SAANJH caps; it needs a manual cut or opening the feeder.</b>
+                {!res.feasible && <> The SAANJH transformers on {feeder} forecast only {fmt.num1(res.combined_peak_kw)} kW at their combined peak
+                  ({String(res.peak_hour).padStart(2, "0")}:00), so even caps of 0 kW leave this residual.</>}
+                {res.noGateway.length > 0 && <> Transformers without SAANJH on this feeder ({res.noGateway.map((r) => r.dt_id).join(", ")}) are not capped; their share is part of the residual.</>}
+              </div>
+            )}
             {res.rows.length > 0 ? (
               <div data-testid="sldc-result" data-total-cut-kw={res.total_cut_kw.toFixed(3)} data-requested-kw={res.requested_kw.toFixed(3)} data-homes-off={res.homes_off}>
                 <Table caption="Per-transformer caps for the SLDC instruction" data={res.rows} density="compact" maxHeight={360}
@@ -155,7 +169,7 @@ export function SldcIntake({ rows }: { rows: FleetRow[] }) {
             ) : <p className="text-sm" data-testid="sldc-result" data-total-cut-kw="0.000" data-requested-kw={res.requested_kw.toFixed(3)}>No transformer with a SAANJH gateway is on {feeder}.</p>}
             {(res.noGateway.length > 0 || res.unmapped.length > 0) && (
               <ul className="flex flex-col gap-1 text-sm" data-testid="sldc-no-gateway">
-                {res.noGateway.map((r) => <li key={r.dt_id}><b>{r.dt_id}</b>: no SAANJH: shed by feeder ({fmt.kw(r.forecast_kw)} forecast).</li>)}
+                {res.noGateway.map((r) => <li key={r.dt_id}><b>{r.dt_id}</b>: {res.feederOpen ? "no SAANJH: off with the feeder" : "No SAANJH: share not capped (counts toward the unmet residual)"} ({fmt.kw(r.forecast_kw)} forecast).</li>)}
                 {res.unmapped.length > 0 && <li className="text-muted">Not included, feeder not recorded in this bundle: {res.unmapped.join(", ")}.</li>}
               </ul>
             )}
@@ -169,15 +183,22 @@ export function SldcIntake({ rows }: { rows: FleetRow[] }) {
               <span data-testid="sldc-summary">
                 {res.feederOpen
                   ? <>Feeder open: all of {fmt.num1(res.open_kw)} kW forecast load off (instruction asked for {fmt.num1(res.requested_kw)} kW) · {feeder}</>
-                  : <>Total cut <b className="num">{fmt.num1(res.total_cut_kw)} kW</b> of {fmt.num1(res.requested_kw)} kW requested · {feeder}</>}
+                  : <>Total cut <b className="num">{fmt.num1(res.total_cut_kw)} kW</b> of {fmt.num1(res.requested_kw)} kW requested{unmet > 0 ? <>; <b>{fmt.num1(unmet)} kW unmet</b></> : null} · {feeder}</>}
               </span>
               <span className="flex flex-wrap gap-2">
                 <Button size="sm" icon={<Download size={14} />} onClick={() => { const c = capsCsv(res, ins); downloadCsv(`sldc-${feeder}-${from.replace(":", "")}.csv`, c.header, c.rows); }}>Export caps (CSV)</Button>
                 <Button size="sm" variant="secondary" disabled={refMissing} onClick={logOnly}>Log instruction</Button>
                 <Button size="sm" variant="primary" icon={<Send size={14} />} loading={busy}
-                  disabled={refMissing || !operator || res.feederOpen || !res.rows.length || !res.feasible} onClick={apply}>Apply caps to pending plans</Button>
+                  disabled={refMissing || !operator || res.feederOpen || !res.rows.length || (needsAck && !ack)} onClick={apply}>Apply caps to pending plans</Button>
               </span>
             </div>
+            {needsAck && (
+              <div className="rounded-ctl border border-l-4 border-rule border-l-alarm px-3 py-2 text-sm" data-testid="sldc-ack">
+                <Checkbox id="sldc-ack" checked={ack} onCheckedChange={setAck}
+                  label={`I accept about ${fmt.int(offRows.reduce((s, r) => s + r.homes_off, 0))} homes off at ${offRows.map((r) => `${r.dt_id} (~${r.homes_off})`).join(", ")}`} />
+                <p className="mt-1 text-xs text-muted">These caps are below the essential floor. Apply stays disabled until you accept the disconnections; your name is recorded with the cap.</p>
+              </div>
+            )}
             <NameGate action="apply caps to pending plans" />
           </>
         )}
