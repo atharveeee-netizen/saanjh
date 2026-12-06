@@ -520,7 +520,7 @@ def test_I18N01_marathi_grammar_and_terms():
 
 
 def test_I18N02_stop_in_every_sms_language():
-    src = _read("ui/src/household/Messages.tsx")
+    src = _read("ui/src/household/Messages.tsx") + "\n" + _read("ui/src/household/smsCopy.ts")
     notices = [l for l in src.splitlines() if "sms:" in l and "500" in l]
     assert len(notices) >= 3, "expected day-ahead notice SMS in en, hi, mr"
     missing = [l.strip()[:60] for l in notices if "STOP" not in l]
