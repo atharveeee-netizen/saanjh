@@ -1,11 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { allocateCut, SldcDt, windowSpan } from "../src/console/sldc";
 import { dtFromEventId, homeKey, sameHome, toEventHomeId, toHouseholdId } from "../src/data/ids";
+import { householdsSummary } from "../src/console/householdsSummary";
 import { csvCell } from "../src/design/csv";
-import { APPLIANCES, switchOffPlan } from "../src/household/appliances";
+import fs from "node:fs";
+import path from "node:path";
+import { APPLIANCES, bandListText, switchOffPlan } from "../src/household/appliances";
 import { messages, smsInfo } from "../src/household/smsCopy";
 import { allScreens, USSD_SCREEN_MAX, UssdState } from "../src/household/ussdCopy";
-import { clock12, Lang } from "../src/i18n";
+import { clock12, clockRange, clockUntil, consentScript, Lang, t } from "../src/i18n";
 
 // Pure helpers, run in Node by Playwright (no browser, no server).
 
@@ -26,6 +29,12 @@ test.describe("home ID mapping (F4)", () => {
     expect(dtFromEventId("EV-0423-0629-2230")).toBe("DT-0423");
     expect(dtFromEventId("whatever")).toBeNull();
   });
+});
+
+test("X2: household summary counts against the transformer's homes, never '0 of 0'", () => {
+  expect(householdsSummary(101, 101, 250)).toBe("101 of 250 homes on this transformer were banded, disconnected or tripped; the other 149 kept full supply.");
+  expect(householdsSummary(0, 0, 250)).toBe("No home on this transformer was banded, disconnected or tripped; all 250 kept full supply.");
+  expect(householdsSummary(0, 0, undefined)).not.toContain("0 of 0");
 });
 
 test("csvCell keeps negative numbers numeric and still guards formulas (F6)", () => {
@@ -86,6 +95,19 @@ test.describe("SLDC allocation (D1/J7)", () => {
     expect(r.feasible).toBe(false);
   });
 
+  test("a cut beyond the gateway DTs is reported as unmet, not shed by the feeder (Y1)", () => {
+    // A + B forecast 100 kW; C (no gateway) is not capped. 0.13 MW leaves 30 kW unmet.
+    const r = allocateCut(dts, { ...ins, mw: 0.13 });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.feasible).toBe(false);
+    expect(r.total_cut_kw).toBeCloseTo(100, 6);
+    expect(r.unmet_kw).toBeCloseTo(30, 6);
+    expect(r.rows.every((x) => x.cap_kw === 0)).toBe(true);
+    const ok = allocateCut(dts, { ...ins, mw: 0.03 });
+    if (!ok.ok) throw new Error(ok.error);
+    expect(ok.unmet_kw).toBe(0);
+  });
+
   test("feeder open: every DT on the feeder to 0 kW", () => {
     const r = allocateCut(dts, { ...ins, mw: 0.08, feederOpen: true });
     if (!r.ok) throw new Error(r.error);
@@ -139,6 +161,84 @@ test.describe("household copy (H1–H4, H6)", () => {
           expect(m.dayahead.sms).toContain("STOP");
           if (!inverter) expect(m.dayahead.sms).toMatch(/पूरी कट|पूर्ण बंद|full cuts/);
         }
+  });
+
+  // Every 15-minute window up to 6 h long, plus every event window in the bundle (Z1/Z3): the 12-hour
+  // ranges are longest for windows like "सकाळी 10:15–दुपारी 12:15".
+  const hhmm = (x: number) => (x === 96 ? "24:00" : `${String(Math.floor(x / 4)).padStart(2, "0")}:${String((x % 4) * 15).padStart(2, "0")}`);
+  const windows = new Set<string>();
+  for (let a = 0; a < 96; a++) for (let d = 1; d <= 24; d++) windows.add(`${hhmm(a)}|${hhmm(Math.min(96, a + d))}`);
+  for (const dt of ["DT-0423", "DT-0187"]) {
+    const f = path.resolve(process.cwd(), `public/data/dt_${dt}/events.json`);
+    if (fs.existsSync(f)) for (const e of JSON.parse(fs.readFileSync(f, "utf8")) as { start: string; end: string }[]) windows.add(`${e.start}|${e.end}`);
+  }
+
+  test("every Hindi/Marathi SMS fits one UCS-2 part (70) for any window; only the no-inverter day-ahead may take 2 (67 each)", () => {
+    const over: string[] = [];
+    windows.forEach((w) => {
+      const [s, e] = w.split("|");
+      for (const lang of ["hi", "mr", "en"] as Lang[])
+        for (const inverter of [true, false])
+          for (const bandW of [500, 750]) {
+            const m = messages(lang, { s, e, d: "x", mins: 185, money: "₹1,264", inverter, bandW });
+            for (const [k, v] of Object.entries(m)) {
+              const info = smsInfo(v.sms);
+              const limit = k === "dayahead" && !inverter ? 2 : 1;
+              if (info.parts > limit) over.push(`${lang} ${k} inv=${inverter} ${w} (${info.len}): ${v.sms}`);
+              if (lang !== "en" && limit === 1 && info.len > 70) over.push(`${lang} ${k} ${w} ${info.len} > 70`);
+            }
+          }
+    });
+    expect(over.slice(0, 5)).toEqual([]);
+  });
+
+  test("12-hour ranges say the period once (Z1)", () => {
+    expect(clockRange("19:30", "19:45", "hi", true)).toBe("शाम 7:30–7:45");
+    expect(clockRange("19:30", "19:45", "mr", true)).toBe("सायं. 7:30–7:45");
+    expect(clockRange("19:30", "19:45", "en")).toBe("7:30–7:45 pm");
+    expect(clockRange("19:30", "19:45", "en", true)).toBe("7:30-7:45 pm"); // GSM-7: no en dash in English SMS
+    expect(clockRange("19:15", "24:00", "hi", true)).toBe("शाम 7:15–रात 12");
+    expect(clockRange("19:15", "24:00", "hi")).toBe("शाम 7:15 से रात 12 बजे तक");
+    expect(clockRange("19:30", "19:45", "hi")).toBe("शाम 7:30 से 7:45 बजे तक");
+    expect(clockRange("19:15", "24:00", "mr")).toBe("संध्याकाळी 7:15 ते रात्री 12");
+    expect(clockUntil("19:45", "hi")).toBe("शाम 7:45 बजे तक");
+    expect(clockUntil("24:00", "en")).toBe("until 12 am");
+  });
+
+  test("Hindi/Marathi copy avoids the remaining jargon (Z2)", () => {
+    for (const lang of ["hi", "mr"] as Lang[]) {
+      const dict = ["tariff_hint", "tariff_pending", "no_inverter_note", "ussd_menu", "stop_title", "meter_hint"].map((k) => t(lang, k)).join(" ");
+      const all = `${dict} ${consentScript(lang).join(" ")}`;
+      expect(all).not.toMatch(/सिंक|USSD|SAANJH|digits|देना बंद|देणे थांबवा/);
+      expect(all).toContain("*XXX#");
+    }
+    expect(t("hi", "meter_hint")).toBe("8 से 12 अंक");
+    expect(t("hi", "stop_title")).toBe("इन्वर्टर से बिजली लेना बंद करें");
+    expect(t("hi", "tariff_pending")).toContain("भेजने के बाद");
+    expect(t("mr", "tariff_pending")).toContain("पाठवल्यानंतर");
+    expect(consentScript("hi")[0].startsWith("सांझ")).toBe(true);
+    // Devanagari keyword aliases are offered next to the Latin keywords.
+    const hi = messages("hi", { s: "19:45", e: "24:00", d: "x", mins: 185, money: null, inverter: true, bandW: 500 });
+    expect(hi.help.sms).toContain("शिकायत");
+    expect(hi.help.chat).toMatch(/रोकें.*शुरू.*शिकायत/);
+    expect(hi.stop.sms).toContain("START/शुरू");
+    const mr = messages("mr", { s: "19:45", e: "24:00", d: "x", mins: 185, money: null, inverter: true, bandW: 500 });
+    expect(mr.help.chat).toMatch(/थांबवा.*सुरू.*तक्रार/);
+    expect(mr.stop.sms).toContain("START/सुरू");
+  });
+
+  test("the 750 W band lists the cooler and does not warn that it trips (Z4)", () => {
+    for (const lang of ["hi", "mr", "en"] as Lang[]) {
+      const txt = bandListText(lang, 750);
+      expect(txt).toMatch(/कूलर|cooler/);
+      expect(txt).not.toMatch(/कूलर (या|किंवा)|cooler or|cooler, iron/i);
+      const scr = allScreens(lang, { home: "noinv", invOptedOut: false, noinvBand: 750, start: "19:45", end: "24:00", dateLabel: "x", hasEvent: true, bandW: 500 })
+        .filter((x) => x.id.startsWith("band#")).map((x) => x.text).join(" ");
+      expect(scr).toMatch(/750 ?W/);
+      expect(scr).toMatch(/कूलर|cooler/);
+      expect(scr).not.toMatch(/कूलर, (प्रेस|इस्त्री)|cooler, iron/i);
+    }
+    expect(bandListText("hi", 500)).toMatch(/कूलर या मिक्सी चलाने से मीटर बंद/);
   });
 
   test("12-hour local times", () => {

@@ -464,7 +464,7 @@ use hash routes (`#/…`), so every screen has a URL:
 - the service blueprint ([`SERVICE_BLUEPRINT.md`](SERVICE_BLUEPRINT.md)).
 
 The Hindi and Marathi text was reviewed by Claude and still needs a native-speaker
-review. 67 Playwright tests, including axe accessibility checks, cover the console.
+review. 79 Playwright tests, including axe accessibility checks, cover the console.
 
 ![Operator console overview](figures/ui_overview.png)
 

@@ -3,6 +3,7 @@ import { expect, Page, test } from "@playwright/test";
 
 import fs from "node:fs";
 import path from "node:path";
+import { clockRange } from "../src/i18n";
 
 // Everything about the featured event is read from the synced data bundle, so the tests
 // survive a regenerated export (run `python scripts/sync_ui_data.py` first).
@@ -62,14 +63,14 @@ test.describe("hash routing", () => {
     await page.goto("/#/");
     await expect(page.getByText("Single-line diagram")).toBeVisible({ timeout: 20_000 });
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /Events/ }).click();
-    await expect(page).toHaveURL(/#\/events$/);
+    await expect(page).toHaveURL(/#\/events\?dt=DT-\d+$/);
     await page.getByRole("row", { name: new RegExp(EV) }).click();
     await expect(page).toHaveURL(new RegExp(`#/events/${EV}$`));
     await page.goBack();
-    await expect(page).toHaveURL(/#\/events$/);
+    await expect(page).toHaveURL(/#\/events\?dt=DT-\d+$/);
     await expect(page.getByRole("heading", { level: 1, name: /Shortfall events/ })).toBeVisible();
     await page.goBack();
-    await expect(page).toHaveURL(/#\/$/);
+    await expect(page).toHaveURL(/#\/\?dt=DT-\d+$/);
     await expect(page.getByText("Single-line diagram")).toBeVisible();
   });
 
@@ -317,7 +318,10 @@ test.describe("offline operator app", () => {
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByRole("heading", { level: 1, name: "Local operator app" })).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByTestId("op-next-window")).toHaveText(`${EVO.start}–${END_LABEL}`);
+    // 12-hour local time, period word once (Hindi is the operator app's default language).
+    await expect(page.getByTestId("op-next-window")).toHaveAttribute("data-start", EVO.start);
+    await expect(page.getByTestId("op-next-window")).toHaveAttribute("data-end", END_LABEL);
+    await expect(page.getByTestId("op-next-window")).toHaveText(clockRange(EVO.start, END_LABEL, "hi", true));
     // Fonts and scripts come from the precache even though they are CORS requests (Vary: Origin).
     expect(missed).toEqual([]);
     const badge = page.getByTestId("sync-badge");

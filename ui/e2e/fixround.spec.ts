@@ -106,8 +106,7 @@ test.describe("D1/J7: SLDC intake into plans", () => {
     // DTs without a gateway are not offered caps.
     await expect(page.getByTestId("sldc-result")).not.toContainText("DT-0431", { timeout: 20_000 });
     // A cut close to the whole load: below the essential floor → disconnection warning with a count.
-    // The cut that pushes a cap below the essential floor depends on the data, so sweep for it
-    // (below the combined peak; above it the intake shows "feeder would have to be opened" instead).
+    // The cut that pushes a cap below the essential floor depends on the data, so sweep for it.
     const res = page.getByTestId("sldc-result");
     let found = false;
     for (let kw = 5; kw <= 500 && !found; kw += 2.5) {
@@ -117,10 +116,17 @@ test.describe("D1/J7: SLDC intake into plans", () => {
     expect(found, "some cut below the combined peak must trigger the essential-floor warning").toBe(true);
     await expect(page.getByTestId("sldc-floor-warning")).toContainText(/Cap below essential floor → disconnections/);
     expect(Number(await res.getAttribute("data-homes-off"))).toBeGreaterThan(0);
+    // Below the floor, Apply needs the explicit acknowledgement.
+    const applyBtn = page.getByRole("button", { name: "Apply caps to pending plans" });
+    await expect(applyBtn).toBeDisabled();
+    await expect(page.getByTestId("sldc-ack")).toContainText(/I accept about \d+ homes off at DT-/);
+    await page.getByTestId("sldc-ack").getByRole("checkbox").click();
+    await expect(applyBtn).toBeEnabled();
     // A modest cut holds without disconnections, and is applied to the pending plan.
     await page.getByLabel("Reduce by (MW)").fill("0.01");
     await expect(page.getByTestId("sldc-floor-warning")).toHaveCount(0);
     await expect(res).toHaveAttribute("data-homes-off", "0");
+    await expect(page.getByTestId("sldc-ack")).toHaveCount(0);
     await page.getByRole("button", { name: "Apply caps to pending plans" }).click();
     await expect(page.getByTestId("sldc-log")).toContainText("ALDC/LKO/TEST/01");
     await expect(page.getByTestId("sldc-log")).toContainText(EV);
