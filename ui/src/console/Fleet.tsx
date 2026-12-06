@@ -138,7 +138,7 @@ export default function Fleet() {
                   </span>
                   <span className="num text-sm"><b>{fmt.num1(r.risk_p90_kwh)}</b> kWh<br /><span className="text-xs text-muted">P90 evening deficit</span></span>
                   {r.drillable
-                    ? <Button size="sm" variant="secondary" onClick={() => { setDtId(r.dt_id); nav("/"); }}>Open {r.dt_id}</Button>
+                    ? <Button size="sm" variant="secondary" onClick={() => { setDtId(r.dt_id); nav(`/?dt=${encodeURIComponent(r.dt_id)}`); }}>Open {r.dt_id}</Button>
                     : <span className="text-xs text-muted">Forecast only in this demo</span>}
                 </li>
               );

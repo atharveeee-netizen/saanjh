@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { api, Day, DayInfo, DT } from "./api";
 import { useActionsSync } from "./hooks";
 
@@ -28,6 +29,16 @@ export const useReplay = () => {
   return c;
 };
 
+/** Pages that show one transformer: their URL carries it (`#/events?dt=DT-0187`), so a shared link opens that DT. */
+export const DT_SCOPED_PATHS = ["/", "/events", "/forecast", "/households", "/reports"];
+export const isDtScoped = (pathname: string) => DT_SCOPED_PATHS.includes(pathname.replace(/\/+$/, "") || "/");
+/** `search` with dt set to `id` (other parameters kept). */
+export function withDtParam(search: string, id: string) {
+  const p = new URLSearchParams(search);
+  p.set("dt", id);
+  return `?${p.toString()}`;
+}
+
 function readPref(key: string) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
@@ -38,15 +49,27 @@ function writePref(key: string, v: string) {
 export function ReplayProvider({ children }: { children: React.ReactNode }) {
   useActionsSync();
   const dtsQ = useQuery({ queryKey: ["dts"], queryFn: api.dts });
-  const [dtId, setDtIdState] = useState<string | null>(readPref("saanjh.dt"));
+  const loc = useLocation();
+  const navigate = useNavigate();
+  const urlDt = new URLSearchParams(loc.search).get("dt");
+  const [dtId, setDtIdState] = useState<string | null>(() => urlDt ?? readPref("saanjh.dt"));
   const dts = dtsQ.data ?? [];
   const dt = dts.find((d) => d.id === dtId) ?? dts[0] ?? null;
+  const [date, setDateState] = useState<string | null>(null);
+  const [block, setBlock] = useState<number | null>(null);
+  const selectDt = (id: string) => { setDtIdState(id); writePref("saanjh.dt", id); setDateState(null); setBlock(null); };
+  // A link (or back/forward) names a transformer: select it.
+  const urlKnown = !!urlDt && dts.some((d) => d.id === urlDt);
+  useEffect(() => { if (urlKnown && urlDt !== dtId) selectDt(urlDt!); }, [urlKnown, urlDt]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A DT-scoped page without a (valid) ?dt= gets the current one, so its URL can be shared as is.
+  useEffect(() => {
+    if (!dt || !isDtScoped(loc.pathname) || urlDt === dt.id || urlKnown) return;
+    navigate({ pathname: loc.pathname, search: withDtParam(loc.search, dt.id) }, { replace: true });
+  }, [dt, loc.pathname, loc.search, urlDt, urlKnown, navigate]);
   const daysQ = useQuery({ queryKey: ["days", dt?.id], queryFn: () => api.days(dt!.id), enabled: !!dt });
   const days = daysQ.data ?? [];
-  const [date, setDateState] = useState<string | null>(null);
   const activeDate = date && days.some((d) => d.date === date) ? date : (days.find((d) => d.featured) ?? days[0])?.date ?? null;
   const dayQ = useQuery({ queryKey: ["day", dt?.id, activeDate], queryFn: () => api.day(dt!.id, activeDate!), enabled: !!dt && !!activeDate });
-  const [block, setBlock] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [staleMeter, setStaleMeter] = useState(false);
 
@@ -76,7 +99,11 @@ export function ReplayProvider({ children }: { children: React.ReactNode }) {
 
   const value: Replay = {
     dts, dt,
-    setDtId: (id) => { setDtIdState(id); writePref("saanjh.dt", id); setDateState(null); setBlock(null); },
+    // Switching the DT on a DT-scoped page updates its URL too (other pages navigate with ?dt= themselves).
+    setDtId: (id) => {
+      selectDt(id);
+      if (isDtScoped(loc.pathname) && urlDt !== id) navigate({ pathname: loc.pathname, search: withDtParam(loc.search, id) }, { replace: true });
+    },
     days, date: activeDate,
     setDate: (d) => { setDateState(d); setBlock(null); },
     block: current, setBlock, playing, setPlaying,

@@ -5,7 +5,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { UNNAMED_OPERATOR, useOperatorName } from "../data/hooks";
-import { useReplay } from "../data/replay";
+import { isDtScoped, useReplay } from "../data/replay";
 import { StatusBadge } from "../design/data";
 import { blockTime, fmtDate } from "../design/format";
 import { Breadcrumb, cx, IconButton, Kbd, Tooltip } from "../design/primitives";
@@ -62,6 +62,8 @@ export default function Shell() {
   const [mobileNav, setMobileNav] = useState(false);
   const [theme, setTheme] = useState(readTheme);
   const pending = useRef<string | null>(null);
+  const dtRef = useRef<string | null>(null);
+  dtRef.current = dt?.id ?? null;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -71,7 +73,7 @@ export default function Shell() {
       if (pending.current === "g") {
         const hit = NAV.find((n) => n.key === e.key);
         pending.current = null;
-        if (hit) { e.preventDefault(); nav(hit.to); }
+        if (hit) { e.preventDefault(); nav(dtRef.current && isDtScoped(hit.to) ? `${hit.to}?dt=${encodeURIComponent(dtRef.current)}` : hit.to); }
         return;
       }
       if (e.key === "g") { pending.current = "g"; window.setTimeout(() => (pending.current = null), 1200); }
@@ -95,7 +97,7 @@ export default function Shell() {
     <ul className="flex flex-col gap-0.5 p-2">
       {NAV.map(({ to, label, Icon, key }) => (
         <li key={to}>
-          <NavLink to={to} end={to === "/"} onClick={() => setMobileNav(false)}
+          <NavLink to={dt && isDtScoped(to) ? { pathname: to, search: `?dt=${encodeURIComponent(dt.id)}` } : to} end={to === "/"} onClick={() => setMobileNav(false)}
             className={({ isActive }) => cx("flex h-9 items-center gap-3 rounded-ctl px-2.5 text-base",
               isActive ? "bg-accent-wash font-semibold text-ink" : "text-muted hover:bg-sunken hover:text-ink")}>
             <Icon size={18} aria-hidden className="shrink-0" />
@@ -122,7 +124,7 @@ export default function Shell() {
         </div>
         <div className="min-w-0 flex-1">
           {dt && <Breadcrumb items={[{ label: dt.circle }, { label: dt.division }, { label: dt.subdivision },
-            { label: dt.name, onClick: loc.pathname !== "/" ? () => nav("/") : undefined }]} />}
+            { label: dt.name, onClick: loc.pathname !== "/" ? () => nav(`/?dt=${encodeURIComponent(dt.id)}`) : undefined }]} />}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
           {date && (
