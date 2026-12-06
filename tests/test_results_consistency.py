@@ -103,7 +103,7 @@ def test_event_outage_includes_trip_minutes():
             home_min = ev["duration_min"] * len(json.load(open(os.path.join(d, "households.json"))))
             assert mv["essential_supply_pct"] == pytest.approx(
                 100 * (1 - mv["saanjh_outage_home_minutes"] / home_min), abs=0.06)
-            assert mv["saanjh_outage_home_minutes"] >= mv["meter_trip_home_minutes"] - 1e-6
+            assert mv["saanjh_outage_home_minutes"] >= mv["meter_trip_home_minutes"] - 0.06
 
 
 def test_reports_label_basis_and_regimes():

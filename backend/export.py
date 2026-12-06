@@ -325,7 +325,8 @@ def export_dt(scenario, meta_dt, econ_rate):
                      "homes_tripped": e.get("homes_tripped", 0), "meter_trips": e.get("meter_trips", 0),
                      "trips_per_tripped_home": r1(e.get("trips_per_tripped_home", 0.0))},
             "mv": {
-                "baseline_outage_home_minutes": base_outage, "saanjh_outage_home_minutes": saanjh_outage,
+                "baseline_outage_home_minutes": round(base_outage, 1),
+                "saanjh_outage_home_minutes": round(saanjh_outage, 1),
                 "outage_minutes_avoided": base_outage - saanjh_outage,
                 "deficit_kwh": round(float(gap.sum() * 0.25), 3),
                 "shortfall_kwh": round(float(shortfall.sum() * 0.25), 3),

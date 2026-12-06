@@ -369,8 +369,15 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                 target = plan.get("charge_target_soc") if plan else None
                 dec = disp.plan(loads, t, hour, limit, pv, temp[t], ev_need, target, plan,
                                 offline=locked if locked.any() else None)
-                if dec.gap_kw <= 0 and (trip_n.any() or banded_ev.any()):
-                    # event over: meters that locked out reconnect, trip counters reset
+                if dec.gap_kw <= 0 and locked.any():
+                    # Locked-out meters reconnect only when the DT can take their load back;
+                    # until then they stay off (outage) even though the event has ended.
+                    full = disp.plan(loads, t, hour, limit, pv, temp[t], ev_need, target, plan)
+                    if full.gap_kw <= 0:
+                        dec = full
+                        locked[:] = False
+                if dec.gap_kw <= 0 and not locked.any() and (trip_n.any() or banded_ev.any()):
+                    # event over: trip counters reset
                     acc["affected_events"] += banded_ev
                     trip_n[:] = 0
                     locked[:] = False
