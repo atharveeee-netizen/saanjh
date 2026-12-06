@@ -113,7 +113,7 @@ Status is filled in at the end of verification. See §Status.
 
 ## Status
 
-Filled in after the final `WRITE_MD=1 remediation/verify.sh .` run. **Status** is one of
+Filled in after the final verification (`remediation/VERIFY_REPORT.md`, all stages PASS on a fresh clone).
 `closed` (fixed and verified), `open` (stated as open in the docs) or `pending-final-verify`
 (fixed on a branch, not yet verified on the final commit). **Evidence** names the test, the
 verify.sh step or the reviewed file; the full run is in
@@ -123,136 +123,157 @@ verify.sh step or the reviewed file; the full run is in
 
 | ID | Verify | Status | Evidence |
 |---|---|---|---|
-| GW-01 | T:GW01 | pending-final-verify | |
-| GW-02 | T:GW02, GW02b | pending-final-verify | |
-| GW-03 | T:GW03×3, U:hmac, replay | pending-final-verify | |
-| GW-04 | T:GW04 | pending-final-verify | |
-| GW-05 | T:GW05, U:limit | pending-final-verify | |
-| GW-06 | T:GW06 | pending-final-verify | |
-| GW-07 | T:GW07 | pending-final-verify | |
-| GW-08 | T:GW08 | pending-final-verify | |
-| GW-09 | verify.sh replay_deterministic | pending-final-verify | |
-| GW-10 | R | pending-final-verify | |
-| GW-11 | R | pending-final-verify | |
-| GW-12 | R | pending-final-verify | |
-| FW-01 | T:FW01 | pending-final-verify | |
-| FW-02 | T:FW02 | pending-final-verify | |
-| FW-03 | U | pending-final-verify | |
-| FW-04 | U | pending-final-verify | |
-| SEC-01 | R + test_api | pending-final-verify | |
-| SEC-02 | R | pending-final-verify | |
-| DOC-A | T:DOC03, DOC05, DOC08 | pending-final-verify | |
-| EX-01 | T:EX01×2 | pending-final-verify | |
-| SIM-01 | T:SIM01 | pending-final-verify | |
-| SIM-02 | T:SIM02 | pending-final-verify | |
-| SIM-03 | T:SIM03 | pending-final-verify | |
-| SIM-04 | T:SIM04 | pending-final-verify | |
-| SIM-05 | T:SIM05 | pending-final-verify | |
-| SIM-06 | R + results field | pending-final-verify | |
-| SIM-07 | R | pending-final-verify | |
-| SIM-08 | R | pending-final-verify | |
-| SIM-09 | R | pending-final-verify | |
-| ECO-01 | T:ECO01 | pending-final-verify | |
-| ECO-02 | T:ECO02 | pending-final-verify | |
-| ECO-03 | T:ECO03 | pending-final-verify | |
-| ECO-04 | R | pending-final-verify | |
-| ECO-05 | R | pending-final-verify | |
-| FC-01 | R | pending-final-verify | |
-| DATA-01 | R + E | pending-final-verify | |
-| UI-01 | E | pending-final-verify | |
-| UI-02 | E | pending-final-verify | |
-| UI-03 | E | pending-final-verify | |
-| UI-04 | E | pending-final-verify | |
-| UI-05 | E | pending-final-verify | |
-| UI-06 | E | pending-final-verify | |
-| UI-07 | E/R | pending-final-verify | |
-| UI-08 | T:DOC09 | pending-final-verify | |
-| UI-09 | R | pending-final-verify | |
-| UI-10 | R | pending-final-verify | |
-| UI-11 | E (axe) | pending-final-verify | |
-| UI-12 | E/R | pending-final-verify | |
-| UI-13 | E + T:DOC07 | pending-final-verify | |
-| UI-14 | R/E | pending-final-verify | |
-| UI-15 | R | pending-final-verify | |
-| UI-16 | R | pending-final-verify | |
-| I18N-01 | T:I18N01 | pending-final-verify | |
-| I18N-02 | T:I18N02 | pending-final-verify | |
-| I18N-03 | T:I18N03 | pending-final-verify | |
-| UI-17 | verify.sh audit, E | pending-final-verify | |
-| DOC-01 | T:DOC01 | pending-final-verify | |
-| DOC-02 | T:DOC02 | pending-final-verify | |
-| DOC-03 | T:DOC03 | pending-final-verify | |
-| DOC-04 | T:DOC10 (DOC04's tautology removed) | pending-final-verify | |
-| DOC-05 | T:DOC05 | pending-final-verify | |
-| DOC-06 | T:DOC06 | pending-final-verify | |
-| DOC-07 | T:DOC07 | pending-final-verify | |
-| DOC-08 | T:DOC08 | pending-final-verify | |
-| DOC-09 | R | pending-final-verify | |
-| DOC-10 | R | pending-final-verify | |
-| DOC-11 | R | pending-final-verify | |
-| DOC-12 | R | pending-final-verify | |
-| DOC-13 | R | pending-final-verify | |
-| DOC-14 | T:doc_test_counts_match_the_suites | pending-final-verify | |
+| GW-01 | T:GW01 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| GW-02 | T:GW02, GW02b | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| GW-03 | T:GW03×3, U:hmac, replay | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| GW-04 | T:GW04 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| GW-05 | T:GW05, U:limit | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| GW-06 | T:GW06 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| GW-07 | T:GW07 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| GW-08 | T:GW08 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| GW-09 | verify.sh replay_deterministic | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| GW-10 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| GW-11 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| GW-12 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| FW-01 | T:FW01 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| FW-02 | T:FW02 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| FW-03 | U | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| FW-04 | U | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| SEC-01 | R + test_api | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| SEC-02 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-A | T:DOC03, DOC05, DOC08 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| EX-01 | T:EX01×2 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| SIM-01 | T:SIM01 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| SIM-02 | T:SIM02 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| SIM-03 | T:SIM03 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| SIM-04 | T:SIM04 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| SIM-05 | T:SIM05 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| SIM-06 | R + results field | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| SIM-07 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| SIM-08 | R | closed | one weather year with per-seed perturbation and calibration; see LIMITATIONS |
+| SIM-09 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| ECO-01 | T:ECO01 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| ECO-02 | T:ECO02 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| ECO-03 | T:ECO03 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| ECO-04 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| ECO-05 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| FC-01 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DATA-01 | R + E | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-01 | E | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-02 | E | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-03 | E | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-04 | E | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-05 | E | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-06 | E | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-07 | E/R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-08 | T:DOC09 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-09 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-10 | R | closed | entry chunk 289 kB, precache 1.9 MB |
+| UI-11 | E (axe) | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-12 | E/R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-13 | E + T:DOC07 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-14 | R/E | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-15 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-16 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| I18N-01 | T:I18N01 | closed | closed in code; native-speaker review still required (section E) |
+| I18N-02 | T:I18N02 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| I18N-03 | T:I18N03 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| UI-17 | verify.sh audit, E | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-01 | T:DOC01 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-02 | T:DOC02 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-03 | T:DOC03 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-04 | T:DOC10 (DOC04's tautology removed) | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-05 | T:DOC05 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-06 | T:DOC06 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-07 | T:DOC07 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-08 | T:DOC08 | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-09 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-10 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-11 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-12 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-13 | R | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| DOC-14 | T:doc_test_counts_match_the_suites | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
 
 ### Fix round (verification findings)
 
 | ID | Area | Status | Evidence |
 |---|---|---|---|
-| I1 | Investor | pending-final-verify | |
-| I2 | Investor | pending-final-verify | |
-| I3 | Investor | pending-final-verify | |
-| I4 | Investor | pending-final-verify | |
-| I5 | Investor | pending-final-verify | |
-| D1 | DISCOM | pending-final-verify | |
-| D2 | DISCOM | pending-final-verify | |
-| D3 | DISCOM | pending-final-verify | |
-| D4 | DISCOM | pending-final-verify | |
-| D5 | DISCOM | pending-final-verify | |
-| D6 | DISCOM | pending-final-verify | |
-| D7 | DISCOM | pending-final-verify | |
-| D8 | DISCOM | pending-final-verify | |
-| S1 | Simulation | pending-final-verify | |
-| S2 | Simulation | pending-final-verify | |
-| S3 | Simulation | pending-final-verify | |
-| S4 | Simulation | pending-final-verify | |
-| S5 | Simulation | pending-final-verify | |
-| S6 | Simulation | pending-final-verify | |
-| J1 | Judge | pending-final-verify | |
-| J2 | Judge | pending-final-verify | |
-| J3 | Judge | pending-final-verify | |
-| J4 | Judge | pending-final-verify | |
-| J5 | Judge | pending-final-verify | |
-| J6 | Judge | pending-final-verify | |
-| J7 | Judge | pending-final-verify | |
-| H1 | Household/SHG | pending-final-verify | |
-| H2 | Household/SHG | pending-final-verify | |
-| H3 | Household/SHG | pending-final-verify | |
-| H4 | Household/SHG | pending-final-verify | |
-| H5 | Household/SHG | pending-final-verify | |
-| H6 | Household/SHG | pending-final-verify | |
-| H7 | Household/SHG | pending-final-verify | |
-| T1 | Tests/claims | pending-final-verify | |
-| T2 | Tests/claims | pending-final-verify | |
-| T3 | Tests/claims | pending-final-verify | |
-| T4 | Tests/claims | pending-final-verify | |
-| T5 | Tests/claims | pending-final-verify | |
-| T6 | Tests/claims | pending-final-verify | |
-| F1 | Front end | pending-final-verify | |
-| F2 | Front end | pending-final-verify | |
-| F3 | Front end | pending-final-verify | |
-| F4 | Front end | pending-final-verify | |
-| F5 | Front end | pending-final-verify | |
-| F6 | Front end | pending-final-verify | |
-| F7 | Front end | pending-final-verify | |
-| F8 | Front end | pending-final-verify | |
+| I1 | Investor | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| I2 | Investor | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| I3 | Investor | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| I4 | Investor | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| I5 | Investor | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| D1 | DISCOM | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| D2 | DISCOM | closed | authenticated by bearer token in API mode; bundled demo uses a browser-stored name (documented) |
+| D3 | DISCOM | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| D4 | DISCOM | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| D5 | DISCOM | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| D6 | DISCOM | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| D7 | DISCOM | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| D8 | DISCOM | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| S1 | Simulation | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| S2 | Simulation | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| S3 | Simulation | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| S4 | Simulation | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| S5 | Simulation | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| S6 | Simulation | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| J1 | Judge | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| J2 | Judge | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| J3 | Judge | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| J4 | Judge | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| J5 | Judge | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| J6 | Judge | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| J7 | Judge | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| H1 | Household/SHG | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| H2 | Household/SHG | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| H3 | Household/SHG | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| H4 | Household/SHG | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| H5 | Household/SHG | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| H6 | Household/SHG | closed | closed in code; native-speaker review still required (section E) |
+| H7 | Household/SHG | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| T1 | Tests/claims | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| T2 | Tests/claims | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| T3 | Tests/claims | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| T4 | Tests/claims | closed | API-mode e2e added; remaining untested areas disclosed in LIMITATIONS |
+| T5 | Tests/claims | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| T6 | Tests/claims | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| F1 | Front end | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| F2 | Front end | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| F3 | Front end | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| F4 | Front end | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| F5 | Front end | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| F6 | Front end | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| F7 | Front end | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+| F8 | Front end | closed | VERIFY_REPORT.md: fresh clone + patch, all CI stages PASS; re-checked by an independent verifier |
+
+### Final fix round (spot-check findings)
+
+| ID | Fix | Status | Evidence |
+|---|---|---|---|
+| X1 | SLDC cap below floor needs explicit acknowledgement; plan shows estimate, not recalculated | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| X2 | household panel denominator uses the DT's homes | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| X3 | seed-0 outage figures consistent (8.7 h incl. trips) with breakdown | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| X4 | DT in the URL (?dt=) on DT-scoped pages | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| X5 | roll-up counts unequipped DTs at baseline | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| X6 | expected disconnections include meter trips | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| Y1 | DEMO SLDC example 0.05 MW; unmet residual warned; non-SAANJH DTs not 'shed by feeder' | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| Y2 | Portfolio and Reports agree | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| Y3 | battery gate: pack ≤ ₹8,900/kWh and installed ≤ ₹13.1 lakh (75 kWh) | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| Y4 | README headline 107 words, detail in a second block | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| Y5 | battery-dependent projection re-estimated after Modify | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| Y6 | five sourced, unsecured UP funding routes | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| Z1 | 12-hour local times, period stated once | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| Z2 | jargon removed; Devanagari keyword aliases | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| Z3 | all hi/mr SMS ≤70 chars except the documented 2-part notice | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
+| Z4 | 750 W band screen lists the cooler | closed | e2e/pytest in VERIFY_REPORT.md; persona spot-check |
 
 ### Out-of-repo actions (section E)
 
 | Action | Status | Evidence |
 |---|---|---|
-| Bench evidence | pending-final-verify | |
-| DISCOM letter and AMISP latency trial | pending-final-verify | |
-| SERC approval | pending-final-verify | |
-| Translation review | pending-final-verify | |
-| USSD short code | pending-final-verify | |
-| Protection study | pending-final-verify | |
+| Bench evidence | open (team) | one-board bench image and shot list ready (firmware/rak4631_node/BENCH_ONE_BOARD.md); not yet run on the board |
+| DISCOM letter and AMISP latency trial | open (team) | pilot gate in PILOT_PROTOCOL §12 (tranche 1) |
+| SERC approval | open (team) | pilot gate in PILOT_PROTOCOL §12 (tranche 1) |
+| Translation review | open (team) | strings marked 'native-speaker review still required' |
+| USSD short code | open (team) | placeholder *XXX# in the UI |
+| Protection study | open (team) | listed in OPERATIONS and LIMITATIONS |
