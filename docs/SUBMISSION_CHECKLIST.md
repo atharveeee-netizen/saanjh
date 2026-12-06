@@ -20,7 +20,7 @@ Work backwards from **7 December 18:00 IST**, not 23:59.
 | 6 | Household channels: USSD, SMS in en/hi/mr with STOP, separate non-inverter flow | `#/household/ussd`, `#/household/messages` | ✅ (native-speaker review open) |
 | 7 | Offline operator app | `#/operator`; service worker + IndexedDB queue, production builds only | ✅ |
 | 8 | Authenticated LoRa protocol (v2), fail-safe gateway, watchdog, heartbeat | `gateway/`, `firmware/rak4631_node/` | ✅ TESTED in logic |
-| 9 | Tests and fresh-clone runnability | 222 Python tests collected, 82 native firmware tests, 66 Playwright e2e tests; CI | ✅ |
+| 9 | Tests and fresh-clone runnability | 249 Python tests collected, 82 native firmware tests, 66 Playwright e2e tests; CI | ✅ |
 | 10 | One-board bench demonstrator | `env:bench1`, `scripts/bench_demo.py`; 7/7 in loopback | ⚠️ built; **not yet run on the board** |
 | 11 | Control-path bench build: 2–3 RAK4631 nodes with INA226, relay, LiFePO4 pack, dummy load | [`HARDWARE.md`](HARDWARE.md), [`BOM.md`](BOM.md) | ⬜ **pending** |
 | 12 | Demo video | [`DEMO.md`](DEMO.md) | ⬜ record |
@@ -110,7 +110,7 @@ cd ui && npm ci && npm run typecheck && npm run build && npm run test:e2e
 Acceptance gates:
 
 * `run_all.py --quick` ends with `All requested stages completed.`
-* `pytest -q` passes (222 tests collected at the time of writing).
+* `pytest -q` passes (249 tests collected at the time of writing).
 * `pio test -e native` reports **82 test cases, 82 succeeded**.
 * `npm run test:e2e` reports **66 passed**.
 * `python scripts/render_results.py --check` exits 0.

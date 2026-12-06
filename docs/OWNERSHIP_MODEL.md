@@ -4,7 +4,7 @@ SAANJH has four kinds of assets on a distribution transformer (DT):
 
 1. smart meters with load limiting, already owned by the DISCOM under RDSS;
 2. a gateway at the DT;
-3. a community battery (second-life EV packs);
+3. a community battery (base case: a right-sized new LFP pack; a second-life EV pack is compared and comes out worse);
 4. relay nodes on inverters, and actuators on appliances, at the few homes that offer
    flexibility.
 

@@ -339,7 +339,6 @@ def test_SIM04_meter_trips_modelled():
         assert s["banded_hours_per_home"]["mean"] > 0, name
 
 
-@pytest.mark.xfail(strict=True, reason="pending FR-B merge: trip time not yet counted in outage_hours_per_home")
 def test_SIM04_trip_time_counted_as_outage():
     """SIM-04/S3 contract: a tripped meter is an outage. outage_hours_per_home includes the trip
     hours, so it is at least meter_trip_hours_per_home and equals SAIDI (which counts shed plus
@@ -756,3 +755,56 @@ def test_T4_pypsa_validator_smoke():
     assert np.all(np.diff(pf["voltage_v"]) < 0) and np.all(np.diff(pf["line_loss_kw"]) > 0)
     cmp = compare_with_linear_model(np.array([10.0, 50.0, 90.0]), cfg)
     assert cmp["blocks"] == 3 and cmp["max_abs_error_v"] < 0.02 * v_nom
+
+
+
+# --------------------------------------------------------------------------- fix round (FR-B behaviour)
+
+def test_I1_base_case_is_right_sized_new_lfp_and_primary_npv_has_no_dfpo():
+    for name, sc in _eco().items():
+        assert sc["base_case"] == "right_sized_new_lfp", name
+        assert sc["primary_npv"] == pytest.approx(sc["no_dfpo_npv"]), name
+        assert sc["primary_npv"] < 0, f"{name}: NPV is negative; docs must not claim otherwise"
+
+
+def test_I2_regime_b_credits_no_dfpo():
+    for name, sc in _eco().items():
+        rb = sc["regime_feeder_opening"]
+        assert rb["dfpo_credited"] is False, name
+        assert rb["discom_npv"] == pytest.approx(rb["no_dfpo_npv"]), name
+
+
+def test_S1_grid_served_energy_loses_discom_cash():
+    for name, sc in _eco().items():
+        m = sc["discom_margin"]
+        assert m["grid_served_per_kwh"] == pytest.approx(m["tariff_per_kwh"] - m["evening_purchase_per_kwh"]), name
+        assert m["grid_served_per_kwh"] < 0, name
+
+
+def test_D3_every_event_has_a_household_list_with_consistent_trip_counts():
+    for dt, e in _events():
+        assert e.get("households_exported") is True, (dt, e["id"])
+        rows = json.load(open(os.path.join(ROOT, "backend", "data", dt, "event_households", f"{e['id']}.json"), encoding="utf-8"))
+        rows = rows if isinstance(rows, list) else rows.get("rows", rows.get("households", []))
+        tripped = sum(1 for r in rows if r.get("meter_trips", 0) > 0 or r.get("state") == "tripped")
+        assert e["plan"].get("homes_tripped_max", 0) <= max(tripped, len(rows)), (dt, e["id"])
+
+
+def test_D4_rollup_saidi_equals_customer_minutes_over_homes():
+    roll = _json("backend/data/rollup.json")
+    for block in [roll["subdivision"]] + roll["by_feeder_11kv"]:
+        for case in ("baseline", "saanjh"):
+            b = block[case]
+            assert b["saidi_min"] == pytest.approx(b["customer_minutes"] / b["homes"], rel=1e-6), (block.get("name", block.get("feeder_11kv")), case)
+
+
+def test_J3_reports_and_events_carry_a_basis_label():
+    for path in glob.glob(os.path.join(ROOT, "backend", "data", "dt_*", "reports.json")):
+        assert "basis" in json.load(open(path, encoding="utf-8")), path
+    for dt, e in _events():
+        assert "basis" in e, (dt, e["id"])
+
+
+def test_S5_near_100_percent_is_not_rounded_up():
+    head = re.search(r"<!-- results:headline:start -->(.*?)<!-- results:headline:end -->", _read("README.md"), re.S).group(1)
+    assert "100%" not in head or "99." in head, "values above 99% must show one decimal, not round to 100%"
