@@ -1,5 +1,29 @@
 # SAANJH: essential supply for every home on the transformer
 
+In an evening power shortfall, keep the 11 kV feeder on and hold every home on the
+distribution transformer to an essential band, with a community battery carrying the gap.
+
+**[▶ Live demo](https://atharveeee-netizen.github.io/saanjh/)** (operator console, simulated replay data, no backend) ·
+**🎬 Demo video:** VIDEO_LINK_TBD
+
+**Result (SIMULATED, mean of 30 runs).** If the DISCOM allocates the shortfall per
+transformer and keeps the 11 kV feeder on (regime A), essential supply during shortfall
+time goes from **59.4% → 97.9%** on a peri-urban low-income DT and **62.2% → 99.6%** on a
+mixed urban DT (today's LT-feeder rotation → SAANJH). Under 11 kV feeder opening, today's
+practice, SAANJH adds **+0** points. Most of the gain comes from the community battery.
+
+**Run it** (Python 3.11+, Node 22):
+
+```bash
+pip install -r requirements.txt
+python scripts/run_all.py --quick      # contracts, seeded replay, docs-vs-results check, tests
+python scripts/sync_ui_data.py && cd ui && npm ci && npm run dev   # console on http://localhost:5173
+```
+
+<p align="center">
+  <img src="docs/figures/console_demo.gif" alt="Operator console: DT overview, event review with the recommended plan, households on the DT" width="880" />
+</p>
+
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11 | 3.12" />
   <img src="https://img.shields.io/badge/React%2018-TypeScript%205.9-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 18, TypeScript 5.9" />
@@ -7,9 +31,15 @@
   <img src="https://img.shields.io/badge/FastAPI-OpenAPI%203.1-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
   <img src="https://img.shields.io/badge/OpenADR-2.0b%20XML-1B5E8C?style=for-the-badge" alt="OpenADR 2.0b" />
   <img src="https://img.shields.io/badge/Tests-261%20Py%20%7C%2095%20C%2B%2B%20%7C%2093%20E2E-brightgreen?style=for-the-badge" alt="Tests: 261 Python collected, 95 native C++, 93 end-to-end" />
-  <img src="https://img.shields.io/badge/Hardware-bench%20pending-lightgrey?style=for-the-badge" alt="Hardware: control-path bench pending" />
+  <img src="https://img.shields.io/badge/Hardware-RAK4631%20sensor%20kit%20wired-2E7D32?style=for-the-badge" alt="Hardware: RAK4631 sensor kit wired; control path in progress" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License MIT" />
 </p>
+
+The live demo is a static build of the React console (GitHub Pages, deployed by
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml)). It replays simulated days from the
+committed data; plan approvals are kept in your browser only. LIVE labels in the console carry a
+"Simulated data (demo)" note. One-time setup by the repository owner: Settings → Pages →
+Build and deployment → Source: **GitHub Actions**.
 
 When a state runs short of power in the evening, the load despatch centre tells the
 DISCOM to cut megawatts. Today the DISCOM does that by opening whole 11 kV feeders, and
@@ -31,7 +61,9 @@ Renewable Intermittency*).
 - `SIMULATED`: the annual results.
 - `TESTED`: the control logic.
 - `SEEDED SOFTWARE REPLAY (no hardware)`: the gateway run.
-- `BENCH-PENDING`: the control-path hardware.
+- `BENCH: control path in progress`: the control-path hardware (INA226 current sensor,
+  relay, battery) is not yet on the bench. The RAK4631 sensor kit (TMP117, SCD41, BME68x,
+  LIS3DH, INMP441 and temperature probes on I²C) is wired.
 
 Read [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) before quoting any number.
 
@@ -63,7 +95,7 @@ All outage hours are shortfall outages only: fault outages are excluded (the mod
 | FastAPI replay API | Simulated DT clock, event workflow; write routes need a bearer token | [`docs/API.md`](docs/API.md), [`docs/openapi.json`](docs/openapi.json) |
 | RAK4631 firmware | Node images, the one-board bench image, 95 native tests | [`firmware/rak4631_node/`](firmware/rak4631_node/README.md): `pio test -e native` |
 | Write-up and demo | Technical write-up and the five-minute React demo | [`docs/WRITEUP.md`](docs/WRITEUP.md), [`docs/DEMO.md`](docs/DEMO.md) |
-| Limits and open items | What is simulated, tested, replayed or pending | [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md), [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md) |
+| Limits and open items | What is simulated, tested, replayed or still open | [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md), [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md) |
 
 ---
 
@@ -231,7 +263,7 @@ More diagrams (event sequence, data model, failure propagation, cash flows) are 
 | Firmware images | `export SAANJH_LORA_KEY_HEX=<64 hex>; pio run -e node101 -e node102 -e node103 -e bench1` | Build in CI | `TESTED` |
 | React UI | `python scripts/sync_ui_data.py && cd ui && npm run typecheck && npm run build && npm run test:e2e` | 93 Playwright tests (routing, charts, approvals, SLDC split, Marathi, offline operator app, axe, API mode against the FastAPI backend) | `TESTED` |
 | Gateway replay | `python -m gateway.service --mode replay --nodes 3 --hours 6 --duration-min 45 --packet-loss 0.02` | 97.5% telemetry (1,053 / 1,080), 19 / 19 commands acknowledged (18 accepted, 1 refused after an opt-out), 150.6 ms mean latency (seeded), minimum SoC 70.0%, 0 reserve breaches | `SEEDED SOFTWARE REPLAY (no hardware)` |
-| One-board bench script | `python scripts/bench_demo.py --loopback --auto` | 7 / 7 on the host. **Not yet run on the board** | `BENCH-PENDING` |
+| One-board bench script | `python scripts/bench_demo.py --loopback --auto` | 7 / 7 on the host. **Not yet run on the board** | `BENCH: control path in progress` |
 | Containers | `docker compose config -q` | Exit 0; ports bound to 127.0.0.1 | `TESTED` |
 
 <p align="center">
@@ -353,7 +385,7 @@ most four simultaneously discharging nodes per gateway (see
 |---|---|
 | Firmware for three nodes and the bench image | Builds; 95 native tests pass |
 | One-board bench demonstrator (one RAK4631 + TMP117, commands over USB, injected SoC) | Built. It runs the same firmware logic compiled for the host (loopback), 7/7 there; **not yet run on the MCU**. Once run on the board it would show the protocol and safety logic on the MCU; it cannot show RF, power switching or measured SoC |
-| Control-path bench (second radio, INA226, relay, pack, load) | **Pending** |
+| Control-path bench (second radio, INA226, relay, pack, load) | **In progress**: the RAK4631 sensor kit is wired; INA226, relay and battery are not yet on the bench |
 | Radio, power or SoC measurements | **None in this repository** |
 
 See [`docs/HARDWARE.md`](docs/HARDWARE.md) and [`docs/BOM.md`](docs/BOM.md).
@@ -374,8 +406,8 @@ See [`docs/HARDWARE.md`](docs/HARDWARE.md) and [`docs/BOM.md`](docs/BOM.md).
   [`docs/SECURITY.md`](docs/SECURITY.md)). A node with no saved replay floor accepts a
   replayed command until it has seen its first fresh one. See
   [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md#communications-and-security).
-- **Pending:**
-  - the control-path bench;
+- **Open:**
+  - the control-path bench (in progress);
   - a DISCOM partner and an AMISP latency trial;
   - SERC approval;
   - a protection study;

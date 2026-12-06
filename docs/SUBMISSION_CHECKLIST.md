@@ -22,7 +22,7 @@ Work backwards from **7 December 18:00 IST**, not 23:59.
 | 8 | Authenticated LoRa protocol (v2), fail-safe gateway, watchdog, heartbeat | `gateway/`, `firmware/rak4631_node/` | ✅ TESTED in logic |
 | 9 | Tests and fresh-clone runnability | 261 Python tests collected, 95 native firmware tests, 93 Playwright e2e tests; CI | ✅ |
 | 10 | One-board bench demonstrator | `env:bench1`, `scripts/bench_demo.py`; 7/7 in loopback | ⚠️ built; **not yet run on the board** |
-| 11 | Control-path bench build: 2–3 RAK4631 nodes with INA226, relay, LiFePO4 pack, dummy load | [`HARDWARE.md`](HARDWARE.md), [`BOM.md`](BOM.md) | ⬜ **pending** |
+| 11 | Control-path bench build: 2–3 RAK4631 nodes with INA226, relay, LiFePO4 pack, dummy load | [`HARDWARE.md`](HARDWARE.md), [`BOM.md`](BOM.md) | ⚠️ **in progress**: RAK4631 sensor kit wired; INA226, relay and battery not yet on the bench |
 | 12 | Demo video | [`DEMO.md`](DEMO.md) | ⬜ record |
 
 Legend: ✅ done, ⚠️ partial, ⬜ not started.
@@ -30,7 +30,7 @@ Legend: ✅ done, ⚠️ partial, ⬜ not started.
 **Hardware evidence rule.** Only the SAANJH control path counts as hardware evidence: the
 one-board demonstrator run on the board, or the full bench. Footage of other sensor
 hardware is not SAANJH evidence and must not be presented as such. Until a clip exists,
-say "radio core in hand; control-path bench build pending".
+say "RAK4631 sensor kit wired; control path in progress".
 
 ## 2. Open items outside the repository
 
@@ -53,6 +53,7 @@ Code cannot close these. They are listed here so that no one claims they are don
 |---|---|---|
 | Written submission | [`WRITEUP.md`](WRITEUP.md) | The long-form document |
 | Repository | `https://github.com/atharveeee-netizen/saanjh` | MIT licence |
+| Live demo | `https://atharveeee-netizen.github.io/saanjh/` | Static console (simulated replay data, no backend), deployed by [`pages.yml`](../.github/workflows/pages.yml) on every push to `main`. **One manual step, once, by the repository owner:** Settings → Pages → Build and deployment → Source: **GitHub Actions**. Then re-run the workflow (Actions → Deploy UI demo to GitHub Pages → Run workflow) |
 | Demo video | _to record_ | 3–5 min, follows [`DEMO.md`](DEMO.md) |
 | Limitations | [`LIMITATIONS.md`](LIMITATIONS.md) | Do not hide this |
 | Evidence index, FAQ | [`EVIDENCE_INDEX.md`](EVIDENCE_INDEX.md), [`FAQ.md`](FAQ.md) | Claim-to-file map |
@@ -82,7 +83,7 @@ Quote the numbers from the README results block on screen, never from memory.
 
 > "The node firmware and gateway are built and unit-tested. A one-board demonstrator runs
 > the real decoder, anti-replay, reserve and opt-out logic on a RAK4631 over USB. The
-> radio link, battery, relay and current-sensor bench is pending."
+> radio link, battery, relay and current-sensor bench is in progress."
 
 If the one-board demonstrator has not been run on the board by recording day, drop the
 second sentence.
@@ -116,6 +117,9 @@ Acceptance gates:
 * `npm run test:e2e` reports **93 passed**.
 * `python scripts/render_results.py --check` exits 0.
 * `python scripts/bench_demo.py --loopback --auto` reports 7/7.
+* The live demo opens at `https://atharveeee-netizen.github.io/saanjh/` and the last
+  "Deploy UI demo to GitHub Pages" run is green (`cd ui && npm run build:pages` reproduces
+  the build locally and checks that every path in `dist/` is relative).
 
 ## 6. Repository hygiene
 
@@ -151,5 +155,5 @@ Follow [`DEMO.md`](DEMO.md). Rules:
 
 A reviewer can clone the repository, run `python scripts/run_all.py --quick`, open the
 console, read [`LIMITATIONS.md`](LIMITATIONS.md), and see which claims are simulated,
-which are tested and which are still bench-pending. Nothing should need a verbal
+which are tested and which are still on the control-path bench (`BENCH: control path in progress`). Nothing should need a verbal
 footnote to be honest.
