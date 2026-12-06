@@ -1,4 +1,4 @@
-> **Note.** This report verifies code tree `0a83b624484e56fa5569b09c1c3d9a4e7080360d` (remediation commit `2ca2501`, applied as a patch to a fresh clone of upstream `f633251`). The commit that added this file also filled in the Status table in `REMEDIATION_PLAN.md` and added `FINAL_EVALUATION.md`. Both are documentation only. The final patch was re-verified, and that run is delivered alongside the patch as `VERIFY_REPORT_final.txt`, with the matching tree hash.
+> **Note.** This report verifies code tree `0a83b624484e56fa5569b09c1c3d9a4e7080360d` (remediation commit `2ca2501`, applied as a patch to a fresh clone of upstream `f633251`). Later commits added documentation (the Status table in `REMEDIATION_PLAN.md`, `FINAL_EVALUATION.md`, `APPLY.md`) and a small UI fix from reviewing the demo recording (meter-trip example time, SLDC reference hint, operator sync badge). The **final patch** was verified again end to end. That run is delivered alongside the patch as `VERIFY_REPORT_final.txt`, and its `tree` line matches the patch.
 
 # SAANJH remediation verification report
 
