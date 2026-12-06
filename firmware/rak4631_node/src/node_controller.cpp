@@ -2,6 +2,20 @@
 
 namespace saanjh {
 
+bool BatteryTempInterlock::update(bool valid, float temp_c) {
+  have_temp_ = valid && temp_c == temp_c;  // NaN is not a reading
+  if (!have_temp_) {
+    return blocked_;  // unknown: hold (never blocks if no reading was ever seen)
+  }
+  last_c_ = temp_c;
+  if (blocked_) {
+    if (temp_c >= min_c_ + hyst_c_ && temp_c <= max_c_ - hyst_c_) blocked_ = false;
+  } else {
+    if (temp_c < min_c_ || temp_c > max_c_) blocked_ = true;
+  }
+  return blocked_;
+}
+
 NodeController::NodeController(uint16_t node_id, float reserve_pct,
                                float capacity_wh)
     : node_id_(node_id),
@@ -119,6 +133,11 @@ uint8_t NodeController::apply_command(const Command& cmd, uint32_t now_ms,
   if (!reserve_ok(soc_pct)) {
     return ACK_REFUSED_RESERVE;
   }
+  if (temp_.blocked()) {
+    // Battery outside its discharge temperature band: same answer as the reserve
+    // (not available now, retry later). See node_controller.h for why no new code.
+    return ACK_REFUSED_RESERVE;
+  }
   if (cmd.duration_s == 0 || cmd.power_limit_w == 0) {
     return ACK_ERROR;
   }
@@ -158,6 +177,10 @@ ControllerEvent NodeController::tick(uint32_t now_ms, float soc_pct,
   if (!reserve_ok(soc_pct)) {
     stop();
     return ControllerEvent::ReserveStop;
+  }
+  if (temp_.blocked()) {
+    stop();
+    return ControllerEvent::TempStop;
   }
   if (now_ms - last_contact_ms_ >= SAANJH_GATEWAY_TIMEOUT_MS) {
     stop();

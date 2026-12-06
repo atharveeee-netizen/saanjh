@@ -20,6 +20,7 @@
 #include "config.h"
 #include "node_controller.h"
 #include "saanjh_protocol.h"
+#include "sensor_scan.h"
 
 #if SAANJH_BENCH_ONE_BOARD || defined(SAANJH_NATIVE_TEST)
 
@@ -107,6 +108,7 @@ enum class LineKind : uint8_t {
   OptOut,      // #OPTOUT 1|0
   Drain,       // #DRAIN <pct_per_min>
   Status,      // #STATUS
+  Sensors,     // #SENSORS (reprint the boot-time I2C inventory)
   Help,        // #HELP
   Comment,     // any other line starting with '#': ignored (logs echoed back)
   Invalid,     // malformed hex, bad argument, unknown bare text
@@ -172,10 +174,14 @@ class BenchNode {
   void set_opted_out(bool value, uint32_t now_ms, const char* source);
   void toggle_opt_out(uint32_t now_ms, const char* source);
 
-  void set_temperature(bool valid, float temp_c) {
-    temp_valid_ = valid;
-    temp_c_ = temp_c;
-  }
+  // Bench battery-temperature source (the TMP117 stands in for a probe on the pack):
+  // fills temp_c in telemetry and feeds NodeController's discharge interlock. Logs
+  // each interlock transition.
+  void set_temperature(bool valid, float temp_c);
+
+  // Boot-time I2C inventory to reprint on #SENSORS (nullptr: "not scanned").
+  void set_inventory(const sensors::Inventory* inv) { inventory_ = inv; }
+  void print_sensors();
 
   // "# <msg> | SOC(injected)=xx.x%" ; every human-readable line goes through here.
   void log(const char* fmt, ...)
@@ -219,6 +225,7 @@ class BenchNode {
   bool led_logged_valid_ = false;
   uint32_t rx_ok_ = 0;
   uint32_t rx_bad_ = 0;
+  const sensors::Inventory* inventory_ = nullptr;
 };
 
 }  // namespace bench

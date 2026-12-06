@@ -110,6 +110,7 @@ static const char* event_name(ControllerEvent ev) {
     case ControllerEvent::FaultStop: return "fault_stop";
     case ControllerEvent::GatewayTimeout: return "gateway_timeout";
     case ControllerEvent::OverLimitStop: return "over_limit_stop";
+    case ControllerEvent::TempStop: return "temp_stop";
     default: return "none";
   }
 }
@@ -269,6 +270,9 @@ static void send_telemetry() {
   if (controller.opted_out()) t.flags |= F_OPTED_OUT;
   if (controller.relay_on()) t.flags |= F_RELAY_ENERGISED;
   if (!g_sensor_ok || controller.sensor_fault()) t.flags |= F_FAULT;
+  // No battery-temperature source in the node build yet, so temp_c is a placeholder
+  // (R_TEMP_VALID clear) and controller.set_battery_temp() is never called: the
+  // temperature interlock stays inactive and behaviour is unchanged.
   t.temp_c = SAANJH_TEMP_PLACEHOLDER_C;
   t.reserved = 0;
 

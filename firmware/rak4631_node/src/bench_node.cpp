@@ -169,6 +169,8 @@ ParsedLine parse_line(const char* line) {
       }
     } else if (word_eq(w, wl, "STATUS") && al == 0) {
       p.kind = LineKind::Status;
+    } else if (word_eq(w, wl, "SENSORS") && al == 0) {
+      p.kind = LineKind::Sensors;
     } else if (word_eq(w, wl, "HELP") && al == 0) {
       p.kind = LineKind::Help;
     } else {
@@ -237,6 +239,7 @@ const char* event_name(ControllerEvent ev) {
     case ControllerEvent::FaultStop: return "fault_stop";
     case ControllerEvent::GatewayTimeout: return "gateway_timeout";
     case ControllerEvent::OverLimitStop: return "over_limit_stop";
+    case ControllerEvent::TempStop: return "temp_stop";
     default: return "none";
   }
 }
@@ -392,6 +395,37 @@ void BenchNode::toggle_opt_out(uint32_t now_ms, const char* source) {
   set_opted_out(!controller_.opted_out(), now_ms, source);
 }
 
+void BenchNode::set_temperature(bool valid, float temp_c) {
+  temp_valid_ = valid;
+  temp_c_ = temp_c;
+  const bool was = controller_.temp_blocked();
+  controller_.set_battery_temp(valid, temp_c);
+  const bool now = controller_.temp_blocked();
+  if (now == was) return;
+  const BatteryTempInterlock& t = controller_.temp_interlock();
+  if (now) {
+    log("TEMP INTERLOCK discharge blocked: %.2fC outside %.0f..%.0fC", temp_c, t.min_c(),
+        t.max_c());
+  } else {
+    log("TEMP INTERLOCK cleared: %.2fC inside %.0f..%.0fC", temp_c,
+        t.min_c() + t.hyst_c(), t.max_c() - t.hyst_c());
+  }
+}
+
+void BenchNode::print_sensors() {
+  if (inventory_ == nullptr || !inventory_->scanned) {
+    log("SENSORS not scanned (no I2C bus in this build)");
+    return;
+  }
+  char line[128];
+  sensors::format_ack_list(*inventory_, line, sizeof(line));
+  log("%s", line);
+  for (size_t i = 0; i < sensors::SENSOR_COUNT; ++i) {
+    sensors::format_entry(inventory_->entries[i], line, sizeof(line));
+    log("%s", line);
+  }
+}
+
 void BenchNode::status() {
   log("STATUS node=%u relay=%s opted_out=%d fault=%d drain=%.2f%%/min "
       "hb_timeout=%lums rx_ok=%lu rx_bad=%lu",
@@ -399,6 +433,15 @@ void BenchNode::status() {
       controller_.opted_out() ? 1 : 0, fault() ? 1 : 0, soc_.drain_pct_per_min(),
       static_cast<unsigned long>(SAANJH_GATEWAY_TIMEOUT_MS),
       static_cast<unsigned long>(rx_ok_), static_cast<unsigned long>(rx_bad_));
+  const BatteryTempInterlock& t = controller_.temp_interlock();
+  if (t.has_reading()) {
+    log("TEMP %.2fC interlock=%s (discharge band %.0f..%.0fC, hysteresis %.0fC)",
+        t.last_temp_c(), t.blocked() ? "BLOCKED" : "ok", t.min_c(), t.max_c(),
+        t.hyst_c());
+  } else {
+    log("TEMP n/a interlock=%s", t.blocked() ? "BLOCKED (held: reading lost)"
+                                             : "inactive (no reading)");
+  }
   log("LED %s", led_mode_name(led()));
 }
 
@@ -434,9 +477,12 @@ void BenchNode::handle_line(const char* line, uint32_t now_ms) {
     case LineKind::Status:
       status();
       return;
+    case LineKind::Sensors:
+      print_sensors();
+      return;
     case LineKind::Help:
       log("commands: <hex frame> | #SOC <0-100> | #OPTOUT 1|0 | #DRAIN <pct/min> | "
-          "#STATUS | #HELP");
+          "#STATUS | #SENSORS | #HELP");
       return;
     case LineKind::Invalid:
     default:

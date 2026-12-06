@@ -349,3 +349,57 @@ void test_bench_node_every_log_line_shows_injected_soc() {
   TEST_ASSERT_TRUE(last_telemetry_reserved() & R_TEMP_VALID);
   TEST_ASSERT_EQUAL_INT8(23, last_telemetry_temp());
 }
+
+// ------------------------------------------------------------- temperature interlock
+
+void test_bench_node_temp_interlock_live() {
+  Bench b(85.0f);
+  b.node.set_temperature(true, 30.0f);
+  b.line(command_hex(10, 1), 0);
+  TEST_ASSERT_EQUAL_UINT8(ACK_ACCEPTED, last_ack_status());
+  b.node.set_temperature(true, 56.0f);  // TMP117 reads above the 55 C limit
+  TEST_ASSERT_TRUE(any_line_contains("TEMP INTERLOCK discharge blocked: 56.00C"));
+  b.node.tick(1000);
+  TEST_ASSERT_FALSE(b.node.relay_on());
+  TEST_ASSERT_TRUE(any_line_contains("COMMAND temp_stop"));
+  TEST_ASSERT_EQUAL_UINT8(ACK_DONE, last_ack_status());
+  b.line(command_hex(11, 2), 2000);
+  TEST_ASSERT_EQUAL_UINT8(ACK_REFUSED_RESERVE, last_ack_status());
+  b.node.set_temperature(true, 50.0f);
+  TEST_ASSERT_TRUE(any_line_contains("TEMP INTERLOCK cleared"));
+  b.line(command_hex(12, 3), 3000);
+  TEST_ASSERT_EQUAL_UINT8(ACK_ACCEPTED, last_ack_status());
+  g_lines.clear();
+  b.line("#STATUS", 3000);
+  TEST_ASSERT_TRUE(any_line_contains("TEMP 50.00C interlock=ok"));
+}
+
+void test_bench_node_sensors_command() {
+  TEST_ASSERT_EQUAL_UINT8(LineKind::Sensors, parse_line("#SENSORS").kind);
+  TEST_ASSERT_EQUAL_UINT8(LineKind::Sensors, parse_line("  #sensors ").kind);
+  TEST_ASSERT_EQUAL_UINT8(LineKind::Comment, parse_line("#SENSORS now").kind);
+  Bench b(85.0f);
+  g_lines.clear();
+  b.line("#SENSORS", 0);
+  TEST_ASSERT_TRUE(any_line_contains("SENSORS not scanned"));
+
+  sensors::Inventory inv;
+  inv.scanned = true;
+  for (size_t i = 0; i < sensors::SENSOR_COUNT; ++i) {
+    inv.entries[i].id = static_cast<sensors::SensorId>(i);
+  }
+  inv.entries[0].state = sensors::SensorState::Ok;
+  inv.entries[0].addr = 0x48;
+  inv.entries[0].id_value = 0x0117;
+  inv.entries[2].addr = 0x18;
+  b.node.set_inventory(&inv);
+  g_lines.clear();
+  b.line("#SENSORS", 0);
+  TEST_ASSERT_EQUAL_UINT32(1 + sensors::SENSOR_COUNT, g_lines.size());
+  for (const auto& l : g_lines) {
+    TEST_ASSERT_EQUAL_CHAR('#', l[0]);  // gateway SerialDriver skips '#' lines
+  }
+  TEST_ASSERT_TRUE(any_line_contains("I2C ACK: none"));
+  TEST_ASSERT_TRUE(any_line_contains("SENSOR TMP117 @0x48 ok id=0x0117"));
+  TEST_ASSERT_TRUE(any_line_contains("SENSOR LIS3DH @0x18 absent"));
+}

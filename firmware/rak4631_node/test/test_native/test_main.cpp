@@ -88,6 +88,21 @@ void test_bench_node_opt_out_refuses();
 void test_bench_node_heartbeat_fallback();
 void test_bench_node_soc_raise_refused_while_discharging();
 void test_bench_node_every_log_line_shows_injected_soc();
+void test_bench_node_temp_interlock_live();
+void test_bench_node_sensors_command();
+
+void test_temp_defaults_match_config();
+void test_temp_in_band_accepts();
+void test_temp_hot_refuses_like_reserve();
+void test_temp_cold_refuses_like_reserve();
+void test_temp_hysteresis();
+void test_temp_hot_stops_running_discharge();
+void test_temp_unknown_is_no_op();
+void test_temp_lost_reading_holds_block();
+
+void test_scan_id_decoders();
+void test_scan_full_wired_kit();
+void test_scan_empty_bus_and_wrong_ids();
 
 // Every test starts with the public development key loaded (config.h default).
 extern "C" void setUp(void) { use_dev_key(); }
@@ -182,6 +197,21 @@ int main(int, char**) {
   RUN_TEST(test_bench_node_heartbeat_fallback);
   RUN_TEST(test_bench_node_soc_raise_refused_while_discharging);
   RUN_TEST(test_bench_node_every_log_line_shows_injected_soc);
+  RUN_TEST(test_bench_node_temp_interlock_live);
+  RUN_TEST(test_bench_node_sensors_command);
+
+  RUN_TEST(test_temp_defaults_match_config);
+  RUN_TEST(test_temp_in_band_accepts);
+  RUN_TEST(test_temp_hot_refuses_like_reserve);
+  RUN_TEST(test_temp_cold_refuses_like_reserve);
+  RUN_TEST(test_temp_hysteresis);
+  RUN_TEST(test_temp_hot_stops_running_discharge);
+  RUN_TEST(test_temp_unknown_is_no_op);
+  RUN_TEST(test_temp_lost_reading_holds_block);
+
+  RUN_TEST(test_scan_id_decoders);
+  RUN_TEST(test_scan_full_wired_kit);
+  RUN_TEST(test_scan_empty_bus_and_wrong_ids);
 
   return UNITY_END();
 }

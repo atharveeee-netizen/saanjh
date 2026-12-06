@@ -58,7 +58,7 @@ STATUS_NAMES = {P.ACK_ACCEPTED: "ACK_ACCEPTED", P.ACK_REFUSED_RESERVE: "ACK_REFU
                 P.ACK_ERROR: "ACK_ERROR", P.ACK_REFUSED_REPLAY: "ACK_REFUSED_REPLAY"}
 
 BENCH_HOST_SOURCES = ["host/bench_host.cpp", "src/bench_node.cpp", "src/node_controller.cpp",
-                      "src/saanjh_protocol.cpp", "src/saanjh_hmac.cpp"]
+                      "src/saanjh_protocol.cpp", "src/saanjh_hmac.cpp", "src/sensor_scan.cpp"]
 
 
 # --------------------------------------------------------------------------- loopback

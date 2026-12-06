@@ -9,7 +9,10 @@
 //     every telemetry frame carries R_SOC_INJECTED;
 //   * relay state is mirrored on the onboard LEDs (green = grid, blue = battery,
 //     both fast-blinking = fault); the relay pin is still driven;
-//   * a TMP117 on I2C (0x48), if present, supplies temp_c (R_TEMP_VALID).
+//   * a TMP117 on I2C (0x48), if present, supplies temp_c (R_TEMP_VALID) and is the
+//     battery-temperature source for NodeController's discharge interlock;
+//   * a boot-time I2C inventory (TMP117, BME68x, LIS3DH, SCD41, INA226) is logged as
+//     '#' lines and reprinted by #SENSORS. Only the TMP117 has a role in control.
 // Human-readable lines start with '#', so gateway/lora_driver.SerialDriver skips them.
 #if defined(SAANJH_BENCH_ONE_BOARD) && SAANJH_BENCH_ONE_BOARD
 
@@ -19,6 +22,7 @@
 #include "bench_node.h"
 #include "config.h"
 #include "saanjh_protocol.h"
+#include "sensor_scan.h"
 
 using namespace saanjh;
 using namespace saanjh::bench;
@@ -42,6 +46,7 @@ static BenchNode bench_node(SAANJH_NODE_ID, SAANJH_RESERVE_PCT,
 
 static bool g_tmp117_ok = false;
 static uint32_t g_next_temp_ms = 0;
+static sensors::Inventory g_inventory;
 
 // --------------------------------------------------------------- TMP117 (raw I2C)
 
@@ -58,10 +63,32 @@ static bool tmp117_read_reg(uint8_t reg, uint16_t& out) {
   return true;
 }
 
-static bool tmp117_probe() {
-  uint16_t id = 0;
-  if (!tmp117_read_reg(TMP117_REG_DEVICE_ID, id)) return false;
-  return (id & 0x0FFF) == TMP117_DEVICE_ID;
+// --------------------------------------------------------------- I2C inventory bus
+
+// Presence check by a 1-byte read (no zero-length write). Some parts (Sensirion) may
+// NACK a read that no command preceded; the SCD41 is probed with its own command.
+static bool wire_probe(void*, uint8_t addr) {
+  return Wire.requestFrom(addr, static_cast<uint8_t>(1)) == 1;
+}
+
+static bool wire_read_reg(void*, uint8_t addr, uint8_t reg, uint8_t* buf, size_t n) {
+  Wire.beginTransmission(addr);
+  Wire.write(reg);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom(addr, static_cast<uint8_t>(n)) != n) return false;
+  for (size_t i = 0; i < n; ++i) buf[i] = static_cast<uint8_t>(Wire.read());
+  return true;
+}
+
+static bool wire_read_cmd16(void*, uint8_t addr, uint16_t cmd, uint8_t* buf, size_t n) {
+  Wire.beginTransmission(addr);
+  Wire.write(static_cast<uint8_t>(cmd >> 8));
+  Wire.write(static_cast<uint8_t>(cmd & 0xFF));
+  if (Wire.endTransmission() != 0) return false;
+  delay(1);  // SCD4x get_data_ready_status execution time
+  if (Wire.requestFrom(addr, static_cast<uint8_t>(n)) != n) return false;
+  for (size_t i = 0; i < n; ++i) buf[i] = static_cast<uint8_t>(Wire.read());
+  return true;
 }
 
 static void temp_tick(uint32_t now) {
@@ -155,21 +182,26 @@ void setup() {
 
   Wire.begin();
   Wire.setClock(SAANJH_I2C_CLOCK);
-  delay(5);
-  g_tmp117_ok = tmp117_probe();
+  delay(50);  // 3V3_S just switched on: SCD41 needs ~30 ms, BME68x/LIS3DH less
+  const sensors::I2cBus bus{wire_probe, wire_read_reg, wire_read_cmd16, nullptr};
+  sensors::scan(bus, g_inventory);
+  g_tmp117_ok = g_inventory.ok(sensors::SensorId::Tmp117);
+  bench_node.set_inventory(&g_inventory);
 
   const bool key_ok = set_key_hex(SAANJH_LORA_KEY_HEX);
   bench_node.log("SAANJH node %u fw %s BENCH-ONE-BOARD (USB link, injected SoC, no RF)",
                  SAANJH_NODE_ID, SAANJH_FW_VERSION);
   bench_node.log("KEY %s", key_ok ? "public development key: NOT for deployment"
                                   : "invalid: no frame can be sent or accepted");
-  bench_node.log("TMP117 %s at 0x%02X", g_tmp117_ok ? "ok" : "MISSING (temp_c placeholder)",
-                 TMP117_ADDRESS);
+  bench_node.print_sensors();
+  bench_node.log("TMP117 %s", g_tmp117_ok ? "ok: temp_c + battery-temp interlock source"
+                                          : "MISSING: temp_c placeholder, interlock inactive");
   bench_node.log("HEARTBEAT timeout %lu ms, telemetry every %lu ms, drain %.2f%%/min",
                  static_cast<unsigned long>(SAANJH_GATEWAY_TIMEOUT_MS),
                  static_cast<unsigned long>(SAANJH_TELEMETRY_MS),
                  bench_node.soc().drain_pct_per_min());
-  bench_node.log("commands: #SOC <pct> | #OPTOUT 1|0 | #DRAIN <pct/min> | #STATUS | #HELP");
+  bench_node.log("commands: #SOC <pct> | #OPTOUT 1|0 | #DRAIN <pct/min> | #STATUS | "
+                 "#SENSORS | #HELP");
   bench_node.begin(millis(), /*opted_out=*/false);
   drive_outputs(millis());
   watchdog_start();

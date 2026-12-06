@@ -85,6 +85,23 @@ static_assert(sizeof(SAANJH_LORA_KEY_HEX) >= 33 && sizeof(SAANJH_LORA_KEY_HEX) <
 // discharging latches a sensor fault (FaultStop) until reboot.
 #define SAANJH_SOC_RISE_FAULT_PCT 1.0f
 
+// Battery-temperature discharge interlock (LiFePO4). Discharge is allowed only while
+// the battery temperature is inside [MIN_C, MAX_C]. Once outside, discharge stays
+// blocked until the reading is back inside [MIN_C + HYST_C, MAX_C - HYST_C], so a
+// reading that sits on a limit cannot chatter the relay. The interlock only acts on
+// a real reading: a node with no temperature source behaves exactly as before.
+// Typical LiFePO4 cell datasheets allow discharge from -20 C to 60 C; these defaults
+// keep a margin inside that and inside the enclosure's own rating.
+#ifndef SAANJH_BATT_DISCHARGE_MIN_C
+#define SAANJH_BATT_DISCHARGE_MIN_C (-10.0f)
+#endif
+#ifndef SAANJH_BATT_DISCHARGE_MAX_C
+#define SAANJH_BATT_DISCHARGE_MAX_C 55.0f
+#endif
+#ifndef SAANJH_BATT_TEMP_HYST_C
+#define SAANJH_BATT_TEMP_HYST_C 3.0f
+#endif
+
 // nRF52 hardware watchdog period; loop() feeds it every pass.
 #define SAANJH_WDT_TIMEOUT_S 8UL
 
