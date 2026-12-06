@@ -9,6 +9,7 @@ import { APPLIANCES, bandListText, switchOffPlan } from "../src/household/applia
 import { messages, smsInfo } from "../src/household/smsCopy";
 import { allScreens, USSD_SCREEN_MAX, UssdState } from "../src/household/ussdCopy";
 import { clock12, clockRange, clockUntil, consentScript, Lang, t } from "../src/i18n";
+import { CITY_DTS, DispatchMode, SCENARIOS, ScenarioKey, simulateDt } from "../src/console/citySim";
 
 // Pure helpers, run in Node by Playwright (no browser, no server).
 
@@ -258,4 +259,28 @@ test.describe("household copy (H1–H4, H6)", () => {
     expect(switchOffPlan({ fan: true, light: true, fridge: true, phone: true, tv: true, cooler: true }, 500).map((a) => a.key)).toEqual(["cooler"]);
     expect(switchOffPlan({ fan: true, light: true }, 500)).toEqual([]);
   });
+});
+
+test("City Grid: the TypeScript model matches the Python golden file (one model, two copies)", () => {
+  const g = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "e2e/fixtures/city_sim_golden.json"), "utf8")) as
+    { step: number; fields: string[]; runs: Record<string, Record<string, (number | string)[]>> };
+  const key: Record<string, keyof ReturnType<typeof simulateDt>[number]> = {
+    net_kw: "netKw", bess_soc_pct: "bessSocPct", homes_ok: "homesOk", homes_banded: "homesBanded", homes_shed: "homesShed", status: "status",
+  };
+  let compared = 0;
+  for (const [run, want] of Object.entries(g.runs)) {
+    const [sc, mode, id] = run.split("/");
+    const spec = CITY_DTS.find((d) => d.id === id)!;
+    const rows = simulateDt(spec, SCENARIOS[sc as ScenarioKey], mode as DispatchMode).filter((_, i) => i % g.step === 0);
+    for (const f of g.fields) {
+      const got = rows.map((r) => r[key[f]]);
+      want[f].forEach((w, i) => {
+        if (typeof w === "number") expect(got[i] as number, `${run} ${f} #${i}`).toBeCloseTo(w, 2);
+        else expect(got[i], `${run} ${f} #${i}`).toBe(w);
+        compared++;
+      });
+    }
+  }
+  expect(Object.keys(g.runs)).toHaveLength(Object.keys(SCENARIOS).length * 2 * CITY_DTS.length);
+  expect(compared).toBeGreaterThan(5000);
 });

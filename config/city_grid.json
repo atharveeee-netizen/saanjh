@@ -1,0 +1,20 @@
+{
+  "_note": "Parameters of the illustrative City Grid model (dashboard/city_sim.py and ui/src/console/citySim.ts). Synthetic layout: the ward names are real Lucknow localities used as placeholders; the transformers, homes and loads are invented. This is not the validated simulation engine (simulation/).",
+  "steps_per_day": 96,
+  "rating_pf": 0.95,
+  "peak_diurnal": 0.8,
+  "dts": [
+    {"id": "DT-0423", "feeder": "F1 · Peri-urban north", "feeder_short": "F1", "ward": "Ward 14 · Jankipuram Ext (synthetic)", "segment": "Peri-urban low-income", "rating_kva": 100, "homes": 250, "kw_per_home": 0.34, "lt_feeders": 4, "bess_kwh": 100, "bess_kw": 40, "pv_kwp": 12, "lora_nodes": 22, "r_ohm": 0.34, "commercial": false, "x": 165, "y": 175, "map_x": 1.8, "map_y": 4.2, "replay": true},
+    {"id": "DT-0192", "feeder": "F1 · Peri-urban north", "feeder_short": "F1", "ward": "Ward 15 · Bhitauli (synthetic)", "segment": "Peri-urban, no battery", "rating_kva": 63, "homes": 140, "kw_per_home": 0.36, "lt_feeders": 3, "bess_kwh": 0, "bess_kw": 0, "pv_kwp": 4, "lora_nodes": 8, "r_ohm": 0.42, "commercial": false, "x": 165, "y": 335, "map_x": 1.8, "map_y": 1.6, "replay": false},
+    {"id": "DT-0187", "feeder": "F2 · Mixed urban central", "feeder_short": "F2", "ward": "Ward 07 · Gomti Nagar (synthetic)", "segment": "Mixed urban residential", "rating_kva": 100, "homes": 200, "kw_per_home": 0.46, "lt_feeders": 4, "bess_kwh": 100, "bess_kw": 40, "pv_kwp": 45, "lora_nodes": 36, "r_ohm": 0.24, "commercial": false, "x": 480, "y": 175, "map_x": 5.0, "map_y": 4.2, "replay": true},
+    {"id": "DT-0511", "feeder": "F2 · Mixed urban central", "feeder_short": "F2", "ward": "Ward 09 · Indira Nagar (synthetic)", "segment": "Middle-income residential", "rating_kva": 100, "homes": 210, "kw_per_home": 0.41, "lt_feeders": 4, "bess_kwh": 50, "bess_kw": 25, "pv_kwp": 20, "lora_nodes": 24, "r_ohm": 0.26, "commercial": false, "x": 480, "y": 335, "map_x": 5.0, "map_y": 1.6, "replay": false},
+    {"id": "DT-0634", "feeder": "F3 · Clinic and commercial", "feeder_short": "F3", "ward": "Ward 03 · Mahanagar PHC (synthetic)", "segment": "Clinic and apartments", "rating_kva": 250, "homes": 380, "kw_per_home": 0.5, "lt_feeders": 6, "bess_kwh": 150, "bess_kw": 60, "pv_kwp": 65, "lora_nodes": 40, "r_ohm": 0.16, "commercial": true, "x": 795, "y": 175, "map_x": 8.2, "map_y": 4.2, "replay": false},
+    {"id": "DT-0709", "feeder": "F3 · Clinic and commercial", "feeder_short": "F3", "ward": "Ward 04 · Aliganj Market (synthetic)", "segment": "Shops and homes", "rating_kva": 100, "homes": 180, "kw_per_home": 0.44, "lt_feeders": 4, "bess_kwh": 100, "bess_kw": 40, "pv_kwp": 18, "lora_nodes": 20, "r_ohm": 0.25, "commercial": true, "x": 795, "y": 335, "map_x": 8.2, "map_y": 1.6, "replay": false}
+  ],
+  "scenarios": {
+    "normal": {"label": "Normal day, no shortfall", "load_mult": 1.0, "cut": 0.0, "from": 72, "to": 72, "feeder_open": false},
+    "deficit": {"label": "Evening shortfall, 28% DT-level cut (11 kV feeder kept on)", "load_mult": 1.04, "cut": 0.28, "from": 72, "to": 88, "feeder_open": false},
+    "heatwave": {"label": "Heatwave (+22% load), 30% DT-level cut (feeder kept on)", "load_mult": 1.22, "cut": 0.3, "from": 72, "to": 90, "feeder_open": false},
+    "feeder_open": {"label": "Evening shortfall, 11 kV feeder opened (today's practice)", "load_mult": 1.04, "cut": 1.0, "from": 72, "to": 88, "feeder_open": true}
+  }
+}

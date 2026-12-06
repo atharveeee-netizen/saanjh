@@ -71,8 +71,8 @@ export function Select({ label, ariaLabel, id, value, onValueChange, options, cl
     <div className={cx("flex flex-col gap-1", className)}>
       {label && <label htmlFor={id} className="text-sm font-semibold">{label}</label>}
       <RSelect.Root value={value} onValueChange={onValueChange}>
-        <RSelect.Trigger id={id} aria-label={label ? undefined : ariaLabel} className="inline-flex h-9 items-center justify-between gap-2 rounded-ctl border border-rule bg-raised px-3 text-base">
-          <RSelect.Value />
+        <RSelect.Trigger id={id} aria-label={label ? undefined : ariaLabel} className="inline-flex h-9 max-w-full items-center justify-between gap-2 rounded-ctl border border-rule bg-raised px-3 text-base">
+          <span className="min-w-0 truncate"><RSelect.Value /></span>
           <RSelect.Icon><ChevronDown size={16} className="text-muted" /></RSelect.Icon>
         </RSelect.Trigger>
         <RSelect.Portal>

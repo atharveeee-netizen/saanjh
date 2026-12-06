@@ -94,5 +94,6 @@ export default defineConfig(({ mode }) => ({
   base: "./",
   plugins: [react(), ...(mode === "artifact" ? [viteSingleFile()] : [serviceWorkerBuild()])],
   build: { outDir: mode === "artifact" ? "dist-artifact" : "dist", manifest: mode !== "artifact" },
-  server: { port: 5173 },
+  // config/city_grid.json (shared with dashboard/city_sim.py) sits outside ui/.
+  server: { port: 5173, fs: { allow: [".."] } },
 }));
