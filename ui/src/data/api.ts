@@ -82,16 +82,25 @@ export interface Report {
     community_battery_kwh: number }[];
   reliability_indices?: unknown;
   basis?: string;
+  /** Year totals of the monthly columns (newer exports). */
+  months_total?: Record<string, number>;
 }
 
 export interface RollupCase {
   homes: number; saifi: number; saidi_min: number; caidi_min: number; outage_hours_per_home: number;
   customer_interruptions: number; customer_minutes: number; energy_not_served_kwh: number; essential_supply_availability: number;
 }
+export interface RollupDt {
+  dt_id: string; feeder_11kv: string; equipped: boolean; basis?: string; homes: number;
+  baseline: RollupCase; saanjh: RollupCase;
+  /** What-if for a DT without a SAANJH gateway; never summed into a feeder or sub-division figure. */
+  saanjh_if_equipped?: RollupCase;
+}
 export interface Rollup {
-  label: string; regime: string; basis: string; note?: string; cases?: Record<string, string>;
-  by_feeder_11kv: { feeder_11kv: string; dt_ids: string[]; homes: number; baseline: RollupCase; saanjh: RollupCase }[];
-  subdivision: { name: string; dt_ids: string[]; feeders: string[]; homes: number; baseline: RollupCase; saanjh: RollupCase };
+  label: string; regime: string; basis: string; note?: string; equipped_note?: string; cases?: Record<string, string>;
+  dts?: RollupDt[];
+  by_feeder_11kv: { feeder_11kv: string; dt_ids: string[]; equipped_dt_ids?: string[]; homes: number; baseline: RollupCase; saanjh: RollupCase }[];
+  subdivision: { name: string; dt_ids: string[]; equipped_dt_ids?: string[]; feeders: string[]; homes: number; baseline: RollupCase; saanjh: RollupCase };
 }
 
 export const SYNC_HINT = "Run python scripts/sync_ui_data.py from the repository root to rebuild ui/public/data.";

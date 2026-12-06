@@ -8,6 +8,9 @@ import { Table } from "../design/Table";
 import { RISK_LABEL, riskStatus } from "../data/thresholds";
 import { Basis } from "../design/Basis";
 
+/** Older bundles have no `equipped`: a drillable DT is the one with a gateway. */
+export const isEquipped = (r: FleetRow) => r.equipped ?? r.drillable;
+
 export default function Portfolio() {
   const { setDtId } = useReplay();
   const nav = useNavigate();
@@ -49,8 +52,8 @@ export default function Portfolio() {
           <Reading label="Aggregate P90 risk" value={fmt.num1(aggRiskP90)} unit="kWh" delta="Evening window sum" />
         </Panel>
         <Panel className="p-4">
-          <Reading label={<>Weighted outage, SAANJH <Basis basis={outageBasis} fallback="seed0_replay" /></>} value={fmt.num1(weightedOutage)} unit="h / home / yr"
-            delta="Reports shows the 30-seed mean alongside" />
+          <Reading label={<>Weighted outage, all DTs as they run <Basis basis={outageBasis} fallback="seed0_replay" /></>} value={fmt.num1(weightedOutage)} unit="h / home / yr"
+            delta={`SAANJH (incl. meter trips) on the ${rawRows.filter(isEquipped).length} equipped DTs; baseline on the other ${rawRows.filter((r) => !isEquipped(r)).length}`} />
         </Panel>
         <Panel className="p-4">
           <Reading
@@ -90,9 +93,19 @@ export default function Portfolio() {
               { header: "Risk", id: "risk", accessorFn: (r) => r.risk_p90_kwh, cell: (c) => { const st = riskStatus(c.getValue() as number); return <StatusBadge status={st} label={RISK_LABEL[st]} />; } },
               { header: "P90 deficit (kWh)", accessorKey: "risk_p90_kwh", meta: { align: "right" }, cell: (c) => <b>{fmt.num1(c.getValue() as number)}</b> },
               { header: "P(shortfall)", accessorKey: "p_any", meta: { align: "right" }, cell: (c) => fmt.frac(c.getValue() as number) },
-              { header: "Outage (h/yr, seed-0 replay)", id: "outage", accessorFn: (r) => r.outage_hours_year ?? -1, meta: { align: "right" }, cell: (c) => fmt.num1(c.row.original.outage_hours_year) },
+              { header: "SAANJH", id: "equipped", accessorFn: (r) => (isEquipped(r) ? 1 : 0), cell: (c) => (isEquipped(c.row.original)
+                ? <span data-testid={`equipped-${c.row.original.dt_id}`}><StatusBadge status="ok" label="Equipped" /></span>
+                : <span data-testid={`equipped-${c.row.original.dt_id}`}><StatusBadge status="offline" label="Not equipped (counted at baseline)" /></span>) },
+              { header: "Outage (h/home/yr, own simulated year)", id: "outage", accessorFn: (r) => r.outage_hours_year ?? -1, meta: { align: "right" }, cell: (c) => {
+                const r = c.row.original;
+                return (
+                  <span data-testid={`outage-${r.dt_id}`}>{fmt.num1(r.outage_hours_year)}
+                    <br /><span className="text-xs text-muted">{isEquipped(r) ? "SAANJH, incl. meter trips" : `baseline${r.outage_hours_year_if_equipped != null ? `; ${fmt.num1(r.outage_hours_year_if_equipped)} if equipped (what-if)` : ""}`}</span>
+                  </span>
+                );
+              } },
               { header: "Drill-down", id: "drill", enableSorting: false, cell: (c) => c.row.original.drillable
-                ? <Button size="sm" variant="secondary" onClick={() => { setDtId(c.row.original.dt_id); nav("/"); }}>Open {c.row.original.dt_id}</Button>
+                ? <Button size="sm" variant="secondary" onClick={() => { setDtId(c.row.original.dt_id); nav(`/?dt=${encodeURIComponent(c.row.original.dt_id)}`); }}>Open {c.row.original.dt_id}</Button>
                 : <span className="text-xs text-muted">Summary only</span> },
             ]} />
         ) : (

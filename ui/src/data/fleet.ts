@@ -14,7 +14,13 @@ export interface FleetRow {
   /** Hourly P50 forecast of net DT load for the forecast date (24 values, kW). */
   forecast_p50: number[];
   drillable: boolean;
+  /** The DT's simulated year under the policy it runs: SAANJH (trips and lockouts included) if equipped, else baseline. */
   outage_hours_year: number | null;
+  /** False for a DT without a SAANJH gateway (counted at baseline). Absent in older bundles. */
+  equipped?: boolean;
+  outage_case?: string;
+  /** What-if for an unequipped DT: its SAANJH outage hours had it been equipped. */
+  outage_hours_year_if_equipped?: number | null;
   feeder_11kv?: string;
   /** "seed0_replay" | "mean_30_seeds" (FR-B). */
   basis?: string;

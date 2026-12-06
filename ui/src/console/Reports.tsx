@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { useState } from "react";
-import { api, ReliabilityBlock, Rollup, SYNC_HINT } from "../data/api";
+import { api, ReliabilityBlock, Report, Rollup, SYNC_HINT } from "../data/api";
 import { useMeta } from "../data/hooks";
 import { downloadCsv } from "../design/csv";
 import { useReplay } from "../data/replay";
-import { EmptyState, ErrorState, Panel, Reading, Skeleton } from "../design/data";
+import { EmptyState, ErrorState, Panel, Reading, Skeleton, StatusBadge } from "../design/data";
 import { fmt, monthName } from "../design/format";
 import { Button, Tabs } from "../design/primitives";
 import { Basis } from "../design/Basis";
@@ -59,6 +59,45 @@ function MonthlyBars({ months, a, b, labelA, labelB, unit, summary }:
   );
 }
 
+type Month = Report["months"][number] & Record<string, unknown>;
+const numOr = (...xs: unknown[]) => xs.find((x): x is number => typeof x === "number" && Number.isFinite(x));
+
+/**
+ * SAANJH outage hours per home per month: disconnections and meter lockouts, short meter trips, and the total
+ * (what SAIDI counts). Newer exports give saanjh_outage_hours_per_home (trips included) with the breakdown
+ * saanjh_outage_hours_per_home_shed_only + saanjh_meter_trip_hours_per_home; older ones gave the shed-only
+ * figure in saanjh_outage_hours_per_home and trips as meter_trip_home_hours (home-hours) only.
+ */
+export function saanjhMonths(r: Report, homes: number) {
+  const ms = r.months as Month[];
+  const split = ms.some((m) => typeof m.saanjh_outage_hours_per_home_shed_only === "number");
+  const rows = ms.map((m) => {
+    let shed: number, incl: number;
+    if (split) {
+      incl = m.saanjh_outage_hours_per_home;
+      shed = numOr(m.saanjh_outage_hours_per_home_shed_only) ?? incl;
+    } else {
+      shed = m.saanjh_outage_hours_per_home;
+      incl = shed + (numOr(m.meter_trip_home_hours) ?? 0) / Math.max(1, homes);
+    }
+    const trips = split ? numOr(m.saanjh_meter_trip_hours_per_home) ?? Math.max(0, incl - shed) : incl - shed;
+    return { ...m, saanjh_shed_h: shed, saanjh_trips_h: trips, saanjh_incl_h: incl };
+  });
+  const sum = (k: "saanjh_shed_h" | "saanjh_trips_h" | "saanjh_incl_h") => rows.reduce((s, x) => s + x[k], 0);
+  const tot = split ? r.months_total : undefined;
+  const saidi = reliabilityCases(r.reliability_indices).find((c) => c.name === "SAANJH")?.r.saidi_min;
+  return {
+    rows,
+    shed: numOr(tot?.saanjh_outage_hours_per_home_shed_only) ?? sum("saanjh_shed_h"),
+    trips: numOr(tot?.saanjh_meter_trip_hours_per_home) ?? sum("saanjh_trips_h"),
+    incl: numOr(tot?.saanjh_outage_hours_per_home) ?? sum("saanjh_incl_h"),
+    saidiH: saidi != null ? saidi / 60 : undefined,
+    baseline: numOr(r.months_total?.baseline_outage_hours_per_home) ?? ms.reduce((s, m) => s + m.baseline_outage_hours_per_home, 0),
+    perHome: numOr(r.months_total?.baseline_per_home_outage_hours_per_home)
+      ?? (ms.every((m) => numOr(m.baseline_per_home_outage_hours_per_home) != null) ? ms.reduce((s, m) => s + (numOr(m.baseline_per_home_outage_hours_per_home) ?? 0), 0) : null),
+  };
+}
+
 const isRel = (x: unknown): x is ReliabilityBlock =>
   typeof x === "object" && x !== null && typeof (x as ReliabilityBlock).saifi === "number" && typeof (x as ReliabilityBlock).saidi_min === "number";
 
@@ -87,7 +126,7 @@ function ReliabilityIndices({ raw, dtId }: { raw: unknown; dtId: string }) {
     basis: (r as { basis?: string }).basis ?? "seed0_replay" }));
   return (
     <div className="flex flex-col gap-4" data-testid="reliability-indices">
-      <p className="max-w-prose text-sm text-muted">Per consumer, per year (IEEE 1366 definitions). SAIFI counts interruptions, SAIDI and CAIDI are in minutes (SAIDI also in hours, to compare with outage hours per home). Planned = scheduled load shedding; unplanned = faults and unscheduled outages. <b>{summaryRows[0].label}</b>, <Basis basis={summaryRows[0].basis} fallback="seed0_replay" />: the same simulated year as the monthly table, not the 30-seed mean.</p>
+      <p className="max-w-prose text-sm text-muted">Per consumer, per year (IEEE 1366 definitions). SAIFI counts interruptions, SAIDI and CAIDI are in minutes (SAIDI also in hours, to compare with outage hours per home). Planned = scheduled load shedding; unplanned = faults, unscheduled outages and, for SAANJH, smart-meter trips and lockouts under the band (so SAANJH SAIDI includes meter trips). <b>{summaryRows[0].label}</b>, <Basis basis={summaryRows[0].basis} fallback="seed0_replay" />: the same simulated year as the monthly table, not the 30-seed mean.</p>
       <Table caption="Reliability indices" data={summaryRows} density="compact"
         columns={[
           { header: "Case", accessorKey: "case" },
@@ -121,10 +160,18 @@ function RollupPanel() {
   if (q.isLoading) return <Skeleton className="h-40" />;
   const r = q.data as Rollup | null | undefined;
   if (!r) return <EmptyState title="Roll-up not in this data bundle" body={`The 11 kV feeder and sub-division roll-up comes from rollup.json. ${SYNC_HINT}`} />;
+  // Which DTs actually run SAANJH: the export lists them (newer bundles); the others are counted at baseline.
+  const equippedOf = (ids: string[], eq?: string[]) => (eq ? ids.filter((d) => eq.includes(d)) : null);
+  const dtsText = (ids: string[], eq?: string[]) => {
+    const e = equippedOf(ids, eq);
+    return e ? `${ids.join(", ")}. Equipped: ${e.join(", ") || "none"}; not equipped (counted at baseline): ${ids.filter((d) => !e.includes(d)).join(", ") || "none"}` : ids.join(", ");
+  };
   const rows = [
-    ...r.by_feeder_11kv.map((f) => ({ level: `Feeder ${f.feeder_11kv}`, dts: f.dt_ids.join(", "), homes: f.homes, b: f.baseline, s: f.saanjh })),
-    { level: `Sub-division: ${r.subdivision.name}`, dts: r.subdivision.dt_ids.join(", "), homes: r.subdivision.homes, b: r.subdivision.baseline, s: r.subdivision.saanjh },
+    ...r.by_feeder_11kv.map((f) => ({ level: `Feeder ${f.feeder_11kv}`, dts: dtsText(f.dt_ids, f.equipped_dt_ids), homes: f.homes, b: f.baseline, s: f.saanjh })),
+    { level: `Sub-division: ${r.subdivision.name}`, dts: dtsText(r.subdivision.dt_ids, r.subdivision.equipped_dt_ids), homes: r.subdivision.homes, b: r.subdivision.baseline, s: r.subdivision.saanjh },
   ];
+  const perDt = (r.dts ?? []).map((d) => ({ dt: d.dt_id, feeder: d.feeder_11kv, equipped: d.equipped, homes: d.homes,
+    base: d.baseline.saidi_min, counted: d.saanjh.saidi_min, whatIf: d.saanjh_if_equipped?.saidi_min ?? null }));
   const csvRows = rows.map((x) => ({
     level: x.level, dts: x.dts, homes: x.homes,
     baseline_saifi: Number(x.b.saifi.toFixed(2)), baseline_saidi_min: Number(x.b.saidi_min.toFixed(1)), baseline_caidi_min: Number(x.b.caidi_min.toFixed(1)),
@@ -135,7 +182,8 @@ function RollupPanel() {
   return (
     <div className="flex flex-col gap-3" data-testid="rollup">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="max-w-prose text-sm text-muted">{r.label}. Interruptions are counted per outage spell. {r.note}</p>
+        <p className="max-w-prose text-sm text-muted">{r.label}. Interruptions are counted per outage spell. {r.note}
+          {r.equipped_note && <><br /><b className="text-ink" data-testid="rollup-equipped-note">{r.equipped_note}</b></>}</p>
         <div className="flex items-center gap-2"><Basis basis={r.basis} fallback="mean_30_seeds" /><Button size="sm" icon={<Download size={14} />} onClick={csv}>Export CSV</Button></div>
       </div>
       <Table caption="Reliability roll-up by 11 kV feeder and sub-division" density="compact" data={rows}
@@ -149,6 +197,18 @@ function RollupPanel() {
           { header: "SAIDI min, SAANJH", id: "sd", accessorFn: (x) => x.s.saidi_min, meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
           { header: "CAIDI min, SAANJH", id: "sc", accessorFn: (x) => x.s.caidi_min, meta: { align: "right" }, cell: (c) => fmt.num1(c.getValue() as number) },
         ]} />
+      {perDt.length > 0 && (
+        <Table caption="Per transformer: equipped or counted at baseline" density="compact" data={perDt}
+          columns={[
+            { header: "DT", accessorKey: "dt" },
+            { header: "Feeder", accessorKey: "feeder" },
+            { header: "SAANJH", accessorKey: "equipped", cell: (c) => <span data-testid={`rollup-equipped-${c.row.original.dt}`}>{c.getValue()
+              ? <StatusBadge status="ok" label="Equipped" /> : <StatusBadge status="offline" label="Not equipped (counted at baseline)" />}</span> },
+            { header: "SAIDI min, baseline", accessorKey: "base", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
+            { header: "SAIDI min, counted in the SAANJH case", accessorKey: "counted", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
+            { header: "SAIDI min if equipped (what-if, not summed)", accessorKey: "whatIf", meta: { align: "right" }, cell: (c) => (c.getValue() == null ? "–" : fmt.int(c.getValue() as number)) },
+          ]} />
+      )}
     </div>
   );
 }
@@ -165,8 +225,11 @@ export default function Reports() {
   const eco = meta.data.economics?.scenarios?.[dt.scenario]?.reliability_only;
   const months = r.months.map((m) => m.month);
   const annualBasis = (meta.data.annual?.basis as string | undefined) ?? `mean_${meta.data.annual?.seeds ?? 30}_seeds`;
-  const replayYear = r.months.reduce((s, m) => s + m.saanjh_outage_hours_per_home, 0);
-  const replayYearBase = r.months.reduce((s, m) => s + m.baseline_outage_hours_per_home, 0);
+  const sm = saanjhMonths(r, dt.homes);
+  // The replay year, trips included: SAIDI / 60 when the export has it (exact), else the monthly sum.
+  const replayYear = sm.saidiH ?? sm.incl;
+  const replayYearBase = sm.baseline;
+  const replayYearPerHome = sm.perHome;
   return (
     <div className="flex flex-col gap-4">
       <div>
@@ -179,8 +242,9 @@ export default function Reports() {
           <div className="grid grid-cols-2 gap-4 p-4 md:grid-cols-4">
             <Reading label="Essential supply in deficit windows" value={fmt.frac(ann.saanjh.essential_supply_availability.mean)}
               delta={`Baseline ${fmt.frac(ann.baseline.essential_supply_availability.mean)}`} />
-            <Reading label="Outage hours per home" value={fmt.num1(ann.saanjh.outage_hours_per_home.mean)} unit="h"
-              delta={<>Baseline {fmt.hours(ann.baseline.outage_hours_per_home.mean)}. Replay year: {fmt.hours(replayYear)} (baseline {fmt.hours(replayYearBase)}) <Basis basis={r.basis} section="months" fallback="seed0_replay" /></>} />
+            <Reading label="Outage hours per home, SAANJH (incl. meter trips)" value={fmt.num1(ann.saanjh.outage_hours_per_home.mean)} unit="h"
+              delta={<span data-testid="glance-outage">Today's practice (LT-feeder rotation): {fmt.hours(ann.baseline.outage_hours_per_home.mean)}. Replay year: SAANJH {fmt.hours(replayYear)} incl. meter trips;
+                today's practice (LT-feeder rotation) {fmt.hours(replayYearBase)}{replayYearPerHome != null ? <>; per-home rotation baseline {fmt.hours(replayYearPerHome)}</> : null} <Basis basis={r.basis} section="months" fallback="seed0_replay" /></span>} />
             <Reading label="Household-hours preserved" value={fmt.int(ann.essential_household_hours_preserved.mean)} unit="h" />
             <Reading label="Demand flexibility for DFPO" value={fmt.num1(ann.saanjh.flexibility.demand_flexibility_mwh.mean)} unit="MWh"
               delta={`+ ${fmt.num1(ann.saanjh.flexibility.community_battery_kwh.mean / 1000)} MWh from the battery`} />
@@ -192,16 +256,26 @@ export default function Reports() {
           <Tabs label="Report" value={tab} onValueChange={setTab} items={[
             { value: "reliability", label: "Monthly reliability", content: (
               <div className="flex flex-col gap-4">
-                <p className="text-sm text-muted">One simulated year <Basis basis={r.basis} section="months" fallback="seed0_replay" />: these months add up to {fmt.hours(replayYear)} per home with SAANJH, not the {fmt.hours(ann?.saanjh.outage_hours_per_home.mean)} 30-seed mean above.</p>
-                <MonthlyBars months={months} a={r.months.map((m) => m.baseline_outage_hours_per_home)} b={r.months.map((m) => m.saanjh_outage_hours_per_home)}
-                  labelA="Baseline outage hours per home" labelB="SAANJH outage hours per home" unit="h"
-                  summary="Outage hours per home each month, baseline against SAANJH." />
-                <Table caption="Monthly reliability" density="compact" data={r.months} maxHeight={420}
+                <p className="text-sm text-muted" data-testid="monthly-reconcile">
+                  One simulated year <Basis basis={r.basis} section="months" fallback="seed0_replay" />, not the {fmt.hours(ann?.saanjh.outage_hours_per_home.mean)} 30-seed mean above.
+                  With SAANJH these months add up to <b className="text-ink">{fmt.hours(sm.incl)} per home including meter trips</b>: {fmt.hours(sm.shed)} disconnected
+                  (rotation and meter lockouts) plus {fmt.hours(sm.trips)} of short smart-meter trips under the band.
+                  {sm.saidiH != null && <> SAIDI on the SAIFI / SAIDI tab is {fmt.hours(sm.saidiH)} for the same year: it counts the same minutes
+                  {Math.abs(sm.saidiH - sm.incl) >= 0.05 ? " (the small difference is the rounding of each month)" : ""}.</>} The Portfolio page shows this trips-included figure.
+                  Today's practice (LT-feeder rotation) adds up to {fmt.hours(sm.baseline)} per home{sm.perHome != null ? <>; the per-home rotation baseline, a separate case, to {fmt.hours(sm.perHome)}</> : null}.
+                </p>
+                <MonthlyBars months={months} a={r.months.map((m) => m.baseline_outage_hours_per_home)} b={sm.rows.map((m) => m.saanjh_incl_h)}
+                  labelA="Today's practice (LT-feeder rotation), outage hours per home" labelB="SAANJH outage hours per home, incl. meter trips" unit="h"
+                  summary="Outage hours per home each month, today's practice (LT-feeder rotation) against SAANJH including meter trips." />
+                <Table caption="Monthly reliability" density="compact" data={sm.rows} maxHeight={420}
                   columns={[
                     { header: "Month", accessorKey: "month", cell: (c) => monthName(c.getValue() as number) },
                     { header: "Shortfall hours", accessorKey: "deficit_hours", meta: { align: "right" }, cell: (c) => fmt.num1(c.getValue() as number) },
-                    { header: "Outage h/home, baseline", accessorKey: "baseline_outage_hours_per_home", meta: { align: "right" }, cell: (c) => fmt.num1(c.getValue() as number) },
-                    { header: "Outage h/home, SAANJH", accessorKey: "saanjh_outage_hours_per_home", meta: { align: "right" }, cell: (c) => fmt.num1(c.getValue() as number) },
+                    { header: "Outage h/home, today's practice (LT-feeder rotation)", accessorKey: "baseline_outage_hours_per_home", meta: { align: "right" }, cell: (c) => fmt.num1(c.getValue() as number) },
+                    ...(replayYearPerHome != null ? [{ header: "Outage h/home, per-home rotation baseline", id: "bph", accessorFn: (m: Month) => numOr(m.baseline_per_home_outage_hours_per_home) ?? null, meta: { align: "right" as const }, cell: (c: { getValue: () => unknown }) => fmt.num1(c.getValue() as number) }] : []),
+                    { header: "SAANJH: disconnected h/home", accessorKey: "saanjh_shed_h", meta: { align: "right" }, cell: (c) => fmt.num1(c.getValue() as number) },
+                    { header: "SAANJH: meter trips h/home", accessorKey: "saanjh_trips_h", meta: { align: "right" }, cell: (c) => fmt.num1(c.getValue() as number) },
+                    { header: "SAANJH: outage h/home incl. trips", accessorKey: "saanjh_incl_h", meta: { align: "right" }, cell: (c) => <b>{fmt.num1(c.getValue() as number)}</b> },
                     { header: "Home-hours on band", accessorKey: "banded_home_hours", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
                   ]} />
               </div>) },

@@ -35,7 +35,7 @@ function HouseholdDrawer({ id, onClose }: { id: string | null; onClose: () => vo
         : !h ? <Skeleton className="h-64" /> : (
         <div className="flex flex-col gap-5">
           <div className="grid grid-cols-2 gap-4">
-            <Reading label="Outage hours this year" value={fmt.num1(h.outage_hours_year)} unit="h" delta={`Baseline: ${fmt.hours(h.baseline_outage_hours_year)}`} />
+            <Reading label="Outage hours this year, incl. meter trips" value={fmt.num1(h.outage_hours_year)} unit="h" delta={`Today's practice (LT-feeder rotation): ${fmt.hours(h.baseline_outage_hours_year)}`} />
             <Reading label="Hours on essential band" value={fmt.num1(h.banded_hours_year)} unit="h" />
             <Reading label="Battery energy lent" value={fmt.num1(h.battery_kwh_lent_year)} unit="kWh" />
             <Reading label="Credits this year" value={fmt.rupees(h.credits_year_rs)} />
@@ -127,7 +127,7 @@ export default function Households() {
               { header: "Band", accessorKey: "band_w", cell: (c) => fmt.watts(c.getValue() as number), meta: { align: "right" } },
               { header: "Critical", accessorKey: "critical", cell: (c) => (c.getValue() ? "Yes" : "–") },
               { header: "Curtailment (min, yr)", accessorKey: "curtailment_minutes_year", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
-              { header: "Outage h vs baseline", id: "out", accessorFn: (h) => h.outage_hours_year, meta: { align: "right" },
+              { header: "Outage h (incl. trips) vs today's practice", id: "out", accessorFn: (h) => h.outage_hours_year, meta: { align: "right" },
                 cell: (c) => `${fmt.num1(c.row.original.outage_hours_year)} / ${fmt.num1(c.row.original.baseline_outage_hours_year)}` },
               { header: "Credits (yr)", accessorKey: "credits_year_rs", meta: { align: "right" }, cell: (c) => fmt.rupees(c.getValue() as number) },
             ]} />
