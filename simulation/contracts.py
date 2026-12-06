@@ -410,14 +410,34 @@ class RollupSubdivision(RollupGroup):
     feeders: list[str]
 
 
+class RollupDT(ContractModel):
+    """One DT in the roll-up. ``equipped`` is False for a DT without a SAANJH gateway; its
+    ``saanjh`` block is then its baseline (SAANJH applies only to equipped DTs)."""
+    dt_id: str
+    feeder_11kv: str
+    homes: int = Field(ge=1)
+    equipped: bool
+    baseline: RollupPolicy
+    saanjh: RollupPolicy
+    saanjh_if_equipped: Optional[RollupPolicy] = None
+
+    @model_validator(mode="after")
+    def _unequipped_is_baseline(self):
+        if not self.equipped and self.saanjh.model_dump() != self.baseline.model_dump():
+            raise ValueError(f"{self.dt_id} has no SAANJH gateway: its saanjh block must equal its baseline")
+        return self
+
+
 class RollupBundle(ContractModel):
-    """backend/data/rollup.json: 11 kV feeder and sub-division roll-up across DTs (regime A)."""
+    """backend/data/rollup.json: 11 kV feeder and sub-division roll-up across DTs (regime A).
+    SAANJH applies only to equipped DTs; others are counted at baseline."""
     label: str
     regime: str
     basis: str
     note: str
+    equipped_note: str
     cases: dict[str, str]
-    dts: list[dict[str, Any]]
+    dts: list[RollupDT]
     by_feeder_11kv: list[RollupFeeder]
     subdivision: RollupSubdivision
 

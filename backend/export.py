@@ -476,7 +476,7 @@ def export_dt(scenario, meta_dt, econ_rate):
             "band_w": int(band["critical_band_w"] if fleet.critical[i] else band["band_w"]),
             # off supply incl. meter lockout and trip minutes (seed-0 replay year)
             "outage_hours_year": r1(hs.loc[i, "shed_blocks"] * 0.25 + hs.loc[i, "trip_minutes"] / 60),
-            "baseline_outage_hours_year": r1(hb.loc[i, "shed_blocks"] * 0.25),
+            "baseline_outage_hours_year": r1(hb.loc[i, "shed_blocks"] * 0.25 + hb.loc[i, "trip_minutes"] / 60),
             "feeder_open_hours_year": r1(hs.loc[i, "open_blocks"] * 0.25),
             "meter_trip_hours_year": r1(hs.loc[i, "trip_minutes"] / 60 + hs.loc[i].get("lockout_blocks", 0) * 0.25),
             "meter_trips_year": int(hs.loc[i].get("trip_count", 0)),
@@ -511,20 +511,42 @@ def export_dt(scenario, meta_dt, econ_rate):
                                          include_groups=False)
     batt_m = ts_s.groupby("month").apply(lambda g: float((g["battery_kw"].clip(lower=0) * 0.25).sum()),
                                          include_groups=False)
+    n_homes = sc.fleet.n
+
+    def per_home(row):
+        """Outage hours per home in the month, off supply incl. meter lockout (in homes_shed) AND
+        partial-block meter-trip minutes, the same definition as SAIDI / 60 and the annual metric.
+        The monthly CSV's own outage_hours_per_home leaves the trip minutes out."""
+        return (float(row["outage_home_hours"]) + float(row.get("meter_trip_home_hours", 0.0))) / n_homes
+
+    def per_home_shed_only(row):
+        return float(row["outage_home_hours"]) / n_homes
+
     report = []
+    totals = {"baseline_outage_hours_per_home": 0.0, "baseline_per_home_outage_hours_per_home": 0.0 if mph is not None else None,
+              "saanjh_outage_hours_per_home": 0.0, "saanjh_outage_hours_per_home_shed_only": 0.0,
+              "saanjh_meter_trip_hours_per_home": 0.0}
     for _, row in ms.iterrows():
         m = int(row["month"])
         base = mb[mb.month == m].iloc[0]
+        ph = mph[mph.month == m].iloc[0] if mph is not None else None
+        vals = {"baseline_outage_hours_per_home": per_home(base),
+                "baseline_per_home_outage_hours_per_home": per_home(ph) if ph is not None else None,
+                "saanjh_outage_hours_per_home": per_home(row),
+                "saanjh_outage_hours_per_home_shed_only": per_home_shed_only(row),
+                "saanjh_meter_trip_hours_per_home": float(row["meter_trip_home_hours"]) / n_homes}
+        for k, v in vals.items():
+            if v is not None:
+                totals[k] += v
         report.append({"month": m, "deficit_hours": r1(row["deficit_hours"]),
                        "feeder_open_hours": r1(row["feeder_open_hours"]),
-                       "baseline_outage_hours_per_home": r1(base["outage_hours_per_home"]),
-                       "baseline_per_home_outage_hours_per_home":
-                           r1(mph[mph.month == m].iloc[0]["outage_hours_per_home"]) if mph is not None else None,
-                       "saanjh_outage_hours_per_home": r1(row["outage_hours_per_home"]),
+                       # two decimals so the twelve months add up to the annual figure
+                       **{k: (None if v is None else round(v, 2)) for k, v in vals.items()},
                        "banded_home_hours": r1(row["banded_home_hours"]),
                        "meter_trip_home_hours": r1(row["meter_trip_home_hours"]),
                        "demand_flexibility_kwh": r1(flex_m.get(m, 0.0)),
                        "community_battery_kwh": r1(batt_m.get(m, 0.0))})
+    months_total = {k: (None if v is None else round(v, 2)) for k, v in totals.items()}
     rel = {pol: {**reliability_indices(h, basis=SEED0), "case": CASE_NAMES.get(pol, pol)}
            for pol, h in homes_tables.items()}
     with open(os.path.join(RES, "results.json"), encoding="utf-8") as fh:
@@ -548,7 +570,15 @@ def export_dt(scenario, meta_dt, econ_rate):
                    "basis": {"months": SEED0, "reliability_indices": SEED0,
                              "reliability_indices_mean": MEAN30,
                              "reliability_indices_regime_b": rel_b["basis"]},
-                   "months": report, "reliability_indices": rel,
+                   "months": report, "months_total": months_total,
+                   "months_note": ("*_outage_hours_per_home = hours off supply per home: DT-level disconnection, "
+                                   "meter lockout AND partial-block meter-trip minutes (same definition as "
+                                   "reliability_indices SAIDI / 60, fleet.json outage_hours_year and "
+                                   "dts.json outage_hours_per_home_seed0). saanjh_outage_hours_per_home_shed_only "
+                                   "leaves out the partial-block trip minutes (disconnection + lockout only); "
+                                   "saanjh_meter_trip_hours_per_home is those trip minutes. months_total is the "
+                                   "unrounded annual sum."),
+                   "reliability_indices": rel,
                    "reliability_indices_mean": rel_mean,
                    "reliability_indices_regime_b": rel_b,
                    "reliability_note": ("SAIDI minutes / 60 = outage hours per home in the same block (disconnection, "
@@ -634,6 +664,10 @@ FLEET_EXTRA = {"peri_urban_low_income": ["DT-0431", "DT-0452"], "mixed_urban": [
 FEEDER_OF = {"DT-0423": "FDR-11kV-07", "DT-0187": "FDR-11kV-07", "DT-0431": "FDR-11kV-07",
              "DT-0192": "FDR-11kV-07", "DT-0452": "FDR-11kV-12", "DT-0205": "FDR-11kV-12"}
 ROLLUP_POLICIES = ("baseline", "saanjh")
+# DTs with a SAANJH gateway (the two drillable DTs). The others are not equipped and are counted
+# at baseline in the "saanjh" case of the roll-up.
+EQUIPPED = {meta["id"] for meta in DTS.values()}
+EQUIPPED_NOTE = "SAANJH applies only to equipped DTs; others are counted at baseline."
 
 
 def _dt_reliability(h, m):
@@ -669,9 +703,11 @@ def export_rollup(dt_rows):
     by_feeder = []
     for fdr, rows in sorted(feeders.items()):
         by_feeder.append({"feeder_11kv": fdr, "dt_ids": [r["dt_id"] for r in rows],
+                          "equipped_dt_ids": [r["dt_id"] for r in rows if r["equipped"]],
                           "homes": sum(r["homes"] for r in rows),
                           **{pol: _sum_blocks([r[pol] for r in rows]) for pol in ROLLUP_POLICIES}})
     sub = {"name": dt_rows[0]["subdivision"], "dt_ids": [r["dt_id"] for r in dt_rows],
+           "equipped_dt_ids": [r["dt_id"] for r in dt_rows if r["equipped"]],
            "feeders": sorted(feeders), "homes": sum(r["homes"] for r in dt_rows),
            **{pol: _sum_blocks([r[pol] for r in dt_rows]) for pol in ROLLUP_POLICIES}}
     out = {"label": LABEL, "regime": "dt_allocation",
@@ -681,8 +717,11 @@ def export_rollup(dt_rows):
            "note": ("Customer-weighted roll-up: SAIFI = customer interruptions / homes, SAIDI = customer minutes "
                     "off supply / homes (= outage hours per home x 60), CAIDI = SAIDI / SAIFI. One interruption = "
                     "one contiguous spell off supply per home (rotation in 1-hour slots; each meter trip is a "
-                    "spell). Shortfall outages only; fault outages not modelled. Feeder and sub-division names "
-                    "are anonymised demo labels."),
+                    "spell). Shortfall outages only; fault outages not modelled. " + EQUIPPED_NOTE + " Feeder "
+                    "and sub-division names are anonymised demo labels."),
+           "equipped_note": (EQUIPPED_NOTE + " A DT without a SAANJH gateway has equipped=false and identical "
+                             "baseline and saanjh blocks; saanjh_if_equipped is a what-if for that DT and is not "
+                             "summed into any feeder or sub-division figure."),
            "dts": dt_rows, "by_feeder_11kv": by_feeder, "subdivision": sub}
     with open(os.path.join(OUT, "rollup.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=1)
@@ -721,15 +760,20 @@ def export_fleet(featured_date):
                     r = run(sc, pol, record_days=[])
                     h, m = r.homes, run_metrics(r)
                 rel[pol] = _dt_reliability(h, m)
+            equipped = dt_id in EQUIPPED
+            if not equipped:
+                # no SAANJH gateway on this DT: it runs today's practice, so its "saanjh" case is its
+                # baseline. The simulated SAANJH figure is kept only as a labelled what-if.
+                rel = {"baseline": rel["baseline"], "saanjh": dict(rel["baseline"]),
+                       "saanjh_if_equipped": rel["saanjh"]}
             roll.append({"dt_id": dt_id, "feeder_11kv": FEEDER_OF.get(dt_id, meta["feeder_11kv"]),
-                         "subdivision": meta["subdivision"],
+                         "subdivision": meta["subdivision"], "equipped": equipped,
                          "scenario": scenario, "seed": seed, "basis": basis, "homes": sc.fleet.n, **rel})
             day = next(i for i, d in enumerate(sc.dates) if str(d) == featured_date)
             df = build_series(scenario, seed, sc)
             q = np.maximum(SeasonalNaive().forecast(df, day), 0)
             solar = df["solar"].to_numpy()[day * 96:(day + 1) * 96]
             dq = deficit_quantiles(sc.alloc, q, solar, float(df["cloudiness"].iloc[day * 96]), seed=seed, day=day)
-            m = mc[(mc.scenario == scenario) & (mc.seed == seed) & (mc.policy == "saanjh")]
             mix = cfg["scenarios"][scenario]["segment_mix"]
             rows.append({
                 "dt_id": dt_id, "name": f"{dt_id}, 100 kVA", "location_label": meta["location_label"],
@@ -739,10 +783,15 @@ def export_fleet(featured_date):
                 "p_any": round(dq["p_any_deficit"], 2), "forecast_p50": [r1(x) for x in q[1][::4]],
                 "drillable": seed == 0, "feeder_11kv": FEEDER_OF.get(dt_id, meta["feeder_11kv"]),
                 "feeder_synthetic": True, "subdivision": meta["subdivision"],
-                # SAANJH outage hours per home (off supply incl. meter trips) in this DT's own simulated year
-                "outage_hours_year": r1(float(m["outage_hours_per_home"].iloc[0])) if len(m) else None,
+                "equipped": equipped,
+                # outage hours per home (off supply incl. meter lockout and trip minutes) in this DT's own
+                # simulated year under the policy it actually runs: SAANJH where equipped, baseline otherwise
+                "outage_hours_year": r1(rel["saanjh"]["outage_hours_per_home"]),
+                "outage_case": "saanjh" if equipped else "baseline (no SAANJH gateway)",
                 "outage_basis": basis,
                 "saidi_min_year": r1(rel["saanjh"]["saidi_min"]),
+                "outage_hours_year_if_equipped": (None if equipped else
+                                                  r1(rel["saanjh_if_equipped"]["outage_hours_per_home"])),
                 "outage_hours_year_mean": r1(ann[scenario]["saanjh"]["outage_hours_per_home"]["mean"]),
                 "outage_hours_year_mean_basis": MEAN30,
             })
@@ -750,9 +799,11 @@ def export_fleet(featured_date):
         json.dump({"date": featured_date, "label": LABEL, "regime": "dt_allocation",
                    "basis": {"risk": "seed-specific day-ahead forecast", "outage_hours_year": "outage_basis per row",
                              "outage_hours_year_mean": MEAN30},
-                   "note": ("outage_hours_year is the DT's own simulated year (the drillable DTs: the seed-0 replay, "
-                            "the same year as their Reports page, where SAIDI / 60 equals it); "
-                            "outage_hours_year_mean is the 30-seed mean for that scenario type"),
+                   "note": ("outage_hours_year is the DT's own simulated year under the policy it runs (the drillable, "
+                            "equipped DTs: SAANJH in the seed-0 replay, the same year as their Reports page, where "
+                            "SAIDI / 60 equals it; DTs without a SAANJH gateway (equipped=false): baseline, with "
+                            "outage_hours_year_if_equipped as a what-if); outage_hours_year_mean is the SAANJH "
+                            "30-seed mean for that scenario type. " + EQUIPPED_NOTE),
                    "rows": rows}, fh, indent=1)
     export_rollup(roll)
 
