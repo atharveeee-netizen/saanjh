@@ -9,7 +9,8 @@
     "build": "tsc -b && vite build",
     "prebuild:artifact": "node scripts/check-data.mjs",
     "build:artifact": "tsc -b && vite build --mode artifact",
-    "preview": "vite preview --port 4173",
+    "build:pages": "npm run build && node scripts/check-subpath.mjs",
+    "preview":"vite preview --port 4173",
     "test:e2e": "playwright test",
     "typecheck": "tsc -b"
   },

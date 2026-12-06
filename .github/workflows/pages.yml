@@ -1,0 +1,76 @@
+name: Deploy UI demo to GitHub Pages
+
+# Publishes the operator console (static demo mode, bundled replay data, no backend) to
+# https://<owner>.github.io/saanjh/. One-time setup by the repo owner:
+# Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+# Separate from ci.yml: it does not run on pull requests and adds no step to the CI jobs.
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the static console
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # The UI data bundle (ui/public/data) is generated and gitignored. The sync script is standard-library
+      # Python, so it costs only the setup step: copy the committed backend/data and check the copy.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Sync UI replay data from the committed backend/data
+        run: |
+          python scripts/sync_ui_data.py
+          python scripts/sync_ui_data.py --check
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install UI dependencies
+        working-directory: ui
+        run: npm ci
+
+      # No VITE_API_URL: the build runs in static demo mode. build:pages also checks that every path in
+      # dist/ is relative, so the site works under the /saanjh/ sub-path.
+      - name: Build for GitHub Pages
+        working-directory: ui
+        run: npm run build:pages
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ui/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
