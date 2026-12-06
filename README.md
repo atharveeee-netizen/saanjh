@@ -217,7 +217,7 @@ More diagrams (event sequence, data model, failure propagation, cash flows) are 
 |---|---|---|---|
 | Python suite | `pytest -q` | 187 tests collected (contracts, physics, gateway, API, remediation regressions) | `TESTED` |
 | Native firmware tests | `cd firmware/rak4631_node && pio test -e native` | 72 test cases, 72 succeeded (CRC, golden v2 frames, HMAC, anti-replay, 70% reserve, heartbeat, plausibility, OCV) | `TESTED` |
-| Firmware images | `pio run -e node101 -e node102 -e node103 -e bench1` | Build in CI | `TESTED` |
+| Firmware images | `export SAANJH_LORA_KEY_HEX=<64 hex>; pio run -e node101 -e node102 -e node103 -e bench1` | Build in CI | `TESTED` |
 | React UI | `python scripts/sync_ui_data.py && cd ui && npm run typecheck && npm run build && npm run test:e2e` | 36 Playwright tests (routing, charts, approvals, SLDC split, Marathi, offline operator app, axe) | `TESTED` |
 | Gateway replay | `python -m gateway.service --mode replay --nodes 3 --hours 6 --duration-min 45 --packet-loss 0.02` | 97.5% telemetry (1,053 / 1,080), 19 / 19 commands acknowledged (18 accepted, 1 refused after an opt-out), 150.6 ms mean latency (seeded), minimum SoC 70.0%, 0 reserve breaches | `SEEDED SOFTWARE REPLAY (no hardware)` |
 | One-board bench script | `python scripts/bench_demo.py --loopback --auto` | 7 / 7 on the host. **Not yet run on the board** | `BENCH-PENDING` |
@@ -286,8 +286,9 @@ docker compose up --build                  # both, on 127.0.0.1 only
 ```bash
 cd firmware/rak4631_node
 pio test -e native                         # 72 native tests
-pio run -e node101 -e node102 -e node103   # node images (public dev key unless SAANJH_LORA_KEY_HEX is set)
-pio run -e bench1 -t upload                # one-board bench demonstrator
+export SAANJH_LORA_KEY_HEX=<64 hex>        # e.g. python -c "import secrets; print(secrets.token_hex(32))"
+pio run -e node101 -e node102 -e node103   # node images: a build without the key stops by design
+pio run -e bench1 -t upload                # one-board bench demonstrator (public dev key, no export needed)
 cd ../..
 python scripts/bench_demo.py --port /dev/ttyACM0      # on the board
 python scripts/bench_demo.py --loopback --auto        # host build, no board
@@ -302,7 +303,7 @@ for what the bench proves and does not prove.
 |---|---|---|
 | `SAANJH_LORA_KEY` | gateway, live mode | Network key in hex. The live gateway refuses to start without it and refuses the public development key |
 | `--insecure-dev` | `python -m gateway.service --mode live` | Run live without a key and accept injected-SoC bench telemetry. Development only |
-| `SAANJH_LORA_KEY_HEX` | firmware build flag | Node key. Without it, the node builds with the public development key and prints a warning |
+| `SAANJH_LORA_KEY_HEX` | firmware build, node images | Node key, 32–128 hex digits (64 for a 32-byte key), the same value as the gateway's `SAANJH_LORA_KEY`. Required: `pio run -e node101` stops with `#error`/`static_assert` without it. Only `native` and `bench1` build with the public development key |
 | `SAANJH_API_TOKEN` | FastAPI | Comma-separated `token` or `token:Operator name` entries. The operator name in the decision log comes from the token |
 | `SAANJH_API_INSECURE_DEV` | FastAPI | `1` allows unauthenticated writes for a local demo |
 | `PW_CHROMIUM_PATH` | Playwright | Path to an installed Chromium, instead of `npx playwright install` |

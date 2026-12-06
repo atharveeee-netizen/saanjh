@@ -96,7 +96,7 @@ headline.
 | Fault injection and soak invariants | `tests/test_fault_injection.py`, `tests/test_soak.py` | `pytest tests/test_fault_injection.py tests/test_soak.py -q` | TESTED |
 | Python suite | `tests/` | `pytest -q` | 187 collected |
 | Native firmware suite | `firmware/rak4631_node/test/` | `pio test -e native` | 72 passed |
-| Firmware images build | `platformio.ini` | `pio run -e node101 -e node102 -e node103 -e bench1` | TESTED |
+| Firmware images build | `platformio.ini` | `export SAANJH_LORA_KEY_HEX=<64 hex>; pio run -e node101 -e node102 -e node103 -e bench1` | TESTED |
 
 ## 5. Hardware evidence status
 

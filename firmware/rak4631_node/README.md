@@ -83,7 +83,7 @@ take the network key from the environment and **do not build without it** (see
 
 ```bash
 cd firmware/rak4631_node
-export SAANJH_LORA_KEY_HEX=<hex>   # same value as SAANJH_LORA_KEY on the gateway
+export SAANJH_LORA_KEY_HEX=<64 hex>   # same value as SAANJH_LORA_KEY on the gateway
 pio run -e node101 -t upload
 pio run -e node102 -t upload
 pio run -e node103 -t upload
@@ -112,12 +112,13 @@ pio run -e node101 --project-option "build_flags=-DSAANJH_NODE_ID=104 ..."
 pio device monitor -b 115200
 ```
 
-Expected boot output:
+Expected boot output (a node image built with a deployment key prints no `KEY` line;
+`KEY is the public development key: refused in a deployment image` means the dev key was
+exported as `SAANJH_LORA_KEY_HEX`, and the node then sends and accepts nothing):
 
 ```
 SAANJH node 101 fw 2.0.0
 INA226=ok mv=13320 soc=82.0%
-KEY public development key: NOT for deployment
 RADIO ok 865.0625 MHz SF9 BW125 CR4/5
 CONSENT opted_out=0 relay=grid
 TX seq=1 soc=82.0 mv=13320 w=0 a=0.00 flags=0x01

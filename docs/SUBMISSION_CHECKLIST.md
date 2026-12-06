@@ -98,6 +98,7 @@ python scripts/run_all.py --quick
 python scripts/render_results.py --check
 
 cd firmware/rak4631_node
+export SAANJH_LORA_KEY_HEX=$(python -c "import secrets; print(secrets.token_hex(32))")  # node images need a key
 pio run -e node101 -e node102 -e node103 -e bench1
 pio test -e native
 cd ../..

@@ -85,6 +85,9 @@ pio run -e bench1 -t upload
 If the upload does not start, double-tap the reset button to enter the bootloader
 (the board shows up as a USB drive or DFU port) and run the command again. The build
 prints a `#warning` about the public development key. That is expected for `bench1`.
+`bench1` needs no key: like `native`, it always builds with the public dev key and does
+not read `SAANJH_LORA_KEY_HEX`. Only the node images (`node101`..`node103`) need
+`export SAANJH_LORA_KEY_HEX=<64 hex>`; without it they stop at build time by design.
 
 Optional sanity check with a terminal (close it before running the demo script,
 because only one program can hold the port):

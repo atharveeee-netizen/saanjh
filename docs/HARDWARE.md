@@ -194,6 +194,7 @@ On a Windows bench, a RAK4631 can act as a USB radio bridge:
 
 ```bash
 cd firmware/rak4631_node
+export SAANJH_LORA_KEY_HEX=<64 hex>   # required; a keyless node build stops by design
 pio run -e node101 -t upload
 pio run -e node102 -t upload
 pio run -e node103 -t upload
