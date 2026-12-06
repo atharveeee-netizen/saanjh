@@ -201,7 +201,10 @@ no end-to-end test, or none at all:
   with adaptive power control, a duty cycle of at most 2.5% (10% for network access
   points such as the gateway) and at most 200 kHz bandwidth. The node transmits at 14 dBm
   (about 25 mW conducted, more e.r.p. with antenna gain) and has no adaptive power
-  control yet. Its duty cycle, and the category it falls under, have not been measured or
+  control yet, so the node and the gateway are both budgeted under Table I (≤ 1% airtime,
+  planned to 0.9%): telemetry every 60 s, gateway keepalives every 45 s (62 s with three
+  active nodes), a 180 s node heartbeat timeout and at most four discharging nodes per
+  gateway. The airtime is computed, not measured on air, and the category has not been
   confirmed; see [`HARDWARE.md`](HARDWARE.md). The deployment has not been type-approved.
 * **Load limiting needs SERC approval.** Section 56 of the Electricity Act provides for
   disconnection for non-payment. We found no provision that covers remotely capping a

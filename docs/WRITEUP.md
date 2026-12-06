@@ -501,7 +501,7 @@ de-energises the coil and returns the load to grid:
 - reset or watchdog reset;
 - a firmware fault or a coulomb-plausibility fault;
 - a missing sensor or an opt-out;
-- command expiry, a power limit, or 120 s without an authenticated gateway frame.
+- command expiry, a power limit, or 180 s without an authenticated gateway frame.
 
 The node refuses to discharge at or below **70.0% estimated SoC** (OCV + coulomb
 counting), and the gateway independently refuses to send such a command. The opt-out is
@@ -509,14 +509,17 @@ stored in flash.
 
 **Radio and protocol (v2).** LoRa point-to-point at 865.0625 MHz, SF9, 125 kHz, 14 dBm.
 Frames are header | payload | 4-byte HMAC-SHA256 MAC | CRC-16:
-- telemetry 23 B, every 10 s;
+- telemetry 23 B, every 60 s;
 - command 21 B;
 - ACK 18 B.
 
 Commands carry a sequence number checked against an anti-replay window. Replays are
 refused with `ACK_REFUSED_REPLAY`. Golden frames are byte-identical in Python and C++.
-India's 865–867 MHz exemption is a power limit (1 W transmitter power, 4 W ERP), not a
-duty cycle.
+India's 865–868 MHz exemption (G.S.R. 853(E), 2021) sets a power limit and a duty
+cycle. At 14 dBm with no adaptive power control, the node and the gateway are each
+held to ≤ 1% airtime (planned to 0.9%): telemetry every 60 s, gateway keepalives every
+45 s (62 s with three active nodes), at most four discharging nodes per gateway, and a
+node heartbeat timeout of 180 s. See [`HARDWARE.md`](HARDWARE.md).
 
 **Gateway.** A Raspberry Pi CM4 with an SX1262 HAT, or a second RAK4631 as a USB bridge,
 runs the Python service:

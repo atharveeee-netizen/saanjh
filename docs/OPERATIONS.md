@@ -65,7 +65,7 @@ python -m gateway.backup verify --path gateway/data/gateway.restored.sqlite
 | Symptom | First check | Safe action |
 |---|---|---|
 | Streamlit console shows `Replay` instead of `Live` | Check if `gateway/data/live_summary.json` exists and if `gateway.service --mode live` is running | Never alter badge labels; inspect gateway stdout/stderr logs |
-| Node stops responding on LoRa | Check `online` and `last_seen` in Tab 6; check `SAANJH_RADIO_BACKEND` and antenna/SPI pins (`docs/HARDWARE.md`) | Node falls back to grid after the 120 s gateway heartbeat timeout, or at command expiry, whichever is first (NC relay) |
+| Node stops responding on LoRa | Check `online` and `last_seen` in Tab 6; check `SAANJH_RADIO_BACKEND` and antenna/SPI pins (`docs/HARDWARE.md`) | Node falls back to grid after the 180 s gateway heartbeat timeout, or at command expiry, whichever is first (NC relay) |
 | `PRAGMA integrity_check` fails on `gateway.sqlite` | Do not overwrite good backups | Restore most recent verified backup with `gateway.backup restore` and log incident |
 | Backhaul 4G drops during evening peak | Check DT gateway local logs | Gateway continues local dispatch autonomously; sync logs when link returns |
 

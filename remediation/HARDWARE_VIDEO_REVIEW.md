@@ -74,7 +74,7 @@ Wire it per HARDWARE.md, and adjust the pin map if the base is not a RAK5005-O.
 2. The gateway (second RAK4631 as USB bridge, `--transport serial`) sending a signed discharge command. The relay clicks and the load moves to battery, while the INA226 shows current.
 3. Lowering the pack voltage (bench supply) to below 70% SoC: the node refuses or stops with `ACK_REFUSED_RESERVE` and the relay drops back to grid.
 4. Pressing the opt-out button: `ACK_REFUSED_OPT_OUT`.
-5. Killing the gateway: after the heartbeat timeout (120 s) the node falls back to grid.
+5. Killing the gateway: after the heartbeat timeout (180 s) the node falls back to grid.
 6. RSSI/SNR printed in the gateway log.
 
 Each step maps to a firmware unit test, so the clip is direct hardware confirmation of tested behaviour.

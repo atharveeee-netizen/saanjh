@@ -239,7 +239,7 @@ Measurement sources:
 |---|---|---|---|
 | Smart-meter load and disconnect events | 15 min | DISCOM | Per DISCOM policy; anonymised extract for analysis |
 | DT meter | 15 min | DISCOM | Same |
-| Gateway telemetry, commands, ACKs | 10 s | SAANJH operator | 12 months raw, aggregates longer |
+| Gateway telemetry, commands, ACKs | 60 s telemetry; commands and ACKs per event | SAANJH operator | 12 months raw, aggregates longer |
 | Voltage monitors | 1 min | SAANJH | 12 months |
 | Battery BMS | 1 min | Battery supplier | 12 months |
 | Household survey | Baseline, mid, end | SAANJH evaluation | 24 months, anonymised |

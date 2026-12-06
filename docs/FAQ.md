@@ -119,7 +119,8 @@ these drops the coil:
 - reset or watchdog reset;
 - a missing sensor or a plausibility fault;
 - an opt-out or command expiry (≤ 3,600 s);
-- 120 s without an authenticated gateway frame.
+- 180 s without an authenticated gateway frame (the gateway sends a keepalive every 45 s,
+  62 s with three active nodes, so one lost keepalive is tolerated).
 
 **19. What stops a gateway bug from draining a family's battery?**
 Two independent checks:

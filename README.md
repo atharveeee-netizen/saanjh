@@ -328,8 +328,12 @@ for what the bench proves and does not prove.
 
 The design is a ≤ 12 V DC bench with no mains wiring: RAK4631 nodes with an INA226, a
 relay whose normally-closed contact is the grid path, a 12.8 V LiFePO4 pack, a dummy load
-and a CM4 + SX1262 gateway. Reset, watchdog, sensor fault, opt-out, command expiry, 120 s
+and a CM4 + SX1262 gateway. Reset, watchdog, sensor fault, opt-out, command expiry, 180 s
 of gateway silence or the 70% reserve all return the load to grid.
+Telemetry every 60 s and gateway keepalives every 45 s (62 s with three active nodes)
+keep node and gateway inside the 1% duty cycle of G.S.R. 853(E) (2021), which allows at
+most four simultaneously discharging nodes per gateway (see
+[`docs/HARDWARE.md`](docs/HARDWARE.md)).
 
 | What | Status |
 |---|---|
