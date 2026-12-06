@@ -7,7 +7,7 @@ This is for the person applying the fixes to GitHub. Everything was implemented 
 |---|---|
 | `0001-SAANJH-remediation-fix-every-issue-from-the-evaluati.patch` | One squashed commit with every fix, regenerated results and tests (about 35 MB; it includes regenerated data and figures) |
 | `remediation-backup.bundle` | The same work as full git history (alternative to the patch) |
-| `VERIFY_REPORT.md` | The verification run on a fresh clone with this exact patch applied |
+| `VERIFY_REPORT_final.txt` | The verification run on a fresh clone with **this exact patch** applied; its `tree` line is the hash to compare against |
 
 ## Option A: apply the patch (recommended)
 Run these from a clean clone of `atharveeee-netizen/saanjh` at `main` (`f633251`):
@@ -45,7 +45,7 @@ After applying, print the tree hash of the result:
 git rev-parse HEAD^{tree}
 ```
 
-It must equal the `tree` value recorded in `VERIFY_REPORT.md`. If it does, the files are byte-for-byte what was verified.
+It must equal the `tree` value in `VERIFY_REPORT_final.txt` (delivered with the patch). If it does, the files are byte-for-byte what was verified.
 
 To re-run the full verification yourself, you need Python 3.11+, Node 22, PlatformIO, and optionally Docker:
 
