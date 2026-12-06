@@ -19,6 +19,7 @@ set -u
 UPSTREAM=${UPSTREAM:-https://github.com/atharveeee-netizen/saanjh}
 BASE=${BASE:-f633251}
 PY=${PY:-python3}
+export SAANJH_PYTHON=${SAANJH_PYTHON:-$PY}   # Playwright starts the FastAPI backend for the API-mode e2e
 E2E_RUNS=${E2E_RUNS:-3}
 
 if [ "${1:-}" = "--apply" ]; then
