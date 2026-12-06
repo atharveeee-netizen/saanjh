@@ -132,7 +132,7 @@ not measured by certified hardware.
 
 **20. Has the hardware been tested?**
 No hardware measurement exists yet. What exists:
-- Firmware builds, and 72 native tests pass.
+- Firmware builds, and 82 native tests pass.
 - The gateway runs a seeded software replay (no hardware).
 - A one-board bench demonstrator runs the production protocol and safety logic on a
   RAK4631 over USB. It passes 7/7 in loopback on the host but has not yet been run on

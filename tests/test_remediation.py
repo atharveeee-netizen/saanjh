@@ -657,14 +657,14 @@ def _e2e_count(src):
         for m in re.finditer(r"\bfor\s*\(\s*const\s+[^;]+?\s+of\s+(\[[^\]]*\]|[A-Za-z_]\w*)\s*\)\s*\{", seg):
             if m.start() < pos:
                 continue
-            n += len(re.findall(r"\btest\s*\(", seg[pos:m.start()]))
+            n += len(re.findall(r"(?<![.\w$])test\s*\(", seg[pos:m.start()]))
             depth, j = 1, m.end()
             while depth:
                 depth += {"{": 1, "}": -1}.get(seg[j], 0)
                 j += 1
             n += count(seg[m.end():j - 1], 1) * array_len(m.group(1), src)
             pos = j
-        n += len(re.findall(r"\btest\s*\(", seg[pos:]))
+        n += len(re.findall(r"(?<![.\w$])test\s*\(", seg[pos:]))
         return n * mult
 
     return count(src, 1)
@@ -689,13 +689,14 @@ _COUNT_PATTERNS = {
                r"(\d+) firmware tests", r"All (\d+) tests build as one native"],
     "e2e": [r"%20(\d+)%20E2E", r"(\d+) end-to-end", r"(\d+) Playwright (?:e2e )?tests", r"TESTED \((\d+) tests\)"],
 }
-# FR-A owns these files; their stale native counts are fixed after the fix-round merge.
-_COUNT_EXEMPT = {"docs/HARDWARE.md", "docs/FMEA.md", "docs/SECURITY.md"}
+# Docs excused from the count check. Empty: every doc must quote the current counts.
+_COUNT_EXEMPT: set[str] = set()
 
 
 def test_e2e_counter_expands_loops():
     spec = 'const R = ["a", `b${x}`, "c"];\nfor (const r of R) { test(`t ${r}`, () => {}); }\n' \
-           'for (const w of [1, 2]) { test("w", () => {}); }\ntest("one", () => {}); // test("comment")\n'
+           'for (const w of [1, 2]) { test("w", () => {}); }\ntest("one", () => {}); // test("comment")\n' \
+           'const ok = /x/.test(s);\n'
     assert _e2e_count(spec) == 6
 
 

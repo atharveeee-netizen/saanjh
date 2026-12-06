@@ -22,7 +22,7 @@ from `simulation/results/results.json` by `scripts/render_results.py`.
 | SAANJH raises essential-supply availability and cuts outage hours on two simulated DTs, against today's practice and against per-home rotation | **SIMULATED**, calibrated inputs, 30 seeds | `simulation/results/results.json` → `annual`; README results block |
 | Most of the gain comes from the community battery, not from coordination | **SIMULATED** (`saanjh_no_battery` policy) | same |
 | 11 kV feeder-open events are outside any DT-level scheme | **SIMULATED**: regime B opens the feeder for every shortfall event (share 1.0); intermediate shares are assumed and appear only in the sensitivity sweep | `annual.scenarios.*.regimes`, `feeder_trip_model` |
-| The 70% reserve is enforced by the node and by the gateway | **TESTED**: 72 native C++ tests and Python safety tests; firmware-enforced on an *estimated* SoC (OCV + coulomb counting) | `firmware/rak4631_node/test/`, `tests/test_gateway_safety.py` |
+| The 70% reserve is enforced by the node and by the gateway | **TESTED**: 82 native C++ tests and Python safety tests; firmware-enforced on an *estimated* SoC (OCV + coulomb counting) | `firmware/rak4631_node/test/`, `tests/test_gateway_safety.py` |
 | Commands are authenticated and replays refused | **TESTED** (protocol v2, HMAC-SHA256 truncated to 4 bytes, sequence window). Authenticated, **not encrypted**; see the security limits below | `tests/test_remediation.py -k GW03`, native HMAC/replay tests |
 | A three-node LoRa control path delivers telemetry and commands | **SEEDED SOFTWARE REPLAY** (no hardware); latency and loss are seeded draws | `gateway/data/replay_summary.json` |
 | The production decoder, anti-replay, reserve stop, opt-out and heartbeat run on the real MCU | **BENCH-PENDING**: `env:bench1` builds and passes 7/7 in loopback on the host; it has not yet been flashed and run on the board | [`firmware/rak4631_node/BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md) |
@@ -38,7 +38,7 @@ evidence.
 ## Hardware: what exists and what is pending
 
 * **Firmware.** Three node images (`node101..103`) and the bench image (`bench1`) build.
-  72 native tests pass (`pio test -e native`).
+  82 native tests pass (`pio test -e native`).
 * **One-board bench demonstrator** ([`BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md)).
   One RAK4631 on a USB-C WisBlock base with a TMP117 sensor. `scripts/bench_demo.py` plays
   the gateway over USB serial.
@@ -100,7 +100,7 @@ These are covered in [`OPERATIONS.md`](OPERATIONS.md#8-operating-model-from-sldc
 ## What the tests do not cover
 
 The test suites are listed in [`EVIDENCE_INDEX.md`](EVIDENCE_INDEX.md). These parts have
-no end-to-end test, or none at all:
+no end-to-end test, only a partial one, or none at all:
 
 * **PyPSA validator.** Only a smoke test (`tests/test_remediation.py::test_T4_pypsa_validator_smoke`)
   checks that the power flow runs and behaves physically on a few blocks. The full
@@ -112,10 +112,15 @@ no end-to-end test, or none at all:
   forecast blocks rendered into the docs, not the models' training.
 * **Firmware drivers on hardware.** The INA226 driver and the SX1262 radio path are
   compiled, but the native tests stub them. Neither has run against a real chip.
-* **UI in API mode.** The Playwright suite runs the console on the bundled static data.
-  The API mode (`VITE_API_URL` against the FastAPI backend), including the operator
-  app's real upload and server acknowledgement, has no end-to-end test. The API itself
-  is tested separately (`tests/test_api.py`).
+* **UI in API mode, partly.** Most of the Playwright suite runs the console on the
+  bundled static data. `ui/e2e/api.spec.ts` runs it against the FastAPI backend on a
+  local port: the Overview read from the API, approval logged under the token's
+  operator, the 409 on a second approval, modify, and one operator-app enrolment with
+  its consent audio uploaded and acknowledged by the server. Not covered in API mode:
+  the other console screens (Fleet, SLDC intake, bulk approval, reports, households),
+  installation and call items, the offline-then-online path through a service worker,
+  sync errors and retries, and a deployed backend behind TLS on another origin. The
+  API itself is also tested directly (`tests/test_api.py`).
 
 ## Forecasting limits
 

@@ -432,7 +432,7 @@ use hash routes (`#/…`), so every screen has a URL:
 - the service blueprint ([`SERVICE_BLUEPRINT.md`](SERVICE_BLUEPRINT.md)).
 
 The Hindi and Marathi text was reviewed by Claude and still needs a native-speaker
-review. 36 Playwright tests, including axe accessibility checks, cover the console.
+review. 66 Playwright tests, including axe accessibility checks, cover the console.
 
 ![Operator console overview](figures/ui_overview.png)
 
@@ -532,7 +532,7 @@ runs the Python service:
 software replay with no hardware.
 
 **What is verified.**
-- **Firmware.** The node images and the `bench1` image build. 72 native C++ tests pass:
+- **Firmware.** The node images and the `bench1` image build. 82 native C++ tests pass:
   CRC and golden frames, SHA-256 and HMAC vectors, anti-replay, the 70.0% boundary,
   opt-out, expiry, heartbeat, power limit, plausibility, coulomb counting and OCV.
 - **Seeded software replay.** A six-hour, three-node replay (seed 7, 2% loss) receives
