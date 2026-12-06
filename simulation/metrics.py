@@ -212,6 +212,9 @@ def run_metrics(r, step_h=STEP_H):
     flex["demand_flexibility_mwh"] = (flex["inverter_relay_kwh"] + flex["appliance_deferred_kwh"]
                                       + flex["ac_setpoint_kwh"] + flex["essential_band_kwh"]) / 1000
     flex["total_mwh"] = flex["demand_flexibility_mwh"] + flex["community_battery_kwh"] / 1000
+    # Homes with an inverter riding through an outage (incl. an open 11 kV feeder) on their own
+    # battery: policy-independent, NOT SAANJH flexibility and not counted in the totals above.
+    flex["inverter_ridethrough_kwh"] = float(led["inverter"]["outage_backup_kwh"])
     out["flexibility"] = flex
     out["household_battery_cycles_added_per_year"] = float(inv["relay_cycles"].mean()) if len(inv) else 0.0
     out["reliability"] = reliability_metrics(r, step_h)

@@ -159,3 +159,19 @@ def test_baseline_interruptions_are_spells_not_blocks(runs):
     _, b, _ = runs
     h = b.homes
     assert h["interruptions"].sum() < h["shed_blocks"].sum() / 2
+
+
+def test_no_relay_lending_while_feeder_is_open():
+    """With the 11 kV feeder open the DT is dead: inverter homes ride through on their own
+    batteries (reported as inverter_ridethrough_kwh), which is not relay flexibility."""
+    from simulation.metrics import run_metrics
+    sc = Scenario("peri_urban_low_income", seed=0, overrides={"grid": {"feeder_open_share": 1.0}}, n_days=120)
+    r = run(sc, "saanjh", record_days=None)
+    t = r.timeseries
+    assert (t.loc[t.feeder_open, "relay_kw"] == 0).all()
+    m = run_metrics(r)
+    f = m["flexibility"]
+    assert f["inverter_ridethrough_kwh"] > 0
+    assert f["total_mwh"] * 1000 == pytest.approx(
+        f["inverter_relay_kwh"] + f["appliance_deferred_kwh"] + f["ac_setpoint_kwh"]
+        + f["essential_band_kwh"] + f["community_battery_kwh"])
