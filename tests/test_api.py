@@ -69,6 +69,19 @@ def test_events_and_actions(event):
     assert client.post(f"/api/events/{eid}/approve", json={}, headers=AUTH).status_code == 409
 
 
+def test_event_list_has_the_same_decision_log_as_the_detail(dt_id):
+    """The console's Overview reads the day's decision log from the list (as from the static
+    bundle); without it the Overview crashed in API mode."""
+    evs = client.get("/api/events", params={"dt_id": dt_id}).json()
+    assert all(isinstance(e["decision_log"], list) for e in evs)
+    eid = evs[-1]["id"]
+    r = client.post(f"/api/events/{eid}/modify", json={"band_floor_w": 750}, headers=AUTH)
+    assert r.status_code == 200
+    listed = next(e for e in client.get("/api/events", params={"dt_id": dt_id}).json() if e["id"] == eid)
+    assert listed == client.get(f"/api/events/{eid}").json()
+    assert listed["status"] == "modified" and listed["decision_log"][-1]["by"] == "Test Operator"
+
+
 def test_households(dt_id):
     rows = client.get("/api/households", params={"dt_id": dt_id}).json()
     assert rows and rows[0]["id"].startswith("HH-")

@@ -390,15 +390,11 @@ def list_events(dt_id: Optional[str] = None, date: Optional[str] = None,
         for ev in _load(f"dt_{d}", "events.json"):
             if date and ev["date"] != date:
                 continue
-            out.append({k: v for k, v in ev.items() if k not in ("decision_log",)} |
-                       {"status": _status(ev)})
+            # Same shape as the detail route and the static bundle: the console's Overview shows
+            # the day's decision log from this list.
+            out.append(_with_actions(ev))
     return out[:limit]
 
-
-def _status(ev):
-    with _state_lock:
-        acts = list(_actions.get(ev["id"], []))
-    return acts[-1]["status"] if acts else ev["status"]
 
 
 def _find_event(event_id):
@@ -411,12 +407,15 @@ def _find_event(event_id):
 
 @app.get("/api/events/{event_id}")
 def get_event(event_id: str):
-    ev = _find_event(event_id)
+    return _with_actions(_find_event(event_id))
+
+
+def _with_actions(ev):
+    """The event with operator actions applied: current status and the full decision log."""
     with _state_lock:
-        extra = [a["log"] for a in _actions.get(event_id, [])]
-        status = _actions[event_id][-1]["status"] if _actions.get(event_id) else ev["status"]
-    log = ev["decision_log"] + extra
-    return ev | {"status": status, "decision_log": log}
+        acts = list(_actions.get(ev["id"], []))
+    status = acts[-1]["status"] if acts else ev["status"]
+    return ev | {"status": status, "decision_log": list(ev.get("decision_log", [])) + [a["log"] for a in acts]}
 
 
 APPROVABLE = ("planned", "modified")
