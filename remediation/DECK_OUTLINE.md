@@ -5,7 +5,7 @@
 
 **Rules:**
 - Every number comes from `simulation/results/results.json`, `gateway/data/replay_summary.json` or the test counts, filled in at build time. No hand-typed figures.
-- Every claim carries its evidence label: SIMULATED, TESTED, SEEDED REPLAY, LOOPBACK or BENCH-PENDING.
+- Every claim carries its evidence label: SIMULATED, TESTED, SEEDED REPLAY, LOOPBACK or BENCH: control path in progress.
 
 ## Story (one message per slide)
 1. **Title.** SAANJH: keep every home's essentials on when the grid runs short. Team, track, a one-line promise.

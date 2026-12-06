@@ -7,7 +7,7 @@ Say **"simulated"** and **"seeded software replay"** out loud. Never let a repla
 like a field measurement. There is no hardware measurement in this repository. If the
 one-board bench demonstrator has been run on the board, show that clip at the end
 (see [`BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md)). Otherwise say
-that the bench is pending.
+that the control-path bench is in progress.
 
 ## Setup (10 minutes before)
 
@@ -44,7 +44,7 @@ Recording:
 | 2:30–3:00 | `#/reports` | SAIFI / SAIDI per LT feeder |
 | 3:00–3:50 | `#/household/ussd`, `#/household/messages` | USSD and SMS in Hindi and Marathi |
 | 3:50–4:30 | `#/operator` | Offline operator app: enrol offline, reload, automatic sync |
-| 4:30–5:00 | `docs/LIMITATIONS.md` | What is simulated and what is pending |
+| 4:30–5:00 | `docs/LIMITATIONS.md` | What is simulated and what is in progress |
 
 ## The script
 
@@ -158,7 +158,7 @@ Open `#/operator` once while online. Then, in DevTools → Network, select **Off
 > "The control logic is tested: 95 firmware tests and the Python safety tests. The
 > annual benefit is simulated on calibrated data. The gateway evidence is a seeded
 > software replay, not radio. A one-board bench demonstrator exists; the full bench,
-> with radio link, battery, relay and current sensor, is still pending. As a DISCOM
+> with radio link, battery, relay and current sensor, is in progress. As a DISCOM
 > asset the scheme never pays back; we argue for it as a reliability service. The next
 > step is one DT, with the feeder kept on, and a measured head-end."
 
@@ -202,7 +202,7 @@ Follow the shot list in
 on screen:
 
 > **Single-board bench: real SAANJH firmware on RAK4631, commands over USB; radio link,
-> battery and relay pending**
+> battery and relay in progress**
 
 Do not describe it as a field test, a radio test or a power-switching test. If it has not
 been run on the board, do not show it. `--loopback` output is a host build, not the MCU.

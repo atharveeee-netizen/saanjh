@@ -418,7 +418,7 @@ class BenchDemo:
             self.out("  mode: LOOPBACK (no hardware) -- firmware logic compiled for the host")
         else:
             self.out("  caption: Single-board bench: real SAANJH firmware on RAK4631, commands over "
-                     "USB; radio link, battery and relay pending")
+                     "USB; radio link, battery and relay in progress")
         self.pump(1.5)  # boot banner
         steps = [("1 boot + telemetry", self.step1_boot),
                  ("2 signed discharge -> ACCEPTED", self.step2_discharge),

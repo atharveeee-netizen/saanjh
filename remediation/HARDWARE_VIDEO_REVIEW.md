@@ -49,7 +49,7 @@ The required parts are from `docs/BOM.md` and `docs/HARDWARE.md`.
 
 ## What is usable
 
-- **The RAK4631 core and LoRa antenna are real SAANJH parts.** A slide or video shot can honestly say: "radio core in hand; control-path bench build pending."
+- **The RAK4631 core and LoRa antenna are real SAANJH parts.** A slide or video shot can honestly say: "RAK4631 sensor kit wired; control path in progress."
 - **The TMP117 or the DS18B20 probes could feed the firmware's `temp_c` telemetry field** if the team wants. It is currently a fixed/estimated value.
 
 ## To produce real bench evidence

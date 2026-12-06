@@ -13,7 +13,7 @@ hex lines over USB serial instead of LoRa. The board pushes them through the **s
 
 > **On-screen caption (use exactly this text):**
 >
-> **Single-board bench: real SAANJH firmware on RAK4631, commands over USB; radio link, battery and relay pending**
+> **Single-board bench: real SAANJH firmware on RAK4631, commands over USB; radio link, battery and relay in progress**
 
 ## What this proves, and what it does not
 

@@ -79,7 +79,7 @@ What SAANJH adds is narrower:
    pay. Fairness (Gini, worst-off homes, availability by segment) is reported next to the
    totals, including where it gets worse.
 3. **Honest evidence labels.** Every number is labelled SIMULATED, TESTED, SEEDED
-   SOFTWARE REPLAY or BENCH-PENDING.
+   SOFTWARE REPLAY or BENCH: control path in progress.
 
 ### 4.1 Design properties
 
@@ -103,7 +103,7 @@ What SAANJH adds is narrower:
   in 2014.
 * **Not field-proven.** The system benefit is simulated on calibrated inputs. The control
   path is unit-tested and runs on a one-board bench demonstrator. The full bench (radio
-  link, battery, relay, current sensor) is pending.
+  link, battery, relay, current sensor) is in progress.
 * **Not a cost-saving promise.** As a DISCOM asset the scheme has a negative NPV and never
   pays back. It is argued as a public-good reliability service; see
   [`OWNERSHIP_MODEL.md`](OWNERSHIP_MODEL.md).
@@ -207,7 +207,7 @@ Open-source and vendor:
 
 Repository evidence:
 
-* `docs/LIMITATIONS.md` - what is simulated, tested and bench-pending.
+* `docs/LIMITATIONS.md` - what is simulated, tested and still on the control-path bench.
 * `docs/EVIDENCE_INDEX.md` - claim-to-file map.
 * `docs/RELIABILITY_METRICS.md` - metric definitions.
 * `simulation/results/results.json` - annual 30-seed results.

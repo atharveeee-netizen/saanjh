@@ -19,7 +19,7 @@ with a DISCOM reliability report without re-deriving the definitions.
    it measures.
 5. **Averages are not enough.** Every headline is accompanied by a distribution (P10,
    P90, Gini, max, median, share affected) where the data allow.
-6. **Label the source.** SIMULATED, TESTED, SEEDED REPLAY or BENCH-PENDING. A metric is
+6. **Label the source.** SIMULATED, TESTED, SEEDED REPLAY or BENCH: control path in progress. A metric is
    only as good as its evidence.
 
 ## 2. Core utility metrics

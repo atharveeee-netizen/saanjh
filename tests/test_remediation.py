@@ -723,7 +723,7 @@ def test_no_doc_claims_bench_demo_proves_mcu_while_bench_pending():
     """T6: the one-board demo has run only as a host (loopback) build. While the bench is
     pending, no doc may say it proves anything on the MCU."""
     readme = _read("README.md")
-    pending = re.search(r"not\s+yet\s+run\s+on\s+the\s+(?:board|MCU)|BENCH-PENDING|bench%20pending", readme, re.I)
+    pending = re.search(r"not\s+yet\s+run\s+on\s+the\s+(?:board|MCU)|BENCH: control path in progress|BENCH-PENDING|bench%20pending", readme, re.I)
     if not pending:
         pytest.skip("bench has been run; the claim is allowed once the bench log is committed")
     pat = re.compile(r"\bproves?\b[^.|\n]{0,120}\bon\s+the\s+(?:MCU|nRF52|board|RAK4631)\b", re.I)

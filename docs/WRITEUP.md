@@ -22,7 +22,7 @@ labelled REAL DATA, CALIBRATED TO REAL DATA or SIMULATED (see
 The node firmware and the gateway are built and unit-tested. A one-board bench
 demonstrator runs the production protocol and safety logic on a RAK4631 over USB. It
 passes in loopback on the host but has not yet been run on the board. The control-path
-bench (radio link, battery, relay, current sensor) is pending. The gateway evidence in
+bench (radio link, battery, relay, current sensor) is in progress. The gateway evidence in
 `gateway/data/` is a **seeded software replay** with no hardware. There are no radio or
 power measurements in this submission. See [`LIMITATIONS.md`](LIMITATIONS.md).
 
@@ -609,7 +609,7 @@ The checklist and the evidence still missing are in [`HARDWARE.md`](HARDWARE.md)
 - **Economics:** the NPV is negative, and the scheme never pays back as a DISCOM
   asset. Prices are assumptions with ranges. The DFPO credit does not apply in UP today.
 - **Hardware:** the firmware is built and unit-tested. The one-board demonstrator has
-  not yet been run on the board, and the control-path bench is pending. The 70% refusal
+  not yet been run on the board, and the control-path bench is in progress. The 70% refusal
   and the fail-safe relay are proven in logic, not on a physical pack.
 - **Forecasting:** the one-step benchmark uses one French household (UCI) as a proxy.
   The deficit forecast is circular.

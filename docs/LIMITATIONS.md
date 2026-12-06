@@ -7,8 +7,8 @@ themselves.
 
 The short version: **the control logic is unit-tested, and the one-board bench
 demonstrator has so far run only as a host (loopback) build, not on the MCU; the system
-benefit is simulated on calibrated inputs; the control-path
-bench build (radio link, battery, relay, current sensor) is pending; nothing is
+benefit is simulated on calibrated inputs; the RAK4631 sensor kit is wired and the
+control-path bench build (radio link, battery, relay, current sensor) is in progress; nothing is
 field-proven.**
 
 Numbers are deliberately not repeated here. The generated results blocks in
@@ -25,8 +25,8 @@ from `simulation/results/results.json` by `scripts/render_results.py`.
 | The 70% reserve is enforced by the node and by the gateway | **TESTED**: 95 native C++ tests and Python safety tests; firmware-enforced on an *estimated* SoC (OCV + coulomb counting) | `firmware/rak4631_node/test/`, `tests/test_gateway_safety.py` |
 | Commands are authenticated and replays refused | **TESTED** (protocol v2, HMAC-SHA256 truncated to 4 bytes, sequence window). Authenticated, **not encrypted**; see the security limits below | `tests/test_remediation.py -k GW03`, native HMAC/replay tests |
 | A three-node LoRa control path delivers telemetry and commands | **SEEDED SOFTWARE REPLAY** (no hardware); latency and loss are seeded draws | `gateway/data/replay_summary.json` |
-| The production decoder, anti-replay, reserve stop, opt-out and heartbeat run on the real MCU | **BENCH-PENDING**: `env:bench1` builds and passes 7/7 in loopback on the host; it has not yet been flashed and run on the board | [`firmware/rak4631_node/BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md) |
-| The relay returns the load to grid on reset, fault, opt-out, expiry or gateway silence | **TESTED in logic**; **BENCH-PENDING** on hardware | `src/node_controller.cpp`, [`HARDWARE.md`](HARDWARE.md) |
+| The production decoder, anti-replay, reserve stop, opt-out and heartbeat run on the real MCU | **BENCH: control path in progress**: `env:bench1` builds and passes 7/7 in loopback on the host; it has not yet been flashed and run on the board | [`firmware/rak4631_node/BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md) |
+| The relay returns the load to grid on reset, fault, opt-out, expiry or gateway silence | **TESTED in logic**; **BENCH: control path in progress** on hardware | `src/node_controller.cpp`, [`HARDWARE.md`](HARDWARE.md) |
 | Indian weather and load shapes are realistic | **CALIBRATED** to NASA POWER and Prayas eMARC/ESMI | `simulation/results/calibration.json` |
 | The economics | **SIMULATED**: 10-year NPV with battery replacement and salvage. Negative NPV; as a DISCOM asset it never pays back, with or without a DFPO credit | `results.json` → `economics`; [`OWNERSHIP_MODEL.md`](OWNERSHIP_MODEL.md) |
 
@@ -35,7 +35,7 @@ There is **no hardware measurement in this repository**. There is no live radio 
 measured SoC. No photo or video of other sensor hardware should be presented as SAANJH
 evidence.
 
-## Hardware: what exists and what is pending
+## Hardware: what exists and what is in progress
 
 * **Firmware.** Three node images (`node101..103`) and the bench image (`bench1`) build.
   95 native tests pass (`pio test -e native`).
@@ -234,4 +234,4 @@ no end-to-end test, only a partial one, or none at all:
 
 Until then the honest claim is: **the control logic and safety interlocks are tested;
 the system-level benefit is simulated with calibrated inputs; the hardware is a firmware
-build plus a one-board demonstrator, and the control-path bench is pending.**
+build plus a one-board demonstrator, and the control-path bench is in progress.**

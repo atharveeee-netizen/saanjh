@@ -138,7 +138,7 @@ No hardware measurement exists yet. What exists:
   RAK4631 over USB. It passes 7/7 in loopback on the host but has not yet been run on
   the board.
 
-The control-path bench (radio link, INA226, relay, pack) is pending.
+The RAK4631 sensor kit is wired; the control-path bench (radio link, INA226, relay, pack) is in progress.
 
 **21. Is the LoRa link authenticated?**
 Yes; this is protocol v2. Frames carry a 4-byte truncated HMAC-SHA256 and a sequence
