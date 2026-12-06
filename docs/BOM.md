@@ -85,11 +85,12 @@ scales to a production per-home cost.
   not guaranteed.
 * No weatherproofing or surge protection. It is a bench unit.
 
-## Planned add-on: battery-enclosure safety monitor (not built, not wired)
+## Planned add-on: battery-enclosure safety monitor (wired, not yet integrated)
 
-The team has these breakouts in hand. They are **not** part of the node above, nothing
-is wired or powered, and no firmware reads them yet. They are listed so the parts shown in
-the team's hardware clip match the documentation.
+The team has wired these breakouts to a RAK4631 on the bench (shared I²C bus and power
+through lever connectors). They are **not** part of the node above, and the SAANJH firmware
+does not read them yet: integrating them is the next step. The team's hardware clip shows the
+wired kit, not a powered run. They are listed so the parts in that clip match the documentation.
 
 | Part (in hand) | Planned role | Caveat |
 |---|---|---|

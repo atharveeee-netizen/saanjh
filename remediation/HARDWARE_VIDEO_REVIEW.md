@@ -43,7 +43,7 @@ The required parts are from `docs/BOM.md` and `docs/HARDWARE.md`.
 
 - The video shows an **environmental sensing kit built around a RAK4631**: CO₂, VOC/gas, precision temperature, temperature probes, an accelerometer and a microphone.
 - It **does not show any SAANJH control-path hardware**: no current sensing, no relay transfer, no battery, no reserve logic.
-- Nothing appears powered or running. There are no LEDs, no serial console, no radio link and no dispatch.
+- The team reports the kit is **wired** (sensors on a shared I²C bus to the RAK4631 via lever connectors). The clip itself shows no powered run: no LEDs, no serial console, no radio link and no dispatch. The SAANJH firmware does not read these sensors yet.
 - It therefore **cannot serve as SAANJH bench evidence**. Showing it as such to judges would contradict the repo's own BOM, and an engineering judge would spot it.
 - It may belong to another project, or be a parts kit. Ask the teammate before using it.
 
