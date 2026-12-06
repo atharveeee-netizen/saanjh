@@ -47,7 +47,7 @@ const en: Dict = {
   operator_title: "Local operator",
   honorarium: "Your honorarium per enrolment",
   stop_noinv_warning: "No inverter at home? Then STOP takes you off the essential band: in load-shedding your power may be fully cut.",
-  meter_invalid: "Enter the 8–12 digit number printed on the meter.",
+  meter_invalid: "Enter the 8–12 digit number printed on the meter.", meter_hint: "8–12 digits",
   tenure: "Is the house their own or rented?", owner: "Own house", tenant: "Rented",
   owner_consent: "The house owner also agreed (needed before a relay is wired in a rented house)",
   owner_contact: "Owner's name and phone", owner_needed: "For a rented house with an inverter, record the owner's agreement first.",
@@ -62,12 +62,12 @@ const hi: Dict = {
   consent: "सहमति", consent_read: "मैंने परिवार की भाषा में सहमति पढ़कर सुनाई और उन्होंने हाँ कहा",
   consent_script_title: "यह पढ़कर सुनाएँ", record_consent: "सहमति की रिकॉर्डिंग जोड़ें",
   has_inverter: "क्या घर में इन्वर्टर है?", yes: "हाँ", no: "नहीं",
-  tariff: "बिल की श्रेणी", tariff_hint: "बिजली विभाग के बिल रिकॉर्ड से (बदल नहीं सकते, सिंक के बाद भरेगा)",
-  tariff_pending: "सिंक के बाद बिजली विभाग के बिल से भरेगा",
+  tariff: "बिल की श्रेणी", tariff_hint: "बिजली विभाग के बिल रिकॉर्ड से (बदल नहीं सकते, भेजने के बाद भरेगा)",
+  tariff_pending: "भेजने के बाद बिजली विभाग के बिल से भरेगा",
   critical: "ज़रूरी उपकरण (जैसे मेडिकल मशीन)", critical_reason: "कारण (मेडिकल उपकरण, दुकान का फ्रिज)", nameplate: "इन्वर्टर की प्लेट की फोटो",
   meter_no: "स्मार्ट मीटर नंबर", save_enrol: "घर का नामांकन करें", enrolled: "घर का नामांकन हो गया",
   enrolled_body: "इस फोन में सेव हो गया। नेटवर्क आने पर भेज दिया जाएगा।",
-  no_inverter_note: "रिले की ज़रूरत नहीं। कटौती में घर को 500 W ज़रूरी बिजली मिलेगी। USSD से 750 W चुन सकते हैं या बाहर हो सकते हैं।",
+  no_inverter_note: "रिले की ज़रूरत नहीं। कटौती में घर को 500 W ज़रूरी बिजली मिलेगी। *XXX# मिलाकर 750 W चुन सकते हैं या बाहर हो सकते हैं।",
   install_title: "रिले नोड लगाएँ", install_done: "रिले लगाना दर्ज हुआ", record_install: "रिले लगाना दर्ज करें",
   step_isolate: "MCB से इन्वर्टर की मेन बिजली बंद करें। टेस्टर से जाँचें कि बिजली नहीं आ रही।",
   step_nc: "नोड बंद रखकर देखें कि इन्वर्टर तक मेन बिजली अब भी पहुँच रही है (बंद होने पर रिले बिजली जाने देता है)।",
@@ -79,8 +79,8 @@ const hi: Dict = {
   home_on: "आपके घर में बिजली है।", essentials_until: "तक सिर्फ़ ज़रूरी उपकरण चलाएँ", what_fits: "आपकी सीमा में क्या चल सकता है",
   battery_kept: "आपकी इन्वर्टर बैटरी आपके अपने बैकअप के लिए 70% से ऊपर रखी जाती है।", credits: "क्रेडिट",
   compensation: "सीमा पर रहे समय की भरपाई", compensation_note: "दर बिजली विभाग तय करेगा; मंज़ूरी के बाद रकम पक्की होगी।",
-  select: "चुनें", ussd_menu: "USSD मेनू", home_type: "घर का प्रकार (डेमो)", with_inverter: "इन्वर्टर वाला घर", without_inverter: "बिना इन्वर्टर का घर",
-  stop_title: "इन्वर्टर की बिजली देना बंद करें", stop_before: "STOP भेजने पर: अगली कटौती से आपका इन्वर्टर इस्तेमाल नहीं होगा और क्रेडिट नहीं मिलेगा। 500 W की सीमा सब घरों पर लागू रहेगी।",
+  select: "चुनें", ussd_menu: "*XXX# मेनू", home_type: "घर का प्रकार (डेमो)", with_inverter: "इन्वर्टर वाला घर", without_inverter: "बिना इन्वर्टर का घर",
+  stop_title: "इन्वर्टर से बिजली लेना बंद करें", stop_before: "STOP भेजने पर: अगली कटौती से आपका इन्वर्टर इस्तेमाल नहीं होगा और क्रेडिट नहीं मिलेगा। 500 W की सीमा सब घरों पर लागू रहेगी।",
   stop_button: "STOP भेजें", stop_done: "STOP दर्ज हुआ। अगली कटौती से आपका इन्वर्टर इस्तेमाल नहीं होगा। फिर जुड़ने के लिए START भेजें।",
   start_button: "START भेजें", start_done: "आप फिर से जुड़ गए।", ok: "ठीक है",
   start_before: "START भेजने पर: अगली कटौती से इन्वर्टर बैटरी की थोड़ी बिजली ली जाएगी (70% से नीचे नहीं) और क्रेडिट मिलेगा।",
@@ -95,7 +95,7 @@ const hi: Dict = {
   operator_title: "बिजली सखी",
   honorarium: "हर नामांकन का आपका मानदेय",
   stop_noinv_warning: "घर में इन्वर्टर नहीं है? तब STOP भेजने पर आप ज़रूरी-बिजली सीमा से बाहर हो जाएँगे: कटौती में बिजली पूरी कट सकती है।",
-  meter_invalid: "मीटर पर छपा 8 से 12 अंकों का नंबर लिखें।",
+  meter_invalid: "मीटर पर छपा 8 से 12 अंकों का नंबर लिखें।", meter_hint: "8 से 12 अंक",
   tenure: "घर अपना है या किराये का?", owner: "अपना घर", tenant: "किराये का",
   owner_consent: "मकान मालिक ने भी हाँ कहा (किराये के घर में रिले लगाने से पहले ज़रूरी)",
   owner_contact: "मकान मालिक का नाम और फोन", owner_needed: "किराये के घर में इन्वर्टर है तो पहले मालिक की सहमति दर्ज करें।",
@@ -110,12 +110,12 @@ const mr: Dict = {
   consent: "संमती", consent_read: "मी कुटुंबाच्या भाषेत संमती वाचून दाखवली आणि त्यांनी होकार दिला",
   consent_script_title: "हे वाचून दाखवा", record_consent: "संमतीचे रेकॉर्डिंग जोडा",
   has_inverter: "घरात इन्व्हर्टर आहे का?", yes: "हो", no: "नाही",
-  tariff: "बिलाची श्रेणी", tariff_hint: "महावितरणच्या बिल नोंदीतून (बदलता येत नाही, सिंकनंतर भरेल)",
-  tariff_pending: "सिंकनंतर महावितरणच्या बिलातून भरेल",
+  tariff: "बिलाची श्रेणी", tariff_hint: "महावितरणच्या बिल नोंदीतून (बदलता येत नाही, पाठवल्यानंतर भरेल)",
+  tariff_pending: "पाठवल्यानंतर महावितरणच्या बिलातून भरेल",
   critical: "अत्यावश्यक उपकरण (उदा. वैद्यकीय यंत्र)", critical_reason: "कारण (वैद्यकीय उपकरण, दुकानाचा फ्रिज)", nameplate: "इन्व्हर्टरच्या प्लेटचा फोटो",
   meter_no: "स्मार्ट मीटर क्रमांक", save_enrol: "घराची नोंदणी करा", enrolled: "घराची नोंदणी झाली",
   enrolled_body: "या फोनवर जतन झाले. नेटवर्क आल्यावर पाठवले जाईल.",
-  no_inverter_note: "रिलेची गरज नाही. भारनियमनात घराला 500 W आवश्यक वीज मिळेल. USSD वरून 750 W निवडता येईल किंवा बाहेर पडता येईल.",
+  no_inverter_note: "रिलेची गरज नाही. भारनियमनात घराला 500 W आवश्यक वीज मिळेल. *XXX# डायल करून 750 W निवडता येईल किंवा बाहेर पडता येईल.",
   install_title: "रिले नोड बसवा", install_done: "बसवणूक नोंदवली", record_install: "बसवणूक नोंदवा",
   step_isolate: "MCB वरून इन्व्हर्टरची मेन वीज बंद करा. टेस्टरने तपासा की वीज येत नाही.",
   step_nc: "नोड बंद ठेवून पाहा की इन्व्हर्टरला मेन वीज अजूनही मिळते (बंद असताना रिले वीज जाऊ देतो).",
@@ -127,8 +127,8 @@ const mr: Dict = {
   home_on: "तुमच्या घरी वीज आहे.", essentials_until: "पर्यंत फक्त आवश्यक उपकरणे वापरा", what_fits: "तुमच्या मर्यादेत काय चालेल",
   battery_kept: "तुमची इन्व्हर्टर बॅटरी तुमच्या स्वतःच्या बॅकअपसाठी 70% च्या वर ठेवली जाते.", credits: "क्रेडिट",
   compensation: "मर्यादेवर राहिलेल्या वेळेची भरपाई", compensation_note: "दर महावितरण ठरवेल; मंजुरीनंतर रक्कम पक्की होईल.",
-  select: "निवडा", ussd_menu: "USSD मेनू", home_type: "घराचा प्रकार (डेमो)", with_inverter: "इन्व्हर्टर असलेले घर", without_inverter: "इन्व्हर्टर नसलेले घर",
-  stop_title: "इन्व्हर्टरची वीज देणे थांबवा", stop_before: "STOP पाठवल्यास: पुढच्या भारनियमनापासून तुमचा इन्व्हर्टर वापरला जाणार नाही आणि क्रेडिट मिळणार नाही. 500 W मर्यादा सर्व घरांना लागू राहील.",
+  select: "निवडा", ussd_menu: "*XXX# मेनू", home_type: "घराचा प्रकार (डेमो)", with_inverter: "इन्व्हर्टर असलेले घर", without_inverter: "इन्व्हर्टर नसलेले घर",
+  stop_title: "इन्व्हर्टरमधून वीज घेणे थांबवा", stop_before: "STOP पाठवल्यास: पुढच्या भारनियमनापासून तुमचा इन्व्हर्टर वापरला जाणार नाही आणि क्रेडिट मिळणार नाही. 500 W मर्यादा सर्व घरांना लागू राहील.",
   stop_button: "STOP पाठवा", stop_done: "STOP नोंदवले. पुढच्या भारनियमनापासून तुमचा इन्व्हर्टर वापरला जाणार नाही. पुन्हा सामील होण्यासाठी START पाठवा.",
   start_button: "START पाठवा", start_done: "तुम्ही पुन्हा सामील झालात.", ok: "ठीक आहे",
   start_before: "START पाठवल्यास: पुढच्या भारनियमनात इन्व्हर्टर बॅटरीतील थोडी वीज घेतली जाईल (70% च्या खाली नाही) आणि क्रेडिट मिळेल.",
@@ -143,7 +143,7 @@ const mr: Dict = {
   operator_title: "सांझ दीदी",
   honorarium: "प्रत्येक नोंदणीचे तुमचे मानधन",
   stop_noinv_warning: "घरात इन्व्हर्टर नाही? तर STOP पाठवल्यास तुम्ही आवश्यक-वीज मर्यादेतून बाहेर पडाल: भारनियमनात वीज पूर्ण बंद होऊ शकते.",
-  meter_invalid: "मीटरवर छापलेला 8 ते 12 अंकी क्रमांक लिहा.",
+  meter_invalid: "मीटरवर छापलेला 8 ते 12 अंकी क्रमांक लिहा.", meter_hint: "8 ते 12 अंक",
   tenure: "घर स्वतःचे आहे की भाड्याचे?", owner: "स्वतःचे घर", tenant: "भाड्याचे",
   owner_consent: "घरमालकानेही होकार दिला (भाड्याच्या घरात रिले बसवण्यापूर्वी आवश्यक)",
   owner_contact: "घरमालकाचे नाव आणि फोन", owner_needed: "भाड्याच्या घरात इन्व्हर्टर असल्यास आधी मालकाची संमती नोंदवा.",
@@ -155,19 +155,19 @@ export const t = (lang: Lang, key: string) => DICTS[lang][key] ?? en[key] ?? key
 /** Read-aloud consent script, in the household's language. */
 export function consentScript(lang: Lang) {
   if (lang === "hi") return [
-    "SAANJH बिजली कटौती के समय आपके घर में ज़रूरी बिजली (पंखा, बल्ब, फ्रिज, फोन) चालू रखने की सेवा है।",
+    "सांझ बिजली कटौती के समय आपके घर में ज़रूरी बिजली (पंखा, बल्ब, फ्रिज, फोन) चालू रखने की सेवा है।",
     "कटौती के समय आपके घर पर 500 वाट की सीमा लग सकती है। ज़्यादा चलाने पर मीटर 5 मिनट के लिए बंद हो सकता है।",
     "अगर घर में इन्वर्टर है, तो कटौती में उसकी बैटरी की थोड़ी बिजली इस्तेमाल हो सकती है; बैटरी 70% से नीचे नहीं जाएगी और आपको क्रेडिट मिलेगा।",
     "आपकी जानकारी सिर्फ़ इस सेवा के लिए इस्तेमाल होगी।",
-    "आप कभी भी STOP भेजकर या USSD से बाहर हो सकते हैं। ध्यान दें: जिस घर में इन्वर्टर नहीं है, वह STOP भेजे तो कटौती में बारी आने पर उसकी बिजली पूरी कट सकती है।",
+    "आप कभी भी STOP (या रोकें) भेजकर या *XXX# मिलाकर बाहर हो सकते हैं। ध्यान दें: जिस घर में इन्वर्टर नहीं है, वह STOP भेजे तो कटौती में बारी आने पर उसकी बिजली पूरी कट सकती है।",
     "कोई सवाल हो तो अपनी बिजली सखी से पूछें। क्या आप सहमत हैं?",
   ];
   if (lang === "mr") return [
-    "SAANJH ही भारनियमनाच्या वेळी तुमच्या घरी आवश्यक वीज (पंखा, दिवे, फ्रिज, फोन) सुरू ठेवणारी सेवा आहे.",
+    "सांझ ही भारनियमनाच्या वेळी तुमच्या घरी आवश्यक वीज (पंखा, दिवे, फ्रिज, फोन) सुरू ठेवणारी सेवा आहे.",
     "भारनियमनाच्या वेळी तुमच्या घराला 500 वॅटची मर्यादा लागू शकते. जास्त वापरल्यास मीटर 5 मिनिटांसाठी बंद होऊ शकतो.",
     "घरात इन्व्हर्टर असल्यास भारनियमनात त्याच्या बॅटरीतील थोडी वीज वापरली जाऊ शकते; बॅटरी 70% च्या खाली जाणार नाही आणि तुम्हाला क्रेडिट मिळेल.",
     "तुमची माहिती फक्त या सेवेसाठी वापरली जाईल.",
-    "तुम्ही कधीही STOP पाठवून किंवा USSD वरून बाहेर पडू शकता. लक्षात ठेवा: ज्या घरात इन्व्हर्टर नाही, त्यांनी STOP पाठवल्यास भारनियमनात पाळी आल्यावर वीज पूर्ण बंद होऊ शकते.",
+    "तुम्ही कधीही STOP (किंवा थांबवा) पाठवून किंवा *XXX# डायल करून बाहेर पडू शकता. लक्षात ठेवा: ज्या घरात इन्व्हर्टर नाही, त्यांनी STOP पाठवल्यास भारनियमनात पाळी आल्यावर वीज पूर्ण बंद होऊ शकते.",
     "काही प्रश्न असल्यास तुमच्या सांझ दीदीला विचारा. तुम्हाला मान्य आहे का?",
   ];
   return [
@@ -193,24 +193,47 @@ export function fmtDateLang(iso: string | null | undefined, lang: Lang) {
  * 12-hour local time as people say it: "शाम 7:30" (hi), "संध्याकाळी 7:30" (mr), "7:30 pm" (en).
  * "24:00" is midnight ("रात 12"). Input is "HH:MM"; anything else is returned unchanged.
  */
-export function clock12(hhmm: string, lang: Lang, short = false): string {
+function clockParts(hhmm: string, lang: Lang, short = false): { period: string; t: string } | null {
   const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
-  if (!m) return hhmm;
+  if (!m) return null;
   const h24 = Number(m[1]) % 24, mm = m[2];
   const h = h24 % 12 === 0 ? 12 : h24 % 12;
   const t = mm === "00" ? `${h}` : `${h}:${mm}`;
-  if (lang === "en") return `${t} ${h24 < 12 ? "am" : "pm"}`;
+  if (lang === "en") return { period: h24 < 12 ? "am" : "pm", t };
   const hi = h24 < 4 ? "रात" : h24 < 12 ? "सुबह" : h24 < 16 ? "दोपहर" : h24 < 20 ? "शाम" : "रात";
-  // SMS use the common short form "सायं." for the Marathi evening.
+  // SMS and other compact places use the common short form "सायं." for the Marathi evening.
   const mr = h24 < 4 ? "रात्री" : h24 < 12 ? "सकाळी" : h24 < 16 ? "दुपारी" : h24 < 20 ? (short ? "सायं." : "संध्याकाळी") : "रात्री";
-  return `${lang === "hi" ? hi : mr} ${t}`;
+  return { period: lang === "hi" ? hi : mr, t };
 }
 
-/** "शाम 7 से रात 10 बजे तक" / "संध्याकाळी 7 ते रात्री 10" / "7 pm to 10 pm". */
-export function clockRange(s: string, e: string, lang: Lang): string {
-  if (lang === "hi") return `${clock12(s, lang)} से ${clock12(e, lang)} बजे तक`;
-  if (lang === "mr") return `${clock12(s, lang)} ते ${clock12(e, lang)}`;
-  return `${clock12(s, lang)} to ${clock12(e, lang)}`;
+export function clock12(hhmm: string, lang: Lang, short = false): string {
+  const p = clockParts(hhmm, lang, short);
+  if (!p) return hhmm;
+  return lang === "en" ? `${p.t} ${p.period}` : `${p.period} ${p.t}`;
+}
+
+/** "रात 12 बजे तक" / "रात्री 12 पर्यंत" / "until 12 am": the end of a window, as people say it. */
+export function clockUntil(hhmm: string, lang: Lang): string {
+  if (lang === "hi") return `${clock12(hhmm, lang)} बजे तक`;
+  if (lang === "mr") return `${clock12(hhmm, lang)} पर्यंत`;
+  return `until ${clock12(hhmm, lang)}`;
+}
+
+/**
+ * A time window with the period word said once when both ends share it.
+ * Compact (`short`, SMS and small screens): "शाम 7:30–7:45" / "सायं. 7:30–7:45" / "7:30-7:45 pm" (English SMS
+ * keep a hyphen: an en dash is not in GSM-7). Different periods: "शाम 7:15–रात 12" / "7:15 pm-12 am".
+ * Long (chat, USSD): "शाम 7:30 से 7:45 बजे तक" / "संध्याकाळी 7:30 ते 7:45" / "7:30–7:45 pm".
+ */
+export function clockRange(s: string, e: string, lang: Lang, short = false): string {
+  const a = clockParts(s, lang, short), b = clockParts(e, lang, short);
+  const dash = lang === "en" && short ? "-" : "–";
+  if (!a || !b) return `${s}${dash}${e}`;
+  const same = a.period === b.period;
+  if (lang === "en") return same ? `${a.t}${dash}${b.t} ${a.period}` : `${a.t} ${a.period}${dash}${b.t} ${b.period}`;
+  const end = same ? b.t : `${b.period} ${b.t}`;
+  if (short) return `${a.period} ${a.t}–${end}`;
+  return lang === "hi" ? `${a.period} ${a.t} से ${end} बजे तक` : `${a.period} ${a.t} ते ${end}`;
 }
 
 /** Name of the local operator role in each language (the SHG member who enrols and helps homes). */

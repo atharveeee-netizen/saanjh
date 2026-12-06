@@ -6,7 +6,7 @@ import { eventEndLabel } from "../data/lifecycle";
 import { useReplay } from "../data/replay";
 import { Panel, StatusBadge } from "../design/data";
 import { cx, SegmentedControl } from "../design/primitives";
-import { clock12, fmtDateLang, Lang, LANGS, REVIEW_NOTE, rupees } from "../i18n";
+import { clock12, clockRange, fmtDateLang, Lang, LANGS, REVIEW_NOTE, rupees } from "../i18n";
 import { LangSwitch, PhoneFrame } from "../pages/PhoneFrame";
 import { BAND_W } from "./appliances";
 import { household, optedOut, useHousehold } from "./householdState";
@@ -122,17 +122,18 @@ export default function Messages() {
       <div className="grid gap-6 md:grid-cols-2">
         <Panel title="Reply keywords">
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 p-4 text-base">
-            <dt className="font-semibold">STOP</dt><dd className="m-0">Opt out, honoured from the next event at the latest. With an inverter: the relay and appliance control are disabled, and the essential band still applies. Without an inverter: the home leaves the essential band and may be fully disconnected (rotated) instead. The day-ahead SMS, the consent script and the status page say so <i>before</i> a home sends it; the reply says so again.</dd>
+            <dt className="font-semibold">STOP <span className="font-deva font-normal" lang="hi">(रोकें / थांबवा)</span></dt><dd className="m-0">Opt out, honoured from the next event at the latest. With an inverter: the relay and appliance control are disabled, and the essential band still applies. Without an inverter: the home leaves the essential band and may be fully disconnected (rotated) instead. The day-ahead SMS, the consent script and the status page say so <i>before</i> a home sends it; the reply says so again.</dd>
             <dt className="font-semibold">B750</dt><dd className="m-0">Homes without an inverter: ask for the 750 W band. In a deep shortfall the gateway may still lower it to 500 W.</dd>
-            <dt className="font-semibold">START</dt><dd className="m-0">Join again.</dd>
+            <dt className="font-semibold">START <span className="font-deva font-normal" lang="hi">(शुरू / सुरू)</span></dt><dd className="m-0">Join again.</dd>
             <dt className="font-semibold">HELP</dt><dd className="m-0">The local operator's number (बिजली सखी / सांझ दीदी) and how to complain.</dd>
-            <dt className="font-semibold">COMPLAINT</dt><dd className="m-0">Opens a ticket for the local operator (follow-up within 24 hours) and the DISCOM call centre.</dd>
+            <dt className="font-semibold">COMPLAINT <span className="font-deva font-normal" lang="hi">(शिकायत / तक्रार)</span></dt><dd className="m-0">Opens a ticket for the local operator (follow-up within 24 hours) and the DISCOM call centre.</dd>
           </dl>
         </Panel>
         <Panel title="Voice call script for feature phones (IVR)">
           <ol className="flex list-decimal flex-col gap-2 py-4 pl-9 pr-4 text-base">
             <li>“Namaste. This is SAANJH for your electricity line {dt?.id}.”</li>
-            <li>“Tomorrow between {s} and {e}, power will be limited, not cut. Two fans, three bulbs, the fridge and phone charging will work.”</li>
+            <li data-testid="ivr-window">“Tomorrow, {clockRange(s, e, "en")}, power will be limited, not cut. Two fans, three bulbs, the fridge and phone charging will work.”</li>
+            <li className="font-deva" lang="hi">Hindi: “कल {clockRange(s, e, "hi")} बिजली सीमित रहेगी, कटेगी नहीं।” Marathi: “उद्या {clockRange(s, e, "mr")} वीज मर्यादित राहील, बंद होणार नाही.”</li>
             <li>“Press 1 to hear this again. Press 2 to talk to your local operator. Press 9 to stop receiving these calls.”</li>
             <li>No key pressed: the call repeats once, then ends with “Thank you.”</li>
             <li>Language is chosen at enrolment; the call is recorded in Hindi, Marathi and English.</li>

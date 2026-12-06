@@ -19,8 +19,13 @@ export const APPLIANCES: Appliance[] = [
 ];
 export const ESSENTIAL_W = APPLIANCES.filter((a) => a.essential).reduce((s, a) => s + a.w, 0); // 340 W
 
-/** The sentence used everywhere for "what fits in 500 W". */
+/** The sentence used everywhere for "what fits in the band" (500 W; 750 W adds the cooler and TV). */
 export function bandListText(lang: Lang, bandW = BAND_W) {
+  if (bandW >= 750) {
+    if (lang === "hi") return `${bandW}W में: 2 पंखे + 3 LED बल्ब + फ्रिज + फोन चार्जिंग + कूलर + टीवी ≈ 610W। मिक्सी या प्रेस चलाने से मीटर बंद (ट्रिप) हो सकता है।`;
+    if (lang === "mr") return `${bandW}W मध्ये: 2 पंखे + 3 LED दिवे + फ्रिज + फोन चार्जिंग + कूलर + टीव्ही ≈ 610W. मिक्सर किंवा इस्त्री लावल्यास मीटर बंद (ट्रिप) होऊ शकतो.`;
+    return `${bandW} W fits: 2 fans + 3 LED bulbs + fridge + phone charging + air cooler + TV ≈ 610 W. A mixer or iron may trip the meter.`;
+  }
   if (lang === "hi") return `${bandW}W में: 2 पंखे + 3 LED बल्ब + फ्रिज + फोन चार्जिंग ≈ 350W। कूलर या मिक्सी चलाने से मीटर बंद (ट्रिप) हो सकता है।`;
   if (lang === "mr") return `${bandW}W मध्ये: 2 पंखे + 3 LED दिवे + फ्रिज + फोन चार्जिंग ≈ 350W. कूलर किंवा मिक्सर लावल्यास मीटर बंद (ट्रिप) होऊ शकतो.`;
   return `${bandW} W fits: 2 fans + 3 LED bulbs + fridge + phone charging ≈ 350 W. A cooler or mixer may trip the meter.`;

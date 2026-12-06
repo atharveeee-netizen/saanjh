@@ -53,6 +53,7 @@ export function ussdCopy(lang: Lang, st: UssdState): UssdCopy {
         : out ? [`${range} कटौती।`, "आप सीमा से बाहर हैं: बारी आने पर बिजली पूरी कट सकती है।"]
         : [`${range} कटौती। ${effBand}W तक बिजली रहेगी।`],
       band: out ? ["आप ज़रूरी-बिजली सीमा से बाहर हैं। कटौती में बिजली पूरी कट सकती है।", "वापस 500W सीमा पर आने के लिए मेनू में 5 चुनें।"]
+        : effBand >= 750 ? [`${effBand}W में: 2 पंखे, 3 बल्ब, फ्रिज, फोन, कूलर, टीवी (≈610W)।`, "मिक्सी या प्रेस चलाने से मीटर बंद (ट्रिप) हो सकता है।"]
         : [`${effBand}W में: 2 पंखे, 3 LED बल्ब, फ्रिज, फोन चार्जिंग (≈350W)।`, "कूलर, प्रेस या मिक्सी चलाने से मीटर बंद (ट्रिप) हो सकता है।"],
       problemPrompt: "शिकायत का कारण:", reasons: ["बिजली नहीं है", "मीटर बार-बार बंद", "गलत संदेश", "कुछ और"],
       problemConfirm: (r) => `शिकायत दर्ज करें? कारण: ${r}`, problemDone: "शिकायत दर्ज हुई (#TKT-104)। बिजली सखी 24 घंटे में फोन करेगी।",
@@ -88,6 +89,7 @@ export function ussdCopy(lang: Lang, st: UssdState): UssdCopy {
         : out ? [`${range} भारनियमन.`, "तुम्ही मर्यादेबाहेर आहात: पाळी आल्यावर वीज पूर्ण बंद होऊ शकते."]
         : [`${range} भारनियमन. ${effBand}W पर्यंत वीज राहील.`],
       band: out ? ["तुम्ही मर्यादेबाहेर आहात. भारनियमनात वीज पूर्ण बंद होऊ शकते.", "500W मर्यादेवर परत येण्यासाठी मेनूत 5 निवडा."]
+        : effBand >= 750 ? [`${effBand}W मध्ये: 2 पंखे, 3 दिवे, फ्रिज, फोन, कूलर, टीव्ही (≈610W).`, "मिक्सर किंवा इस्त्री लावल्यास मीटर बंद (ट्रिप) होऊ शकतो."]
         : [`${effBand}W मध्ये: 2 पंखे, 3 LED दिवे, फ्रिज, फोन चार्जिंग (≈350W).`, "कूलर, इस्त्री किंवा मिक्सर लावल्यास मीटर बंद (ट्रिप) होऊ शकतो."],
       problemPrompt: "तक्रारीचे कारण:", reasons: ["वीज नाही", "मीटर वारंवार बंद", "चुकीचा संदेश", "इतर"],
       problemConfirm: (r) => `तक्रार नोंदवायची? कारण: ${r}`, problemDone: "तक्रार नोंदवली (#TKT-104). सांझ दीदी 24 तासांत फोन करेल.",
@@ -122,6 +124,7 @@ export function ussdCopy(lang: Lang, st: UssdState): UssdCopy {
       : out ? [`Load-shedding ${range}. You are out of the essential band: your power may be fully cut. To rejoin, choose 5 in the menu.`]
       : [`Load-shedding ${range}. Up to ${effBand} W stays on.`],
     band: out ? ["You are out of the essential band: during load-shedding your power may be fully cut. To get the 500 W band back, choose 5 in the menu."]
+      : effBand >= 750 ? [`${effBand} W fits: 2 fans + 3 LED bulbs + fridge + phone charging + air cooler + TV ≈ 610 W. A mixer or iron may trip the meter.`]
       : [`${effBand} W fits: 2 fans + 3 LED bulbs + fridge + phone charging ≈ 350 W. A cooler, iron or mixer may trip the meter.`],
     problemPrompt: "Choose the reason:", reasons: ["No power", "Meter keeps tripping", "Wrong message", "Something else"],
     problemConfirm: (r) => `File a complaint? Reason: ${r}`, problemDone: "Complaint filed (#TKT-104). Your local operator calls back within 24 h.",

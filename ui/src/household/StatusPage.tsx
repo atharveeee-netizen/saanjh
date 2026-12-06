@@ -5,7 +5,7 @@ import { useEvents, useMeta } from "../data/hooks";
 import { eventEndLabel } from "../data/lifecycle";
 import { useReplay } from "../data/replay";
 import { Button, cx } from "../design/primitives";
-import { Lang, LANGS, rupees, t } from "../i18n";
+import { clock12, Lang, LANGS, rupees, t } from "../i18n";
 import { LangSwitch, PhoneFrame } from "../pages/PhoneFrame";
 import { applianceList, APPLIANCES, BAND_W, bandListText, switchOffPlan, tripText } from "./appliances";
 import { household, offBand, useHousehold } from "./householdState";
@@ -70,7 +70,8 @@ export default function StatusPage() {
           <section className="rounded-panel border-2 border-ok p-4">
             <p className="text-xl font-semibold text-ink">{t(lang, "home_on")}</p>
             <p className="mt-1 text-md text-ink">
-              {lang === "en" ? `${t(lang, "essentials_until")} ${until}.` : `${until} ${t(lang, "essentials_until")}${lang === "mr" ? "." : "।"}`}
+              {lang === "en" ? `${t(lang, "essentials_until")} ${clock12(until, lang)}.`
+                : `${clock12(until, lang)}${lang === "hi" ? " बजे" : ""} ${t(lang, "essentials_until")}${lang === "mr" ? "." : "।"}`}
             </p>
           </section>
           <section>

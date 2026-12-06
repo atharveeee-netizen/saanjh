@@ -9,7 +9,7 @@ import { useReplay } from "../data/replay";
 import { StatusBadge } from "../design/data";
 import { fmt } from "../design/format";
 import { Button, cx, useToast } from "../design/primitives";
-import { consentScript, fmtDateLang, Lang, LANGS, REVIEW_NOTE, rupees, t } from "../i18n";
+import { clockRange, consentScript, fmtDateLang, Lang, LANGS, REVIEW_NOTE, rupees, t } from "../i18n";
 import { USSD_CODE } from "../household/ussdCode";
 import { LangSwitch, PhoneFrame } from "../pages/PhoneFrame";
 
@@ -43,7 +43,7 @@ function Today({ lang }: { lang: Lang }) {
     <div className="flex flex-col gap-4">
       <section className="rounded-panel border border-rule p-4">
         <h2 className="text-sm text-muted">{t(lang, "next_window")}</h2>
-        {ev ? <p className="num text-xl font-semibold" data-testid="op-next-window">{ev.start}–{eventEndLabel(ev)}</p> : <p className="text-md">–</p>}
+        {ev ? <p className="num text-xl font-semibold" data-testid="op-next-window" data-start={ev.start} data-end={eventEndLabel(ev)}>{clockRange(ev.start, eventEndLabel(ev), lang, true)}</p> : <p className="text-md">–</p>}
         {day && <p className="text-sm text-muted">{fmtDateLang(day.date, lang)} · {dt?.id}</p>}
       </section>
       <section className="rounded-panel border border-rule p-4">
@@ -142,7 +142,7 @@ function Enrol({ lang, enqueue }: { lang: Lang; enqueue: Enqueue }) {
         </label>
         <FilePick id="op-consent-audio" label={t(lang, "record_consent")} accept="audio/*" file={audio} onFile={setAudio} lang={lang} />
       </fieldset>
-      <Field id="op-meter" label={t(lang, "meter_no")} hint={meterTouched && !meterNo ? undefined : "8–12 digits"}>
+      <Field id="op-meter" label={t(lang, "meter_no")} hint={meterTouched && !meterNo ? undefined : t(lang, "meter_hint")}>
         <input id="op-meter" inputMode="numeric" autoComplete="off" className={cx(input, meterTouched && !meterNo && "border-alarm")} placeholder="4291 0063 77"
           value={meter} onChange={(e) => setMeter(e.target.value)} onBlur={() => setMeterTouched(true)}
           aria-invalid={meterTouched && !meterNo} aria-describedby={meterTouched && !meterNo ? "op-meter-error" : "op-meter-hint"} />
