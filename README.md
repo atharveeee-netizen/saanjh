@@ -4,7 +4,7 @@ In an evening power shortfall, keep the 11 kV feeder on and hold every home on t
 distribution transformer to an essential band, with a community battery carrying the gap.
 
 **[▶ Live demo](https://atharveeee-netizen.github.io/saanjh/)** (operator console, simulated replay data, no backend) ·
-**🎬 Demo video:** VIDEO_LINK_TBD
+**[🎬 Demo video](https://claude.ai/artifact/QJd25oHsmtWUxBjZqDANRD)** (6 min, narrated, captioned)
 
 **Result (SIMULATED, mean of 30 runs).** If the DISCOM allocates the shortfall per
 transformer and keeps the 11 kV feeder on (regime A), essential supply during shortfall
