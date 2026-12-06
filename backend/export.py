@@ -327,7 +327,7 @@ def export_dt(scenario, meta_dt, econ_rate):
             "mv": {
                 "baseline_outage_home_minutes": round(base_outage, 1),
                 "saanjh_outage_home_minutes": round(saanjh_outage, 1),
-                "outage_minutes_avoided": base_outage - saanjh_outage,
+                "outage_minutes_avoided": round(base_outage - saanjh_outage, 1),
                 "deficit_kwh": round(float(gap.sum() * 0.25), 3),
                 "shortfall_kwh": round(float(shortfall.sum() * 0.25), 3),
                 "battery_kwh": r1(e["battery_kwh"]),
