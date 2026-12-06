@@ -20,7 +20,7 @@ Work backwards from **7 December 18:00 IST**, not 23:59.
 | 6 | Household channels: USSD, SMS in en/hi/mr with STOP, separate non-inverter flow | `#/household/ussd`, `#/household/messages` | ✅ (native-speaker review open) |
 | 7 | Offline operator app | `#/operator`; service worker + IndexedDB queue, production builds only | ✅ |
 | 8 | Authenticated LoRa protocol (v2), fail-safe gateway, watchdog, heartbeat | `gateway/`, `firmware/rak4631_node/` | ✅ TESTED in logic |
-| 9 | Tests and fresh-clone runnability | 249 Python tests collected, 82 native firmware tests, 67 Playwright e2e tests; CI | ✅ |
+| 9 | Tests and fresh-clone runnability | 251 Python tests collected, 82 native firmware tests, 67 Playwright e2e tests; CI | ✅ |
 | 10 | One-board bench demonstrator | `env:bench1`, `scripts/bench_demo.py`; 7/7 in loopback | ⚠️ built; **not yet run on the board** |
 | 11 | Control-path bench build: 2–3 RAK4631 nodes with INA226, relay, LiFePO4 pack, dummy load | [`HARDWARE.md`](HARDWARE.md), [`BOM.md`](BOM.md) | ⬜ **pending** |
 | 12 | Demo video | [`DEMO.md`](DEMO.md) | ⬜ record |
@@ -45,6 +45,7 @@ Code cannot close these. They are listed here so that no one claims they are don
 | E-5 | **Translation review** | Native-speaker review of all Hindi and Marathi text | team | open |
 | E-6 | **USSD short code** | A short code assigned through a USSD aggregator (replace the `*XXX#` placeholder) | team | open |
 | E-7 | **Protection study** | A coordination study for the battery inverter against LT fuses/MCCBs and the 11 kV drop-out fuse | team | open |
+| E-8 | **Battery price quote** (tranche-2 gate, [`PILOT_PROTOCOL.md`](PILOT_PROTOCOL.md#122-tranche-2-the-battery)) | An itemised quote meeting both caps from `config/economics.yaml`: pack at most ₹8,900 per kWh, and all-in installed at most ₹13.1 lakh for 75 kWh / 30 kW (about ₹17,400 per kWh; ₹10.05 lakh for 50 kWh / 20 kW). That is the base case, whose NPV is already negative; a dearer quote makes it worse | team | open |
 
 ## 3. Artefacts to upload or link
 
@@ -110,7 +111,7 @@ cd ui && npm ci && npm run typecheck && npm run build && npm run test:e2e
 Acceptance gates:
 
 * `run_all.py --quick` ends with `All requested stages completed.`
-* `pytest -q` passes (249 tests collected at the time of writing).
+* `pytest -q` passes (251 tests collected at the time of writing).
 * `pio test -e native` reports **82 test cases, 82 succeeded**.
 * `npm run test:e2e` reports **67 passed**.
 * `python scripts/render_results.py --check` exits 0.

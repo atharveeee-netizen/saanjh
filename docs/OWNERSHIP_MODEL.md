@@ -166,15 +166,35 @@ matches the computed numbers.
 
 ## Funding: why this is a public-good case
 
-No ownership model makes the battery pay for itself. The realistic funding routes:
+No ownership model makes the battery pay for itself.
 
-| Route | Fits SAANJH? | Note |
-|---|---|---|
-| DISCOM capex in the regulated asset base | Yes, with SERC approval | Needs the SERC to accept a reliability asset with no cash payback |
-| VGF for BESS (Ministry of Power, PSDF) | **No**, not for a single DT battery | VGF supports storage awarded through tariff-based competitive bidding by states and NTPC ([pv magazine India](https://www.pv-magazine-india.com/2025/06/10/power-ministry-announces-inr-5400-crore-viability-gap-funding-to-support-30-gwh-bess-development)). A DT battery would have to be bundled into a state tender. |
-| Multilateral grant or loan | Yes, as a pilot | Tata Power-DDL's DT-level BESS pilot used an ADB grant ([ADB](https://www.adb.org/news/adb-tata-power-sign-deal-enhance-delhi-s-power-distribution-through-grid-enhancements-and)) |
-| CSR or state grant | Yes | Moves cost rather than removing it |
-| DFPO incentive | Partly, where a DFPO exists | Rajasthan: ₹0.20 crore per MW above target ([Energetica India](https://www.energetica-india.net/news/rerc-issues-dfdsm-regulations-2026-with-fy-29-30-targets-bans-diesel-gensets)). Whether a DT battery counts is unconfirmed. |
+### Who pays in Uttar Pradesh: concrete routes, none secured
+
+**None of these routes is secured.** SAANJH has no filing, grant, CSR commitment or
+regulatory order today. The table says what each route would take and what it has
+funded before. The amounts to raise per DT are the base case above: about ₹14.3 lakh
+up front for the peri-urban DT (₹13.1 lakh of it the battery) and ₹11.5 lakh for the
+mixed-urban DT. The pilot's battery is bought only after the tranche-2 gates in
+[`PILOT_PROTOCOL.md`](PILOT_PROTOCOL.md#122-tranche-2-the-battery). Its price gate has two
+numbers taken from `config/economics.yaml`: pack at most ₹8,900 per kWh, and all-in installed
+cost at most ₹13.1 lakh for 75 kWh / 30 kW (about ₹17,400 per kWh, since PCS, enclosure, fire
+safety and civil works add about ₹6.4 lakh to the pack).
+
+| Route (UP) | What it would take | Precedent and source | Status |
+|---|---|---|---|
+| **1. UPERC filing: the asset in the DISCOM's regulated asset base / ARR** | The UP DISCOM (e.g. MVVNL for Lucknow) includes the gateway and battery in its capital investment plan and asks UPERC to allow the capex, depreciation, return and O&M in its Aggregate Revenue Requirement under the distribution MYT regulations (UPERC's MYT for Distribution Regulations, 2025, listed 26 March 2025). UPERC admits capex after a prudence check, so the filing must justify a reliability asset with no cash payback, using the cost per household-hour above. All consumers then pay through the tariff | UPERC regulations register ([IIT Kanpur ERC Hub, UPERC](https://cer.iitk.ac.in/ERC_Hub/ercs?erc=UPERC)) | Not filed. Needs a DISCOM sponsor (open item E-2 in [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md)) |
+| **2. RDSS context** | RDSS already pays for the smart meters SAANJH uses. Its loss-reduction part funds up to 60% of the approved cost of distribution works (90% for special-category states) against an approved DPR. The scheme was approved for FY 2021-22 to FY 2025-26, and a community battery is not a listed item. RDSS is the context that makes the band possible, not a confirmed source of money for the battery | CCEA approval ([PIB](https://pib.gov.in/PressReleasePage.aspx?PRID=1731473)); [RDSS guidelines, Sept 2023](https://ipds.gov.in/webappdocs/RDSS_Docs/RDSS_Guidelines_dt_22_Sep_2023.pdf); 60% / 90% cap stated in a Lok Sabha reply ([Sansad](https://eparlib.sansad.in/bitstream/123456789/2983267/1/AS48_pB7S3E.pdf)) | No DPR includes it. Eligibility of a DT battery is unconfirmed |
+| **3. Grant: multilateral or MNRE** | A pilot grant for the first DT, as for DT-level storage elsewhere. In 2023 ADB administered a US$2 million grant from the Climate Innovation and Development Fund (Goldman Sachs and Bloomberg Philanthropies) towards Tata Power-DDL's 10 MWh pilot BESS at distribution-transformer level, alongside ADB debt for grid upgrades. MNRE has also let DISCOMs use unspent "Incentives to DISCOMs" money under PM Surya Ghar for battery storage, provided it does not duplicate other government-funded projects | [ADB](https://www.adb.org/news/adb-tata-power-sign-deal-enhance-delhi-s-power-distribution-through-grid-enhancements-and); [Tata Power](https://www.tatapower.com/news-and-media/media-releases/adb-tata-power-sign-deal-to-enhance-delhis-power-distribution-through-grid-enhancements-and-battery-energy-storage-system); [Mercom, July 2026](https://mercomindia.com/mnre-allows-discoms-to-use-surya-ghar-funds-for-energy-storage-projects) | No application made. Whether the Surya Ghar funds cover a DT battery depends on the MNRE order and the DISCOM |
+| **4. CSR (Companies Act 2013, Schedule VII)** | A company's CSR spend funds the battery (and, if wanted, the gateway and nodes) as a project under Schedule VII: rural development projects (item x) and environmental sustainability and conservation of natural resources (item iv), under which MCA's 2014 clarification places renewable energy projects. Fits a rural or peri-urban DT best; an urban DT may not count as "rural development". The asset then has to be handed to the DISCOM or a community owner (model B) | MCA General Circular 21/2014 clarifications ([copy](https://www.ncl.res.in/files/PartnershipWithIndustry/CSR/Documents/Clarifications_18.06.2014.pdf)). MCA proposed amendments to Schedule VII in November 2026; check the final text | No CSR partner. Moves cost rather than removing it |
+| **5. A UP DFPO, once UPERC notifies one** | If UPERC notifies a demand-flexibility obligation, SAANJH's flexibility could earn the credit shown as the secondary "with DFPO" NPV above. **Uttar Pradesh has none today.** UPERC's Demand Side Management Regulations, 2014 are the existing demand-side rules; the draft UP Grid Code 2026 mentions demand response in planning but is not a DFPO. Even where a DFPO exists, whether a DT battery counts is unconfirmed (Rajasthan pays ₹0.20 crore per MW above target) | [UPERC DSM Regulations 2014 (India Code)](https://www.indiacode.nic.in/handle/123456789/22076); [draft UP Grid Code 2026 (Energetica India)](https://www.energetica-india.net/news/uperc-proposes-grid-code-regulations-2026-to-strengthen-re-and-energy-storage-integration); [Rajasthan DFDSM 2026 (Energetica India)](https://www.energetica-india.net/news/rerc-issues-dfdsm-regulations-2026-with-fy-29-30-targets-bans-diesel-gensets) | Does not exist in UP. The primary NPV assumes none |
+
+Not a route for a single DT battery: **VGF for BESS** (Ministry of Power, PSDF). It supports
+storage awarded through tariff-based competitive bidding by states and NTPC
+([pv magazine India](https://www.pv-magazine-india.com/2025/06/10/power-ministry-announces-inr-5400-crore-viability-gap-funding-to-support-30-gwh-bess-development)),
+so a DT battery would have to be bundled into a state tender.
+
+The likely pilot path is route 3 or 4 for the first DT, which buys measured evidence,
+followed by route 1 for any scale-up. Every route moves the cost; none removes it.
 
 Whoever funds it must also meet the CEA BESS safety regulations (Chapter XA) and get SERC
 approval for meter-based load limiting. See
