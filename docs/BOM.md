@@ -78,11 +78,30 @@ scales to a production per-home cost.
 * No mains contactor, energy meter, CT clamp or inverter. It is a 12 V DC
   analogue of the transfer decision, not a service entrance.
 * No fingerprint sensor, camera, CO₂ sensor, microphone, load cell or
-  accelerometer. None is needed for the control path, and each adds cost,
-  privacy surface and failure modes.
+  accelerometer **in the node**. None is needed for the control path, and each
+  adds cost, privacy surface and failure modes. A separate battery-enclosure
+  monitor is planned (next section); the microphone stays excluded everywhere.
 * No certified BMS beyond the pack's own protection board. SoC is estimated,
   not guaranteed.
 * No weatherproofing or surge protection. It is a bench unit.
+
+## Planned add-on: battery-enclosure safety monitor (not built, not wired)
+
+The team has these breakouts in hand. They are **not** part of the node above, nothing
+is wired or powered, and no firmware reads them yet. They are listed so the parts shown in
+the team's hardware clip match the documentation.
+
+| Part (in hand) | Planned role | Caveat |
+|---|---|---|
+| Bosch BME680/688-type gas sensor (I²C) | Primary off-gas early warning: electrolyte-solvent vapour from a venting cell, the approach commercial off-gas detectors use | Metal-oxide sensor; cannot tell gases apart; needs warm-up; not a certified BESS gas detector |
+| Sensirion SCD41 CO₂ (I²C) | Secondary confirmation only | In cell-level tests CO₂ rises late (around thermal runaway), so it is not an early warning |
+| TMP117 + waterproof temperature probes | Battery over-temperature cut-off (set below the pack BMS trip, typically ~65 °C for LiFePO4) and a DT top-oil temperature stand-in for the console | Alarm thresholds are a design choice; IS 1180 sets temperature-rise limits, not alarm points |
+| LIS3DH accelerometer (I²C) | Enclosure tamper / tilt alert, like a meter cover-open event | Alert only; does not stop discharge |
+| INMP441 microphone | **Not used** (privacy) | Excluded by design |
+
+All four I²C parts have distinct addresses and can share one bus. Any future wording is "in
+line with" battery-storage safety practice (for example CEA's BESS safety rules), never
+"compliant with".
 
 ## Reuse and licences
 
