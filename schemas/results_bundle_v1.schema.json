@@ -23,6 +23,17 @@
         "regimes": {
           "$ref": "#/$defs/Regimes"
         },
+        "right_sized": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RightSized"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "saanjh": {
           "$ref": "#/$defs/SaanjhMetrics"
         },
@@ -200,15 +211,25 @@
     },
     "EconomicsMode": {
       "additionalProperties": true,
+      "description": "``primary_npv`` excludes the DFPO credit (Uttar Pradesh has no DFPO); ``discom_npv``\nincludes it (secondary).",
       "properties": {
         "annual": {
           "$ref": "#/$defs/EconomicsAnnual"
+        },
+        "battery_option": {
+          "title": "Battery Option",
+          "type": "string"
         },
         "capex": {
           "additionalProperties": {
             "type": "number"
           },
           "title": "Capex",
+          "type": "object"
+        },
+        "discom_margin": {
+          "additionalProperties": true,
+          "title": "Discom Margin",
           "type": "object"
         },
         "discom_npv": {
@@ -235,6 +256,22 @@
           "default": null,
           "title": "Payback Years"
         },
+        "primary_npv": {
+          "title": "Primary Npv",
+          "type": "number"
+        },
+        "primary_payback_years": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Primary Payback Years"
+        },
         "simple_payback_years": {
           "anyOf": [
             {
@@ -246,13 +283,20 @@
           ],
           "default": null,
           "title": "Simple Payback Years"
+        },
+        "societal": {
+          "$ref": "#/$defs/Societal"
         }
       },
       "required": [
+        "battery_option",
         "annual",
         "capex",
         "discom_npv",
         "no_dfpo_npv",
+        "primary_npv",
+        "discom_margin",
+        "societal",
         "payback_note"
       ],
       "title": "EconomicsMode",
@@ -260,13 +304,34 @@
     },
     "EconomicsScenario": {
       "additionalProperties": true,
+      "description": "Base case (reliability_only): right-sized new LFP pack.",
       "properties": {
+        "base_case": {
+          "title": "Base Case",
+          "type": "string"
+        },
         "battery_options": {
           "$ref": "#/$defs/BatteryOptions"
         },
         "no_dfpo_npv": {
           "title": "No Dfpo Npv",
           "type": "number"
+        },
+        "primary_npv": {
+          "title": "Primary Npv",
+          "type": "number"
+        },
+        "primary_payback_years": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Primary Payback Years"
         },
         "regime": {
           "title": "Regime",
@@ -280,6 +345,9 @@
         "reliability_only": {
           "$ref": "#/$defs/EconomicsMode"
         },
+        "societal": {
+          "$ref": "#/$defs/Societal"
+        },
         "with_peak_shaving": {
           "$ref": "#/$defs/EconomicsMode"
         }
@@ -287,7 +355,10 @@
       "required": [
         "reliability_only",
         "with_peak_shaving",
+        "base_case",
+        "primary_npv",
         "no_dfpo_npv",
+        "societal",
         "battery_options",
         "regime",
         "regime_feeder_opening"
@@ -298,8 +369,16 @@
     "EconomicsSection": {
       "additionalProperties": true,
       "properties": {
+        "base_case": {
+          "title": "Base Case",
+          "type": "string"
+        },
         "label": {
           "title": "Label",
+          "type": "string"
+        },
+        "primary_basis": {
+          "title": "Primary Basis",
           "type": "string"
         },
         "scenarios": {
@@ -312,6 +391,8 @@
       },
       "required": [
         "label",
+        "base_case",
+        "primary_basis",
         "scenarios"
       ],
       "title": "EconomicsSection",
@@ -395,6 +476,17 @@
         },
         "meter_trip_hours_per_home": {
           "$ref": "#/$defs/Stat"
+        },
+        "meter_trips_per_affected_home_event": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stat"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "outage_hours_dt_level_per_home": {
           "$ref": "#/$defs/Stat"
@@ -538,6 +630,47 @@
       "title": "Regimes",
       "type": "object"
     },
+    "RightSized": {
+      "additionalProperties": true,
+      "description": "SAANJH with the right-sized battery (economics base case), rerun on every headline\nseed under regime dt_allocation.",
+      "properties": {
+        "capacity_kwh": {
+          "exclusiveMinimum": 0,
+          "title": "Capacity Kwh",
+          "type": "number"
+        },
+        "essential_household_hours_preserved": {
+          "$ref": "#/$defs/Stat"
+        },
+        "power_kw": {
+          "exclusiveMinimum": 0,
+          "title": "Power Kw",
+          "type": "number"
+        },
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        },
+        "saanjh": {
+          "$ref": "#/$defs/SaanjhMetrics"
+        },
+        "seeds": {
+          "minimum": 1,
+          "title": "Seeds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "capacity_kwh",
+        "power_kw",
+        "seeds",
+        "rule",
+        "saanjh",
+        "essential_household_hours_preserved"
+      ],
+      "title": "RightSized",
+      "type": "object"
+    },
     "SaanjhMetrics": {
       "additionalProperties": true,
       "properties": {
@@ -581,6 +714,17 @@
         "meter_trip_hours_per_home": {
           "$ref": "#/$defs/Stat"
         },
+        "meter_trips_per_affected_home_event": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stat"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "outage_hours_dt_level_per_home": {
           "$ref": "#/$defs/Stat"
         },
@@ -607,6 +751,49 @@
         "flexibility"
       ],
       "title": "SaanjhMetrics",
+      "type": "object"
+    },
+    "Societal": {
+      "additionalProperties": true,
+      "properties": {
+        "blended_voll_per_kwh": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Blended Voll Per Kwh"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "unserved_kwh_avoided_per_year": {
+          "title": "Unserved Kwh Avoided Per Year",
+          "type": "number"
+        },
+        "voll_breakeven_per_kwh": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Voll Breakeven Per Kwh"
+        }
+      },
+      "required": [
+        "unserved_kwh_avoided_per_year",
+        "note"
+      ],
+      "title": "Societal",
       "type": "object"
     },
     "Stat": {

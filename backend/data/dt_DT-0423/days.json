@@ -45,6 +45,18 @@
   "featured_event": null
  },
  {
+  "date": "2023-05-31",
+  "day_type": "heatwave",
+  "season": "summer",
+  "deficit_kwh": 65.9,
+  "featured": true,
+  "events": [
+   "EV-0423-0531-1500",
+   "EV-0423-0531-1930"
+  ],
+  "featured_event": "EV-0423-0531-1930"
+ },
+ {
   "date": "2023-06-04",
   "day_type": "heatwave",
   "season": "summer",
@@ -64,18 +76,6 @@
   "featured": false,
   "events": [],
   "featured_event": null
- },
- {
-  "date": "2023-06-29",
-  "day_type": "cloudy",
-  "season": "summer",
-  "deficit_kwh": 86.9,
-  "featured": true,
-  "events": [
-   "EV-0423-0629-1900",
-   "EV-0423-0629-2230"
-  ],
-  "featured_event": "EV-0423-0629-2230"
  },
  {
   "date": "2023-07-21",

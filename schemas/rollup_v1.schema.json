@@ -1,0 +1,219 @@
+{
+  "$defs": {
+    "RollupFeeder": {
+      "additionalProperties": true,
+      "properties": {
+        "baseline": {
+          "$ref": "#/$defs/RollupPolicy"
+        },
+        "dt_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dt Ids",
+          "type": "array"
+        },
+        "feeder_11kv": {
+          "title": "Feeder 11Kv",
+          "type": "string"
+        },
+        "homes": {
+          "minimum": 1,
+          "title": "Homes",
+          "type": "integer"
+        },
+        "saanjh": {
+          "$ref": "#/$defs/RollupPolicy"
+        }
+      },
+      "required": [
+        "dt_ids",
+        "homes",
+        "baseline",
+        "saanjh",
+        "feeder_11kv"
+      ],
+      "title": "RollupFeeder",
+      "type": "object"
+    },
+    "RollupPolicy": {
+      "additionalProperties": true,
+      "properties": {
+        "caidi_min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caidi Min"
+        },
+        "customer_interruptions": {
+          "minimum": 0,
+          "title": "Customer Interruptions",
+          "type": "number"
+        },
+        "customer_minutes": {
+          "minimum": 0,
+          "title": "Customer Minutes",
+          "type": "number"
+        },
+        "energy_not_served_kwh": {
+          "minimum": 0,
+          "title": "Energy Not Served Kwh",
+          "type": "number"
+        },
+        "essential_supply_availability": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Essential Supply Availability"
+        },
+        "homes": {
+          "minimum": 1,
+          "title": "Homes",
+          "type": "integer"
+        },
+        "outage_hours_per_home": {
+          "minimum": 0,
+          "title": "Outage Hours Per Home",
+          "type": "number"
+        },
+        "saidi_min": {
+          "minimum": 0,
+          "title": "Saidi Min",
+          "type": "number"
+        },
+        "saifi": {
+          "minimum": 0,
+          "title": "Saifi",
+          "type": "number"
+        }
+      },
+      "required": [
+        "homes",
+        "saifi",
+        "saidi_min",
+        "outage_hours_per_home",
+        "customer_interruptions",
+        "customer_minutes",
+        "energy_not_served_kwh"
+      ],
+      "title": "RollupPolicy",
+      "type": "object"
+    },
+    "RollupSubdivision": {
+      "additionalProperties": true,
+      "properties": {
+        "baseline": {
+          "$ref": "#/$defs/RollupPolicy"
+        },
+        "dt_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dt Ids",
+          "type": "array"
+        },
+        "feeders": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Feeders",
+          "type": "array"
+        },
+        "homes": {
+          "minimum": 1,
+          "title": "Homes",
+          "type": "integer"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "saanjh": {
+          "$ref": "#/$defs/RollupPolicy"
+        }
+      },
+      "required": [
+        "dt_ids",
+        "homes",
+        "baseline",
+        "saanjh",
+        "name",
+        "feeders"
+      ],
+      "title": "RollupSubdivision",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "backend/data/rollup.json: 11 kV feeder and sub-division roll-up across DTs (regime A).",
+  "properties": {
+    "basis": {
+      "title": "Basis",
+      "type": "string"
+    },
+    "by_feeder_11kv": {
+      "items": {
+        "$ref": "#/$defs/RollupFeeder"
+      },
+      "title": "By Feeder 11Kv",
+      "type": "array"
+    },
+    "cases": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Cases",
+      "type": "object"
+    },
+    "dts": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Dts",
+      "type": "array"
+    },
+    "label": {
+      "title": "Label",
+      "type": "string"
+    },
+    "note": {
+      "title": "Note",
+      "type": "string"
+    },
+    "regime": {
+      "title": "Regime",
+      "type": "string"
+    },
+    "subdivision": {
+      "$ref": "#/$defs/RollupSubdivision"
+    }
+  },
+  "required": [
+    "label",
+    "regime",
+    "basis",
+    "note",
+    "cases",
+    "dts",
+    "by_feeder_11kv",
+    "subdivision"
+  ],
+  "title": "RollupBundle",
+  "type": "object"
+}

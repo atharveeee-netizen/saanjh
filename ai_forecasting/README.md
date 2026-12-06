@@ -69,9 +69,9 @@ DT, so its accuracy says nothing about Indian demand. Running `python ai_forecas
 
 | Evening deficit-energy forecast from | P10–P90 coverage | Days above P90 | Mean P90 (kWh) | Mean realised (kWh) |
 |---|---:|---:|---:|---:|
-| Seasonal naive | 91% | 9% | 12.9 | 4.7 |
-| XGBoost quantile | 90% | 10% | 9.5 | 4.7 |
-| Chronos-2 (zero-shot) | 90% | 10% | 10.9 | 4.7 |
+| Seasonal naive | 91% | 9% | 12.6 | 4.6 |
+| XGBoost quantile | 90% | 10% | 9.1 | 4.6 |
+| Chronos-2 (zero-shot) | 90% | 10% | 10.7 | 4.6 |
 <!-- results:forecast_accuracy:end -->
 
 ## Decision value
@@ -81,16 +81,16 @@ DT, so its accuracy says nothing about Indian demand. Running `python ai_forecas
 
 | Reserve policy | Peri-urban low-income DT: availability / outage h / peak shaved (MWh) | Mixed urban DT: availability / outage h / peak shaved (MWh) |
 |---|---:|---:|
-| full reserve (no peak shaving) | 98.1% / 12.3 h / 0.0 | 99.7% / 0.6 h / 0.0 |
-| fixed 25% reserve (no forecast) | 93.6% / 40.6 h / 15.3 | 97.3% / 4.6 h / 18.2 |
-| fixed 50% reserve (no forecast) | 96.3% / 23.8 h / 9.3 | 98.9% / 1.9 h / 11.3 |
-| fixed 75% reserve (no forecast) | 97.6% / 15.7 h / 3.6 | 99.5% / 0.9 h / 4.5 |
-| Seasonal naive P90 reserve | 98.0% / 13.2 h / 2.9 | 96.4% / 6.4 h / 17.8 |
-| Seasonal naive P97 reserve | 98.1% / 12.4 h / 0.9 | 99.3% / 1.3 h / 7.9 |
-| Seasonal naive P99.5 reserve | 98.1% / 12.3 h / 0.2 | 99.6% / 0.7 h / 1.8 |
-| XGBoost quantile P90 reserve | 97.7% / 14.8 h / 4.1 | 95.6% / 7.8 h / 19.1 |
-| XGBoost quantile P97 reserve | 98.1% / 12.6 h / 1.3 | 99.0% / 1.7 h / 9.4 |
-| XGBoost quantile P99.5 reserve | 98.1% / 12.3 h / 0.2 | 99.6% / 0.7 h / 2.6 |
+| full reserve (no peak shaving) | 98.1% / 12.5 h / 0.0 | 99.9% / 0.3 h / 0.0 |
+| fixed 25% reserve (no forecast) | 93.9% / 41.6 h / 15.3 | 97.3% / 4.8 h / 18.2 |
+| fixed 50% reserve (no forecast) | 96.3% / 25.2 h / 9.3 | 99.1% / 1.6 h / 11.3 |
+| fixed 75% reserve (no forecast) | 97.6% / 16.0 h / 3.6 | 99.7% / 0.5 h / 4.6 |
+| Seasonal naive P90 reserve | 98.0% / 13.3 h / 3.0 | 96.5% / 6.1 h / 17.9 |
+| Seasonal naive P97 reserve | 98.1% / 12.6 h / 0.9 | 99.5% / 1.0 h / 7.9 |
+| Seasonal naive P99.5 reserve | 98.1% / 12.6 h / 0.2 | 99.8% / 0.3 h / 1.8 |
+| XGBoost quantile P90 reserve | 97.8% / 15.1 h / 4.1 | 95.6% / 7.7 h / 19.2 |
+| XGBoost quantile P97 reserve | 98.1% / 12.8 h / 1.3 | 99.2% / 1.4 h / 9.4 |
+| XGBoost quantile P99.5 reserve | 98.1% / 12.5 h / 0.2 | 99.8% / 0.3 h / 2.5 |
 <!-- results:forecast_decision:end -->
 
 ## Limitations

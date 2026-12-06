@@ -23,11 +23,11 @@
   "participation": 0.0,
   "battery_kwh": 0,
   "n": 2,
-  "peak_loading_pct": 132.78930161323922,
-  "overload_hours": 436.75,
-  "essential_supply_availability_pct": 59.5577969919919,
-  "saidi_hours_per_home": 268.938,
-  "unserved_energy_kwh": 12447.271787708076,
+  "peak_loading_pct": 131.50114414817472,
+  "overload_hours": 442.625,
+  "essential_supply_availability_pct": 60.11129308394184,
+  "saidi_hours_per_home": 264.3125,
+  "unserved_energy_kwh": 12140.983679454857,
   "peak_flex_kw": 0.0
  },
  "adoption_sweep": [
@@ -36,14 +36,14 @@
    "participation": 0.0,
    "battery_kwh": 0,
    "n": 2,
-   "peak_loading_pct": 89.92278691176291,
+   "peak_loading_pct": 89.99371502834927,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 72.56657189801186,
-   "saidi_hours_per_home": 247.28449999999998,
-   "unserved_energy_kwh": 14079.074246546756,
+   "essential_supply_availability_pct": 74.44549339270819,
+   "saidi_hours_per_home": 263.3504622201201,
+   "unserved_energy_kwh": 16690.196065379554,
    "peak_flex_kw": 2.3318255582254643,
-   "unserved_energy_reduction_pct": -13.11,
-   "essential_availability_gain_pts": 13.01
+   "unserved_energy_reduction_pct": -37.47,
+   "essential_availability_gain_pts": 14.33
   },
   {
    "policy": "saanjh",
@@ -52,26 +52,26 @@
    "n": 2,
    "peak_loading_pct": 90.00000000000003,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 94.6182307621136,
-   "saidi_hours_per_home": 38.8955,
-   "unserved_energy_kwh": 2113.047839700126,
+   "essential_supply_availability_pct": 94.96868727164556,
+   "saidi_hours_per_home": 43.17656575300336,
+   "unserved_energy_kwh": 2697.25152380492,
    "peak_flex_kw": 33.10035147810126,
-   "unserved_energy_reduction_pct": 83.02,
-   "essential_availability_gain_pts": 35.06
+   "unserved_energy_reduction_pct": 77.78,
+   "essential_availability_gain_pts": 34.86
   },
   {
    "policy": "saanjh",
    "participation": 0.2,
    "battery_kwh": 0,
    "n": 2,
-   "peak_loading_pct": 89.98788354731406,
+   "peak_loading_pct": 89.99938812009216,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 73.34295888716831,
-   "saidi_hours_per_home": 237.438,
-   "unserved_energy_kwh": 13544.39068697417,
-   "peak_flex_kw": 2.655443617830242,
-   "unserved_energy_reduction_pct": -8.81,
-   "essential_availability_gain_pts": 13.79
+   "essential_supply_availability_pct": 74.83479749680419,
+   "saidi_hours_per_home": 254.72173515981027,
+   "unserved_energy_kwh": 16179.08370565987,
+   "peak_flex_kw": 2.661858336776818,
+   "unserved_energy_reduction_pct": -33.26,
+   "essential_availability_gain_pts": 14.72
   },
   {
    "policy": "saanjh",
@@ -80,26 +80,26 @@
    "n": 2,
    "peak_loading_pct": 90.00000000000003,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 94.97180476791033,
-   "saidi_hours_per_home": 36.070499999999996,
-   "unserved_energy_kwh": 1949.5919225280977,
+   "essential_supply_availability_pct": 95.25962418487978,
+   "saidi_hours_per_home": 40.92056012069821,
+   "unserved_energy_kwh": 2548.3504293267288,
    "peak_flex_kw": 33.33423585780922,
-   "unserved_energy_reduction_pct": 84.34,
-   "essential_availability_gain_pts": 35.41
+   "unserved_energy_reduction_pct": 79.01,
+   "essential_availability_gain_pts": 35.15
   },
   {
    "policy": "saanjh",
    "participation": 0.4,
    "battery_kwh": 0,
    "n": 2,
-   "peak_loading_pct": 89.9787148918296,
+   "peak_loading_pct": 89.99901055794072,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 74.613345732895,
-   "saidi_hours_per_home": 223.20350000000002,
-   "unserved_energy_kwh": 12773.048749801104,
-   "peak_flex_kw": 3.7177332540798615,
-   "unserved_energy_reduction_pct": -2.62,
-   "essential_availability_gain_pts": 15.06
+   "essential_supply_availability_pct": 75.91204246146067,
+   "saidi_hours_per_home": 243.280719377276,
+   "unserved_energy_kwh": 15771.17030041868,
+   "peak_flex_kw": 3.730831039855056,
+   "unserved_energy_reduction_pct": -29.9,
+   "essential_availability_gain_pts": 15.8
   },
   {
    "policy": "saanjh",
@@ -108,26 +108,26 @@
    "n": 2,
    "peak_loading_pct": 90.00000000000003,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 95.45738856624774,
-   "saidi_hours_per_home": 31.826999999999998,
-   "unserved_energy_kwh": 1714.2099119578543,
+   "essential_supply_availability_pct": 95.79169426031402,
+   "saidi_hours_per_home": 36.96640859898432,
+   "unserved_energy_kwh": 2372.700317883451,
    "peak_flex_kw": 34.134235857809216,
-   "unserved_energy_reduction_pct": 86.23,
-   "essential_availability_gain_pts": 35.9
+   "unserved_energy_reduction_pct": 80.46,
+   "essential_availability_gain_pts": 35.68
   },
   {
    "policy": "saanjh",
    "participation": 0.6,
    "battery_kwh": 0,
    "n": 2,
-   "peak_loading_pct": 89.99656791669258,
+   "peak_loading_pct": 89.99955121397535,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 75.96121528980188,
-   "saidi_hours_per_home": 207.65699999999998,
-   "unserved_energy_kwh": 11912.318885805165,
-   "peak_flex_kw": 5.455507284345462,
-   "unserved_energy_reduction_pct": 4.3,
-   "essential_availability_gain_pts": 16.4
+   "essential_supply_availability_pct": 76.85873997792649,
+   "saidi_hours_per_home": 232.27985547459699,
+   "unserved_energy_kwh": 15375.174750688519,
+   "peak_flex_kw": 5.446387384675543,
+   "unserved_energy_reduction_pct": -26.64,
+   "essential_availability_gain_pts": 16.75
   },
   {
    "policy": "saanjh",
@@ -136,26 +136,26 @@
    "n": 2,
    "peak_loading_pct": 90.00000000000003,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 96.0253544591645,
-   "saidi_hours_per_home": 27.736,
-   "unserved_energy_kwh": 1481.2013097262547,
+   "essential_supply_availability_pct": 96.28281395194148,
+   "saidi_hours_per_home": 33.182681904013386,
+   "unserved_energy_kwh": 2145.7034692260904,
    "peak_flex_kw": 34.956068027775395,
-   "unserved_energy_reduction_pct": 88.1,
-   "essential_availability_gain_pts": 36.47
+   "unserved_energy_reduction_pct": 82.33,
+   "essential_availability_gain_pts": 36.17
   },
   {
    "policy": "saanjh",
    "participation": 0.8,
    "battery_kwh": 0,
    "n": 2,
-   "peak_loading_pct": 89.98905890725533,
+   "peak_loading_pct": 89.99914287630384,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 76.76777603969839,
-   "saidi_hours_per_home": 198.856,
-   "unserved_energy_kwh": 11440.528732329325,
-   "peak_flex_kw": 6.547159978856152,
-   "unserved_energy_reduction_pct": 8.09,
-   "essential_availability_gain_pts": 17.21
+   "essential_supply_availability_pct": 77.23334363428978,
+   "saidi_hours_per_home": 227.9861807118042,
+   "unserved_energy_kwh": 15139.626588504354,
+   "peak_flex_kw": 6.544291834799319,
+   "unserved_energy_reduction_pct": -24.7,
+   "essential_availability_gain_pts": 17.12
   },
   {
    "policy": "saanjh",
@@ -164,26 +164,26 @@
    "n": 2,
    "peak_loading_pct": 90.00000000000003,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 96.36598699192734,
-   "saidi_hours_per_home": 25.462,
-   "unserved_energy_kwh": 1360.2962703152077,
-   "peak_flex_kw": 35.33106320042974,
-   "unserved_energy_reduction_pct": 89.07,
-   "essential_availability_gain_pts": 36.81
+   "essential_supply_availability_pct": 96.64093649823073,
+   "saidi_hours_per_home": 30.83140905875195,
+   "unserved_energy_kwh": 2027.0977727822005,
+   "peak_flex_kw": 35.2560680277754,
+   "unserved_energy_reduction_pct": 83.3,
+   "essential_availability_gain_pts": 36.53
   },
   {
    "policy": "saanjh",
    "participation": 1.0,
    "battery_kwh": 0,
    "n": 2,
-   "peak_loading_pct": 89.99682158747623,
+   "peak_loading_pct": 89.99978086125728,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 77.48223907005736,
-   "saidi_hours_per_home": 191.13850000000002,
-   "unserved_energy_kwh": 11020.741853240008,
-   "peak_flex_kw": 7.381835974113157,
-   "unserved_energy_reduction_pct": 11.46,
-   "essential_availability_gain_pts": 17.92
+   "essential_supply_availability_pct": 77.69166781385555,
+   "saidi_hours_per_home": 222.57750948068937,
+   "unserved_energy_kwh": 14975.95939010867,
+   "peak_flex_kw": 7.362101941230813,
+   "unserved_energy_reduction_pct": -23.35,
+   "essential_availability_gain_pts": 17.58
   },
   {
    "policy": "saanjh",
@@ -192,12 +192,12 @@
    "n": 2,
    "peak_loading_pct": 90.00000000000003,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 96.57732080236704,
-   "saidi_hours_per_home": 23.802500000000002,
-   "unserved_energy_kwh": 1268.2383809524958,
-   "peak_flex_kw": 35.53106320042973,
-   "unserved_energy_reduction_pct": 89.81,
-   "essential_availability_gain_pts": 37.02
+   "essential_supply_availability_pct": 96.80482054815678,
+   "saidi_hours_per_home": 28.284905087126738,
+   "unserved_energy_kwh": 1830.5498947579854,
+   "peak_flex_kw": 35.631063200429736,
+   "unserved_energy_reduction_pct": 84.92,
+   "essential_availability_gain_pts": 36.69
   }
  ],
  "storage_sweep_at_60pct_adoption": [
@@ -206,14 +206,14 @@
    "participation": 0.6,
    "battery_kwh": 0,
    "n": 2,
-   "peak_loading_pct": 89.99656791669258,
+   "peak_loading_pct": 89.99955121397535,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 75.96121528980188,
-   "saidi_hours_per_home": 207.65699999999998,
-   "unserved_energy_kwh": 11912.318885805165,
-   "peak_flex_kw": 5.455507284345462,
-   "unserved_energy_reduction_pct": 4.3,
-   "essential_availability_gain_pts": 16.4
+   "essential_supply_availability_pct": 76.85873997792649,
+   "saidi_hours_per_home": 232.27985547459699,
+   "unserved_energy_kwh": 15375.174750688519,
+   "peak_flex_kw": 5.446387384675543,
+   "unserved_energy_reduction_pct": -26.64,
+   "essential_availability_gain_pts": 16.75
   },
   {
    "policy": "saanjh",
@@ -222,12 +222,12 @@
    "n": 2,
    "peak_loading_pct": 90.00000000000003,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 82.9876790117754,
-   "saidi_hours_per_home": 138.00650000000002,
-   "unserved_energy_kwh": 7949.841658739288,
-   "peak_flex_kw": 15.090757756295663,
-   "unserved_energy_reduction_pct": 36.13,
-   "essential_availability_gain_pts": 23.43
+   "essential_supply_availability_pct": 84.56958800700167,
+   "saidi_hours_per_home": 149.35186830924007,
+   "unserved_energy_kwh": 10330.050548437945,
+   "peak_flex_kw": 15.256619900284022,
+   "unserved_energy_reduction_pct": 14.92,
+   "essential_availability_gain_pts": 24.46
   },
   {
    "policy": "saanjh",
@@ -236,26 +236,26 @@
    "n": 2,
    "peak_loading_pct": 90.00000000000003,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 88.84518418673261,
-   "saidi_hours_per_home": 86.747,
-   "unserved_energy_kwh": 4917.057686028737,
-   "peak_flex_kw": 24.983824876037904,
-   "unserved_energy_reduction_pct": 60.5,
-   "essential_availability_gain_pts": 29.29
+   "essential_supply_availability_pct": 89.6542629662693,
+   "saidi_hours_per_home": 104.77667677777586,
+   "unserved_energy_kwh": 7284.451694693985,
+   "peak_flex_kw": 24.909845062161608,
+   "unserved_energy_reduction_pct": 40.0,
+   "essential_availability_gain_pts": 29.54
   },
   {
    "policy": "saanjh",
    "participation": 0.6,
    "battery_kwh": 75,
    "n": 2,
-   "peak_loading_pct": 90.00000000000004,
+   "peak_loading_pct": 90.00000000000003,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 93.17855834119607,
-   "saidi_hours_per_home": 49.5785,
-   "unserved_energy_kwh": 2729.7821116877653,
-   "peak_flex_kw": 31.992130119747976,
-   "unserved_energy_reduction_pct": 78.07,
-   "essential_availability_gain_pts": 33.62
+   "essential_supply_availability_pct": 93.52636454709307,
+   "saidi_hours_per_home": 61.126868875863735,
+   "unserved_energy_kwh": 4054.3594486409056,
+   "peak_flex_kw": 31.951225863002747,
+   "unserved_energy_reduction_pct": 66.61,
+   "essential_availability_gain_pts": 33.42
   },
   {
    "policy": "saanjh",
@@ -264,12 +264,12 @@
    "n": 2,
    "peak_loading_pct": 90.00000000000003,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 96.0253544591645,
-   "saidi_hours_per_home": 27.736,
-   "unserved_energy_kwh": 1481.2013097262547,
+   "essential_supply_availability_pct": 96.28281395194148,
+   "saidi_hours_per_home": 33.182681904013386,
+   "unserved_energy_kwh": 2145.7034692260904,
    "peak_flex_kw": 34.956068027775395,
-   "unserved_energy_reduction_pct": 88.1,
-   "essential_availability_gain_pts": 36.47
+   "unserved_energy_reduction_pct": 82.33,
+   "essential_availability_gain_pts": 36.17
   },
   {
    "policy": "saanjh",
@@ -278,12 +278,12 @@
    "n": 2,
    "peak_loading_pct": 90.00000000000003,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 97.83071326592824,
-   "saidi_hours_per_home": 15.3005,
-   "unserved_energy_kwh": 838.2214647718785,
+   "essential_supply_availability_pct": 98.16496599240617,
+   "saidi_hours_per_home": 17.707297437464216,
+   "unserved_energy_kwh": 1223.870598990653,
    "peak_flex_kw": 34.85606802777539,
-   "unserved_energy_reduction_pct": 93.27,
-   "essential_availability_gain_pts": 38.27
+   "unserved_energy_reduction_pct": 89.92,
+   "essential_availability_gain_pts": 38.05
   }
  ],
  "minimum": {
@@ -291,32 +291,19 @@
   "adoption_without_battery_for_95pct_essential": null,
   "adoption_with_100kwh_battery_for_95pct_essential": {
    "policy": "saanjh",
-   "participation": 0.4,
+   "participation": 0.2,
    "battery_kwh": 100,
    "n": 2,
    "peak_loading_pct": 90.00000000000003,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 95.45738856624774,
-   "saidi_hours_per_home": 31.826999999999998,
-   "unserved_energy_kwh": 1714.2099119578543,
-   "peak_flex_kw": 34.134235857809216,
-   "unserved_energy_reduction_pct": 86.23,
-   "essential_availability_gain_pts": 35.9
+   "essential_supply_availability_pct": 95.25962418487978,
+   "saidi_hours_per_home": 40.92056012069821,
+   "unserved_energy_kwh": 2548.3504293267288,
+   "peak_flex_kw": 33.33423585780922,
+   "unserved_energy_reduction_pct": 79.01,
+   "essential_availability_gain_pts": 35.15
   },
-  "adoption_without_battery_for_10pct_unserved_reduction": {
-   "policy": "saanjh",
-   "participation": 1.0,
-   "battery_kwh": 0,
-   "n": 2,
-   "peak_loading_pct": 89.99682158747623,
-   "overload_hours": 0.0,
-   "essential_supply_availability_pct": 77.48223907005736,
-   "saidi_hours_per_home": 191.13850000000002,
-   "unserved_energy_kwh": 11020.741853240008,
-   "peak_flex_kw": 7.381835974113157,
-   "unserved_energy_reduction_pct": 11.46,
-   "essential_availability_gain_pts": 17.92
-  },
+  "adoption_without_battery_for_10pct_unserved_reduction": null,
   "storage_at_60pct_adoption_for_95pct_essential": {
    "policy": "saanjh",
    "participation": 0.6,
@@ -324,12 +311,12 @@
    "n": 2,
    "peak_loading_pct": 90.00000000000003,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 96.0253544591645,
-   "saidi_hours_per_home": 27.736,
-   "unserved_energy_kwh": 1481.2013097262547,
+   "essential_supply_availability_pct": 96.28281395194148,
+   "saidi_hours_per_home": 33.182681904013386,
+   "unserved_energy_kwh": 2145.7034692260904,
    "peak_flex_kw": 34.956068027775395,
-   "unserved_energy_reduction_pct": 88.1,
-   "essential_availability_gain_pts": 36.47
+   "unserved_energy_reduction_pct": 82.33,
+   "essential_availability_gain_pts": 36.17
   },
   "storage_at_60pct_adoption_for_99pct_essential": null,
   "thermal_limit_only_without_battery": {
@@ -337,14 +324,14 @@
    "participation": 0.0,
    "battery_kwh": 0,
    "n": 2,
-   "peak_loading_pct": 89.92278691176291,
+   "peak_loading_pct": 89.99371502834927,
    "overload_hours": 0.0,
-   "essential_supply_availability_pct": 72.56657189801186,
-   "saidi_hours_per_home": 247.28449999999998,
-   "unserved_energy_kwh": 14079.074246546756,
+   "essential_supply_availability_pct": 74.44549339270819,
+   "saidi_hours_per_home": 263.3504622201201,
+   "unserved_energy_kwh": 16690.196065379554,
    "peak_flex_kw": 2.3318255582254643,
-   "unserved_energy_reduction_pct": -13.11,
-   "essential_availability_gain_pts": 13.01
+   "unserved_energy_reduction_pct": -37.47,
+   "essential_availability_gain_pts": 14.33
   },
   "thermal_limit_only_note": "Reaching <=100% transformer loading does not mean the shortfall is served. With no battery and no relay adoption the dispatcher sheds load to stay at 95%, so this point still leaves most of the unserved energy in place. It is not a service target."
  },
@@ -356,14 +343,14 @@
     "participation": 0.0,
     "battery_kwh": 0,
     "n": 2,
-    "peak_loading_pct": 89.92278691176291,
+    "peak_loading_pct": 89.99371502834927,
     "overload_hours": 0.0,
-    "essential_supply_availability_pct": 72.56657189801186,
-    "saidi_hours_per_home": 247.28449999999998,
-    "unserved_energy_kwh": 14079.074246546756,
+    "essential_supply_availability_pct": 74.44549339270819,
+    "saidi_hours_per_home": 263.3504622201201,
+    "unserved_energy_kwh": 16690.196065379554,
     "peak_flex_kw": 2.3318255582254643,
-    "unserved_energy_reduction_pct": -13.11,
-    "essential_availability_gain_pts": 13.01
+    "unserved_energy_reduction_pct": -37.47,
+    "essential_availability_gain_pts": 14.33
    },
    "adoption_with_100kwh_battery": {
     "policy": "saanjh",
@@ -372,26 +359,26 @@
     "n": 2,
     "peak_loading_pct": 90.00000000000003,
     "overload_hours": 0.0,
-    "essential_supply_availability_pct": 94.6182307621136,
-    "saidi_hours_per_home": 38.8955,
-    "unserved_energy_kwh": 2113.047839700126,
+    "essential_supply_availability_pct": 94.96868727164556,
+    "saidi_hours_per_home": 43.17656575300336,
+    "unserved_energy_kwh": 2697.25152380492,
     "peak_flex_kw": 33.10035147810126,
-    "unserved_energy_reduction_pct": 83.02,
-    "essential_availability_gain_pts": 35.06
+    "unserved_energy_reduction_pct": 77.78,
+    "essential_availability_gain_pts": 34.86
    },
    "storage_at_60pct_adoption": {
     "policy": "saanjh",
     "participation": 0.6,
     "battery_kwh": 0,
     "n": 2,
-    "peak_loading_pct": 89.99656791669258,
+    "peak_loading_pct": 89.99955121397535,
     "overload_hours": 0.0,
-    "essential_supply_availability_pct": 75.96121528980188,
-    "saidi_hours_per_home": 207.65699999999998,
-    "unserved_energy_kwh": 11912.318885805165,
-    "peak_flex_kw": 5.455507284345462,
-    "unserved_energy_reduction_pct": 4.3,
-    "essential_availability_gain_pts": 16.4
+    "essential_supply_availability_pct": 76.85873997792649,
+    "saidi_hours_per_home": 232.27985547459699,
+    "unserved_energy_kwh": 15375.174750688519,
+    "peak_flex_kw": 5.446387384675543,
+    "unserved_energy_reduction_pct": -26.64,
+    "essential_availability_gain_pts": 16.75
    }
   },
   {
@@ -404,26 +391,26 @@
     "n": 2,
     "peak_loading_pct": 90.00000000000003,
     "overload_hours": 0.0,
-    "essential_supply_availability_pct": 94.6182307621136,
-    "saidi_hours_per_home": 38.8955,
-    "unserved_energy_kwh": 2113.047839700126,
+    "essential_supply_availability_pct": 94.96868727164556,
+    "saidi_hours_per_home": 43.17656575300336,
+    "unserved_energy_kwh": 2697.25152380492,
     "peak_flex_kw": 33.10035147810126,
-    "unserved_energy_reduction_pct": 83.02,
-    "essential_availability_gain_pts": 35.06
+    "unserved_energy_reduction_pct": 77.78,
+    "essential_availability_gain_pts": 34.86
    },
    "storage_at_60pct_adoption": {
     "policy": "saanjh",
     "participation": 0.6,
     "battery_kwh": 75,
     "n": 2,
-    "peak_loading_pct": 90.00000000000004,
+    "peak_loading_pct": 90.00000000000003,
     "overload_hours": 0.0,
-    "essential_supply_availability_pct": 93.17855834119607,
-    "saidi_hours_per_home": 49.5785,
-    "unserved_energy_kwh": 2729.7821116877653,
-    "peak_flex_kw": 31.992130119747976,
-    "unserved_energy_reduction_pct": 78.07,
-    "essential_availability_gain_pts": 33.62
+    "essential_supply_availability_pct": 93.52636454709307,
+    "saidi_hours_per_home": 61.126868875863735,
+    "unserved_energy_kwh": 4054.3594486409056,
+    "peak_flex_kw": 31.951225863002747,
+    "unserved_energy_reduction_pct": 66.61,
+    "essential_availability_gain_pts": 33.42
    }
   },
   {
@@ -431,17 +418,17 @@
    "adoption_without_battery": null,
    "adoption_with_100kwh_battery": {
     "policy": "saanjh",
-    "participation": 0.4,
+    "participation": 0.2,
     "battery_kwh": 100,
     "n": 2,
     "peak_loading_pct": 90.00000000000003,
     "overload_hours": 0.0,
-    "essential_supply_availability_pct": 95.45738856624774,
-    "saidi_hours_per_home": 31.826999999999998,
-    "unserved_energy_kwh": 1714.2099119578543,
-    "peak_flex_kw": 34.134235857809216,
-    "unserved_energy_reduction_pct": 86.23,
-    "essential_availability_gain_pts": 35.9
+    "essential_supply_availability_pct": 95.25962418487978,
+    "saidi_hours_per_home": 40.92056012069821,
+    "unserved_energy_kwh": 2548.3504293267288,
+    "peak_flex_kw": 33.33423585780922,
+    "unserved_energy_reduction_pct": 79.01,
+    "essential_availability_gain_pts": 35.15
    },
    "storage_at_60pct_adoption": {
     "policy": "saanjh",
@@ -450,12 +437,12 @@
     "n": 2,
     "peak_loading_pct": 90.00000000000003,
     "overload_hours": 0.0,
-    "essential_supply_availability_pct": 96.0253544591645,
-    "saidi_hours_per_home": 27.736,
-    "unserved_energy_kwh": 1481.2013097262547,
+    "essential_supply_availability_pct": 96.28281395194148,
+    "saidi_hours_per_home": 33.182681904013386,
+    "unserved_energy_kwh": 2145.7034692260904,
     "peak_flex_kw": 34.956068027775395,
-    "unserved_energy_reduction_pct": 88.1,
-    "essential_availability_gain_pts": 36.47
+    "unserved_energy_reduction_pct": 82.33,
+    "essential_availability_gain_pts": 36.17
    }
   },
   {
@@ -466,20 +453,7 @@
   },
   {
    "target": "unserved_reduction_ge_10pct",
-   "adoption_without_battery": {
-    "policy": "saanjh",
-    "participation": 1.0,
-    "battery_kwh": 0,
-    "n": 2,
-    "peak_loading_pct": 89.99682158747623,
-    "overload_hours": 0.0,
-    "essential_supply_availability_pct": 77.48223907005736,
-    "saidi_hours_per_home": 191.13850000000002,
-    "unserved_energy_kwh": 11020.741853240008,
-    "peak_flex_kw": 7.381835974113157,
-    "unserved_energy_reduction_pct": 11.46,
-    "essential_availability_gain_pts": 17.92
-   },
+   "adoption_without_battery": null,
    "adoption_with_100kwh_battery": {
     "policy": "saanjh",
     "participation": 0.0,
@@ -487,12 +461,12 @@
     "n": 2,
     "peak_loading_pct": 90.00000000000003,
     "overload_hours": 0.0,
-    "essential_supply_availability_pct": 94.6182307621136,
-    "saidi_hours_per_home": 38.8955,
-    "unserved_energy_kwh": 2113.047839700126,
+    "essential_supply_availability_pct": 94.96868727164556,
+    "saidi_hours_per_home": 43.17656575300336,
+    "unserved_energy_kwh": 2697.25152380492,
     "peak_flex_kw": 33.10035147810126,
-    "unserved_energy_reduction_pct": 83.02,
-    "essential_availability_gain_pts": 35.06
+    "unserved_energy_reduction_pct": 77.78,
+    "essential_availability_gain_pts": 34.86
    },
    "storage_at_60pct_adoption": {
     "policy": "saanjh",
@@ -501,12 +475,12 @@
     "n": 2,
     "peak_loading_pct": 90.00000000000003,
     "overload_hours": 0.0,
-    "essential_supply_availability_pct": 82.9876790117754,
-    "saidi_hours_per_home": 138.00650000000002,
-    "unserved_energy_kwh": 7949.841658739288,
-    "peak_flex_kw": 15.090757756295663,
-    "unserved_energy_reduction_pct": 36.13,
-    "essential_availability_gain_pts": 23.43
+    "essential_supply_availability_pct": 84.56958800700167,
+    "saidi_hours_per_home": 149.35186830924007,
+    "unserved_energy_kwh": 10330.050548437945,
+    "peak_flex_kw": 15.256619900284022,
+    "unserved_energy_reduction_pct": 14.92,
+    "essential_availability_gain_pts": 24.46
    }
   },
   {
@@ -519,26 +493,26 @@
     "n": 2,
     "peak_loading_pct": 90.00000000000003,
     "overload_hours": 0.0,
-    "essential_supply_availability_pct": 94.6182307621136,
-    "saidi_hours_per_home": 38.8955,
-    "unserved_energy_kwh": 2113.047839700126,
+    "essential_supply_availability_pct": 94.96868727164556,
+    "saidi_hours_per_home": 43.17656575300336,
+    "unserved_energy_kwh": 2697.25152380492,
     "peak_flex_kw": 33.10035147810126,
-    "unserved_energy_reduction_pct": 83.02,
-    "essential_availability_gain_pts": 35.06
+    "unserved_energy_reduction_pct": 77.78,
+    "essential_availability_gain_pts": 34.86
    },
    "storage_at_60pct_adoption": {
     "policy": "saanjh",
     "participation": 0.6,
-    "battery_kwh": 25,
+    "battery_kwh": 50,
     "n": 2,
     "peak_loading_pct": 90.00000000000003,
     "overload_hours": 0.0,
-    "essential_supply_availability_pct": 82.9876790117754,
-    "saidi_hours_per_home": 138.00650000000002,
-    "unserved_energy_kwh": 7949.841658739288,
-    "peak_flex_kw": 15.090757756295663,
-    "unserved_energy_reduction_pct": 36.13,
-    "essential_availability_gain_pts": 23.43
+    "essential_supply_availability_pct": 89.6542629662693,
+    "saidi_hours_per_home": 104.77667677777586,
+    "unserved_energy_kwh": 7284.451694693985,
+    "peak_flex_kw": 24.909845062161608,
+    "unserved_energy_reduction_pct": 40.0,
+    "essential_availability_gain_pts": 29.54
    }
   },
   {
@@ -551,26 +525,26 @@
     "n": 2,
     "peak_loading_pct": 90.00000000000003,
     "overload_hours": 0.0,
-    "essential_supply_availability_pct": 94.6182307621136,
-    "saidi_hours_per_home": 38.8955,
-    "unserved_energy_kwh": 2113.047839700126,
+    "essential_supply_availability_pct": 94.96868727164556,
+    "saidi_hours_per_home": 43.17656575300336,
+    "unserved_energy_kwh": 2697.25152380492,
     "peak_flex_kw": 33.10035147810126,
-    "unserved_energy_reduction_pct": 83.02,
-    "essential_availability_gain_pts": 35.06
+    "unserved_energy_reduction_pct": 77.78,
+    "essential_availability_gain_pts": 34.86
    },
    "storage_at_60pct_adoption": {
     "policy": "saanjh",
     "participation": 0.6,
-    "battery_kwh": 50,
+    "battery_kwh": 75,
     "n": 2,
     "peak_loading_pct": 90.00000000000003,
     "overload_hours": 0.0,
-    "essential_supply_availability_pct": 88.84518418673261,
-    "saidi_hours_per_home": 86.747,
-    "unserved_energy_kwh": 4917.057686028737,
-    "peak_flex_kw": 24.983824876037904,
-    "unserved_energy_reduction_pct": 60.5,
-    "essential_availability_gain_pts": 29.29
+    "essential_supply_availability_pct": 93.52636454709307,
+    "saidi_hours_per_home": 61.126868875863735,
+    "unserved_energy_kwh": 4054.3594486409056,
+    "peak_flex_kw": 31.951225863002747,
+    "unserved_energy_reduction_pct": 66.61,
+    "essential_availability_gain_pts": 33.42
    }
   }
  ],

@@ -18,6 +18,9 @@
   "blocks": 5,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 3.859503466070209,
   "relay_kwh": 1.506389959564276,
   "appliance_kwh": 0.0,
@@ -25,8 +28,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -47,6 +52,9 @@
   "blocks": 15,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 18.036092387891035,
   "relay_kwh": 6.182548487547002,
   "appliance_kwh": 0.0,
@@ -54,8 +62,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -76,6 +86,9 @@
   "blocks": 6,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 10.049067078646999,
   "relay_kwh": 3.0539762967019644,
   "appliance_kwh": 0.0,
@@ -83,8 +96,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:45"
+  "end": "22:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -105,6 +120,9 @@
   "blocks": 11,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 22.95705897479492,
   "relay_kwh": 5.017808718897636,
   "appliance_kwh": 0.0,
@@ -112,8 +130,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:30"
+  "end": "23:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -134,6 +154,9 @@
   "blocks": 15,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 31.41227032141543,
   "relay_kwh": 6.19529403900021,
   "appliance_kwh": 0.0,
@@ -141,8 +164,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -163,6 +188,9 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 15.004133228409799,
   "relay_kwh": 3.569684800954501,
   "appliance_kwh": 0.0,
@@ -170,8 +198,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:45"
+  "end": "21:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -192,6 +222,9 @@
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 5.908427123790091,
   "relay_kwh": 0.932493888358134,
   "appliance_kwh": 0.0,
@@ -199,8 +232,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:00"
+  "end": "23:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -221,6 +256,9 @@
   "blocks": 14,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 47.31255599769266,
   "relay_kwh": 6.268495996539973,
   "appliance_kwh": 0.38796609504637586,
@@ -228,8 +266,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:00"
+  "end": "22:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -250,6 +290,9 @@
   "blocks": 4,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 4.680431778110664,
   "relay_kwh": 2.0504353453596202,
   "appliance_kwh": 0.0,
@@ -257,8 +300,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:45"
+  "end": "21:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -279,6 +324,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 12.972263374111652,
   "relay_kwh": 1.5183515549492184,
   "appliance_kwh": 0.0,
@@ -286,8 +334,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:45"
+  "end": "20:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -308,6 +358,9 @@
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 7.477959684093702,
   "relay_kwh": 0.9666484625989265,
   "appliance_kwh": 0.0,
@@ -315,8 +368,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:15"
+  "end": "20:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -337,6 +392,9 @@
   "blocks": 11,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 20.262896036019253,
   "relay_kwh": 5.292991045364803,
   "appliance_kwh": 0.18855306911310193,
@@ -344,8 +402,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:30"
+  "end": "21:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -366,6 +426,9 @@
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 5.068239410879209,
   "relay_kwh": 0.9360063626220891,
   "appliance_kwh": 0.18855306911310193,
@@ -373,8 +436,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "19:15"
+  "end": "19:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -395,6 +460,9 @@
   "blocks": 11,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 27.768514532476665,
   "relay_kwh": 5.39008261334901,
   "appliance_kwh": 0.0,
@@ -402,8 +470,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:15"
+  "end": "22:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -424,6 +494,9 @@
   "blocks": 4,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 5.910379093477066,
   "relay_kwh": 0.4670568776779223,
   "appliance_kwh": 1.12749099509195,
@@ -431,8 +504,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "07:30"
+  "end": "07:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -453,6 +528,9 @@
   "blocks": 17,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 53.328185016044344,
   "relay_kwh": 7.133817204940575,
   "appliance_kwh": 0.0,
@@ -460,8 +538,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:30"
+  "end": "23:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -482,6 +562,9 @@
   "blocks": 18,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 48.414261892984776,
   "relay_kwh": 7.093432969628367,
   "appliance_kwh": 0.0,
@@ -489,8 +572,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -511,6 +596,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 13.615005807029092,
   "relay_kwh": 1.7842052537551196,
   "appliance_kwh": 0.0,
@@ -518,8 +606,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "19:45"
+  "end": "19:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -540,6 +630,9 @@
   "blocks": 13,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 31.949953792479768,
   "relay_kwh": 6.649944547724212,
   "appliance_kwh": 0.0,
@@ -547,8 +640,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -569,6 +664,9 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 29.602707889892372,
   "relay_kwh": 4.31622690768659,
   "appliance_kwh": 0.0,
@@ -576,8 +674,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:45"
+  "end": "20:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -598,6 +698,9 @@
   "blocks": 10,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 33.345900448512076,
   "relay_kwh": 5.156065465670629,
   "appliance_kwh": 0.0,
@@ -605,8 +708,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -627,6 +732,9 @@
   "blocks": 8,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 13.989310531214022,
   "relay_kwh": 2.078742100705397,
   "appliance_kwh": 0.0,
@@ -634,8 +742,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "06:00"
+  "end": "06:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -656,6 +766,9 @@
   "blocks": 13,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 28.669972722630778,
   "relay_kwh": 6.9177517458948685,
   "appliance_kwh": 0.19941302593327392,
@@ -663,8 +776,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:45"
+  "end": "21:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -685,6 +800,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 10.117250336475664,
   "relay_kwh": 1.8662092048473602,
   "appliance_kwh": 0.0,
@@ -692,8 +810,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:30"
+  "end": "20:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -714,6 +834,9 @@
   "blocks": 10,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 19.006049940106788,
   "relay_kwh": 5.184983812423059,
   "appliance_kwh": 0.0,
@@ -721,8 +844,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -743,6 +868,9 @@
   "blocks": 16,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 45.33098418714254,
   "relay_kwh": 7.979059672067719,
   "appliance_kwh": 0.2168164720591446,
@@ -750,8 +878,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:45"
+  "end": "22:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -772,6 +902,9 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 20.109805896147396,
   "relay_kwh": 4.431041732703962,
   "appliance_kwh": 0.0,
@@ -779,8 +912,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:00"
+  "end": "23:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -801,6 +936,9 @@
   "blocks": 13,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 25.810037051831767,
   "relay_kwh": 6.679490203799068,
   "appliance_kwh": 0.0,
@@ -808,8 +946,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -833,7 +973,7 @@
    },
    {
     "time": "23:45",
-    "text": "Gap 13.2 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 0.3 kW. Band 500 W applied to 3 homes because earlier steps left 1.9 kW uncovered. Disconnected 74 homes (11.0 kW) after all other steps were exhausted.",
+    "text": "Gap 13.2 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 0.3 kW. Band 500 W applied to 3 homes because earlier steps left 1.9 kW uncovered. Disconnected 40 homes (11.0 kW) after all other steps were exhausted.",
     "block": 7391,
     "feeder_open": false
    }
@@ -841,16 +981,21 @@
   "peak_gap_kw": 22.029286842996417,
   "blocks": 21,
   "homes_banded_max": 3,
-  "homes_shed_max": 74,
+  "homes_shed_max": 40,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 73.65844058346302,
-  "relay_kwh": 8.853770036793092,
-  "appliance_kwh": 0.308540375738265,
+  "relay_kwh": 8.870658889741486,
+  "appliance_kwh": 0.2976276407577659,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 6.0605669913206155,
-  "meter_trips": 1,
-  "end": "24:00"
+  "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
+  "meter_trips": 0,
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -871,6 +1016,9 @@
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 4.076722236037163,
   "relay_kwh": 1.2926445788260883,
   "appliance_kwh": 0.0,
@@ -878,8 +1026,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:45"
+  "end": "20:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -891,24 +1041,29 @@
   "entries": [
    {
     "time": "21:30",
-    "text": "Gap 17.4 kW. Inverter relays carried 5.5 kW. Community battery 11.9 kW (full support).",
+    "text": "Gap 17.0 kW. Inverter relays carried 5.1 kW. Community battery 11.9 kW (full support).",
     "block": 7478,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 17.3823333132583,
+  "peak_gap_kw": 17.042059619395715,
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 8.96492966378279,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 8.964929663782794,
   "relay_kwh": 1.9332432706836027,
   "appliance_kwh": 0.0,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:15"
+  "end": "22:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -920,24 +1075,29 @@
   "entries": [
    {
     "time": "22:30",
-    "text": "Gap 16.9 kW. Inverter relays carried 4.8 kW. Community battery 12.2 kW (full support).",
+    "text": "Gap 17.1 kW. Inverter relays carried 5.0 kW. Community battery 12.2 kW (full support).",
     "block": 7482,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 16.943217393098287,
+  "peak_gap_kw": 17.14321739309829,
   "blocks": 4,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 10.550097962617418,
-  "relay_kwh": 1.8437811804173396,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 10.733262857524624,
+  "relay_kwh": 1.7606162855101342,
   "appliance_kwh": 0.0,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:30"
+  "end": "23:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -958,6 +1118,9 @@
   "blocks": 16,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 42.13428618094942,
   "relay_kwh": 7.76070189825859,
   "appliance_kwh": 0.0,
@@ -965,8 +1128,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -987,6 +1152,9 @@
   "blocks": 21,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 66.63550538029342,
   "relay_kwh": 8.976168673846836,
   "appliance_kwh": 0.37546545550343124,
@@ -994,8 +1162,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1016,6 +1186,9 @@
   "blocks": 12,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 19.50803938932077,
   "relay_kwh": 2.5707911887997503,
   "appliance_kwh": 1.1532594581208926,
@@ -1023,8 +1196,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "09:15"
+  "end": "09:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1045,6 +1220,9 @@
   "blocks": 11,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 34.585475688779134,
   "relay_kwh": 5.74224853253713,
   "appliance_kwh": 0.0,
@@ -1052,8 +1230,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1074,6 +1254,9 @@
   "blocks": 18,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 53.20840328312863,
   "relay_kwh": 8.336449341557962,
   "appliance_kwh": 0.0,
@@ -1081,8 +1264,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:45"
+  "end": "23:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1103,6 +1288,9 @@
   "blocks": 14,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 38.57184385900488,
   "relay_kwh": 7.227832060078094,
   "appliance_kwh": 0.0,
@@ -1110,8 +1298,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:30"
+  "end": "23:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1132,6 +1322,9 @@
   "blocks": 12,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 35.69607899394845,
   "relay_kwh": 7.605519681590461,
   "appliance_kwh": 0.08660218038504627,
@@ -1139,8 +1332,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:45"
+  "end": "22:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1161,6 +1356,9 @@
   "blocks": 5,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 18.39976432661421,
   "relay_kwh": 3.8543806271328656,
   "appliance_kwh": 0.0,
@@ -1168,8 +1366,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:45"
+  "end": "20:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1190,15 +1390,20 @@
   "blocks": 9,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 53.581175208589734,
-  "relay_kwh": 4.131687016932125,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 53.60673312286841,
+  "relay_kwh": 4.156129102653448,
   "appliance_kwh": 0.05456367490249553,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:45"
+  "end": "23:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1222,24 +1427,29 @@
    },
    {
     "time": "21:45",
-    "text": "Gap 34.7 kW. Inverter relays carried 1.5 kW. Community battery 0.6 kW (essential only). Band 500 W applied to 24 homes because earlier steps left 5.3 kW uncovered. Disconnected 137 homes (27.6 kW) after all other steps were exhausted.",
+    "text": "Gap 26.4 kW. Inverter relays carried 1.2 kW. Community battery 0.6 kW (essential only). Band 500 W applied to 20 homes because earlier steps left 3.4 kW uncovered. Disconnected 61 homes (21.4 kW) after all other steps were exhausted.",
     "block": 9015,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 34.73952604822057,
+  "peak_gap_kw": 33.42666363115831,
   "blocks": 12,
-  "homes_banded_max": 24,
-  "homes_shed_max": 137,
-  "battery_kwh": 73.58490926142198,
-  "relay_kwh": 7.31919942393194,
+  "homes_banded_max": 20,
+  "homes_shed_max": 61,
+  "homes_tripped_max": 40,
+  "homes_locked_out_max": 13,
+  "homes_tripped": 48,
+  "battery_kwh": 73.58487586577255,
+  "relay_kwh": 7.386034212114196,
   "appliance_kwh": 0.019446259146334535,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 307.99938760067204,
-  "meter_trips": 52,
-  "end": "22:00"
+  "meter_trip_home_minutes": 797.756797153797,
+  "meter_lockout_home_minutes": 195.0,
+  "meter_trips": 106,
+  "end": "22:00",
+  "trips_per_tripped_home": 2.2083333333333335
  },
  {
   "kind": "event",
@@ -1260,6 +1470,9 @@
   "blocks": 11,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 23.848393694859556,
   "relay_kwh": 6.834004196911612,
   "appliance_kwh": 0.08730187984399285,
@@ -1267,8 +1480,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1289,6 +1504,9 @@
   "blocks": 16,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 71.86118376581832,
   "relay_kwh": 8.551897888216235,
   "appliance_kwh": 0.12519270341989563,
@@ -1296,8 +1514,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1318,6 +1538,9 @@
   "blocks": 5,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 24.84772603638352,
   "relay_kwh": 3.9218692513199676,
   "appliance_kwh": 0.019144263888514822,
@@ -1325,8 +1548,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:15"
+  "end": "22:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1344,30 +1569,35 @@
    },
    {
     "time": "21:30",
-    "text": "Gap 32.8 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.7 kW. Community battery 2.5 kW (essential only). Band 500 W applied to 26 homes because earlier steps left 5.1 kW uncovered. Disconnected 50 homes (23.8 kW) after all other steps were exhausted.",
+    "text": "Gap 32.0 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.7 kW. Community battery 0.2 kW (essential only). Band 500 W applied to 26 homes because earlier steps left 4.3 kW uncovered. Disconnected 116 homes (25.8 kW) after all other steps were exhausted.",
     "block": 9878,
     "feeder_open": false
    },
    {
     "time": "21:45",
-    "text": "Gap 34.0 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 0.3 kW. Band 500 W applied to 32 homes because earlier steps left 6.2 kW uncovered. Disconnected 82 homes (27.6 kW) after all other steps were exhausted.",
+    "text": "Gap 25.7 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 2.8 kW. Band 500 W applied to 23 homes because earlier steps left 3.6 kW uncovered. Disconnected 76 homes (19.3 kW) after all other steps were exhausted.",
     "block": 9879,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 33.99879582280288,
+  "peak_gap_kw": 33.12175238942825,
   "blocks": 17,
-  "homes_banded_max": 36,
-  "homes_shed_max": 127,
-  "battery_kwh": 73.55384650738065,
-  "relay_kwh": 8.073355297299813,
+  "homes_banded_max": 26,
+  "homes_shed_max": 116,
+  "homes_tripped_max": 64,
+  "homes_locked_out_max": 53,
+  "homes_tripped": 84,
+  "battery_kwh": 73.5538131170745,
+  "relay_kwh": 8.70001615114192,
   "appliance_kwh": 0.4165392991240137,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 454.13585839436666,
-  "meter_trips": 75,
-  "end": "22:45"
+  "meter_trip_home_minutes": 3578.652043591234,
+  "meter_lockout_home_minutes": 2175.0,
+  "meter_trips": 211,
+  "end": "22:45",
+  "trips_per_tripped_home": 2.511904761904762
  },
  {
   "kind": "event",
@@ -1388,6 +1618,9 @@
   "blocks": 20,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 67.85957112895005,
   "relay_kwh": 9.589510880257526,
   "appliance_kwh": 0.04365093992199642,
@@ -1395,8 +1628,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:45"
+  "end": "23:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1417,6 +1652,9 @@
   "blocks": 11,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 53.25045506597192,
   "relay_kwh": 6.855811897335532,
   "appliance_kwh": 0.05652680589208532,
@@ -1424,8 +1662,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1446,6 +1686,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 11.270126895926486,
   "relay_kwh": 1.630297658371782,
   "appliance_kwh": 0.10369664609809803,
@@ -1453,8 +1696,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1475,6 +1720,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 22.826050359427512,
   "relay_kwh": 2.4666715058769606,
   "appliance_kwh": 0.03764893568272191,
@@ -1482,8 +1730,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:45"
+  "end": "22:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1504,6 +1754,9 @@
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 9.944837935881997,
   "relay_kwh": 1.5360166963613333,
   "appliance_kwh": 0.060113997738027856,
@@ -1511,8 +1764,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:00"
+  "end": "23:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1533,6 +1788,9 @@
   "blocks": 1,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 1.9518011342076995,
   "relay_kwh": 0.4572132863086149,
   "appliance_kwh": 0.009723129573167268,
@@ -1540,8 +1798,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1562,6 +1822,9 @@
   "blocks": 11,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 48.66407611251776,
   "relay_kwh": 7.083292861349266,
   "appliance_kwh": 0.1662765218366628,
@@ -1569,8 +1832,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:30"
+  "end": "23:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1591,6 +1856,9 @@
   "blocks": 9,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 21.61504917343971,
   "relay_kwh": 5.781716223510451,
   "appliance_kwh": 0.18300482366261994,
@@ -1598,8 +1866,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1620,6 +1890,9 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 25.815844820181518,
   "relay_kwh": 5.40802776562938,
   "appliance_kwh": 0.0,
@@ -1627,8 +1900,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:45"
+  "end": "21:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1649,15 +1924,20 @@
   "blocks": 5,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 20.48264822362119,
-  "relay_kwh": 2.292385502930705,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 20.344650281186045,
+  "relay_kwh": 2.3303834453658485,
   "appliance_kwh": 0.15028499434506964,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1669,30 +1949,41 @@
   "entries": [
    {
     "time": "01:45",
-    "text": "Gap 23.3 kW. Inverter relays carried 4.4 kW. Deferred 0.1 kW of appliances. Community battery 18.1 kW (essential only). Band 500 W applied to 7 homes because earlier steps left 0.7 kW uncovered.",
+    "text": "Gap 23.4 kW. Inverter relays carried 4.5 kW. Deferred 0.1 kW of appliances. Community battery 18.1 kW (essential only). Band 500 W applied to 7 homes because earlier steps left 0.7 kW uncovered.",
     "block": 11623,
     "feeder_open": false
    },
    {
+    "time": "02:00",
+    "text": "Gap 19.1 kW. Inverter relays carried 1.5 kW. Deferred 0.1 kW of appliances. Community battery 16.9 kW (essential only). Band 500 W applied to 6 homes because earlier steps left 0.6 kW uncovered.",
+    "block": 11624,
+    "feeder_open": false
+   },
+   {
     "time": "02:15",
-    "text": "Gap 8.4 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.5 kW. Deferred 0.1 kW of appliances. Community battery 6.7 kW (full support).",
+    "text": "Gap 3.9 kW. Inverter relays carried 1.3 kW. Community battery 2.6 kW (full support).",
     "block": 11625,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 23.306323362249184,
+  "peak_gap_kw": 23.4374765564601,
   "blocks": 5,
   "homes_banded_max": 7,
   "homes_shed_max": 0,
-  "battery_kwh": 14.089817781962285,
-  "relay_kwh": 1.8589284133716357,
-  "appliance_kwh": 0.15028499434506964,
+  "homes_tripped_max": 18,
+  "homes_locked_out_max": 9,
+  "homes_tripped": 21,
+  "battery_kwh": 10.672076465211685,
+  "relay_kwh": 1.7444889312006846,
+  "appliance_kwh": 0.05039086816486059,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 131.96307341669768,
-  "meter_trips": 22,
-  "end": "03:00"
+  "meter_trip_home_minutes": 721.3021709116451,
+  "meter_lockout_home_minutes": 450.0,
+  "meter_trips": 41,
+  "end": "03:00",
+  "trips_per_tripped_home": 1.9523809523809523
  },
  {
   "kind": "event",
@@ -1713,6 +2004,9 @@
   "blocks": 9,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 52.451774592513694,
   "relay_kwh": 5.765988225643125,
   "appliance_kwh": 0.24224958687508266,
@@ -1720,8 +2014,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1742,6 +2038,9 @@
   "blocks": 1,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 4.495697655659614,
   "relay_kwh": 0.7318568644677577,
   "appliance_kwh": 0.0,
@@ -1749,8 +2048,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:00"
+  "end": "20:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1767,10 +2068,13 @@
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 32.5461996060871,
+  "peak_gap_kw": 32.54404238733062,
   "blocks": 5,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 34.67153015389204,
   "relay_kwh": 3.701809884407504,
   "appliance_kwh": 0.04710567157673777,
@@ -1778,8 +2082,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:15"
+  "end": "23:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1800,6 +2106,9 @@
   "blocks": 13,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 65.0550832344236,
   "relay_kwh": 7.846121737933771,
   "appliance_kwh": 0.07042274220288754,
@@ -1807,8 +2116,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:00"
+  "end": "23:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1826,7 +2137,7 @@
    },
    {
     "time": "23:45",
-    "text": "Gap 20.2 kW. Inverter relays carried 1.7 kW. Deferred 0.1 kW of appliances. Community battery 16.4 kW (essential only). Band 500 W applied to 7 homes because earlier steps left 0.8 kW uncovered. Disconnected 9 homes (1.3 kW) after all other steps were exhausted.",
+    "text": "Gap 18.1 kW. Inverter relays carried 1.7 kW. Deferred 0.1 kW of appliances. Community battery 15.4 kW (essential only). Band 500 W applied to 7 homes because earlier steps left 0.8 kW uncovered.",
     "block": 11999,
     "feeder_open": false
    }
@@ -1834,16 +2145,21 @@
   "peak_gap_kw": 23.448747762357485,
   "blocks": 2,
   "homes_banded_max": 7,
-  "homes_shed_max": 9,
-  "battery_kwh": 8.4246923725504,
+  "homes_shed_max": 0,
+  "homes_tripped_max": 20,
+  "homes_locked_out_max": 5,
+  "homes_tripped": 26,
+  "battery_kwh": 8.192848349458531,
   "relay_kwh": 0.9194912412763518,
   "appliance_kwh": 0.04066773859169332,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 160.97317990738304,
-  "meter_trips": 26,
-  "end": "24:00"
+  "meter_trip_home_minutes": 369.21053492881214,
+  "meter_lockout_home_minutes": 75.0,
+  "meter_trips": 50,
+  "end": "24:00",
+  "trips_per_tripped_home": 1.9230769230769231
  },
  {
   "kind": "event",
@@ -1861,30 +2177,35 @@
    },
    {
     "time": "23:15",
-    "text": "Gap 25.0 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 2.4 kW. Community battery 2.2 kW (essential only). Band 500 W applied to 8 homes because earlier steps left 1.4 kW uncovered. Disconnected 95 homes (19.2 kW) after all other steps were exhausted.",
+    "text": "Gap 25.0 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 2.4 kW. Community battery 2.2 kW (essential only). Band 500 W applied to 8 homes because earlier steps left 1.4 kW uncovered. Disconnected 112 homes (19.0 kW) after all other steps were exhausted.",
     "block": 12093,
     "feeder_open": false
    },
    {
     "time": "23:30",
-    "text": "Gap 24.2 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 0.4 kW. Band 500 W applied to 12 homes because earlier steps left 1.6 kW uncovered. Disconnected 87 homes (22.2 kW) after all other steps were exhausted.",
+    "text": "Gap 22.4 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 0.7 kW. Band 500 W applied to 7 homes because earlier steps left 0.8 kW uncovered. Disconnected 118 homes (20.8 kW) after all other steps were exhausted.",
     "block": 12094,
     "feeder_open": false
    }
   ],
   "peak_gap_kw": 30.690164305097134,
   "blocks": 14,
-  "homes_banded_max": 12,
-  "homes_shed_max": 146,
-  "battery_kwh": 73.46801884287687,
-  "relay_kwh": 7.535736876761021,
-  "appliance_kwh": 0.07638914486349374,
+  "homes_banded_max": 8,
+  "homes_shed_max": 118,
+  "homes_tripped_max": 16,
+  "homes_locked_out_max": 9,
+  "homes_tripped": 24,
+  "battery_kwh": 73.46859147123833,
+  "relay_kwh": 7.422077667542135,
+  "appliance_kwh": 0.09821461482449195,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 112.4199877688046,
-  "meter_trips": 19,
-  "end": "24:00"
+  "meter_trip_home_minutes": 514.5779081610413,
+  "meter_lockout_home_minutes": 180.0,
+  "meter_trips": 54,
+  "end": "24:00",
+  "trips_per_tripped_home": 2.25
  },
  {
   "kind": "event",
@@ -1896,36 +2217,53 @@
   "entries": [
    {
     "time": "00:45",
-    "text": "Gap 17.3 kW. Inverter relays carried 4.5 kW. Deferred 0.1 kW of appliances. Community battery 11.7 kW (essential only). Band 500 W applied to 8 homes because earlier steps left 1.0 kW uncovered.",
+    "text": "Gap 17.3 kW. Inverter relays carried 4.0 kW. Deferred 0.1 kW of appliances. Community battery 12.3 kW (essential only). Band 500 W applied to 8 homes because earlier steps left 1.0 kW uncovered.",
     "block": 12099,
     "feeder_open": false
    },
    {
-    "time": "01:15",
-    "text": "Gap 14.7 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.6 kW. Deferred 0.1 kW of appliances. Community battery 0.3 kW (essential only). Band 500 W applied to 7 homes because earlier steps left 1.2 kW uncovered. Disconnected 32 homes (11.7 kW) after all other steps were exhausted.",
-    "block": 12101,
+    "time": "01:00",
+    "text": "Gap 11.7 kW. Inverter relays carried 1.2 kW. Deferred 0.1 kW of appliances. Community battery 9.6 kW (essential only). Band 500 W applied to 6 homes because earlier steps left 0.7 kW uncovered.",
+    "block": 12100,
     "feeder_open": false
    },
    {
     "time": "01:30",
-    "text": "Gap 15.1 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 0.8 kW. Deferred 0.1 kW of appliances. Band 500 W applied to 9 homes because earlier steps left 1.6 kW uncovered. Disconnected 52 homes (12.6 kW) after all other steps were exhausted.",
+    "text": "Gap 7.5 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.2 kW. Deferred 0.1 kW of appliances. Band 500 W applied to 3 homes because earlier steps left 0.6 kW uncovered. Disconnected 38 homes (5.5 kW) after all other steps were exhausted.",
     "block": 12102,
+    "feeder_open": false
+   },
+   {
+    "time": "03:30",
+    "text": "Gap 1.6 kW. Inverter relays carried 1.7 kW.",
+    "block": 12110,
+    "feeder_open": false
+   },
+   {
+    "time": "03:45",
+    "text": "Gap 1.6 kW. Inverter relays carried 1.1 kW. Band 500 W applied to 0 homes because earlier steps left 0.0 kW uncovered. Disconnected 3 homes (0.6 kW) after all other steps were exhausted.",
+    "block": 12111,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 17.90672464955388,
+  "peak_gap_kw": 17.2789488519334,
   "blocks": 14,
-  "homes_banded_max": 12,
-  "homes_shed_max": 125,
-  "battery_kwh": 5.930796196320865,
-  "relay_kwh": 1.8139835749064095,
-  "appliance_kwh": 0.11294680704816573,
+  "homes_banded_max": 8,
+  "homes_shed_max": 38,
+  "homes_tripped_max": 36,
+  "homes_locked_out_max": 32,
+  "homes_tripped": 47,
+  "battery_kwh": 6.1549120250064,
+  "relay_kwh": 2.4488280815280516,
+  "appliance_kwh": 0.06274822613786984,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 303.9332280689272,
-  "meter_trips": 51,
-  "end": "04:15"
+  "meter_trip_home_minutes": 5383.797963587388,
+  "meter_lockout_home_minutes": 4575.0,
+  "meter_trips": 117,
+  "end": "04:15",
+  "trips_per_tripped_home": 2.4893617021276597
  },
  {
   "kind": "event",
@@ -1946,6 +2284,9 @@
   "blocks": 15,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 36.695605245777244,
   "relay_kwh": 5.741828719349815,
   "appliance_kwh": 0.11171284693416728,
@@ -1953,8 +2294,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "06:15"
+  "end": "06:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -1975,6 +2318,9 @@
   "blocks": 12,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 69.17569833434543,
   "relay_kwh": 7.544460025654818,
   "appliance_kwh": 0.2338394969022366,
@@ -1982,8 +2328,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2001,30 +2349,35 @@
    },
    {
     "time": "21:45",
-    "text": "Gap 30.5 kW. Inverter relays carried 1.3 kW. Community battery 20.8 kW (essential only). Band 500 W applied to 20 homes because earlier steps left 1.7 kW uncovered. Disconnected 19 homes (6.9 kW) after all other steps were exhausted.",
+    "text": "Gap 30.5 kW. Inverter relays carried 1.3 kW. Community battery 22.4 kW (essential only). Band 500 W applied to 20 homes because earlier steps left 1.7 kW uncovered. Disconnected 24 homes (5.3 kW) after all other steps were exhausted.",
     "block": 12471,
     "feeder_open": false
    },
    {
     "time": "22:00",
-    "text": "Gap 31.1 kW. Inverter relays carried 3.0 kW. Band 500 W applied to 16 homes because earlier steps left 2.1 kW uncovered. Disconnected 105 homes (26.0 kW) after all other steps were exhausted.",
+    "text": "Gap 24.0 kW. Inverter relays carried 2.3 kW. Band 500 W applied to 15 homes because earlier steps left 1.7 kW uncovered. Disconnected 67 homes (19.9 kW) after all other steps were exhausted.",
     "block": 12472,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 32.011608588480954,
+  "peak_gap_kw": 30.4631130699791,
   "blocks": 17,
-  "homes_banded_max": 23,
-  "homes_shed_max": 134,
-  "battery_kwh": 73.4383756238978,
-  "relay_kwh": 7.999425608185351,
-  "appliance_kwh": 0.23800354896812326,
+  "homes_banded_max": 20,
+  "homes_shed_max": 67,
+  "homes_tripped_max": 46,
+  "homes_locked_out_max": 36,
+  "homes_tripped": 62,
+  "battery_kwh": 73.43891230210613,
+  "relay_kwh": 8.310218837130119,
+  "appliance_kwh": 0.25714781285663807,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 378.15122561779725,
-  "meter_trips": 63,
-  "end": "23:15"
+  "meter_trip_home_minutes": 3041.257796376869,
+  "meter_lockout_home_minutes": 2085.0,
+  "meter_trips": 151,
+  "end": "23:15",
+  "trips_per_tripped_home": 2.435483870967742
  },
  {
   "kind": "event",
@@ -2045,6 +2398,9 @@
   "blocks": 4,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 13.376847923945373,
   "relay_kwh": 2.302375044325091,
   "appliance_kwh": 0.0949249769468653,
@@ -2052,8 +2408,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2074,6 +2432,9 @@
   "blocks": 5,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 13.317257028385855,
   "relay_kwh": 3.9514003210435185,
   "appliance_kwh": 0.38796609504637586,
@@ -2081,8 +2442,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:00"
+  "end": "20:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2094,24 +2457,29 @@
   "entries": [
    {
     "time": "20:45",
-    "text": "Gap 23.1 kW. Inverter relays carried 6.3 kW. Community battery 16.8 kW (full support).",
+    "text": "Gap 23.9 kW. Held 0.8 kW of appliance rebound. Inverter relays carried 6.2 kW. Community battery 16.9 kW (full support).",
     "block": 12851,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 24.486528407186782,
+  "peak_gap_kw": 24.65544331111461,
   "blocks": 10,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 50.7784883906599,
-  "relay_kwh": 4.625415908783702,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 51.05847952285361,
+  "relay_kwh": 4.5839778457030995,
   "appliance_kwh": 0.0,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:15"
+  "end": "23:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2132,6 +2500,9 @@
   "blocks": 10,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 65.37948469631463,
   "relay_kwh": 6.714691592053594,
   "appliance_kwh": 0.13348459901672294,
@@ -2139,8 +2510,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2161,15 +2534,20 @@
   "blocks": 1,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 3,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 3,
   "battery_kwh": 3.1509480631451128,
   "relay_kwh": 0.3983746349536341,
   "appliance_kwh": 0.0,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 11.699227430502903,
-  "meter_trips": 2,
-  "end": "07:15"
+  "meter_trip_home_minutes": 16.880283393091112,
+  "meter_lockout_home_minutes": 0.0,
+  "meter_trips": 3,
+  "end": "07:15",
+  "trips_per_tripped_home": 1.0
  },
  {
   "kind": "event",
@@ -2190,6 +2568,9 @@
   "blocks": 1,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 4.323305081206933,
   "relay_kwh": 0.7941572431762001,
   "appliance_kwh": 0.0,
@@ -2197,8 +2578,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "19:45"
+  "end": "19:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2219,6 +2602,9 @@
   "blocks": 8,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 18.288362972998375,
   "relay_kwh": 6.254082030254949,
   "appliance_kwh": 0.1477284530416821,
@@ -2226,8 +2612,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:45"
+  "end": "22:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2248,6 +2636,9 @@
   "blocks": 9,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 49.89007621533245,
   "relay_kwh": 6.027266015850239,
   "appliance_kwh": 0.16338261722015104,
@@ -2255,8 +2646,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2277,6 +2670,9 @@
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 11.201619626403087,
   "relay_kwh": 1.6840883444095083,
   "appliance_kwh": 0.04746248847343265,
@@ -2284,8 +2680,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:30"
+  "end": "22:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2306,6 +2704,9 @@
   "blocks": 15,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 40.81341552796269,
   "relay_kwh": 8.425440059987324,
   "appliance_kwh": 0.14373437967119052,
@@ -2313,8 +2714,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2332,13 +2735,13 @@
    },
    {
     "time": "23:00",
-    "text": "Gap 28.4 kW. Inverter relays carried 1.6 kW. Community battery 18.1 kW (essential only). Band 500 W applied to 17 homes because earlier steps left 2.4 kW uncovered. Disconnected 21 homes (6.2 kW) after all other steps were exhausted.",
+    "text": "Gap 28.4 kW. Inverter relays carried 1.6 kW. Community battery 18.1 kW (essential only). Band 500 W applied to 17 homes because earlier steps left 2.4 kW uncovered. Disconnected 43 homes (6.3 kW) after all other steps were exhausted.",
     "block": 13532,
     "feeder_open": false
    },
    {
     "time": "23:15",
-    "text": "Gap 26.2 kW. Inverter relays carried 1.7 kW. Band 500 W applied to 11 homes because earlier steps left 2.6 kW uncovered. Disconnected 145 homes (22.0 kW) after all other steps were exhausted.",
+    "text": "Gap 21.5 kW. Inverter relays carried 2.0 kW. Band 500 W applied to 10 homes because earlier steps left 2.1 kW uncovered. Disconnected 110 homes (17.4 kW) after all other steps were exhausted.",
     "block": 13533,
     "feeder_open": false
    }
@@ -2346,16 +2749,21 @@
   "peak_gap_kw": 32.34209905744221,
   "blocks": 14,
   "homes_banded_max": 17,
-  "homes_shed_max": 145,
-  "battery_kwh": 73.38334231491375,
-  "relay_kwh": 7.6007351988525205,
-  "appliance_kwh": 0.021668608925299374,
+  "homes_shed_max": 110,
+  "homes_tripped_max": 34,
+  "homes_locked_out_max": 25,
+  "homes_tripped": 53,
+  "battery_kwh": 73.3838341086724,
+  "relay_kwh": 7.671211187764959,
+  "appliance_kwh": 0.0,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 324.0535273121364,
-  "meter_trips": 54,
-  "end": "24:00"
+  "meter_trip_home_minutes": 1584.1142169173513,
+  "meter_lockout_home_minutes": 870.0,
+  "meter_trips": 121,
+  "end": "24:00",
+  "trips_per_tripped_home": 2.2830188679245285
  },
  {
   "kind": "event",
@@ -2376,6 +2784,9 @@
   "blocks": 14,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 60.28667837335818,
   "relay_kwh": 8.3991382751679,
   "appliance_kwh": 0.12603871214884368,
@@ -2383,8 +2794,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:00"
+  "end": "23:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2405,6 +2818,9 @@
   "blocks": 4,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 14.093559563338278,
   "relay_kwh": 2.9273782508926396,
   "appliance_kwh": 0.0825434582146655,
@@ -2412,8 +2828,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:15"
+  "end": "23:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2434,6 +2852,9 @@
   "blocks": 1,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 2.802045709893912,
   "relay_kwh": 0.7936184640465636,
   "appliance_kwh": 0.0,
@@ -2441,8 +2862,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:45"
+  "end": "20:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2460,13 +2883,13 @@
    },
    {
     "time": "22:45",
-    "text": "Gap 30.1 kW. Inverter relays carried 1.9 kW. Deferred 0.1 kW of appliances. Community battery 15.9 kW (essential only). Band 500 W applied to 16 homes because earlier steps left 2.2 kW uncovered. Disconnected 63 homes (10.4 kW) after all other steps were exhausted.",
+    "text": "Gap 30.1 kW. Inverter relays carried 1.9 kW. Deferred 0.1 kW of appliances. Community battery 15.9 kW (essential only). Band 500 W applied to 16 homes because earlier steps left 2.2 kW uncovered. Disconnected 53 homes (10.1 kW) after all other steps were exhausted.",
     "block": 14203,
     "feeder_open": false
    },
    {
     "time": "23:00",
-    "text": "Gap 28.6 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.3 kW. Deferred 0.1 kW of appliances. Band 500 W applied to 14 homes because earlier steps left 2.1 kW uncovered. Disconnected 67 homes (25.2 kW) after all other steps were exhausted.",
+    "text": "Gap 22.7 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.0 kW. Deferred 0.1 kW of appliances. Band 500 W applied to 13 homes because earlier steps left 1.3 kW uncovered. Disconnected 130 homes (20.5 kW) after all other steps were exhausted.",
     "block": 14204,
     "feeder_open": false
    }
@@ -2474,16 +2897,21 @@
   "peak_gap_kw": 32.407600923552685,
   "blocks": 15,
   "homes_banded_max": 16,
-  "homes_shed_max": 161,
-  "battery_kwh": 73.35925181475992,
-  "relay_kwh": 7.421426700853392,
-  "appliance_kwh": 0.07657705555405929,
+  "homes_shed_max": 130,
+  "homes_tripped_max": 34,
+  "homes_locked_out_max": 27,
+  "homes_tripped": 50,
+  "battery_kwh": 73.35974352983156,
+  "relay_kwh": 7.5659786928913775,
+  "appliance_kwh": 0.07627506029623957,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 248.53882289151977,
-  "meter_trips": 42,
-  "end": "24:00"
+  "meter_trip_home_minutes": 1940.191744497944,
+  "meter_lockout_home_minutes": 1185.0,
+  "meter_trips": 117,
+  "end": "24:00",
+  "trips_per_tripped_home": 2.34
  },
  {
   "kind": "event",
@@ -2504,6 +2932,9 @@
   "blocks": 11,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 66.17275283126322,
   "relay_kwh": 7.211423186838276,
   "appliance_kwh": 0.10017774581408175,
@@ -2511,8 +2942,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:30"
+  "end": "22:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2533,6 +2966,9 @@
   "blocks": 17,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 55.78687834555976,
   "relay_kwh": 6.951751430187214,
   "appliance_kwh": 0.45036648084185815,
@@ -2540,8 +2976,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "19:15"
+  "end": "19:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2553,24 +2991,29 @@
   "entries": [
    {
     "time": "19:30",
-    "text": "Gap 17.2 kW. Held 1.6 kW of appliance rebound. Inverter relays carried 4.4 kW. Community battery 8.0 kW (essential only). Band 500 W applied to 15 homes because earlier steps left 3.2 kW uncovered.",
+    "text": "Gap 16.6 kW. Held 0.8 kW of appliance rebound. Inverter relays carried 4.6 kW. Community battery 8.0 kW (essential only). Band 500 W applied to 15 homes because earlier steps left 3.2 kW uncovered.",
     "block": 14478,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 17.230932734408448,
+  "peak_gap_kw": 16.63328063067535,
   "blocks": 1,
   "homes_banded_max": 15,
   "homes_shed_max": 0,
-  "battery_kwh": 2.006726672104354,
+  "homes_tripped_max": 28,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 28,
+  "battery_kwh": 2.0067266721043535,
   "relay_kwh": 0.5466528621947628,
   "appliance_kwh": 0.0,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 142.7978767339828,
-  "meter_trips": 24,
-  "end": "19:45"
+  "meter_trip_home_minutes": 257.7877794625241,
+  "meter_lockout_home_minutes": 0.0,
+  "meter_trips": 48,
+  "end": "19:45",
+  "trips_per_tripped_home": 1.7142857142857142
  },
  {
   "kind": "event",
@@ -2591,15 +3034,20 @@
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 2,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 2,
   "battery_kwh": 6.434741883281935,
   "relay_kwh": 0.8744605833618728,
   "appliance_kwh": 0.0,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 6.184638466544687,
-  "meter_trips": 1,
-  "end": "05:45"
+  "meter_trip_home_minutes": 13.510624602415856,
+  "meter_lockout_home_minutes": 0.0,
+  "meter_trips": 2,
+  "end": "05:45",
+  "trips_per_tripped_home": 1.0
  },
  {
   "kind": "event",
@@ -2620,6 +3068,9 @@
   "blocks": 11,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 60.38108797881953,
   "relay_kwh": 7.208960918550088,
   "appliance_kwh": 0.08660218038504627,
@@ -2627,8 +3078,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:00"
+  "end": "23:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2649,6 +3102,9 @@
   "blocks": 9,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 33.86047831124179,
   "relay_kwh": 3.810148985774408,
   "appliance_kwh": 0.0,
@@ -2656,8 +3112,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "06:45"
+  "end": "06:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2678,15 +3136,20 @@
   "blocks": 12,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 42.593412910451654,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 42.97051904867786,
   "relay_kwh": 7.462779115341765,
   "appliance_kwh": 0.20799932825943646,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:15"
+  "end": "22:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2703,14 +3166,14 @@
     "feeder_open": false
    },
    {
-    "time": "05:00",
-    "text": "Gap 17.1 kW. Inverter relays carried 1.8 kW. Community battery 4.5 kW (essential only). Band 500 W applied to 1 homes because earlier steps left 0.0 kW uncovered. Disconnected 66 homes (10.8 kW) after all other steps were exhausted.",
-    "block": 14804,
+    "time": "03:30",
+    "text": "Gap 16.0 kW. Inverter relays carried 1.7 kW. Community battery 14.3 kW (full support).",
+    "block": 14798,
     "feeder_open": false
    },
    {
     "time": "05:15",
-    "text": "Gap 15.6 kW. Inverter relays carried 1.9 kW. Band 500 W applied to 1 homes because earlier steps left 0.0 kW uncovered. Disconnected 58 homes (13.7 kW) after all other steps were exhausted.",
+    "text": "Gap 13.8 kW. Inverter relays carried 1.9 kW. Community battery 5.6 kW (essential only). Band 500 W applied to 0 homes because earlier steps left 0.0 kW uncovered. Disconnected 31 homes (6.3 kW) after all other steps were exhausted.",
     "block": 14805,
     "feeder_open": false
    }
@@ -2718,16 +3181,21 @@
   "peak_gap_kw": 19.210136670556206,
   "blocks": 9,
   "homes_banded_max": 4,
-  "homes_shed_max": 66,
-  "battery_kwh": 30.718450178142987,
-  "relay_kwh": 3.790181267446397,
+  "homes_shed_max": 31,
+  "homes_tripped_max": 19,
+  "homes_locked_out_max": 6,
+  "homes_tripped": 20,
+  "battery_kwh": 30.3418735725854,
+  "relay_kwh": 3.8862792555183767,
   "appliance_kwh": 0.0,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 218.24000943475193,
-  "meter_trips": 36,
-  "end": "05:30"
+  "meter_trip_home_minutes": 920.5261688652649,
+  "meter_lockout_home_minutes": 720.0,
+  "meter_trips": 38,
+  "end": "05:30",
+  "trips_per_tripped_home": 1.9
  },
  {
   "kind": "event",
@@ -2748,6 +3216,9 @@
   "blocks": 10,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 46.5237314579299,
   "relay_kwh": 6.659384065559349,
   "appliance_kwh": 0.0,
@@ -2755,8 +3226,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2777,6 +3250,9 @@
   "blocks": 9,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 18.325871530808715,
   "relay_kwh": 6.5188618696083,
   "appliance_kwh": 0.0,
@@ -2784,8 +3260,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:15"
+  "end": "21:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2806,15 +3284,20 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 39.13763140722144,
-  "relay_kwh": 3.142685715413836,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 39.10787630116877,
+  "relay_kwh": 3.172440821466502,
   "appliance_kwh": 0.13244271537724492,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2835,6 +3318,9 @@
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 9.8401602035886,
   "relay_kwh": 1.6843699942894785,
   "appliance_kwh": 0.0,
@@ -2842,8 +3328,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:45"
+  "end": "21:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2861,13 +3349,13 @@
    },
    {
     "time": "06:45",
-    "text": "Gap 18.0 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.6 kW. Community battery 7.7 kW (essential only). Band 500 W applied to 1 homes because earlier steps left 0.0 kW uncovered. Disconnected 49 homes (8.7 kW) after all other steps were exhausted.",
+    "text": "Gap 18.0 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.6 kW. Community battery 7.8 kW (essential only). Band 500 W applied to 1 homes because earlier steps left 0.0 kW uncovered. Disconnected 48 homes (8.7 kW) after all other steps were exhausted.",
     "block": 15483,
     "feeder_open": false
    },
    {
     "time": "07:00",
-    "text": "Gap 17.8 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 0.8 kW. Band 500 W applied to 0 homes because earlier steps left 0.0 kW uncovered. Disconnected 133 homes (17.2 kW) after all other steps were exhausted.",
+    "text": "Gap 18.6 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.1 kW. Band 500 W applied to 0 homes because earlier steps left 0.0 kW uncovered. Disconnected 102 homes (17.5 kW) after all other steps were exhausted.",
     "block": 15484,
     "feeder_open": false
    }
@@ -2875,16 +3363,21 @@
   "peak_gap_kw": 21.514542008348624,
   "blocks": 18,
   "homes_banded_max": 1,
-  "homes_shed_max": 133,
-  "battery_kwh": 73.28162922667589,
-  "relay_kwh": 6.912694810773446,
+  "homes_shed_max": 102,
+  "homes_tripped_max": 4,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 6,
+  "battery_kwh": 73.28212553916485,
+  "relay_kwh": 7.009110940829328,
   "appliance_kwh": 0.04333721785059875,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 22.83962012914705,
-  "meter_trips": 4,
-  "end": "07:15"
+  "meter_trip_home_minutes": 57.953153169659224,
+  "meter_lockout_home_minutes": 0.0,
+  "meter_trips": 8,
+  "end": "07:15",
+  "trips_per_tripped_home": 1.3333333333333333
  },
  {
   "kind": "event",
@@ -2905,6 +3398,9 @@
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 8.360297472910595,
   "relay_kwh": 1.6511638521797067,
   "appliance_kwh": 0.04711519392693998,
@@ -2912,8 +3408,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:30"
+  "end": "22:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2934,6 +3432,9 @@
   "blocks": 14,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 19.675314867076963,
   "relay_kwh": 5.765170423443732,
   "appliance_kwh": 0.21217088797693717,
@@ -2941,8 +3442,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "05:30"
+  "end": "05:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2963,6 +3466,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 11.318101171032996,
   "relay_kwh": 2.485087585643186,
   "appliance_kwh": 0.04505255861552303,
@@ -2970,8 +3476,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:45"
+  "end": "22:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -2992,6 +3500,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 11.307747167439002,
   "relay_kwh": 2.525198158679732,
   "appliance_kwh": 0.0,
@@ -2999,8 +3510,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:15"
+  "end": "21:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3021,6 +3534,9 @@
   "blocks": 16,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 64.03976882747939,
   "relay_kwh": 6.168001295209784,
   "appliance_kwh": 0.24090488061829513,
@@ -3028,8 +3544,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "17:15"
+  "end": "17:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3041,36 +3559,53 @@
   "entries": [
    {
     "time": "19:15",
-    "text": "Gap 17.4 kW. Inverter relays carried 5.8 kW. Community battery 8.7 kW (essential only). Band 500 W applied to 14 homes because earlier steps left 2.8 kW uncovered.",
+    "text": "Gap 17.5 kW. Inverter relays carried 6.0 kW. Community battery 8.7 kW (essential only). Band 500 W applied to 14 homes because earlier steps left 2.8 kW uncovered.",
     "block": 16301,
     "feeder_open": false
    },
    {
-    "time": "20:15",
-    "text": "Gap 14.9 kW. Inverter relays carried 2.5 kW. Community battery 1.5 kW (essential only). Band 500 W applied to 8 homes because earlier steps left 1.2 kW uncovered. Disconnected 24 homes (10.1 kW) after all other steps were exhausted.",
-    "block": 16305,
+    "time": "19:30",
+    "text": "Gap 12.3 kW. Inverter relays carried 3.1 kW. Community battery 6.5 kW (essential only). Band 500 W applied to 12 homes because earlier steps left 2.7 kW uncovered.",
+    "block": 16302,
+    "feeder_open": false
+   },
+   {
+    "time": "20:00",
+    "text": "Gap 5.3 kW. Inverter relays carried 3.3 kW. Community battery 2.0 kW (full support).",
+    "block": 16304,
     "feeder_open": false
    },
    {
     "time": "20:30",
-    "text": "Gap 15.5 kW. Inverter relays carried 2.2 kW. Band 500 W applied to 10 homes because earlier steps left 1.2 kW uncovered. Disconnected 35 homes (12.2 kW) after all other steps were exhausted.",
+    "text": "Gap 6.4 kW. Inverter relays carried 2.2 kW. Community battery 3.4 kW (essential only). Band 500 W applied to 4 homes because earlier steps left 0.8 kW uncovered.",
     "block": 16306,
+    "feeder_open": false
+   },
+   {
+    "time": "20:45",
+    "text": "Gap 3.9 kW. Inverter relays carried 1.5 kW. Community battery 2.4 kW (full support).",
+    "block": 16307,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 18.97444680539507,
+  "peak_gap_kw": 17.539005135202963,
   "blocks": 9,
-  "homes_banded_max": 33,
-  "homes_shed_max": 80,
-  "battery_kwh": 9.222029504811687,
-  "relay_kwh": 4.7335320455211045,
+  "homes_banded_max": 14,
+  "homes_shed_max": 0,
+  "homes_tripped_max": 35,
+  "homes_locked_out_max": 28,
+  "homes_tripped": 66,
+  "battery_kwh": 8.621699852760846,
+  "relay_kwh": 5.393881308633937,
   "appliance_kwh": 0.01254964522757397,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 575.1436728882829,
-  "meter_trips": 97,
-  "end": "21:30"
+  "meter_trip_home_minutes": 3281.9417397055586,
+  "meter_lockout_home_minutes": 2400.0,
+  "meter_trips": 132,
+  "end": "21:30",
+  "trips_per_tripped_home": 2.0
  },
  {
   "kind": "event",
@@ -3091,6 +3626,9 @@
   "blocks": 17,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 57.0032735260196,
   "relay_kwh": 8.837694121172035,
   "appliance_kwh": 0.21009699682527777,
@@ -3098,8 +3636,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3116,31 +3656,36 @@
     "feeder_open": false
    },
    {
-    "time": "01:15",
-    "text": "Gap 20.7 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 2.3 kW. Community battery 13.9 kW (essential only). Band 500 W applied to 6 homes because earlier steps left 1.0 kW uncovered. Disconnected 7 homes (3.5 kW) after all other steps were exhausted.",
-    "block": 16517,
+    "time": "00:45",
+    "text": "Gap 17.9 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.4 kW. Community battery 16.0 kW (essential only). Band 500 W applied to 4 homes because earlier steps left 0.4 kW uncovered.",
+    "block": 16515,
     "feeder_open": false
    },
    {
-    "time": "01:30",
-    "text": "Gap 19.7 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.3 kW. Band 500 W applied to 7 homes because earlier steps left 1.3 kW uncovered. Disconnected 55 homes (16.9 kW) after all other steps were exhausted.",
-    "block": 16518,
+    "time": "01:45",
+    "text": "Gap 10.7 kW. Inverter relays carried 0.2 kW. Band 500 W applied to 1 homes because earlier steps left 0.2 kW uncovered. Disconnected 51 homes (10.2 kW) after all other steps were exhausted.",
+    "block": 16519,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 22.449396145317575,
+  "peak_gap_kw": 21.226783101507383,
   "blocks": 10,
-  "homes_banded_max": 10,
-  "homes_shed_max": 143,
-  "battery_kwh": 16.244779994340774,
-  "relay_kwh": 1.368240789145166,
-  "appliance_kwh": 0.07638914486349374,
+  "homes_banded_max": 5,
+  "homes_shed_max": 53,
+  "homes_tripped_max": 30,
+  "homes_locked_out_max": 26,
+  "homes_tripped": 38,
+  "battery_kwh": 16.245372222774744,
+  "relay_kwh": 1.427837799285772,
+  "appliance_kwh": 0.03273820494149732,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 204.452903036478,
-  "meter_trips": 34,
-  "end": "03:00"
+  "meter_trip_home_minutes": 3108.6901608752405,
+  "meter_lockout_home_minutes": 2445.0,
+  "meter_trips": 92,
+  "end": "03:00",
+  "trips_per_tripped_home": 2.4210526315789473
  },
  {
   "kind": "event",
@@ -3157,19 +3702,24 @@
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 15.759092859976917,
+  "peak_gap_kw": 15.13437729976178,
   "blocks": 18,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 34.76892514805382,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 34.380959053007444,
   "relay_kwh": 7.790504559949089,
   "appliance_kwh": 0.4625048882923876,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:45"
+  "end": "20:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3186,31 +3736,36 @@
     "feeder_open": false
    },
    {
-    "time": "23:30",
-    "text": "Gap 24.1 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.8 kW. Community battery 14.3 kW (essential only). Band 500 W applied to 6 homes because earlier steps left 1.1 kW uncovered. Disconnected 31 homes (6.9 kW) after all other steps were exhausted.",
-    "block": 16606,
+    "time": "22:15",
+    "text": "Gap 24.0 kW. Inverter relays carried 3.1 kW. Community battery 18.2 kW (essential only). Band 500 W applied to 13 homes because earlier steps left 2.7 kW uncovered.",
+    "block": 16601,
     "feeder_open": false
    },
    {
-    "time": "23:45",
-    "text": "Gap 24.4 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.3 kW. Band 500 W applied to 6 homes because earlier steps left 1.2 kW uncovered. Disconnected 143 homes (22.0 kW) after all other steps were exhausted.",
-    "block": 16607,
+    "time": "22:30",
+    "text": "Gap 16.3 kW. Inverter relays carried 2.6 kW. Community battery 13.8 kW (full support).",
+    "block": 16602,
     "feeder_open": false
    }
   ],
   "peak_gap_kw": 33.93622681942482,
   "blocks": 8,
   "homes_banded_max": 16,
-  "homes_shed_max": 143,
-  "battery_kwh": 38.47203077273993,
-  "relay_kwh": 3.660257813211803,
-  "appliance_kwh": 0.07638914486349374,
+  "homes_shed_max": 0,
+  "homes_tripped_max": 43,
+  "homes_locked_out_max": 26,
+  "homes_tripped": 54,
+  "battery_kwh": 29.253339425374257,
+  "relay_kwh": 3.5573922296152363,
+  "appliance_kwh": 0.02182546996099821,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 469.75511330305284,
-  "meter_trips": 78,
-  "end": "24:00"
+  "meter_trip_home_minutes": 3202.570746836104,
+  "meter_lockout_home_minutes": 2565.0,
+  "meter_trips": 115,
+  "end": "24:00",
+  "trips_per_tripped_home": 2.1296296296296298
  },
  {
   "kind": "event",
@@ -3231,6 +3786,9 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 38.72964258100247,
   "relay_kwh": 4.671400391948487,
   "appliance_kwh": 0.07827119306399649,
@@ -3238,8 +3796,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3260,6 +3820,9 @@
   "blocks": 9,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 35.67641344292561,
   "relay_kwh": 5.765146499570068,
   "appliance_kwh": 0.24164559635944324,
@@ -3267,8 +3830,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3289,6 +3854,9 @@
   "blocks": 4,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 24.884982666297276,
   "relay_kwh": 2.9230747614901964,
   "appliance_kwh": 0.12022799547605571,
@@ -3296,8 +3864,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:15"
+  "end": "23:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3315,30 +3885,47 @@
    },
    {
     "time": "21:15",
-    "text": "Gap 29.5 kW. Inverter relays carried 3.4 kW. Community battery 9.7 kW (essential only). Band 500 W applied to 15 homes because earlier steps left 2.9 kW uncovered. Disconnected 29 homes (13.7 kW) after all other steps were exhausted.",
+    "text": "Gap 29.5 kW. Inverter relays carried 3.4 kW. Community battery 8.9 kW (essential only). Band 500 W applied to 15 homes because earlier steps left 2.9 kW uncovered. Disconnected 73 homes (14.5 kW) after all other steps were exhausted.",
     "block": 17173,
     "feeder_open": false
    },
    {
     "time": "21:30",
-    "text": "Gap 30.3 kW. Inverter relays carried 0.6 kW. Band 500 W applied to 23 homes because earlier steps left 4.3 kW uncovered. Disconnected 74 homes (25.5 kW) after all other steps were exhausted.",
+    "text": "Gap 20.5 kW. Inverter relays carried 0.9 kW. Band 500 W applied to 18 homes because earlier steps left 2.0 kW uncovered. Disconnected 82 homes (17.8 kW) after all other steps were exhausted.",
     "block": 17174,
+    "feeder_open": false
+   },
+   {
+    "time": "23:00",
+    "text": "Gap 1.2 kW. Inverter relays carried 1.1 kW. Band 1000 W applied to 1 homes because earlier steps left 0.0 kW uncovered.",
+    "block": 17180,
+    "feeder_open": false
+   },
+   {
+    "time": "23:15",
+    "text": "Gap 0.0 kW. Inverter relays carried 0.4 kW.",
+    "block": 17181,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 31.839126734299832,
+  "peak_gap_kw": 29.5476287116932,
   "blocks": 21,
-  "homes_banded_max": 27,
-  "homes_shed_max": 134,
-  "battery_kwh": 73.21075163685688,
-  "relay_kwh": 8.119195055515391,
-  "appliance_kwh": 0.45750122709975133,
+  "homes_banded_max": 18,
+  "homes_shed_max": 82,
+  "homes_tripped_max": 58,
+  "homes_locked_out_max": 55,
+  "homes_tripped": 78,
+  "battery_kwh": 73.21288089311443,
+  "relay_kwh": 9.02758631318971,
+  "appliance_kwh": 0.4589928277649029,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 467.18310673003396,
-  "meter_trips": 77,
-  "end": "23:30"
+  "meter_trip_home_minutes": 6192.596209686896,
+  "meter_lockout_home_minutes": 4965.0,
+  "meter_trips": 195,
+  "end": "23:30",
+  "trips_per_tripped_home": 2.5
  },
  {
   "kind": "event",
@@ -3359,6 +3946,9 @@
   "blocks": 10,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 64.75636240517592,
   "relay_kwh": 6.772076548524723,
   "appliance_kwh": 0.0,
@@ -3366,8 +3956,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:30"
+  "end": "21:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3382,21 +3974,44 @@
     "text": "Gap 15.3 kW. Inverter relays carried 6.1 kW. Community battery 5.2 kW (essential only). Band 500 W applied to 12 homes because earlier steps left 3.9 kW uncovered.",
     "block": 17274,
     "feeder_open": false
+   },
+   {
+    "time": "22:45",
+    "text": "Gap 6.7 kW. Inverter relays carried 3.0 kW. Community battery 3.6 kW (full support).",
+    "block": 17275,
+    "feeder_open": false
+   },
+   {
+    "time": "23:15",
+    "text": "Gap 7.0 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 0.7 kW. Community battery 1.6 kW (essential only). Band 500 W applied to 8 homes because earlier steps left 4.7 kW uncovered.",
+    "block": 17277,
+    "feeder_open": false
+   },
+   {
+    "time": "23:30",
+    "text": "Gap 4.6 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 2.6 kW. Community battery 1.9 kW (full support).",
+    "block": 17278,
+    "feeder_open": false
    }
   ],
   "peak_gap_kw": 15.28659438561261,
   "blocks": 6,
-  "homes_banded_max": 13,
+  "homes_banded_max": 12,
   "homes_shed_max": 0,
-  "battery_kwh": 7.733291350855042,
-  "relay_kwh": 2.64287854596544,
+  "homes_tripped_max": 39,
+  "homes_locked_out_max": 17,
+  "homes_tripped": 43,
+  "battery_kwh": 4.794161673548844,
+  "relay_kwh": 2.5852618126897733,
   "appliance_kwh": 0.06547640988299464,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 355.2903177679363,
-  "meter_trips": 60,
-  "end": "24:00"
+  "meter_trip_home_minutes": 1478.7889460028812,
+  "meter_lockout_home_minutes": 1005.0,
+  "meter_trips": 82,
+  "end": "24:00",
+  "trips_per_tripped_home": 1.9069767441860466
  },
  {
   "kind": "event",
@@ -3413,31 +4028,36 @@
     "feeder_open": false
    },
    {
-    "time": "05:00",
-    "text": "Gap 9.2 kW. Inverter relays carried 1.7 kW. Community battery 4.3 kW (essential only). Band 500 W applied to 0 homes because earlier steps left 0.0 kW uncovered. Disconnected 10 homes (3.3 kW) after all other steps were exhausted.",
-    "block": 17300,
+    "time": "04:30",
+    "text": "Gap 9.8 kW. Inverter relays carried 1.5 kW. Community battery 8.0 kW (essential only). Band 500 W applied to 2 homes because earlier steps left 0.3 kW uncovered.",
+    "block": 17298,
     "feeder_open": false
    },
    {
-    "time": "05:15",
-    "text": "Gap 8.4 kW. Inverter relays carried 1.7 kW. Band 500 W applied to 0 homes because earlier steps left 0.0 kW uncovered. Disconnected 31 homes (6.8 kW) after all other steps were exhausted.",
-    "block": 17301,
+    "time": "06:00",
+    "text": "Gap 5.7 kW. Inverter relays carried 1.7 kW. Band 500 W applied to 0 homes because earlier steps left 0.0 kW uncovered. Disconnected 27 homes (4.1 kW) after all other steps were exhausted.",
+    "block": 17304,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 10.25491729168509,
+  "peak_gap_kw": 10.226705881233535,
   "blocks": 8,
   "homes_banded_max": 2,
-  "homes_shed_max": 75,
-  "battery_kwh": 7.372645498257073,
-  "relay_kwh": 3.1944934591406,
+  "homes_shed_max": 27,
+  "homes_tripped_max": 17,
+  "homes_locked_out_max": 11,
+  "homes_tripped": 27,
+  "battery_kwh": 10.160461519814303,
+  "relay_kwh": 3.154189441285264,
   "appliance_kwh": 0.0,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 154.29002626267282,
-  "meter_trips": 26,
-  "end": "06:15"
+  "meter_trip_home_minutes": 1203.164372839431,
+  "meter_lockout_home_minutes": 825.0,
+  "meter_trips": 55,
+  "end": "06:15",
+  "trips_per_tripped_home": 2.037037037037037
  },
  {
   "kind": "event",
@@ -3458,6 +4078,9 @@
   "blocks": 8,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 42.89035975030305,
   "relay_kwh": 5.4250610566056015,
   "appliance_kwh": 0.16508691642933096,
@@ -3465,8 +4088,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:45"
+  "end": "23:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3487,6 +4112,9 @@
   "blocks": 8,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 13.953926071970967,
   "relay_kwh": 2.506569890631723,
   "appliance_kwh": 0.12349481644023151,
@@ -3494,8 +4122,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "04:45"
+  "end": "04:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3516,6 +4146,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 16.73793469145995,
   "relay_kwh": 2.23934659096095,
   "appliance_kwh": 0.0,
@@ -3523,8 +4156,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:45"
+  "end": "21:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3545,6 +4180,9 @@
   "blocks": 12,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 27.667535265960556,
   "relay_kwh": 6.964714740364144,
   "appliance_kwh": 0.13234871148783364,
@@ -3552,8 +4190,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3571,30 +4211,35 @@
    },
    {
     "time": "23:15",
-    "text": "Gap 20.5 kW. Held 0.2 kW of appliance rebound. Inverter relays carried 2.2 kW. Deferred 0.1 kW of appliances. Community battery 2.8 kW (essential only). Band 500 W applied to 6 homes because earlier steps left 1.2 kW uncovered. Disconnected 41 homes (14.1 kW) after all other steps were exhausted.",
+    "text": "Gap 20.5 kW. Held 0.2 kW of appliance rebound. Inverter relays carried 2.2 kW. Deferred 0.1 kW of appliances. Community battery 2.8 kW (essential only). Band 500 W applied to 6 homes because earlier steps left 1.2 kW uncovered. Disconnected 105 homes (14.1 kW) after all other steps were exhausted.",
     "block": 17661,
     "feeder_open": false
    },
    {
     "time": "23:30",
-    "text": "Gap 19.8 kW. Held 0.2 kW of appliance rebound. Inverter relays carried 0.3 kW. Deferred 0.1 kW of appliances. Band 500 W applied to 10 homes because earlier steps left 1.2 kW uncovered. Disconnected 101 homes (18.2 kW) after all other steps were exhausted.",
+    "text": "Gap 17.4 kW. Held 0.1 kW of appliance rebound. Inverter relays carried 1.5 kW. Band 500 W applied to 5 homes because earlier steps left 0.9 kW uncovered. Disconnected 111 homes (14.9 kW) after all other steps were exhausted.",
     "block": 17662,
     "feeder_open": false
    }
   ],
   "peak_gap_kw": 26.620534339725353,
   "blocks": 15,
-  "homes_banded_max": 10,
-  "homes_shed_max": 101,
-  "battery_kwh": 73.17005998778956,
-  "relay_kwh": 7.781090681709062,
-  "appliance_kwh": 0.1205116151099284,
+  "homes_banded_max": 6,
+  "homes_shed_max": 111,
+  "homes_tripped_max": 11,
+  "homes_locked_out_max": 4,
+  "homes_tripped": 13,
+  "battery_kwh": 73.17221311355101,
+  "relay_kwh": 8.013001910386727,
+  "appliance_kwh": 0.12993274942527597,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 43.544076276537425,
-  "meter_trips": 7,
-  "end": "23:45"
+  "meter_trip_home_minutes": 232.28889486700692,
+  "meter_lockout_home_minutes": 60.0,
+  "meter_trips": 31,
+  "end": "23:45",
+  "trips_per_tripped_home": 2.3846153846153846
  },
  {
   "kind": "event",
@@ -3609,21 +4254,32 @@
     "text": "Gap 7.5 kW. Inverter relays carried 1.3 kW. Community battery 6.2 kW (essential only). Band 500 W applied to 0 homes because earlier steps left 0.0 kW uncovered.",
     "block": 17682,
     "feeder_open": false
+   },
+   {
+    "time": "04:45",
+    "text": "Gap 6.9 kW. Inverter relays carried 1.3 kW. Community battery 5.6 kW (essential only). Band 500 W applied to 0 homes because earlier steps left 0.0 kW uncovered.",
+    "block": 17683,
+    "feeder_open": false
    }
   ],
   "peak_gap_kw": 7.528526556171315,
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 4.476023053284138,
+  "homes_tripped_max": 4,
+  "homes_locked_out_max": 1,
+  "homes_tripped": 6,
+  "battery_kwh": 4.286798304402639,
   "relay_kwh": 1.048372084252666,
   "appliance_kwh": 0.0,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 17.19435789422542,
-  "meter_trips": 3,
-  "end": "05:15"
+  "meter_trip_home_minutes": 73.40014950724708,
+  "meter_lockout_home_minutes": 30.0,
+  "meter_trips": 8,
+  "end": "05:15",
+  "trips_per_tripped_home": 1.3333333333333333
  },
  {
   "kind": "event",
@@ -3644,6 +4300,9 @@
   "blocks": 18,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 58.981660481238684,
   "relay_kwh": 8.858050486638957,
   "appliance_kwh": 0.07778503658533814,
@@ -3651,8 +4310,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3673,6 +4334,9 @@
   "blocks": 14,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 58.25113763303726,
   "relay_kwh": 7.699459311122825,
   "appliance_kwh": 0.0875081661585054,
@@ -3680,8 +4344,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3702,6 +4368,9 @@
   "blocks": 14,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 61.305075693166245,
   "relay_kwh": 6.382194181319572,
   "appliance_kwh": 0.38796609504637586,
@@ -3709,8 +4378,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:00"
+  "end": "20:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3731,6 +4402,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 3.696227593201369,
   "relay_kwh": 1.1067021837619144,
   "appliance_kwh": 0.02182546996099821,
@@ -3738,8 +4412,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "05:30"
+  "end": "05:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3760,6 +4436,9 @@
   "blocks": 15,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 46.92926298413584,
   "relay_kwh": 5.403284489225065,
   "appliance_kwh": 0.18855306911310193,
@@ -3767,8 +4446,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "19:00"
+  "end": "19:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3789,6 +4470,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 6.676373092683309,
   "relay_kwh": 0.9890074416003292,
   "appliance_kwh": 0.0,
@@ -3796,8 +4480,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "03:30"
+  "end": "03:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3818,6 +4504,9 @@
   "blocks": 16,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 50.56938176358604,
   "relay_kwh": 8.293260373081642,
   "appliance_kwh": 0.12247474609951818,
@@ -3825,8 +4514,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3847,6 +4538,9 @@
   "blocks": 14,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 59.76481542286095,
   "relay_kwh": 7.904348314893083,
   "appliance_kwh": 0.12500479272933007,
@@ -3854,8 +4548,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:00"
+  "end": "23:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3876,6 +4572,9 @@
   "blocks": 10,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 25.27949470744825,
   "relay_kwh": 6.018072457819628,
   "appliance_kwh": 0.2301472464872517,
@@ -3883,8 +4582,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3905,6 +4606,9 @@
   "blocks": 19,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 72.59474887181906,
   "relay_kwh": 9.134489730157282,
   "appliance_kwh": 0.0,
@@ -3912,8 +4616,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3934,6 +4640,9 @@
   "blocks": 12,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 54.91216164189049,
   "relay_kwh": 7.315593581869895,
   "appliance_kwh": 0.16389731102199911,
@@ -3941,8 +4650,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:15"
+  "end": "23:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3963,6 +4674,9 @@
   "blocks": 6,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 28.187933022158404,
   "relay_kwh": 4.357776099388295,
   "appliance_kwh": 0.0,
@@ -3970,8 +4684,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:00"
+  "end": "21:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -3992,6 +4708,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 10.877257137378134,
   "relay_kwh": 2.234240054323479,
   "appliance_kwh": 0.0,
@@ -3999,8 +4718,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:15"
+  "end": "22:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4021,6 +4742,9 @@
   "blocks": 9,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 20.220445714294712,
   "relay_kwh": 5.441134102363912,
   "appliance_kwh": 0.21744091558378134,
@@ -4028,8 +4752,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4050,6 +4776,9 @@
   "blocks": 11,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 53.97947762007777,
   "relay_kwh": 7.047410609081957,
   "appliance_kwh": 0.12022799547605571,
@@ -4057,8 +4786,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:45"
+  "end": "22:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4079,6 +4810,9 @@
   "blocks": 12,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 71.40739649034678,
   "relay_kwh": 7.342495415815542,
   "appliance_kwh": 0.3087282864288305,
@@ -4086,8 +4820,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:45"
+  "end": "22:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4108,6 +4844,9 @@
   "blocks": 9,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 23.888740937025226,
   "relay_kwh": 6.216145987202666,
   "appliance_kwh": 0.03768453726139022,
@@ -4115,8 +4854,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:00"
+  "end": "23:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4137,6 +4878,9 @@
   "blocks": 6,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 21.574636690302494,
   "relay_kwh": 4.344412552100293,
   "appliance_kwh": 0.0,
@@ -4144,8 +4888,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:00"
+  "end": "21:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4166,6 +4912,9 @@
   "blocks": 5,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 11.431290779823804,
   "relay_kwh": 3.6413528552492553,
   "appliance_kwh": 0.0,
@@ -4173,8 +4922,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:00"
+  "end": "21:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4195,6 +4946,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 17.608958805647724,
   "relay_kwh": 2.2291033459801546,
   "appliance_kwh": 0.0,
@@ -4202,8 +4956,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:30"
+  "end": "21:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4224,6 +4980,9 @@
   "blocks": 13,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 41.180538713996846,
   "relay_kwh": 7.357841239400511,
   "appliance_kwh": 0.13472792230249733,
@@ -4231,8 +4990,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4253,6 +5014,9 @@
   "blocks": 20,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 26.281019271170553,
   "relay_kwh": 6.263665821519287,
   "appliance_kwh": 0.1601592833609084,
@@ -4260,8 +5024,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "05:00"
+  "end": "05:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4282,6 +5048,9 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 25.41265975517719,
   "relay_kwh": 4.100680126256801,
   "appliance_kwh": 0.06594794020743287,
@@ -4289,8 +5058,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4311,6 +5082,9 @@
   "blocks": 9,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 38.76897656267978,
   "relay_kwh": 6.14064827326781,
   "appliance_kwh": 0.0,
@@ -4318,8 +5092,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:30"
+  "end": "21:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4340,6 +5116,9 @@
   "blocks": 15,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 59.16670243682965,
   "relay_kwh": 8.112666808547907,
   "appliance_kwh": 0.160895734067749,
@@ -4347,8 +5126,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:45"
+  "end": "23:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4369,6 +5150,9 @@
   "blocks": 8,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 13.024163206521616,
   "relay_kwh": 4.829819837155175,
   "appliance_kwh": 0.2295432559716123,
@@ -4376,8 +5160,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4398,6 +5184,9 @@
   "blocks": 12,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 43.856612194363116,
   "relay_kwh": 6.9504070576710335,
   "appliance_kwh": 0.16166925965000697,
@@ -4405,8 +5194,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4427,6 +5218,9 @@
   "blocks": 10,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 37.648860907556696,
   "relay_kwh": 6.019685565337666,
   "appliance_kwh": 0.1735836893472724,
@@ -4434,8 +5228,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4456,6 +5252,9 @@
   "blocks": 8,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 12.531412027680608,
   "relay_kwh": 4.80666459824196,
   "appliance_kwh": 0.0,
@@ -4463,8 +5262,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4476,24 +5277,29 @@
   "entries": [
    {
     "time": "02:30",
-    "text": "Gap 10.6 kW. Inverter relays carried 2.7 kW. Deferred 0.1 kW of appliances. Community battery 7.8 kW (full support).",
+    "text": "Gap 10.4 kW. Inverter relays carried 2.4 kW. Deferred 0.1 kW of appliances. Community battery 7.8 kW (full support).",
     "block": 21130,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 10.623953731704901,
+  "peak_gap_kw": 10.367482960577817,
   "blocks": 11,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 20.804345188706236,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 20.80434518870624,
   "relay_kwh": 3.6574193658382637,
   "appliance_kwh": 0.15704329821188076,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "05:15"
+  "end": "05:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4511,7 +5317,7 @@
    },
    {
     "time": "22:45",
-    "text": "Gap 24.6 kW. Held 0.2 kW of appliance rebound. Inverter relays carried 2.9 kW. Deferred 0.1 kW of appliances. Community battery 11.5 kW (essential only). Band 500 W applied to 8 homes because earlier steps left 1.4 kW uncovered. Disconnected 55 homes (8.6 kW) after all other steps were exhausted.",
+    "text": "Gap 24.6 kW. Held 0.2 kW of appliance rebound. Inverter relays carried 2.9 kW. Deferred 0.1 kW of appliances. Community battery 11.5 kW (essential only). Band 500 W applied to 8 homes because earlier steps left 1.4 kW uncovered. Disconnected 52 homes (8.6 kW) after all other steps were exhausted.",
     "block": 21211,
     "feeder_open": false
    }
@@ -4519,16 +5325,21 @@
   "peak_gap_kw": 27.33909509313422,
   "blocks": 17,
   "homes_banded_max": 8,
-  "homes_shed_max": 55,
-  "battery_kwh": 72.98867542695768,
-  "relay_kwh": 8.841723150459762,
+  "homes_shed_max": 52,
+  "homes_tripped_max": 17,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 17,
+  "battery_kwh": 72.99085848417884,
+  "relay_kwh": 8.832268002548592,
   "appliance_kwh": 0.15324982005142573,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 113.16838432558698,
-  "meter_trips": 19,
-  "end": "23:00"
+  "meter_trip_home_minutes": 185.14756492182443,
+  "meter_lockout_home_minutes": 0.0,
+  "meter_trips": 35,
+  "end": "23:00",
+  "trips_per_tripped_home": 2.0588235294117645
  },
  {
   "kind": "event",
@@ -4549,15 +5360,20 @@
   "blocks": 19,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 44.9720472008069,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 45.18232018356034,
   "relay_kwh": 9.234371330007308,
   "appliance_kwh": 0.6378432203138348,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:30"
+  "end": "23:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4578,6 +5394,9 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 33.80541739293878,
   "relay_kwh": 5.029899824910838,
   "appliance_kwh": 0.019446259146334535,
@@ -4585,8 +5404,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:15"
+  "end": "21:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4598,7 +5419,7 @@
   "entries": [
    {
     "time": "21:30",
-    "text": "Gap 23.0 kW. Inverter relays carried 4.6 kW. Community battery 18.4 kW (full support).",
+    "text": "Gap 22.8 kW. Inverter relays carried 4.4 kW. Community battery 18.4 kW (full support).",
     "block": 21398,
     "feeder_open": false
    },
@@ -4610,24 +5431,29 @@
    },
    {
     "time": "22:00",
-    "text": "Gap 21.8 kW. Inverter relays carried 2.8 kW. Community battery 19.0 kW (full support).",
+    "text": "Gap 18.4 kW. Inverter relays carried 2.8 kW. Community battery 15.6 kW (full support).",
     "block": 21400,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 22.985586437424253,
+  "peak_gap_kw": 22.785586437424236,
   "blocks": 3,
   "homes_banded_max": 10,
   "homes_shed_max": 0,
-  "battery_kwh": 13.69676130189108,
+  "homes_tripped_max": 25,
+  "homes_locked_out_max": 8,
+  "homes_tripped": 25,
+  "battery_kwh": 12.849491445923244,
   "relay_kwh": 1.3395559511510688,
   "appliance_kwh": 0.029169388719501803,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 119.96671571492608,
-  "meter_trips": 20,
-  "end": "22:15"
+  "meter_trip_home_minutes": 366.6719215441241,
+  "meter_lockout_home_minutes": 120.0,
+  "meter_trips": 46,
+  "end": "22:15",
+  "trips_per_tripped_home": 1.84
  },
  {
   "kind": "event",
@@ -4639,30 +5465,35 @@
   "entries": [
    {
     "time": "22:30",
-    "text": "Gap 19.6 kW. Inverter relays carried 4.8 kW. Community battery 12.4 kW (essential only). Band 500 W applied to 5 homes because earlier steps left 2.4 kW uncovered.",
+    "text": "Gap 19.6 kW. Inverter relays carried 4.6 kW. Community battery 12.5 kW (essential only). Band 500 W applied to 6 homes because earlier steps left 2.5 kW uncovered.",
     "block": 21402,
     "feeder_open": false
    },
    {
-    "time": "23:15",
-    "text": "Gap 14.2 kW. Inverter relays carried 1.6 kW. Community battery 12.6 kW (full support).",
-    "block": 21405,
+    "time": "22:45",
+    "text": "Gap 13.5 kW. Inverter relays carried 0.7 kW. Community battery 12.7 kW (full support).",
+    "block": 21403,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 19.64638056083973,
+  "peak_gap_kw": 19.61088501761894,
   "blocks": 6,
-  "homes_banded_max": 10,
+  "homes_banded_max": 6,
   "homes_shed_max": 0,
-  "battery_kwh": 18.30239907842656,
-  "relay_kwh": 1.5842795633081463,
+  "homes_tripped_max": 18,
+  "homes_locked_out_max": 6,
+  "homes_tripped": 18,
+  "battery_kwh": 15.785129893936269,
+  "relay_kwh": 1.6066937252527613,
   "appliance_kwh": 0.058338777439003606,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 202.96620160213985,
-  "meter_trips": 33,
-  "end": "24:00"
+  "meter_trip_home_minutes": 636.1275950325706,
+  "meter_lockout_home_minutes": 450.0,
+  "meter_trips": 35,
+  "end": "24:00",
+  "trips_per_tripped_home": 1.9444444444444444
  },
  {
   "kind": "event",
@@ -4683,6 +5514,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 10.08142269463757,
   "relay_kwh": 2.238256329023094,
   "appliance_kwh": 0.0,
@@ -4690,8 +5524,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:15"
+  "end": "21:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4703,15 +5539,18 @@
   "entries": [
    {
     "time": "21:30",
-    "text": "Gap 13.7 kW. Inverter relays carried 5.2 kW. Community battery 8.5 kW (full support).",
+    "text": "Gap 12.5 kW. Inverter relays carried 4.0 kW. Community battery 8.5 kW (full support).",
     "block": 21494,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 13.664351982560255,
+  "peak_gap_kw": 12.46435198256026,
   "blocks": 10,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 21.25159985632726,
   "relay_kwh": 4.692174160637915,
   "appliance_kwh": 0.06547640988299464,
@@ -4719,8 +5558,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4741,6 +5582,9 @@
   "blocks": 6,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 9.320099447857475,
   "relay_kwh": 4.43991053502353,
   "appliance_kwh": 0.0,
@@ -4748,8 +5592,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:00"
+  "end": "22:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4770,6 +5616,9 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 19.27497353410939,
   "relay_kwh": 4.110018531792689,
   "appliance_kwh": 0.12458871290425622,
@@ -4777,8 +5626,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4799,6 +5650,9 @@
   "blocks": 6,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 25.66702780558446,
   "relay_kwh": 4.317902472721051,
   "appliance_kwh": 0.18855306911310193,
@@ -4806,8 +5660,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:45"
+  "end": "20:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4828,6 +5684,9 @@
   "blocks": 13,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 72.1461759629528,
   "relay_kwh": 7.309871415659014,
   "appliance_kwh": 0.13472792230249733,
@@ -4835,8 +5694,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4857,6 +5718,9 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 38.40045389884845,
   "relay_kwh": 4.911270238511481,
   "appliance_kwh": 0.19941302593327392,
@@ -4864,8 +5728,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:30"
+  "end": "20:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4886,6 +5752,9 @@
   "blocks": 22,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 38.71644411646582,
   "relay_kwh": 7.01682746574044,
   "appliance_kwh": 0.029169388719501803,
@@ -4893,8 +5762,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "07:45"
+  "end": "07:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4915,15 +5786,20 @@
   "blocks": 11,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 66.54411818822211,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 65.9458791104223,
   "relay_kwh": 6.999745975630144,
   "appliance_kwh": 0.21885928507960845,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:30"
+  "end": "21:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -4941,7 +5817,7 @@
    },
    {
     "time": "23:30",
-    "text": "Gap 17.6 kW. Inverter relays carried 1.8 kW. Community battery 12.0 kW (essential only). Band 500 W applied to 4 homes because earlier steps left 2.1 kW uncovered. Disconnected 18 homes (1.7 kW) after all other steps were exhausted.",
+    "text": "Gap 17.1 kW. Inverter relays carried 1.8 kW. Community battery 13.2 kW (essential only). Band 500 W applied to 4 homes because earlier steps left 2.1 kW uncovered.",
     "block": 22942,
     "feeder_open": false
    }
@@ -4949,16 +5825,21 @@
   "peak_gap_kw": 20.94122997191319,
   "blocks": 2,
   "homes_banded_max": 4,
-  "homes_shed_max": 18,
-  "battery_kwh": 6.380443414929125,
+  "homes_shed_max": 0,
+  "homes_tripped_max": 11,
+  "homes_locked_out_max": 1,
+  "homes_tripped": 13,
+  "battery_kwh": 6.674145615998835,
   "relay_kwh": 0.9477738506222142,
   "appliance_kwh": 0.019446259146334535,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 41.63902084844969,
-  "meter_trips": 7,
-  "end": "23:45"
+  "meter_trip_home_minutes": 148.94905895839747,
+  "meter_lockout_home_minutes": 15.0,
+  "meter_trips": 22,
+  "end": "23:45",
+  "trips_per_tripped_home": 1.6923076923076923
  },
  {
   "kind": "event",
@@ -4979,6 +5860,9 @@
   "blocks": 17,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 26.671331312463828,
   "relay_kwh": 5.72458157932941,
   "appliance_kwh": 0.07638914486349374,
@@ -4986,8 +5870,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "06:15"
+  "end": "06:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5008,6 +5894,9 @@
   "blocks": 5,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 16.103238009406912,
   "relay_kwh": 3.713151137752256,
   "appliance_kwh": 0.0,
@@ -5015,8 +5904,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:15"
+  "end": "21:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5034,7 +5925,7 @@
    },
    {
     "time": "23:30",
-    "text": "Gap 13.2 kW. Inverter relays carried 1.1 kW. Community battery 3.8 kW (essential only). Band 500 W applied to 4 homes because earlier steps left 0.6 kW uncovered. Disconnected 43 homes (7.6 kW) after all other steps were exhausted.",
+    "text": "Gap 13.2 kW. Inverter relays carried 1.1 kW. Community battery 3.8 kW (essential only). Band 500 W applied to 4 homes because earlier steps left 0.6 kW uncovered. Disconnected 50 homes (7.6 kW) after all other steps were exhausted.",
     "block": 23230,
     "feeder_open": false
    }
@@ -5042,16 +5933,21 @@
   "peak_gap_kw": 19.96311796193705,
   "blocks": 20,
   "homes_banded_max": 4,
-  "homes_shed_max": 43,
-  "battery_kwh": 72.89985511114463,
-  "relay_kwh": 9.369611733449076,
-  "appliance_kwh": 0.07778503658533814,
+  "homes_shed_max": 50,
+  "homes_tripped_max": 7,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 7,
+  "battery_kwh": 72.90259122754614,
+  "relay_kwh": 9.400256804382192,
+  "appliance_kwh": 0.0875081661585054,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 23.67674257224041,
-  "meter_trips": 4,
-  "end": "23:45"
+  "meter_trip_home_minutes": 65.73024941354784,
+  "meter_lockout_home_minutes": 0.0,
+  "meter_trips": 13,
+  "end": "23:45",
+  "trips_per_tripped_home": 1.8571428571428572
  },
  {
   "kind": "event",
@@ -5072,6 +5968,9 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 17.214600560110398,
   "relay_kwh": 5.111166792120823,
   "appliance_kwh": 0.07687905081187901,
@@ -5079,8 +5978,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:45"
+  "end": "22:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5101,6 +6002,9 @@
   "blocks": 6,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 9.33508501826534,
   "relay_kwh": 3.386569718742963,
   "appliance_kwh": 0.06547640988299464,
@@ -5108,8 +6012,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5130,6 +6036,9 @@
   "blocks": 8,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 31.094666429462052,
   "relay_kwh": 4.812456948160914,
   "appliance_kwh": 0.2404559909521114,
@@ -5137,8 +6046,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5156,30 +6067,35 @@
    },
    {
     "time": "21:45",
-    "text": "Gap 29.2 kW. Inverter relays carried 1.5 kW. Community battery 23.9 kW (essential only). Band 500 W applied to 7 homes because earlier steps left 3.4 kW uncovered. Disconnected 1 homes (0.5 kW) after all other steps were exhausted.",
+    "text": "Gap 29.2 kW. Inverter relays carried 1.5 kW. Community battery 24.0 kW (essential only). Band 500 W applied to 7 homes because earlier steps left 3.4 kW uncovered. Disconnected 1 homes (0.5 kW) after all other steps were exhausted.",
     "block": 23799,
     "feeder_open": false
    },
    {
     "time": "22:00",
-    "text": "Gap 29.1 kW. Inverter relays carried 2.5 kW. Band 500 W applied to 7 homes because earlier steps left 1.8 kW uncovered. Disconnected 73 homes (24.9 kW) after all other steps were exhausted.",
+    "text": "Gap 26.5 kW. Inverter relays carried 2.5 kW. Band 500 W applied to 7 homes because earlier steps left 1.0 kW uncovered. Disconnected 115 homes (23.1 kW) after all other steps were exhausted.",
     "block": 23800,
     "feeder_open": false
    }
   ],
   "peak_gap_kw": 29.180776087100327,
   "blocks": 20,
-  "homes_banded_max": 12,
-  "homes_shed_max": 142,
-  "battery_kwh": 72.8789680380056,
-  "relay_kwh": 7.899865326699996,
-  "appliance_kwh": 0.26488943581626856,
+  "homes_banded_max": 7,
+  "homes_shed_max": 115,
+  "homes_tripped_max": 29,
+  "homes_locked_out_max": 25,
+  "homes_tripped": 48,
+  "battery_kwh": 72.8817037166285,
+  "relay_kwh": 8.281078749756817,
+  "appliance_kwh": 0.22123849589427214,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 252.8608346107961,
-  "meter_trips": 42,
-  "end": "24:00"
+  "meter_trip_home_minutes": 2898.452369112492,
+  "meter_lockout_home_minutes": 2160.0,
+  "meter_trips": 107,
+  "end": "24:00",
+  "trips_per_tripped_home": 2.2291666666666665
  },
  {
   "kind": "event",
@@ -5200,6 +6116,9 @@
   "blocks": 12,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 62.53659948499714,
   "relay_kwh": 6.961496208339711,
   "appliance_kwh": 0.1729023655122728,
@@ -5207,8 +6126,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5225,19 +6146,24 @@
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 14.24248368629189,
+  "peak_gap_kw": 14.789969835870878,
   "blocks": 15,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 34.57867091063531,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 35.343743143907886,
   "relay_kwh": 8.179914078194079,
   "appliance_kwh": 0.38796609504637586,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:15"
+  "end": "22:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5258,6 +6184,9 @@
   "blocks": 8,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 38.729062101361166,
   "relay_kwh": 4.8058931419324615,
   "appliance_kwh": 0.058338777439003606,
@@ -5265,8 +6194,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5287,6 +6218,9 @@
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 3.1800455294589165,
   "relay_kwh": 0.6444270364797495,
   "appliance_kwh": 0.019446259146334535,
@@ -5294,8 +6228,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "00:30"
+  "end": "00:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5316,6 +6252,9 @@
   "blocks": 19,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 62.225052112563844,
   "relay_kwh": 6.38303833744987,
   "appliance_kwh": 0.06806190701217088,
@@ -5323,8 +6262,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "07:30"
+  "end": "07:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5341,19 +6282,24 @@
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 13.843954099524822,
+  "peak_gap_kw": 13.662598379097759,
   "blocks": 12,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 27.819709904683357,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 27.631156835570255,
   "relay_kwh": 7.201474686387514,
   "appliance_kwh": 0.18855306911310193,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:30"
+  "end": "21:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5374,6 +6320,9 @@
   "blocks": 8,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 32.7999261906453,
   "relay_kwh": 4.809845423358331,
   "appliance_kwh": 0.05652680589208532,
@@ -5381,8 +6330,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5403,6 +6354,9 @@
   "blocks": 11,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 61.33994390361859,
   "relay_kwh": 6.578552405753459,
   "appliance_kwh": 0.09421134315347553,
@@ -5410,8 +6364,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5432,6 +6388,9 @@
   "blocks": 13,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 28.525172214638122,
   "relay_kwh": 4.1344384810669705,
   "appliance_kwh": 0.0,
@@ -5439,8 +6398,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "09:15"
+  "end": "09:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5461,15 +6422,20 @@
   "blocks": 19,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 58.33491112929953,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 58.13549810336625,
   "relay_kwh": 9.234242759411526,
   "appliance_kwh": 0.2285824146527757,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:45"
+  "end": "23:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5490,6 +6456,9 @@
   "blocks": 1,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 1.1788859139276668,
   "relay_kwh": 0.33440875149261934,
   "appliance_kwh": 0.009421134315347555,
@@ -5497,8 +6466,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "03:30"
+  "end": "03:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5519,6 +6490,9 @@
   "blocks": 17,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 58.63661393472928,
   "relay_kwh": 8.640097150779496,
   "appliance_kwh": 0.04710567157673777,
@@ -5526,8 +6500,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:45"
+  "end": "23:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5548,6 +6524,9 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 21.479161472168794,
   "relay_kwh": 1.978499053853282,
   "appliance_kwh": 0.04340896403163987,
@@ -5555,8 +6534,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "16:00"
+  "end": "16:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5574,30 +6555,35 @@
    },
    {
     "time": "22:00",
-    "text": "Gap 22.5 kW. Inverter relays carried 1.5 kW. Community battery 5.9 kW (essential only). Band 500 W applied to 8 homes because earlier steps left 0.5 kW uncovered. Disconnected 41 homes (14.8 kW) after all other steps were exhausted.",
+    "text": "Gap 22.5 kW. Inverter relays carried 1.5 kW. Community battery 5.9 kW (essential only). Band 500 W applied to 8 homes because earlier steps left 0.5 kW uncovered. Disconnected 58 homes (14.9 kW) after all other steps were exhausted.",
     "block": 25528,
     "feeder_open": false
    },
    {
     "time": "22:15",
-    "text": "Gap 23.1 kW. Inverter relays carried 2.1 kW. Band 500 W applied to 6 homes because earlier steps left 0.8 kW uncovered. Disconnected 81 homes (20.2 kW) after all other steps were exhausted.",
+    "text": "Gap 21.3 kW. Inverter relays carried 1.4 kW. Band 500 W applied to 7 homes because earlier steps left 0.9 kW uncovered. Disconnected 77 homes (19.2 kW) after all other steps were exhausted.",
     "block": 25529,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 23.09105837961448,
+  "peak_gap_kw": 22.513520700827897,
   "blocks": 19,
-  "homes_banded_max": 13,
-  "homes_shed_max": 111,
-  "battery_kwh": 51.312964396017826,
-  "relay_kwh": 8.025183631733782,
-  "appliance_kwh": 0.11903839006872388,
+  "homes_banded_max": 8,
+  "homes_shed_max": 77,
+  "homes_tripped_max": 30,
+  "homes_locked_out_max": 28,
+  "homes_tripped": 50,
+  "battery_kwh": 51.31563929995003,
+  "relay_kwh": 8.327876722621054,
+  "appliance_kwh": 0.07925826162654268,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 247.58257930772047,
-  "meter_trips": 41,
-  "end": "24:00"
+  "meter_trip_home_minutes": 2831.3111599720496,
+  "meter_lockout_home_minutes": 2085.0,
+  "meter_trips": 114,
+  "end": "24:00",
+  "trips_per_tripped_home": 2.28
  },
  {
   "kind": "event",
@@ -5618,6 +6604,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 15.535776826821667,
   "relay_kwh": 1.7526501048335605,
   "appliance_kwh": 0.0,
@@ -5625,8 +6614,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "19:00"
+  "end": "19:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5647,6 +6638,9 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 16.356745324083192,
   "relay_kwh": 4.109839128015989,
   "appliance_kwh": 0.0,
@@ -5654,8 +6648,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5676,6 +6672,9 @@
   "blocks": 18,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 44.11307148132006,
   "relay_kwh": 5.826043367600172,
   "appliance_kwh": 0.0,
@@ -5683,8 +6682,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "09:30"
+  "end": "09:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5705,6 +6706,9 @@
   "blocks": 1,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 4.046625997935445,
   "relay_kwh": 0.7040982296803727,
   "appliance_kwh": 0.0,
@@ -5712,8 +6716,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "19:15"
+  "end": "19:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5734,6 +6740,9 @@
   "blocks": 10,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 23.40319336678022,
   "relay_kwh": 6.013119586563292,
   "appliance_kwh": 0.11546957384672837,
@@ -5741,8 +6750,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5763,6 +6774,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 17.39508408129016,
   "relay_kwh": 2.086878843176941,
   "appliance_kwh": 0.18855306911310193,
@@ -5770,8 +6784,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "19:30"
+  "end": "19:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5792,6 +6808,9 @@
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 5.3800231670673,
   "relay_kwh": 1.289147640081445,
   "appliance_kwh": 0.0,
@@ -5799,8 +6818,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:00"
+  "end": "22:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5821,6 +6842,9 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 12.697251171660522,
   "relay_kwh": 4.464686430730972,
   "appliance_kwh": 0.0,
@@ -5828,8 +6852,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:45"
+  "end": "21:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5850,6 +6876,9 @@
   "blocks": 8,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 27.98347845748923,
   "relay_kwh": 5.033362408457124,
   "appliance_kwh": 0.0,
@@ -5857,8 +6886,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:00"
+  "end": "22:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5879,6 +6910,9 @@
   "blocks": 9,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 33.767285962575,
   "relay_kwh": 5.609513168414551,
   "appliance_kwh": 0.009723129573167268,
@@ -5886,8 +6920,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:00"
+  "end": "22:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5908,6 +6944,9 @@
   "blocks": 13,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 59.03336907773828,
   "relay_kwh": 7.158317104164337,
   "appliance_kwh": 0.0,
@@ -5915,8 +6954,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:00"
+  "end": "23:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5937,6 +6978,9 @@
   "blocks": 4,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 17.687532249469548,
   "relay_kwh": 2.3821737268129644,
   "appliance_kwh": 0.18855306911310193,
@@ -5944,8 +6988,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:00"
+  "end": "20:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5966,6 +7012,9 @@
   "blocks": 9,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 20.39729959161328,
   "relay_kwh": 4.658753065954012,
   "appliance_kwh": 0.0,
@@ -5973,8 +7022,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -5995,15 +7046,20 @@
   "blocks": 19,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 69.11812939608029,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 68.74102325785411,
   "relay_kwh": 8.638222122589577,
   "appliance_kwh": 0.18855306911310193,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:30"
+  "end": "23:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6020,31 +7076,36 @@
     "feeder_open": false
    },
    {
-    "time": "23:30",
-    "text": "Gap 10.4 kW. Inverter relays carried 1.3 kW. Community battery 1.5 kW (essential only). Band 500 W applied to 0 homes because earlier steps left 0.0 kW uncovered. Disconnected 79 homes (7.7 kW) after all other steps were exhausted.",
-    "block": 28702,
+    "time": "23:15",
+    "text": "Gap 11.2 kW. Inverter relays carried 2.3 kW. Community battery 8.3 kW (essential only). Band 500 W applied to 1 homes because earlier steps left 0.1 kW uncovered. Disconnected 3 homes (0.7 kW) after all other steps were exhausted.",
+    "block": 28701,
     "feeder_open": false
    },
    {
-    "time": "23:45",
-    "text": "Gap 11.3 kW. Inverter relays carried 0.2 kW. Band 500 W applied to 0 homes because earlier steps left 0.0 kW uncovered. Disconnected 61 homes (11.2 kW) after all other steps were exhausted.",
-    "block": 28703,
+    "time": "23:30",
+    "text": "Gap 10.6 kW. Inverter relays carried 1.0 kW. Band 500 W applied to 0 homes because earlier steps left 0.0 kW uncovered. Disconnected 96 homes (9.6 kW) after all other steps were exhausted.",
+    "block": 28702,
     "feeder_open": false
    }
   ],
   "peak_gap_kw": 18.58572561022423,
   "blocks": 23,
-  "homes_banded_max": 0,
-  "homes_shed_max": 79,
-  "battery_kwh": 72.72177274946337,
-  "relay_kwh": 9.228840620980701,
+  "homes_banded_max": 1,
+  "homes_shed_max": 101,
+  "homes_tripped_max": 3,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 3,
+  "battery_kwh": 72.72450756239307,
+  "relay_kwh": 9.134577751362116,
   "appliance_kwh": 0.18855306911310193,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 0.0,
-  "meter_trips": 0,
-  "end": "24:00"
+  "meter_trip_home_minutes": 30.93520972270162,
+  "meter_lockout_home_minutes": 0.0,
+  "meter_trips": 5,
+  "end": "24:00",
+  "trips_per_tripped_home": 1.6666666666666667
  },
  {
   "kind": "event",
@@ -6062,13 +7123,13 @@
    },
    {
     "time": "22:30",
-    "text": "Gap 22.0 kW. Inverter relays carried 2.0 kW. Community battery 16.1 kW (essential only). Band 500 W applied to 1 homes because earlier steps left 0.5 kW uncovered. Disconnected 15 homes (3.5 kW) after all other steps were exhausted.",
+    "text": "Gap 22.0 kW. Inverter relays carried 2.0 kW. Community battery 16.1 kW (essential only). Band 500 W applied to 1 homes because earlier steps left 0.5 kW uncovered. Disconnected 18 homes (3.5 kW) after all other steps were exhausted.",
     "block": 28794,
     "feeder_open": false
    },
    {
     "time": "22:45",
-    "text": "Gap 20.0 kW. Inverter relays carried 2.6 kW. Band 500 W applied to 1 homes because earlier steps left 0.2 kW uncovered. Disconnected 146 homes (17.1 kW) after all other steps were exhausted.",
+    "text": "Gap 19.5 kW. Inverter relays carried 2.6 kW. Band 500 W applied to 1 homes because earlier steps left 0.2 kW uncovered. Disconnected 109 homes (16.7 kW) after all other steps were exhausted.",
     "block": 28795,
     "feeder_open": false
    }
@@ -6076,16 +7137,21 @@
   "peak_gap_kw": 26.324056602001704,
   "blocks": 15,
   "homes_banded_max": 1,
-  "homes_shed_max": 146,
-  "battery_kwh": 72.71013726582348,
-  "relay_kwh": 7.69298662127086,
+  "homes_shed_max": 109,
+  "homes_tripped_max": 6,
+  "homes_locked_out_max": 1,
+  "homes_tripped": 8,
+  "battery_kwh": 72.71287164118309,
+  "relay_kwh": 7.713138561205313,
   "appliance_kwh": 0.03273820494149732,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 47.37663757212083,
-  "meter_trips": 8,
-  "end": "23:00"
+  "meter_trip_home_minutes": 106.1531895739715,
+  "meter_lockout_home_minutes": 15.0,
+  "meter_trips": 16,
+  "end": "23:00",
+  "trips_per_tripped_home": 2.0
  },
  {
   "kind": "event",
@@ -6106,6 +7172,9 @@
   "blocks": 1,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 3.939769838328882,
   "relay_kwh": 0.6516054514267668,
   "appliance_kwh": 0.0,
@@ -6113,8 +7182,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:00"
+  "end": "22:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6135,6 +7206,9 @@
   "blocks": 9,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 27.581620791812934,
   "relay_kwh": 5.571281263395414,
   "appliance_kwh": 0.0,
@@ -6142,8 +7216,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:00"
+  "end": "23:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6164,6 +7240,9 @@
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 3.373610767865981,
   "relay_kwh": 0.5723238242510933,
   "appliance_kwh": 0.0,
@@ -6171,8 +7250,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "05:30"
+  "end": "05:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6193,6 +7274,9 @@
   "blocks": 9,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 17.87192430950678,
   "relay_kwh": 5.503895579523984,
   "appliance_kwh": 0.0,
@@ -6200,8 +7284,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:15"
+  "end": "21:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6219,30 +7305,35 @@
    },
    {
     "time": "22:30",
-    "text": "Gap 21.4 kW. Inverter relays carried 2.4 kW. Community battery 6.4 kW (essential only). Band 500 W applied to 2 homes because earlier steps left 1.5 kW uncovered. Disconnected 41 homes (11.1 kW) after all other steps were exhausted.",
+    "text": "Gap 21.4 kW. Inverter relays carried 2.4 kW. Community battery 6.5 kW (essential only). Band 500 W applied to 2 homes because earlier steps left 1.5 kW uncovered. Disconnected 75 homes (11.1 kW) after all other steps were exhausted.",
     "block": 29274,
     "feeder_open": false
    },
    {
     "time": "22:45",
-    "text": "Gap 20.0 kW. Inverter relays carried 0.2 kW. Band 500 W applied to 5 homes because earlier steps left 1.8 kW uncovered. Disconnected 89 homes (18.0 kW) after all other steps were exhausted.",
+    "text": "Gap 17.9 kW. Inverter relays carried 0.9 kW. Band 500 W applied to 2 homes because earlier steps left 1.6 kW uncovered. Disconnected 100 homes (15.4 kW) after all other steps were exhausted.",
     "block": 29275,
     "feeder_open": false
    }
   ],
   "peak_gap_kw": 24.58878964262007,
   "blocks": 16,
-  "homes_banded_max": 5,
-  "homes_shed_max": 89,
-  "battery_kwh": 72.69006093574775,
-  "relay_kwh": 7.714317506893776,
+  "homes_banded_max": 2,
+  "homes_shed_max": 100,
+  "homes_tripped_max": 7,
+  "homes_locked_out_max": 3,
+  "homes_tripped": 9,
+  "battery_kwh": 72.69279487360731,
+  "relay_kwh": 7.610717201165334,
   "appliance_kwh": 0.0,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 47.696875138307284,
-  "meter_trips": 8,
-  "end": "23:00"
+  "meter_trip_home_minutes": 154.18956916205465,
+  "meter_lockout_home_minutes": 45.0,
+  "meter_trips": 19,
+  "end": "23:00",
+  "trips_per_tripped_home": 2.111111111111111
  },
  {
   "kind": "event",
@@ -6263,15 +7354,20 @@
   "blocks": 15,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 58.37276182930074,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 58.17334880336747,
   "relay_kwh": 7.76729661711451,
   "appliance_kwh": 0.19941302593327392,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:45"
+  "end": "22:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6292,6 +7388,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 4.7609827824060895,
   "relay_kwh": 1.8041778421872146,
   "appliance_kwh": 0.0,
@@ -6299,8 +7398,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:00"
+  "end": "20:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6318,30 +7419,35 @@
    },
    {
     "time": "22:00",
-    "text": "Gap 24.1 kW. Inverter relays carried 2.0 kW. Community battery 16.1 kW (essential only). Band 500 W applied to 3 homes because earlier steps left 3.3 kW uncovered. Disconnected 14 homes (2.7 kW) after all other steps were exhausted.",
+    "text": "Gap 24.1 kW. Inverter relays carried 2.0 kW. Community battery 16.2 kW (essential only). Band 500 W applied to 3 homes because earlier steps left 3.3 kW uncovered. Disconnected 12 homes (2.7 kW) after all other steps were exhausted.",
     "block": 29848,
     "feeder_open": false
    },
    {
     "time": "22:15",
-    "text": "Gap 24.4 kW. Inverter relays carried 2.3 kW. Band 500 W applied to 2 homes because earlier steps left 3.2 kW uncovered. Disconnected 124 homes (19.0 kW) after all other steps were exhausted.",
+    "text": "Gap 23.3 kW. Inverter relays carried 2.0 kW. Band 500 W applied to 2 homes because earlier steps left 3.2 kW uncovered. Disconnected 110 homes (18.2 kW) after all other steps were exhausted.",
     "block": 29849,
     "feeder_open": false
    }
   ],
   "peak_gap_kw": 24.69342929930274,
   "blocks": 20,
-  "homes_banded_max": 8,
-  "homes_shed_max": 153,
-  "battery_kwh": 72.66832912686016,
-  "relay_kwh": 7.903648636064894,
+  "homes_banded_max": 3,
+  "homes_shed_max": 110,
+  "homes_tripped_max": 8,
+  "homes_locked_out_max": 4,
+  "homes_tripped": 17,
+  "battery_kwh": 72.67109453337382,
+  "relay_kwh": 8.302371746586157,
   "appliance_kwh": 0.0,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 101.24329051100325,
-  "meter_trips": 17,
-  "end": "23:45"
+  "meter_trip_home_minutes": 514.0779064379727,
+  "meter_lockout_home_minutes": 330.0,
+  "meter_trips": 31,
+  "end": "23:45",
+  "trips_per_tripped_home": 1.8235294117647058
  },
  {
   "kind": "event",
@@ -6362,6 +7468,9 @@
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 10.853624134267587,
   "relay_kwh": 1.1907199521313878,
   "appliance_kwh": 0.19941302593327392,
@@ -6369,8 +7478,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "19:30"
+  "end": "19:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6388,13 +7499,13 @@
    },
    {
     "time": "23:00",
-    "text": "Gap 17.2 kW. Inverter relays carried 2.5 kW. Community battery 0.6 kW (essential only). Band 500 W applied to 1 homes because earlier steps left 0.1 kW uncovered. Disconnected 75 homes (14.2 kW) after all other steps were exhausted.",
+    "text": "Gap 17.2 kW. Inverter relays carried 2.5 kW. Community battery 1.4 kW (essential only). Band 500 W applied to 1 homes because earlier steps left 0.1 kW uncovered. Disconnected 107 homes (13.4 kW) after all other steps were exhausted.",
     "block": 30236,
     "feeder_open": false
    },
    {
     "time": "23:15",
-    "text": "Gap 14.7 kW. Inverter relays carried 1.1 kW. Band 500 W applied to 0 homes because earlier steps left 0.0 kW uncovered. Disconnected 153 homes (13.7 kW) after all other steps were exhausted.",
+    "text": "Gap 14.2 kW. Inverter relays carried 0.8 kW. Band 500 W applied to 0 homes because earlier steps left 0.0 kW uncovered. Disconnected 122 homes (13.4 kW) after all other steps were exhausted.",
     "block": 30237,
     "feeder_open": false
    }
@@ -6402,16 +7513,21 @@
   "peak_gap_kw": 23.418508003490896,
   "blocks": 21,
   "homes_banded_max": 1,
-  "homes_shed_max": 169,
-  "battery_kwh": 72.6549656143384,
-  "relay_kwh": 8.703784397488818,
+  "homes_shed_max": 124,
+  "homes_tripped_max": 6,
+  "homes_locked_out_max": 1,
+  "homes_tripped": 7,
+  "battery_kwh": 72.65773057838697,
+  "relay_kwh": 8.680895730151976,
   "appliance_kwh": 0.19941302593327392,
   "lowest_band_w": 500,
   "feeder_open": false,
   "feeder_open_blocks": 0,
-  "meter_trip_home_minutes": 16.116314153032476,
-  "meter_trips": 3,
-  "end": "24:00"
+  "meter_trip_home_minutes": 94.20965988690192,
+  "meter_lockout_home_minutes": 45.0,
+  "meter_trips": 9,
+  "end": "24:00",
+  "trips_per_tripped_home": 1.2857142857142858
  },
  {
   "kind": "event",
@@ -6432,6 +7548,9 @@
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 9.080906359076693,
   "relay_kwh": 1.2252112584428823,
   "appliance_kwh": 0.19941302593327392,
@@ -6439,8 +7558,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:15"
+  "end": "20:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6461,6 +7582,9 @@
   "blocks": 13,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 16.298821295661128,
   "relay_kwh": 2.978915974485174,
   "appliance_kwh": 0.10363247746882308,
@@ -6468,8 +7592,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "04:30"
+  "end": "04:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6490,15 +7616,20 @@
   "blocks": 15,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 13.419179832883957,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 13.98292533042993,
   "relay_kwh": 2.8972898021871423,
   "appliance_kwh": 1.12749099509195,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "10:30"
+  "end": "10:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6519,6 +7650,9 @@
   "blocks": 12,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 45.47296252117822,
   "relay_kwh": 6.768565949946978,
   "appliance_kwh": 0.20883416024862148,
@@ -6526,8 +7660,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:15"
+  "end": "22:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6548,6 +7684,9 @@
   "blocks": 8,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 26.691339985832805,
   "relay_kwh": 4.021363937354483,
   "appliance_kwh": 0.0,
@@ -6555,8 +7694,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6577,6 +7718,9 @@
   "blocks": 10,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 15.192112135338082,
   "relay_kwh": 2.5466309174314983,
   "appliance_kwh": 1.7170049556668676,
@@ -6584,8 +7728,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "08:00"
+  "end": "08:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6606,6 +7752,9 @@
   "blocks": 13,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 33.41919918309147,
   "relay_kwh": 6.692539667396054,
   "appliance_kwh": 0.0,
@@ -6613,8 +7762,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6635,6 +7786,9 @@
   "blocks": 10,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 16.96126227838694,
   "relay_kwh": 6.023073718114916,
   "appliance_kwh": 0.0,
@@ -6642,8 +7796,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:15"
+  "end": "22:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6664,6 +7820,9 @@
   "blocks": 7,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 4.740529822013963,
   "relay_kwh": 0.35355995754540065,
   "appliance_kwh": 0.0,
@@ -6671,8 +7830,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "09:00"
+  "end": "09:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6693,6 +7854,9 @@
   "blocks": 17,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 39.04920616887026,
   "relay_kwh": 6.821653927203199,
   "appliance_kwh": 0.0,
@@ -6700,8 +7864,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6722,6 +7888,9 @@
   "blocks": 14,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 17.821257646131887,
   "relay_kwh": 6.391887665527866,
   "appliance_kwh": 0.0,
@@ -6729,8 +7898,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:45"
+  "end": "22:45",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6751,6 +7922,9 @@
   "blocks": 5,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 5.349381972095441,
   "relay_kwh": 1.4953381492823579,
   "appliance_kwh": 0.0,
@@ -6758,8 +7932,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6780,6 +7956,9 @@
   "blocks": 16,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 23.940080000444738,
   "relay_kwh": 6.552395000096031,
   "appliance_kwh": 0.0,
@@ -6787,8 +7966,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6809,6 +7990,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 10.07129201643913,
   "relay_kwh": 1.523141565635713,
   "appliance_kwh": 0.0,
@@ -6816,8 +8000,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "22:15"
+  "end": "22:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6838,6 +8024,9 @@
   "blocks": 10,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 11.084429765908032,
   "relay_kwh": 4.525954129427813,
   "appliance_kwh": 0.0,
@@ -6845,8 +8034,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:30"
+  "end": "23:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6867,6 +8058,9 @@
   "blocks": 13,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 22.939442160492426,
   "relay_kwh": 5.3831982994135865,
   "appliance_kwh": 0.0,
@@ -6874,8 +8068,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6896,6 +8092,9 @@
   "blocks": 3,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 13.736477651228714,
   "relay_kwh": 1.4774621368495469,
   "appliance_kwh": 0.19941302593327392,
@@ -6903,8 +8102,10 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "20:30"
+  "end": "20:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6916,24 +8117,29 @@
   "entries": [
    {
     "time": "20:45",
-    "text": "Gap 21.5 kW. Held 0.8 kW of appliance rebound. Inverter relays carried 3.9 kW. Community battery 16.9 kW (full support).",
+    "text": "Gap 20.7 kW. Inverter relays carried 3.9 kW. Community battery 16.9 kW (full support).",
     "block": 34739,
     "feeder_open": false
    }
   ],
-  "peak_gap_kw": 21.51647700197348,
+  "peak_gap_kw": 20.71882489824038,
   "blocks": 2,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 8.147552316973833,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 8.147552316973831,
   "relay_kwh": 1.024739473902966,
   "appliance_kwh": 0.0,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "21:15"
+  "end": "21:15",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6954,15 +8160,20 @@
   "blocks": 18,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
-  "battery_kwh": 31.742324139290375,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
+  "battery_kwh": 32.16287010479727,
   "relay_kwh": 7.308324608124462,
   "appliance_kwh": 0.38796609504637586,
   "lowest_band_w": null,
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "23:30"
+  "end": "23:30",
+  "trips_per_tripped_home": 0.0
  },
  {
   "kind": "event",
@@ -6983,6 +8194,9 @@
   "blocks": 16,
   "homes_banded_max": 0,
   "homes_shed_max": 0,
+  "homes_tripped_max": 0,
+  "homes_locked_out_max": 0,
+  "homes_tripped": 0,
   "battery_kwh": 41.362939409418935,
   "relay_kwh": 6.512105032927342,
   "appliance_kwh": 0.0,
@@ -6990,7 +8204,9 @@
   "feeder_open": false,
   "feeder_open_blocks": 0,
   "meter_trip_home_minutes": 0.0,
+  "meter_lockout_home_minutes": 0.0,
   "meter_trips": 0,
-  "end": "24:00"
+  "end": "24:00",
+  "trips_per_tripped_home": 0.0
  }
 ]
