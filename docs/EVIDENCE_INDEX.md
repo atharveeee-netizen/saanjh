@@ -90,7 +90,7 @@ headline.
 | Result bundles meet versioned contracts | `tests/test_contracts.py`, `simulation/contracts.py` | `python -m simulation.contracts` | TESTED |
 | Docs match `results.json` | `scripts/render_results.py --check` | same | TESTED |
 | UI replay data sync | `scripts/sync_ui_data.py`, `tests/test_ui_data_sync.py` | `python scripts/sync_ui_data.py --check` | TESTED |
-| UI: hash routes, chart offsets, approvals, SLDC split, Marathi, offline operator app, axe, API mode against the FastAPI backend | `ui/e2e/*.spec.ts` | `cd ui && npm run build && npm run test:e2e` (starts `vite preview` and the backend) | TESTED (66 tests) |
+| UI: hash routes, chart offsets, approvals, SLDC split, Marathi, offline operator app, axe, API mode against the FastAPI backend | `ui/e2e/*.spec.ts` | `cd ui && npm run build && npm run test:e2e` (starts `vite preview` and the backend) | TESTED (67 tests) |
 | OpenAPI parity | `scripts/export_openapi.py`, `tests/test_openapi.py` | `python scripts/export_openapi.py --check` | TESTED |
 | SQLite backup and restore | `gateway/backup.py`, `tests/test_backup.py` | `pytest tests/test_backup.py -q` | TESTED |
 | Fault injection and soak invariants | `tests/test_fault_injection.py`, `tests/test_soak.py` | `pytest tests/test_fault_injection.py tests/test_soak.py -q` | TESTED |

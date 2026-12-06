@@ -163,8 +163,18 @@ test.describe("D3/F4: disconnections and the household list", () => {
   });
 
   test("an event without a per-home list says so", async ({ page }) => {
-    test.skip(!missing, "every event has a household list in this bundle");
-    await page.goto(`/#/events/${missing!.id}`);
+    // Current exports have a list for every event, so simulate an older bundle: flag one event as not
+    // exported and make its file 404. The panel must say so instead of disappearing.
+    const target = missing ?? EVO;
+    await page.route("**/data/dt_DT-0423/events.json", async (route) => {
+      const res = await route.fetch();
+      const raw = await res.json();
+      const list = (Array.isArray(raw) ? raw : raw.events) as Record<string, unknown>[];
+      for (const ev of list) if (ev.id === target.id) { ev.households_exported = false; delete ev.households; }
+      await route.fulfill({ response: res, json: raw });
+    });
+    await page.route(`**/event_households/${target.id}.json`, (route) => route.fulfill({ status: 404, body: "" }));
+    await page.goto(`/#/events/${target.id}`);
     await expect(page.getByTestId("households-not-exported")).toContainText("Household list not exported for this event", { timeout: 20_000 });
   });
 });
