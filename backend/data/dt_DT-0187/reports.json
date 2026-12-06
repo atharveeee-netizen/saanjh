@@ -3,13 +3,19 @@
  "year": 2023,
  "label": "SIMULATED on inputs calibrated to real data",
  "regime": "dt_allocation",
+ "basis": {
+  "months": "seed0_replay",
+  "reliability_indices": "seed0_replay",
+  "reliability_indices_mean": "mean_30_seeds",
+  "reliability_indices_regime_b": "mean_10_seeds"
+ },
  "months": [
   {
    "month": 1,
    "deficit_hours": 7.5,
    "feeder_open_hours": 0.0,
    "baseline_outage_hours_per_home": 3.5,
-   "baseline_per_home_outage_hours_per_home": 2.5,
+   "baseline_per_home_outage_hours_per_home": 2.2,
    "saanjh_outage_hours_per_home": 0.0,
    "banded_home_hours": 0.0,
    "meter_trip_home_hours": 0.0,
@@ -20,7 +26,7 @@
    "month": 2,
    "deficit_hours": 1.0,
    "feeder_open_hours": 0.0,
-   "baseline_outage_hours_per_home": 0.4,
+   "baseline_outage_hours_per_home": 0.5,
    "baseline_per_home_outage_hours_per_home": 0.3,
    "saanjh_outage_hours_per_home": 0.0,
    "banded_home_hours": 0.0,
@@ -32,7 +38,7 @@
    "month": 3,
    "deficit_hours": 18.5,
    "feeder_open_hours": 0.0,
-   "baseline_outage_hours_per_home": 7.6,
+   "baseline_outage_hours_per_home": 8.0,
    "baseline_per_home_outage_hours_per_home": 5.0,
    "saanjh_outage_hours_per_home": 0.0,
    "banded_home_hours": 0.0,
@@ -45,10 +51,10 @@
    "deficit_hours": 11.2,
    "feeder_open_hours": 0.0,
    "baseline_outage_hours_per_home": 4.8,
-   "baseline_per_home_outage_hours_per_home": 3.4,
+   "baseline_per_home_outage_hours_per_home": 3.3,
    "saanjh_outage_hours_per_home": 0.0,
    "banded_home_hours": 6.8,
-   "meter_trip_home_hours": 3.8,
+   "meter_trip_home_hours": 6.0,
    "demand_flexibility_kwh": 47.3,
    "community_battery_kwh": 151.6
   },
@@ -56,44 +62,44 @@
    "month": 5,
    "deficit_hours": 25.5,
    "feeder_open_hours": 0.0,
-   "baseline_outage_hours_per_home": 12.8,
+   "baseline_outage_hours_per_home": 12.4,
    "baseline_per_home_outage_hours_per_home": 7.9,
    "saanjh_outage_hours_per_home": 0.0,
-   "banded_home_hours": 9.8,
-   "meter_trip_home_hours": 4.1,
-   "demand_flexibility_kwh": 90.2,
-   "community_battery_kwh": 285.3
+   "banded_home_hours": 5.0,
+   "meter_trip_home_hours": 5.7,
+   "demand_flexibility_kwh": 88.9,
+   "community_battery_kwh": 282.9
   },
   {
    "month": 6,
    "deficit_hours": 22.8,
    "feeder_open_hours": 0.0,
-   "baseline_outage_hours_per_home": 11.8,
-   "baseline_per_home_outage_hours_per_home": 8.6,
+   "baseline_outage_hours_per_home": 11.5,
+   "baseline_per_home_outage_hours_per_home": 8.5,
    "saanjh_outage_hours_per_home": 0.0,
    "banded_home_hours": 0.0,
    "meter_trip_home_hours": 0.0,
-   "demand_flexibility_kwh": 114.8,
-   "community_battery_kwh": 375.6
+   "demand_flexibility_kwh": 114.7,
+   "community_battery_kwh": 375.4
   },
   {
    "month": 7,
    "deficit_hours": 26.5,
    "feeder_open_hours": 0.0,
    "baseline_outage_hours_per_home": 13.2,
-   "baseline_per_home_outage_hours_per_home": 9.5,
+   "baseline_per_home_outage_hours_per_home": 9.6,
    "saanjh_outage_hours_per_home": 0.1,
-   "banded_home_hours": 4.5,
-   "meter_trip_home_hours": 2.4,
-   "demand_flexibility_kwh": 96.2,
+   "banded_home_hours": 5.0,
+   "meter_trip_home_hours": 3.1,
+   "demand_flexibility_kwh": 96.4,
    "community_battery_kwh": 352.0
   },
   {
    "month": 8,
    "deficit_hours": 7.5,
    "feeder_open_hours": 0.0,
-   "baseline_outage_hours_per_home": 2.9,
-   "baseline_per_home_outage_hours_per_home": 2.1,
+   "baseline_outage_hours_per_home": 3.0,
+   "baseline_per_home_outage_hours_per_home": 2.0,
    "saanjh_outage_hours_per_home": 0.0,
    "banded_home_hours": 0.0,
    "meter_trip_home_hours": 0.0,
@@ -104,8 +110,8 @@
    "month": 9,
    "deficit_hours": 11.2,
    "feeder_open_hours": 0.0,
-   "baseline_outage_hours_per_home": 5.7,
-   "baseline_per_home_outage_hours_per_home": 3.6,
+   "baseline_outage_hours_per_home": 5.5,
+   "baseline_per_home_outage_hours_per_home": 3.5,
    "saanjh_outage_hours_per_home": 0.0,
    "banded_home_hours": 0.0,
    "meter_trip_home_hours": 0.0,
@@ -116,7 +122,7 @@
    "month": 10,
    "deficit_hours": 4.5,
    "feeder_open_hours": 0.0,
-   "baseline_outage_hours_per_home": 1.9,
+   "baseline_outage_hours_per_home": 2.0,
    "baseline_per_home_outage_hours_per_home": 1.2,
    "saanjh_outage_hours_per_home": 0.0,
    "banded_home_hours": 0.0,
@@ -126,190 +132,317 @@
   },
   {
    "month": 11,
-   "deficit_hours": 8.0,
+   "deficit_hours": 7.5,
    "feeder_open_hours": 0.0,
-   "baseline_outage_hours_per_home": 4.1,
-   "baseline_per_home_outage_hours_per_home": 3.1,
+   "baseline_outage_hours_per_home": 3.8,
+   "baseline_per_home_outage_hours_per_home": 2.8,
    "saanjh_outage_hours_per_home": 0.0,
    "banded_home_hours": 0.0,
    "meter_trip_home_hours": 0.0,
-   "demand_flexibility_kwh": 28.9,
-   "community_battery_kwh": 70.2
+   "demand_flexibility_kwh": 25.3,
+   "community_battery_kwh": 61.9
   },
   {
    "month": 12,
    "deficit_hours": 16.8,
    "feeder_open_hours": 0.0,
-   "baseline_outage_hours_per_home": 7.1,
-   "baseline_per_home_outage_hours_per_home": 4.3,
+   "baseline_outage_hours_per_home": 6.9,
+   "baseline_per_home_outage_hours_per_home": 4.6,
    "saanjh_outage_hours_per_home": 0.0,
    "banded_home_hours": 0.0,
    "meter_trip_home_hours": 0.0,
    "demand_flexibility_kwh": 38.9,
-   "community_battery_kwh": 97.4
+   "community_battery_kwh": 94.3
   }
  ],
  "reliability_indices": {
   "baseline": {
-   "saifi": 221.75,
-   "saidi_min": 4556.25,
-   "caidi_min": 20.546786922209694,
+   "saifi": 87.75,
+   "saidi_min": 4503.75,
+   "caidi_min": 51.324786324786324,
    "by_lt_feeder": [
     {
      "feeder": 1,
-     "saifi": 208.0,
-     "saidi_min": 4560.0
+     "saifi": 87.0,
+     "saidi_min": 4500.0
     },
     {
      "feeder": 2,
-     "saifi": 236.0,
-     "saidi_min": 4560.0
+     "saifi": 87.0,
+     "saidi_min": 4515.0
     },
     {
      "feeder": 3,
-     "saifi": 214.0,
-     "saidi_min": 4560.0
+     "saifi": 91.0,
+     "saidi_min": 4515.0
     },
     {
      "feeder": 4,
-     "saifi": 229.0,
-     "saidi_min": 4545.0
+     "saifi": 86.0,
+     "saidi_min": 4485.0
     }
    ],
-   "planned_min": 4556.25,
+   "planned_min": 4503.75,
    "unplanned_min": 0.0,
-   "planned_saifi": 221.75,
+   "planned_saifi": 87.75,
    "unplanned_saifi": 0.0,
    "meter_trip_min": 0.0,
+   "meter_lockout_min": 0.0,
    "feeder_open_min": 0.0,
+   "outage_hours_per_home": 75.0625,
    "label": "SIMULATED",
-   "note": "Per home per year. Shortfall outages only (fault outages not modelled). Planned = rotational/scheduled disconnection at the DT; unplanned = open 11 kV feeder plus smart-meter load-limit trips. The feeder-open part is identical for every policy, so a SAANJH unplanned SAIDI above the baselines' is its meter-trip minutes (meter_trip_min), not a bookkeeping error: the baselines never band, so they never trip a meter."
+   "basis": "seed0_replay",
+   "note": "Per home per year. Shortfall outages only (fault outages not modelled). One interruption = one contiguous spell off supply per home; each smart-meter load-limit trip is its own spell. SAIDI minutes / 60 = outage_hours_per_home of the same run (disconnection, open feeder, meter lockout and trip minutes). Planned = rotational/scheduled disconnection at the DT; unplanned = open 11 kV feeder plus meter trips and lockouts. The baselines never band, so they never trip a meter.",
+   "case": "LT-feeder rotation (regime A)"
   },
   "baseline_per_home": {
-   "saifi": 196.79,
-   "saidi_min": 3077.175,
-   "caidi_min": 15.636846384470758,
+   "saifi": 60.815,
+   "saidi_min": 3054.975,
+   "caidi_min": 50.23390610869029,
    "by_lt_feeder": [
     {
      "feeder": 1,
-     "saifi": 198.52,
-     "saidi_min": 3107.7
+     "saifi": 61.8,
+     "saidi_min": 3084.3
     },
     {
      "feeder": 2,
-     "saifi": 200.38,
-     "saidi_min": 3108.6
+     "saifi": 61.22,
+     "saidi_min": 3086.1
     },
     {
      "feeder": 3,
-     "saifi": 186.4,
-     "saidi_min": 2984.7
+     "saifi": 59.3,
+     "saidi_min": 2963.4
     },
     {
      "feeder": 4,
-     "saifi": 201.86,
-     "saidi_min": 3107.7
+     "saifi": 60.94,
+     "saidi_min": 3086.1
     }
    ],
-   "planned_min": 3077.175,
+   "planned_min": 3054.975,
    "unplanned_min": 0.0,
-   "planned_saifi": 196.79,
+   "planned_saifi": 60.815,
    "unplanned_saifi": 0.0,
    "meter_trip_min": 0.0,
+   "meter_lockout_min": 0.0,
    "feeder_open_min": 0.0,
+   "outage_hours_per_home": 50.91625,
    "label": "SIMULATED",
-   "note": "Per home per year. Shortfall outages only (fault outages not modelled). Planned = rotational/scheduled disconnection at the DT; unplanned = open 11 kV feeder plus smart-meter load-limit trips. The feeder-open part is identical for every policy, so a SAANJH unplanned SAIDI above the baselines' is its meter-trip minutes (meter_trip_min), not a bookkeeping error: the baselines never band, so they never trip a meter."
+   "basis": "seed0_replay",
+   "note": "Per home per year. Shortfall outages only (fault outages not modelled). One interruption = one contiguous spell off supply per home; each smart-meter load-limit trip is its own spell. SAIDI minutes / 60 = outage_hours_per_home of the same run (disconnection, open feeder, meter lockout and trip minutes). Planned = rotational/scheduled disconnection at the DT; unplanned = open 11 kV feeder plus meter trips and lockouts. The baselines never band, so they never trip a meter.",
+   "case": "Per-home rotation (regime A)"
   },
   "saanjh": {
-   "saifi": 0.97,
-   "saidi_min": 9.81710294654815,
-   "caidi_min": 10.120724687163042,
+   "saifi": 1.23,
+   "saidi_min": 13.273565670756351,
+   "caidi_min": 10.791516805492968,
    "by_lt_feeder": [
     {
      "feeder": 1,
-     "saifi": 0.98,
-     "saidi_min": 10.272987726668
+     "saifi": 1.22,
+     "saidi_min": 13.843048201625999
     },
     {
      "feeder": 2,
-     "saifi": 1.16,
-     "saidi_min": 11.060250921930999
+     "saifi": 1.52,
+     "saidi_min": 16.9502074023308
     },
     {
      "feeder": 3,
-     "saifi": 1.08,
-     "saidi_min": 10.963785964257
+     "saifi": 1.3,
+     "saidi_min": 12.0423345397652
     },
     {
      "feeder": 4,
-     "saifi": 0.66,
-     "saidi_min": 6.9713871733366
+     "saifi": 0.88,
+     "saidi_min": 10.258672539303399
     }
    ],
-   "planned_min": 6.75,
-   "unplanned_min": 3.0671029465481503,
-   "planned_saifi": 0.45,
-   "unplanned_saifi": 0.52,
-   "meter_trip_min": 3.0671029465481503,
+   "planned_min": 6.6,
+   "unplanned_min": 6.673565670756352,
+   "planned_saifi": 0.44,
+   "unplanned_saifi": 0.79,
+   "meter_trip_min": 6.673565670756352,
+   "meter_lockout_min": 2.25,
    "feeder_open_min": 0.0,
+   "outage_hours_per_home": 0.22122609451260586,
    "label": "SIMULATED",
-   "note": "Per home per year. Shortfall outages only (fault outages not modelled). Planned = rotational/scheduled disconnection at the DT; unplanned = open 11 kV feeder plus smart-meter load-limit trips. The feeder-open part is identical for every policy, so a SAANJH unplanned SAIDI above the baselines' is its meter-trip minutes (meter_trip_min), not a bookkeeping error: the baselines never band, so they never trip a meter."
+   "basis": "seed0_replay",
+   "note": "Per home per year. Shortfall outages only (fault outages not modelled). One interruption = one contiguous spell off supply per home; each smart-meter load-limit trip is its own spell. SAIDI minutes / 60 = outage_hours_per_home of the same run (disconnection, open feeder, meter lockout and trip minutes). Planned = rotational/scheduled disconnection at the DT; unplanned = open 11 kV feeder plus meter trips and lockouts. The baselines never band, so they never trip a meter.",
+   "case": "SAANJH (regime A)"
   }
  },
+ "reliability_indices_mean": {
+  "basis": "mean_30_seeds",
+  "seeds": 30,
+  "baseline": {
+   "saifi": 79.28333333333333,
+   "saidi_min": 3995.5,
+   "caidi_min": 50.429170478388144,
+   "planned_min": 3995.5,
+   "unplanned_min": 0.0,
+   "meter_trip_min": 0.0,
+   "meter_lockout_min": 0.0,
+   "feeder_open_min": 0.0,
+   "outage_hours_per_home": 66.59166666666667,
+   "case": "LT-feeder rotation (regime A)"
+  },
+  "baseline_per_home": {
+   "saifi": 56.398,
+   "saidi_min": 2778.1849999999995,
+   "caidi_min": 49.282396898524794,
+   "planned_min": 2778.1849999999995,
+   "unplanned_min": 0.0,
+   "meter_trip_min": 0.0,
+   "meter_lockout_min": 0.0,
+   "feeder_open_min": 0.0,
+   "outage_hours_per_home": 46.30308333333333,
+   "case": "Per-home rotation (regime A)"
+  },
+  "saanjh_no_battery": {
+   "saifi": 58.934166666666655,
+   "saidi_min": 1999.1275481998232,
+   "caidi_min": 33.976312680193686,
+   "planned_min": 1139.0800000000002,
+   "unplanned_min": 860.0475481998232,
+   "meter_trip_min": 860.0475481998232,
+   "meter_lockout_min": 659.8675,
+   "feeder_open_min": 0.0,
+   "outage_hours_per_home": 33.31879246999706,
+   "case": "SAANJH without the community battery (regime A)"
+  },
+  "saanjh": {
+   "saifi": 1.999,
+   "saidi_min": 42.95584594795433,
+   "caidi_min": 21.13034745515675,
+   "planned_min": 24.4325,
+   "unplanned_min": 18.523345947954322,
+   "meter_trip_min": 18.523345947954322,
+   "meter_lockout_min": 10.8375,
+   "feeder_open_min": 0.0,
+   "outage_hours_per_home": 0.7159307657992386,
+   "case": "SAANJH (regime A)"
+  }
+ },
+ "reliability_indices_regime_b": {
+  "basis": "mean_10_seeds",
+  "regime": "feeder_opening",
+  "label": "11 kV feeder opening (today's practice)",
+  "feeder_open_share": 1.0,
+  "baseline": {
+   "saifi": 29.9,
+   "saidi_min": 3483.0,
+   "caidi_min": 118.86935461156,
+   "planned_min": 0.0,
+   "unplanned_min": 3483.0,
+   "meter_trip_min": 0.0,
+   "meter_lockout_min": 0.0,
+   "feeder_open_min": 3483.0,
+   "outage_hours_per_home": 58.05,
+   "case": "LT-feeder rotation (regime B)"
+  },
+  "baseline_per_home": {
+   "saifi": 29.9,
+   "saidi_min": 3483.0,
+   "caidi_min": 118.86935461156,
+   "planned_min": 0.0,
+   "unplanned_min": 3483.0,
+   "meter_trip_min": 0.0,
+   "meter_lockout_min": 0.0,
+   "feeder_open_min": 3483.0,
+   "outage_hours_per_home": 58.05,
+   "case": "Per-home rotation (regime B)"
+  },
+  "saanjh_no_battery": {
+   "saifi": 29.9,
+   "saidi_min": 3483.0,
+   "caidi_min": 118.86935461156,
+   "planned_min": 0.0,
+   "unplanned_min": 3483.0,
+   "meter_trip_min": 0.0,
+   "meter_lockout_min": 0.0,
+   "feeder_open_min": 3483.0,
+   "outage_hours_per_home": 58.05,
+   "case": "SAANJH without the community battery (regime B)"
+  },
+  "saanjh": {
+   "saifi": 29.9,
+   "saidi_min": 3483.0,
+   "caidi_min": 118.86935461156,
+   "planned_min": 0.0,
+   "unplanned_min": 3483.0,
+   "meter_trip_min": 0.0,
+   "meter_lockout_min": 0.0,
+   "feeder_open_min": 3483.0,
+   "outage_hours_per_home": 58.05,
+   "case": "SAANJH (regime B)"
+  }
+ },
+ "reliability_note": "SAIDI minutes / 60 = outage hours per home in the same block (disconnection, open feeder, meter lockout and trip minutes). One interruption = one contiguous spell off supply per home; rotation runs in 1-hour slots. reliability_indices is the seed-0 replay year (same as the households and months on this page); reliability_indices_mean is the 30-seed mean.",
  "regime_comparison": {
   "replay_regime": "dt_allocation",
-  "note": "Replay days, events and households are simulated under DT-level allocation (the DISCOM trims supply per transformer, SAANJH's precondition). feeder_opening is today's practice: every shortfall event opens the whole 11 kV feeder and SAANJH can act only through inverter homes.",
+  "note": "Replay days, events and households are simulated under DT-level allocation (regime A: the DISCOM trims supply per transformer, SAANJH's precondition). feeder_opening (regime B, feeder-open share 1.0) is today's practice: every shortfall event opens the whole 11 kV feeder, the band and the community battery cannot act on a dead DT, and SAANJH adds nothing (+0). Homes with inverters ride through on their own batteries under every policy, so that is not a SAANJH gain.",
   "dt_allocation": {
    "label": "DT-level allocation (11 kV feeder kept on, supply trimmed per transformer)",
    "feeder_open_share": 0.0,
    "seeds": 30,
+   "basis": "mean_30_seeds",
    "policies": {
     "baseline": {
-     "essential_supply_availability": 0.6155019556055019,
-     "outage_hours_per_home": 68.54791666666667,
+     "essential_supply_availability": 0.6221395831298933,
+     "outage_hours_per_home": 66.59166666666667,
      "feeder_open_hours_per_home": 0.0,
      "meter_trip_hours_per_home": 0.0,
-     "energy_not_served_kwh": 2866.533116969121,
+     "meter_trips_per_affected_home_event": 0.0,
+     "energy_not_served_kwh": 2756.6576760089224,
      "banded_hours_per_home": 0.0
     },
     "baseline_per_home": {
-     "essential_supply_availability": 0.7349589847762751,
-     "outage_hours_per_home": 47.176125000000006,
+     "essential_supply_availability": 0.736840088584257,
+     "outage_hours_per_home": 46.30308333333333,
      "feeder_open_hours_per_home": 0.0,
      "meter_trip_hours_per_home": 0.0,
-     "energy_not_served_kwh": 2105.7764415340403,
+     "meter_trips_per_affected_home_event": 0.0,
+     "energy_not_served_kwh": 1992.2707688781977,
      "banded_hours_per_home": 0.0
     },
     "saanjh_no_battery": {
-     "essential_supply_availability": 0.8139674012657081,
-     "outage_hours_per_home": 31.58091666666666,
+     "essential_supply_availability": 0.810813939475324,
+     "outage_hours_per_home": 33.31879246999706,
      "feeder_open_hours_per_home": 0.0,
-     "meter_trip_hours_per_home": 1.4807497772476588,
-     "energy_not_served_kwh": 1535.0408675438919,
-     "banded_hours_per_home": 6.1343749999999995
+     "meter_trip_hours_per_home": 14.334125803330389,
+     "meter_trips_per_affected_home_event": 1.8394809986672607,
+     "energy_not_served_kwh": 1742.4478396242603,
+     "banded_hours_per_home": 3.499083333333333
     },
     "saanjh": {
-     "essential_supply_availability": 0.9953714140407459,
-     "outage_hours_per_home": 0.759375,
+     "essential_supply_availability": 0.9961021720917456,
+     "outage_hours_per_home": 0.7159307657992386,
      "feeder_open_hours_per_home": 0.0,
-     "meter_trip_hours_per_home": 0.06489081726091041,
-     "energy_not_served_kwh": 42.90734394013353,
-     "banded_hours_per_home": 0.19708333333333336
+     "meter_trip_hours_per_home": 0.3087224324659053,
+     "meter_trips_per_affected_home_event": 1.6439980265564054,
+     "energy_not_served_kwh": 46.771578169621456,
+     "banded_hours_per_home": 0.13899999999999998
     }
    },
-   "discom_npv": -1738314.8389241775,
-   "no_dfpo_npv": -2328193.281071827
+   "discom_npv": -1420794.8373167734,
+   "no_dfpo_npv": -1715734.058390598,
+   "primary_npv": -1715734.058390598
   },
   "feeder_opening": {
    "label": "11 kV feeder opening (today's practice)",
    "feeder_open_share": 1.0,
    "seeds": 10,
+   "basis": "mean_10_seeds",
    "policies": {
     "baseline": {
      "essential_supply_availability": 0.16437289282258635,
      "outage_hours_per_home": 58.05,
      "feeder_open_hours_per_home": 58.05,
      "meter_trip_hours_per_home": 0.0,
+     "meter_trips_per_affected_home_event": 0.0,
      "energy_not_served_kwh": 2484.1671066143836,
      "banded_hours_per_home": 0.0
     },
@@ -318,6 +451,7 @@
      "outage_hours_per_home": 58.05,
      "feeder_open_hours_per_home": 58.05,
      "meter_trip_hours_per_home": 0.0,
+     "meter_trips_per_affected_home_event": 0.0,
      "energy_not_served_kwh": 2484.1671066143836,
      "banded_hours_per_home": 0.0
     },
@@ -326,6 +460,7 @@
      "outage_hours_per_home": 58.05,
      "feeder_open_hours_per_home": 58.05,
      "meter_trip_hours_per_home": 0.0,
+     "meter_trips_per_affected_home_event": 0.0,
      "energy_not_served_kwh": 2484.1671066143836,
      "banded_hours_per_home": 0.0
     },
@@ -334,12 +469,15 @@
      "outage_hours_per_home": 58.05,
      "feeder_open_hours_per_home": 58.05,
      "meter_trip_hours_per_home": 0.0,
+     "meter_trips_per_affected_home_event": 0.0,
      "energy_not_served_kwh": 2484.1671066143836,
      "banded_hours_per_home": 0.0
     }
    },
-   "discom_npv": -1668704.2013014816,
-   "no_dfpo_npv": -2258582.643449131
+   "discom_npv": -1588271.2185185647,
+   "no_dfpo_npv": -1588271.2185185647,
+   "primary_npv": -1588271.2185185647,
+   "dfpo_credited": false
   }
  }
 }

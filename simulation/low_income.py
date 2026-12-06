@@ -23,8 +23,8 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from simulation.config import load_config, repo_path
-from simulation.economics_engine import (battery_capex, battery_life, load_inputs,
-                                         payback_with_replacement)
+from simulation.economics_engine import (battery_costs, battery_life, load_inputs,
+                                         payback_with_replacement, replacements)
 from simulation.engine import Scenario, run
 from simulation.metrics import reliability_metrics, run_metrics
 
@@ -93,7 +93,8 @@ def _economics(e, group, adoption, rows, base_rows, n_homes, n_inverter, n_actua
     relay_nodes = n_inverter * adoption
     edge = (hw["dt_gateway"] + hw["head_end_integration_per_dt"]
             + relay_nodes * hw["relay_node"])
-    battery = battery_capex(e, "second_life", BATTERY["capacity_kwh"], BATTERY["power_kw"]) if shared else 0.0
+    costs = battery_costs(e, "second_life", BATTERY["capacity_kwh"], BATTERY["power_kw"]) if shared else None
+    battery = costs["total"] if shared else 0.0
     capex = edge + battery
     case_unserved = float(np.mean([r["reliability"]["unserved_energy_kwh"] for r in rows]))
     base_unserved = float(np.mean([r["reliability"]["unserved_energy_kwh"] for r in base_rows]))
@@ -106,6 +107,7 @@ def _economics(e, group, adoption, rows, base_rows, n_homes, n_inverter, n_actua
     cash = (served_gain * t["residential_tariff_per_kwh"] - grid_kwh * t["peak_power_purchase_per_kwh"]
             - cb_in * t["solar_hours_purchase_per_kwh"] + dfpo)
     life = battery_life(e, {**cfg["community_battery"], **BATTERY}, "second_life", efc) if shared else 99.0
+    items = replacements(e, costs, life) if shared else []
     voll = served_gain * e["value_streams"]["voll_per_kwh"]["low_income"]
     return {
         "capex_inr": round(capex, 0),
@@ -118,14 +120,14 @@ def _economics(e, group, adoption, rows, base_rows, n_homes, n_inverter, n_actua
         "served_energy_gain_kwh_year": round(served_gain, 1),
         "annual_discom_cash_inr": round(cash, 0),
         "annual_dfpo_credit_inr": round(dfpo, 0),
-        "payback_years": (round(p, 1) if (p := payback_with_replacement(capex, battery, cash, life)) is not None
+        "payback_years": (round(p, 1) if (p := payback_with_replacement(capex, items, cash)) is not None
                           else None),
-        "payback_years_no_dfpo": (round(p, 1) if (p := payback_with_replacement(capex, battery, cash - dfpo, life))
+        "payback_years_no_dfpo": (round(p, 1) if (p := payback_with_replacement(capex, items, cash - dfpo))
                                   is not None else None),
         "simple_payback_years": round(capex / cash, 1) if cash > 1 else None,
         "annual_societal_voll_inr": round(voll, 0),
         "payback_note": ("payback_years: cumulative DISCOM cash (energy sales net of evening purchase and battery "
-                         "charging, plus DFPO credit) including battery replacement; excludes operating costs. "
+                         "charging, plus DFPO credit) including battery replacement (pack only; PCS at the end of its own life); excludes operating costs. "
                          "simple_payback_years = capex / annual cash, EXCLUDES battery replacement and operating "
                          "costs (comparison only). VoLL excluded."),
     }

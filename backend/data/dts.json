@@ -23,13 +23,27 @@
   "dispatch_loading_limit_pct": 90.0,
   "cea_monitor_pct": 80.0,
   "cea_augment_pct": 90.0,
-  "feeder_open_share": 0.0
+  "feeder_open_share": 0.0,
+  "outage_hours_per_home_seed0": 8.7,
+  "outage_hours_per_home_mean": 14.2,
+  "data_basis": {
+   "days": "seed0_replay",
+   "events": "seed0_replay",
+   "event_households": "seed0_replay",
+   "households": "seed0_replay",
+   "household_profiles": "seed0_replay",
+   "reports.months": "seed0_replay",
+   "reports.reliability_indices": "seed0_replay",
+   "reports.reliability_indices_mean": "mean_30_seeds",
+   "outage_hours_per_home_seed0": "seed0_replay",
+   "outage_hours_per_home_mean": "mean_30_seeds"
+  }
  },
  {
   "id": "DT-0187",
   "name": "DT-0187, 100 kVA",
   "location_label": "Urban ward, Lucknow",
-  "feeder_11kv": "FDR-11kV-12",
+  "feeder_11kv": "FDR-11kV-07",
   "circle": "Demo Circle",
   "division": "Division 2",
   "subdivision": "Sub-division 4",
@@ -49,6 +63,20 @@
   "dispatch_loading_limit_pct": 90.0,
   "cea_monitor_pct": 80.0,
   "cea_augment_pct": 90.0,
-  "feeder_open_share": 0.0
+  "feeder_open_share": 0.0,
+  "outage_hours_per_home_seed0": 0.2,
+  "outage_hours_per_home_mean": 0.7,
+  "data_basis": {
+   "days": "seed0_replay",
+   "events": "seed0_replay",
+   "event_households": "seed0_replay",
+   "households": "seed0_replay",
+   "household_profiles": "seed0_replay",
+   "reports.months": "seed0_replay",
+   "reports.reliability_indices": "seed0_replay",
+   "reports.reliability_indices_mean": "mean_30_seeds",
+   "outage_hours_per_home_seed0": "seed0_replay",
+   "outage_hours_per_home_mean": "mean_30_seeds"
+  }
  }
 ]

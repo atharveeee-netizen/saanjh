@@ -3,7 +3,7 @@
 Schneider Electric Yuva Yodha 2026 · Track: Grid Reliability & Renewable Intermittency
 
 <!-- results:headline:start -->
-**These results hold only if the DISCOM allocates a supply shortfall per transformer (keeping the 11 kV feeder on) instead of opening whole 11 kV feeders, as is common today.** Under that DT-level allocation, on the simulated peri-urban low-income DT (250 homes), essential supply was kept during 59% of shortfall time with today's LT-feeder rotation, 71% with per-home rotation at the same smart-meter granularity SAANJH uses, 75% with SAANJH without its community battery and 98% with SAANJH: most of the gain comes from the community battery (+23 points, against +4 from coordination and +11 from granularity). Full disconnection was 274 → 197 → 163 → 14.0 hours per home per year; smart-meter trips added 0.53 h. Under 11 kV feeder opening (today's practice) SAANJH's gain is +0.0 points (9% → 9%): the band cannot act and the battery is locked out when the feeder is dead, so only homes with their own inverters keep essential supply, under every policy. Under that DT-level allocation, on the simulated mixed urban DT (200 homes), essential supply was kept during 62% of shortfall time with today's LT-feeder rotation, 73% with per-home rotation at the same smart-meter granularity SAANJH uses, 81% with SAANJH without its community battery and 100% with SAANJH: most of the gain comes from the community battery (+18 points, against +8 from coordination and +12 from granularity). Full disconnection was 69 → 47 → 32 → 0.8 hours per home per year; smart-meter trips added 0.06 h. Under 11 kV feeder opening (today's practice) SAANJH's gain is +0.0 points (16% → 16%): the band cannot act and the battery is locked out when the feeder is dead, so only homes with their own inverters keep essential supply, under every policy. All outage hours are shortfall outages only: fault outages are excluded (the model attributes deficit_share = 50% of ESMI outage minutes to supply shortfall). Mean of 30 Monte Carlo runs (feeder-opening regime: 10); SIMULATED on inputs calibrated to real data.
+**These results hold only if the DISCOM allocates a supply shortfall per transformer (keeping the 11 kV feeder on) instead of opening whole 11 kV feeders, as is common today.** Under that DT-level allocation, on the simulated peri-urban low-income DT (250 homes), essential supply was kept during 59% of shortfall time with today's LT-feeder rotation, 71% with per-home rotation at the same smart-meter granularity SAANJH uses, 75% with SAANJH without its community battery and 98% with SAANJH (100 kWh battery): most of the gain comes from the community battery (+22.5 points, against +4.5 from coordination and +11.4 from granularity). Time off supply was 271 → 195 → 165 → 14.2 hours per home per year, counting smart-meter load-limit trips and lockouts as outage (4.17 h of SAANJH's figure; 2.0 trips per affected home per event). With the right-sized 75 kWh battery used in the economics, availability is 96% (30 seeds). Under 11 kV feeder opening (today's practice, every shortfall event) SAANJH adds +0.0 points (9% → 9%): the band cannot act and the battery is locked out when the feeder is dead; homes with their own inverters ride through under every policy, so that is not a SAANJH gain. Economics (base case 75 kWh / 30 kW new LFP, DISCOM-owned, without DFPO since Uttar Pradesh has none): 10-year NPV −Rs 22,07,336, never pays back; each extra kWh served from the grid costs the DISCOM Rs 3.5, so the case is societal: it breaks even at a blended value of lost load of Rs 36/kWh. Under that DT-level allocation, on the simulated mixed urban DT (200 homes), essential supply was kept during 62% of shortfall time with today's LT-feeder rotation, 74% with per-home rotation at the same smart-meter granularity SAANJH uses, 81% with SAANJH without its community battery and 99.6% with SAANJH (100 kWh battery): most of the gain comes from the community battery (+18.5 points, against +7.4 from coordination and +11.5 from granularity). Time off supply was 67 → 46 → 33 → 0.7 hours per home per year, counting smart-meter load-limit trips and lockouts as outage (0.31 h of SAANJH's figure; 1.6 trips per affected home per event). With the right-sized 50 kWh battery used in the economics, availability is 96% (30 seeds). Under 11 kV feeder opening (today's practice, every shortfall event) SAANJH adds +0.0 points (16% → 16%): the band cannot act and the battery is locked out when the feeder is dead; homes with their own inverters ride through under every policy, so that is not a SAANJH gain. Economics (base case 50 kWh / 20 kW new LFP, DISCOM-owned, without DFPO since Uttar Pradesh has none): 10-year NPV −Rs 17,15,734, never pays back; each extra kWh served from the grid costs the DISCOM Rs 3.5, so the case is societal: it breaks even at a blended value of lost load of Rs 119/kWh. All outage hours are shortfall outages only: fault outages are excluded (the model attributes deficit_share = 50% of ESMI outage minutes to supply shortfall). Mean of 30 Monte Carlo runs (feeder-opening regime: 10); SIMULATED on inputs calibrated to real data.
 <!-- results:headline:end -->
 
 Every result number in this document is produced by code in this repository and
@@ -162,26 +162,29 @@ shortfalls in each run.
 
 | Metric | Today's practice (LT-feeder rotation) | Per-home rotation | SAANJH, no battery | SAANJH |
 |---|---:|---:|---:|---:|
-| Essential-supply availability in shortfall windows | 59% (58%–60%) | 71% (70%–71%) | 75% (73%–76%) | 98% (97%–98%) |
-| Outage hours per home per year (full disconnection, shortfall only) | 273.6 (259.4–290.2) | 197.0 (187.4–208.8) | 163.3 (152.2–173.5) | 14.0 (10.2–18.4) |
+| Essential-supply availability in shortfall windows | 59% (58%–60%) | 71% (70%–72%) | 75% (74%–77%) | 98% (97%–98%) |
+| Outage hours per home per year (off supply incl. meter trips and lockouts, shortfall only) | 271.4 (257.8–289.3) | 194.8 (185.7–205.8) | 165.0 (156.0–175.8) | 14.2 (10.4–19.2) |
 | …of which 11 kV feeder open (same for every policy) | 0.0 (0.0–0.0) | 0.0 (0.0–0.0) | 0.0 (0.0–0.0) | 0.0 (0.0–0.0) |
-| …of which disconnected at the DT | 273.6 (259.4–290.2) | 197.0 (187.4–208.8) | 163.3 (152.2–173.5) | 14.0 (10.2–18.4) |
-| Smart-meter load-limit trip hours per home per year | 0.00 (0.00–0.00) | 0.00 (0.00–0.00) | 3.96 (3.61–4.37) | 0.53 (0.39–0.71) |
-| Hours on essential band per home per year | 0.0 (0.0–0.0) | 0.0 (0.0–0.0) | 11.9 (9.4–14.5) | 1.5 (1.0–2.2) |
-| Energy not served (kWh/year) | 13,013 (12,235–14,111) | 9,664 (9,185–10,392) | 8,413 (7,857–9,193) | 719 (513–985) |
-| Energy curtailed above the band (kWh/year) | 0 (0–0) | 0 (0–0) | 653 (507–790) | 79 (52–116) |
+| …of which disconnected at the DT | 271.4 (257.8–289.3) | 194.8 (185.7–205.8) | 119.7 (112.0–128.2) | 10.0 (6.7–13.6) |
+| …of which smart-meter load-limit trips and lockouts | 0.00 (0.00–0.00) | 0.00 (0.00–0.00) | 45.38 (39.72–51.06) | 4.17 (2.79–6.12) |
+| Meter trips per affected home per event | 0.00 (0.00–0.00) | 0.00 (0.00–0.00) | 1.96 (1.91–2.00) | 1.99 (1.88–2.07) |
+| Hours on essential band per home per year | 0.0 (0.0–0.0) | 0.0 (0.0–0.0) | 7.5 (6.3–9.1) | 1.0 (0.7–1.5) |
+| Energy not served (kWh/year) | 12,820 (12,192–13,911) | 9,408 (8,961–10,138) | 9,031 (8,282–9,721) | 806 (572–1,106) |
+| Energy curtailed above the band (kWh/year) | 0 (0–0) | 0 (0–0) | 512 (442–585) | 57 (40–74) |
 | DT peak loading (dispatch limit 90%; CEA: monitor above 80%, augment above 90%) | 87% | 86% | 87% | 89% |
 | Minimum tail-end voltage, simplified model (V) | 220 | 220 | 220 | 219 |
-| Fairness of outage hours across homes (Gini, 0 = equal) | 0.00 | 0.01 | 0.01 | 0.02 |
-| SAIFI / SAIDI per home per year (interruptions / minutes, incl. meter trips) | 884.6 / 16,416 | 774.0 / 11,822 | 685.4 / 10,033 | 60.6 / 871 |
+| Fairness of outage hours across homes (Gini, 0 = equal) | 0.00 | 0.01 | 0.10 | 0.13 |
+| SAIFI / SAIDI per home per year (one interruption per spell off supply; SAIDI = outage hours × 60) | 320.9 / 16,282 | 233.9 / 11,689 | 247.8 / 9,903 | 26.0 / 852 |
 
 | Essential-supply availability by segment | Today's practice (LT-feeder rotation) | Per-home rotation | SAANJH, no battery | SAANJH |
 |---|---:|---:|---:|---:|
-| Low-income | 56% | 68% | 73% | 98% |
-| Middle | 65% | 75% | 78% | 98% |
-| Affluent | 77% | 84% | 85% | 99% |
+| Low-income | 56% | 69% | 75% | 98% |
+| Middle | 65% | 75% | 76% | 98% |
+| Affluent | 78% | 84% | 79% | 98% |
 
-Regime **11 kV feeder opening (today's practice)**: every shortfall event opens the whole 11 kV feeder, so the DT has no supply, the band cannot act and the community battery is locked out; only homes with their own inverter keep essential supply. Mean of 10 seeds.
+Right-sized battery (economics base case): SAANJH with a 75 kWh / 30 kW battery, rerun on the same 30 seeds: availability 96% (95%–96%), outage 29.3 (23.8–34.9) h per home (of which meter trips and lockouts 9.07 (6.49–12.41) h).
+
+Regime **11 kV feeder opening (today's practice)**: every shortfall event opens the whole 11 kV feeder (feeder-open share 1.0), so the DT has no supply, the band cannot act and the community battery is locked out. SAANJH adds nothing (+0): homes with their own inverter keep essential supply under every policy. Mean of 10 seeds.
 
 | Metric | Today's practice (LT-feeder rotation) | Per-home rotation | SAANJH, no battery | SAANJH |
 |---|---:|---:|---:|---:|
@@ -189,32 +192,35 @@ Regime **11 kV feeder opening (today's practice)**: every shortfall event opens 
 | Outage hours per home per year (shortfall only) | 248.7 (238.0–263.2) | 248.7 (238.0–263.2) | 248.7 (238.0–263.2) | 248.7 (238.0–263.2) |
 | Energy not served (kWh/year) | 12,115 (11,679–12,757) | 12,115 (11,679–12,757) | 12,115 (11,679–12,757) | 12,115 (11,679–12,757) |
 
-Household-hours of essential supply preserved per year: 58,916 against the LT-feeder baseline, 41,562 against per-home rotation. Flexibility delivered per year: 1.4 MWh of demand flexibility (inverter relays 1.3 MWh, essential band 0.08 MWh, appliances 0.03 MWh) plus 7.9 MWh from the community battery (86 equivalent full cycles). Extra cycles on household inverter batteries (average over homes with an inverter): 35.8 per year.
+Household-hours of essential supply preserved per year: 58,511 against the LT-feeder baseline, 41,159 against per-home rotation. Flexibility delivered per year: 1.4 MWh of demand flexibility (inverter relays 1.3 MWh, essential band 0.06 MWh, appliances 0.03 MWh) plus 7.9 MWh from the community battery (86 equivalent full cycles). Extra cycles on household inverter batteries (average over homes with an inverter): 35.8 per year.
 
 **Mixed urban DT**: 200 homes on a 100 kVA DT (segment mix Low-income 40%, Middle 45%, Affluent 15%). The LT-feeder baseline is calibrated to ESMI 'megacity' locations: 6 shortfall outage minutes per evening (target 6.0), 11 per day (target 10.5). Regime: **DT-level allocation**: the DISCOM keeps the 11 kV feeder on and trims supply per transformer (feeder-open share 0%). These results hold only under that operating procedure; today's 11 kV feeder opening is shown below the table.
 
 | Metric | Today's practice (LT-feeder rotation) | Per-home rotation | SAANJH, no battery | SAANJH |
 |---|---:|---:|---:|---:|
-| Essential-supply availability in shortfall windows | 62% (60%–63%) | 73% (72%–75%) | 81% (79%–84%) | 100% (99%–100%) |
-| Outage hours per home per year (full disconnection, shortfall only) | 68.5 (62.4–78.0) | 47.2 (43.5–52.4) | 31.6 (27.4–36.2) | 0.8 (0.1–1.2) |
+| Essential-supply availability in shortfall windows | 62% (60%–63%) | 74% (72%–75%) | 81% (79%–83%) | 99.6% (99.3%–99.9%) |
+| Outage hours per home per year (off supply incl. meter trips and lockouts, shortfall only) | 66.6 (61.1–75.2) | 46.3 (42.9–50.8) | 33.3 (28.9–36.6) | 0.7 (0.1–1.2) |
 | …of which 11 kV feeder open (same for every policy) | 0.0 (0.0–0.0) | 0.0 (0.0–0.0) | 0.0 (0.0–0.0) | 0.0 (0.0–0.0) |
-| …of which disconnected at the DT | 68.5 (62.4–78.0) | 47.2 (43.5–52.4) | 31.6 (27.4–36.2) | 0.8 (0.1–1.2) |
-| Smart-meter load-limit trip hours per home per year | 0.00 (0.00–0.00) | 0.00 (0.00–0.00) | 1.48 (1.21–1.76) | 0.06 (0.02–0.12) |
-| Hours on essential band per home per year | 0.0 (0.0–0.0) | 0.0 (0.0–0.0) | 6.1 (4.9–7.5) | 0.2 (0.0–0.4) |
-| Energy not served (kWh/year) | 2,867 (2,631–3,134) | 2,106 (1,973–2,238) | 1,535 (1,412–1,691) | 43 (5–71) |
-| Energy curtailed above the band (kWh/year) | 0 (0–0) | 0 (0–0) | 331 (248–414) | 9 (1–17) |
+| …of which disconnected at the DT | 66.6 (61.1–75.2) | 46.3 (42.9–50.8) | 19.0 (15.7–23.4) | 0.4 (0.1–0.8) |
+| …of which smart-meter load-limit trips and lockouts | 0.00 (0.00–0.00) | 0.00 (0.00–0.00) | 14.33 (12.68–16.13) | 0.31 (0.01–0.62) |
+| Meter trips per affected home per event | 0.00 (0.00–0.00) | 0.00 (0.00–0.00) | 1.84 (1.76–1.91) | 1.64 (1.24–2.08) |
+| Hours on essential band per home per year | 0.0 (0.0–0.0) | 0.0 (0.0–0.0) | 3.5 (3.0–4.2) | 0.1 (0.0–0.3) |
+| Energy not served (kWh/year) | 2,757 (2,523–3,006) | 1,992 (1,825–2,136) | 1,742 (1,582–1,896) | 47 (4–83) |
+| Energy curtailed above the band (kWh/year) | 0 (0–0) | 0 (0–0) | 229 (189–269) | 7 (0–16) |
 | DT peak loading (dispatch limit 90%; CEA: monitor above 80%, augment above 90%) | 83% | 82% | 83% | 88% |
 | Minimum tail-end voltage, simplified model (V) | 220 | 220 | 220 | 220 |
-| Fairness of outage hours across homes (Gini, 0 = equal) | 0.00 | 0.02 | 0.02 | 0.12 |
-| SAIFI / SAIDI per home per year (interruptions / minutes, incl. meter trips) | 204.7 / 4,113 | 182.3 / 2,831 | 139.0 / 1,984 | 3.6 / 49 |
+| Fairness of outage hours across homes (Gini, 0 = equal) | 0.00 | 0.02 | 0.17 | 0.45 |
+| SAIFI / SAIDI per home per year (one interruption per spell off supply; SAIDI = outage hours × 60) | 79.3 / 3,996 | 56.4 / 2,778 | 58.9 / 1,999 | 2.0 / 43 |
 
 | Essential-supply availability by segment | Today's practice (LT-feeder rotation) | Per-home rotation | SAANJH, no battery | SAANJH |
 |---|---:|---:|---:|---:|
-| Low-income | 55% | 68% | 78% | 99% |
-| Middle | 63% | 74% | 82% | 100% |
-| Affluent | 77% | 84% | 88% | 100% |
+| Low-income | 55% | 69% | 81% | 99.7% |
+| Middle | 63% | 74% | 81% | 99.6% |
+| Affluent | 78% | 85% | 82% | 99.6% |
 
-Regime **11 kV feeder opening (today's practice)**: every shortfall event opens the whole 11 kV feeder, so the DT has no supply, the band cannot act and the community battery is locked out; only homes with their own inverter keep essential supply. Mean of 10 seeds.
+Right-sized battery (economics base case): SAANJH with a 50 kWh / 20 kW battery, rerun on the same 30 seeds: availability 96% (95%–98%), outage 6.6 (4.3–8.0) h per home (of which meter trips and lockouts 3.31 (2.29–4.56) h).
+
+Regime **11 kV feeder opening (today's practice)**: every shortfall event opens the whole 11 kV feeder (feeder-open share 1.0), so the DT has no supply, the band cannot act and the community battery is locked out. SAANJH adds nothing (+0): homes with their own inverter keep essential supply under every policy. Mean of 10 seeds.
 
 | Metric | Today's practice (LT-feeder rotation) | Per-home rotation | SAANJH, no battery | SAANJH |
 |---|---:|---:|---:|---:|
@@ -222,7 +228,7 @@ Regime **11 kV feeder opening (today's practice)**: every shortfall event opens 
 | Outage hours per home per year (shortfall only) | 58.0 (51.9–63.4) | 58.0 (51.9–63.4) | 58.0 (51.9–63.4) | 58.0 (51.9–63.4) |
 | Energy not served (kWh/year) | 2,484 (2,112–2,792) | 2,484 (2,112–2,792) | 2,484 (2,112–2,792) | 2,484 (2,112–2,792) |
 
-Household-hours of essential supply preserved per year: 11,240 against the LT-feeder baseline, 7,692 against per-home rotation. Flexibility delivered per year: 0.5 MWh of demand flexibility (inverter relays 0.5 MWh, essential band 0.01 MWh, appliances 0.02 MWh) plus 1.7 MWh from the community battery (18 equivalent full cycles). Extra cycles on household inverter batteries (average over homes with an inverter): 9.3 per year.
+Household-hours of essential supply preserved per year: 10,935 against the LT-feeder baseline, 7,569 against per-home rotation. Flexibility delivered per year: 0.5 MWh of demand flexibility (inverter relays 0.5 MWh, essential band 0.01 MWh, appliances 0.02 MWh) plus 1.6 MWh from the community battery (18 equivalent full cycles). Extra cycles on household inverter batteries (average over homes with an inverter): 9.3 per year.
 <!-- results:annual:end -->
 
 ![Essential-supply availability by segment](figures/availability_by_segment.svg)
@@ -236,44 +242,50 @@ Household-hours of essential supply preserved per year: 11,240 against the LT-fe
 <!-- results:sensitivity:start -->
 *SIMULATED. Each row changes one input; mean of 10 seeds. Base: DT-level allocation (no 11 kV feeder opening); the feeder-open share row 1.0 is today's practice. Availability = essential-supply availability in shortfall windows. Inputs that cannot change the LT-feeder baseline reuse its main runs.*
 
-| Input | Value | Peri-urban low-income DT: baseline / SAANJH availability, SAANJH outage h | Mixed urban DT: baseline / SAANJH availability, SAANJH outage h |
+| Input | Value | Peri-urban low-income DT: baseline / SAANJH availability, SAANJH outage h, trips per affected home per event | Mixed urban DT: baseline / SAANJH availability, SAANJH outage h, trips per affected home per event |
 |---|---|---:|---:|
-| Essential band floor (W) | 300 | 59% / 98%, 11.0 h | 62% / 100%, 0.4 h |
-| Essential band floor (W) | 500 | 59% / 98%, 13.9 h | 62% / 100%, 0.7 h |
-| Essential band floor (W) | 1000 | 59% / 98%, 14.9 h | 62% / 100%, 0.7 h |
-| Community battery (kWh) | 0 | 59% / 75%, 161.9 h | 62% / 82%, 31.5 h |
-| Community battery (kWh) | 25 | 59% / 85%, 96.0 h | 62% / 92%, 13.2 h |
-| Community battery (kWh) | 50 | 59% / 92%, 53.8 h | 62% / 96%, 5.8 h |
-| Community battery (kWh) | 75 | 59% / 95%, 28.9 h | 62% / 99%, 2.4 h |
-| Community battery (kWh) | 100 | 59% / 98%, 13.9 h | 62% / 100%, 0.7 h |
-| Community battery (kWh) | 200 | 59% / 100%, 0.5 h | 62% / 100%, 0.0 h |
-| Inverter owners enrolled | 0.0 | 59% / 97%, 18.9 h | 62% / 99%, 1.4 h |
-| Inverter owners enrolled | 0.6 | 59% / 98%, 13.9 h | 62% / 100%, 0.7 h |
-| Inverter owners enrolled | 1.0 | 59% / 98%, 11.6 h | 62% / 100%, 0.4 h |
-| Segment mix | base | 59% / 98%, 13.9 h | 62% / 100%, 0.7 h |
-| Segment mix | more affluent | 60% / 98%, 17.0 h | 64% / 99%, 1.0 h |
-| Share of outages caused by shortfall | 0.3 | 59% / 99%, 5.5 h | 61% / 100%, 0.5 h |
-| Share of outages caused by shortfall | 0.5 | 59% / 98%, 13.9 h | 62% / 100%, 0.7 h |
-| Share of outages caused by shortfall | 0.7 | 59% / 97%, 29.4 h | 62% / 100%, 0.9 h |
-| Shortfall depth | 15-45% | 59% / 98%, 13.9 h | 62% / 100%, 0.7 h |
-| Shortfall depth | 25-60% | 46% / 94%, 30.2 h | 50% / 97%, 3.1 h |
-| Share of shortfall events that open the 11 kV feeder | 0.0 | 59% / 98%, 13.9 h | 62% / 100%, 0.7 h |
-| Share of shortfall events that open the 11 kV feeder | 0.25 | 46% / 76%, 123.7 h | 50% / 78%, 27.4 h |
-| Share of shortfall events that open the 11 kV feeder | 0.5 | 34% / 55%, 181.5 h | 41% / 61%, 40.6 h |
-| Share of shortfall events that open the 11 kV feeder | 0.75 | 22% / 33%, 221.7 h | 29% / 40%, 52.4 h |
-| Share of shortfall events that open the 11 kV feeder | 1.0 | 9% / 9%, 248.7 h | 16% / 16%, 58.0 h |
-| Meter-trip peak-to-average factor (median) | 1.1 | 59% / 98%, 13.9 h | 62% / 100%, 0.7 h |
-| Meter-trip peak-to-average factor (median) | 1.25 | 59% / 98%, 13.9 h | 62% / 100%, 0.7 h |
-| Meter-trip peak-to-average factor (median) | 1.5 | 59% / 98%, 13.9 h | 62% / 100%, 0.7 h |
+| Essential band floor (W) | 300 | 59% / 98%, 15.3 h, 1.9 trips/event | 62% / 99.6%, 0.6 h, 1.6 trips/event |
+| Essential band floor (W) | 500 | 59% / 98%, 14.1 h, 2.0 trips/event | 62% / 99.7%, 0.5 h, 1.5 trips/event |
+| Essential band floor (W) | 1000 | 59% / 98%, 14.5 h, 1.8 trips/event | 62% / 99.7%, 0.5 h, 1.4 trips/event |
+| Community battery (kWh) | 0 | 59% / 75%, 164.0 h, 1.9 trips/event | 62% / 81%, 32.7 h, 1.8 trips/event |
+| Community battery (kWh) | 25 | 59% / 86%, 96.2 h, 1.9 trips/event | 62% / 92%, 14.6 h, 1.7 trips/event |
+| Community battery (kWh) | 50 | 59% / 92%, 55.2 h, 1.9 trips/event | 62% / 96%, 6.4 h, 1.8 trips/event |
+| Community battery (kWh) | 75 | 59% / 96%, 29.8 h, 2.0 trips/event | 62% / 99%, 2.3 h, 1.8 trips/event |
+| Community battery (kWh) | 100 | 59% / 98%, 14.1 h, 2.0 trips/event | 62% / 99.7%, 0.5 h, 1.5 trips/event |
+| Community battery (kWh) | 200 | 59% / 99.9%, 0.5 h, 0.7 trips/event | 62% / 100.0%, 0.0 h, 0.0 trips/event |
+| Inverter owners enrolled | 0.0 | 59% / 97%, 19.0 h, 2.0 trips/event | 62% / 99.3%, 1.3 h, 1.9 trips/event |
+| Inverter owners enrolled | 0.6 | 59% / 98%, 14.1 h, 2.0 trips/event | 62% / 99.7%, 0.5 h, 1.5 trips/event |
+| Inverter owners enrolled | 1.0 | 59% / 98%, 11.9 h, 1.9 trips/event | 62% / 99.8%, 0.3 h, 1.4 trips/event |
+| Segment mix | base | 59% / 98%, 14.1 h, 2.0 trips/event | 62% / 99.7%, 0.5 h, 1.5 trips/event |
+| Segment mix | more affluent | 61% / 98%, 18.1 h, 2.0 trips/event | 65% / 99.4%, 1.2 h, 1.9 trips/event |
+| Share of outages caused by shortfall | 0.3 | 60% / 99%, 5.6 h, 2.0 trips/event | 62% / 99.6%, 0.5 h, 1.3 trips/event |
+| Share of outages caused by shortfall | 0.5 | 59% / 98%, 14.1 h, 2.0 trips/event | 62% / 99.7%, 0.5 h, 1.5 trips/event |
+| Share of outages caused by shortfall | 0.7 | 59% / 97%, 29.3 h, 2.0 trips/event | 62% / 99.6%, 1.0 h, 1.8 trips/event |
+| Shortfall depth | 15-45% | 59% / 98%, 14.1 h, 2.0 trips/event | 62% / 99.7%, 0.5 h, 1.5 trips/event |
+| Shortfall depth | 25-60% | 46% / 94%, 30.5 h, 2.0 trips/event | 50% / 97%, 3.3 h, 2.0 trips/event |
+| Share of shortfall events that open the 11 kV feeder | 0.0 | 59% / 98%, 14.1 h, 2.0 trips/event | 62% / 99.7%, 0.5 h, 1.5 trips/event |
+| Share of shortfall events that open the 11 kV feeder | 0.25 | 47% / 76%, 123.1 h, 1.9 trips/event | 51% / 79%, 25.1 h, 1.1 trips/event |
+| Share of shortfall events that open the 11 kV feeder | 0.5 | 35% / 54%, 182.5 h, 1.9 trips/event | 41% / 62%, 41.4 h, 0.7 trips/event |
+| Share of shortfall events that open the 11 kV feeder | 0.75 | 23% / 33%, 221.3 h, 1.4 trips/event | 30% / 40%, 52.4 h, 0.3 trips/event |
+| Share of shortfall events that open the 11 kV feeder | 1.0 | 9% / 9%, 248.7 h, 0.0 trips/event | 16% / 16%, 58.0 h, 0.0 trips/event |
+| Meter-trip peak-to-average factor (median) | 1.1 | 59% / 98%, 14.2 h, 1.5 trips/event | 62% / 99.7%, 0.5 h, 1.0 trips/event |
+| Meter-trip peak-to-average factor (median) | 1.25 | 59% / 98%, 14.1 h, 2.0 trips/event | 62% / 99.7%, 0.5 h, 1.5 trips/event |
+| Meter-trip peak-to-average factor (median) | 1.5 | 59% / 98%, 14.2 h, 2.3 trips/event | 62% / 99.7%, 0.6 h, 1.9 trips/event |
+| Homes' self-limiting share of the band [ASSUMPTION] | 0.6 | 59% / 98%, 14.2 h, 1.6 trips/event | 62% / 99.7%, 0.5 h, 1.2 trips/event |
+| Homes' self-limiting share of the band [ASSUMPTION] | 0.8 | 59% / 98%, 14.1 h, 2.0 trips/event | 62% / 99.7%, 0.5 h, 1.5 trips/event |
+| Homes' self-limiting share of the band [ASSUMPTION] | 0.9 | 59% / 98%, 13.8 h, 2.1 trips/event | 62% / 99.7%, 0.5 h, 1.7 trips/event |
+| Meter lockout after N trips in one event [ASSUMPTION] | 1 | 59% / 98%, 13.9 h, 0.9 trips/event | 62% / 99.7%, 0.5 h, 0.8 trips/event |
+| Meter lockout after N trips in one event [ASSUMPTION] | 3 | 59% / 98%, 14.1 h, 2.0 trips/event | 62% / 99.7%, 0.5 h, 1.5 trips/event |
+| Meter lockout after N trips in one event [ASSUMPTION] | 5 | 59% / 98%, 14.9 h, 2.6 trips/event | 62% / 99.7%, 0.6 h, 1.8 trips/event |
 
 Essential-supply availability by share of feeder-open events, all four policies (LT-feeder → per-home → SAANJH no battery → SAANJH):
 
 | Feeder-open share | Peri-urban low-income DT | Mixed urban DT |
 |---|---:|---:|
-| 0.0 | 59% → 71% → 75% → 98% | 62% → 74% → 82% → 100% |
-| 0.25 | 46% → 55% → 59% → 76% | 50% → 59% → 64% → 78% |
-| 0.5 | 34% → 40% → 43% → 55% | 41% → 47% → 52% → 61% |
-| 0.75 | 22% → 26% → 27% → 33% | 29% → 33% → 35% → 40% |
+| 0.0 | 59% → 71% → 75% → 98% | 62% → 74% → 81% → 99.7% |
+| 0.25 | 47% → 55% → 59% → 76% | 51% → 59% → 65% → 79% |
+| 0.5 | 35% → 40% → 43% → 54% | 41% → 48% → 52% → 62% |
+| 0.75 | 23% → 26% → 27% → 33% | 30% → 33% → 35% → 40% |
 | 1.0 | 9% → 9% → 9% → 9% | 16% → 16% → 16% → 16% |
 <!-- results:sensitivity:end -->
 
@@ -323,9 +335,9 @@ What the sensitivity runs show:
 
 | Evening deficit-energy forecast from | P10–P90 coverage | Days above P90 | Mean P90 (kWh) | Mean realised (kWh) |
 |---|---:|---:|---:|---:|
-| Seasonal naive | 91% | 9% | 12.9 | 4.7 |
-| XGBoost quantile | 90% | 10% | 9.5 | 4.7 |
-| Chronos-2 (zero-shot) | 90% | 10% | 10.9 | 4.7 |
+| Seasonal naive | 91% | 9% | 12.6 | 4.6 |
+| XGBoost quantile | 90% | 10% | 9.1 | 4.6 |
+| Chronos-2 (zero-shot) | 90% | 10% | 10.7 | 4.6 |
 <!-- results:forecast_accuracy:end -->
 
 The forecast is worth what it changes. The decision it drives is how much battery
@@ -337,16 +349,16 @@ dearest Time-of-Day block:
 
 | Reserve policy | Peri-urban low-income DT: availability / outage h / peak shaved (MWh) | Mixed urban DT: availability / outage h / peak shaved (MWh) |
 |---|---:|---:|
-| full reserve (no peak shaving) | 98.1% / 12.3 h / 0.0 | 99.7% / 0.6 h / 0.0 |
-| fixed 25% reserve (no forecast) | 93.6% / 40.6 h / 15.3 | 97.3% / 4.6 h / 18.2 |
-| fixed 50% reserve (no forecast) | 96.3% / 23.8 h / 9.3 | 98.9% / 1.9 h / 11.3 |
-| fixed 75% reserve (no forecast) | 97.6% / 15.7 h / 3.6 | 99.5% / 0.9 h / 4.5 |
-| Seasonal naive P90 reserve | 98.0% / 13.2 h / 2.9 | 96.4% / 6.4 h / 17.8 |
-| Seasonal naive P97 reserve | 98.1% / 12.4 h / 0.9 | 99.3% / 1.3 h / 7.9 |
-| Seasonal naive P99.5 reserve | 98.1% / 12.3 h / 0.2 | 99.6% / 0.7 h / 1.8 |
-| XGBoost quantile P90 reserve | 97.7% / 14.8 h / 4.1 | 95.6% / 7.8 h / 19.1 |
-| XGBoost quantile P97 reserve | 98.1% / 12.6 h / 1.3 | 99.0% / 1.7 h / 9.4 |
-| XGBoost quantile P99.5 reserve | 98.1% / 12.3 h / 0.2 | 99.6% / 0.7 h / 2.6 |
+| full reserve (no peak shaving) | 98.1% / 12.5 h / 0.0 | 99.9% / 0.3 h / 0.0 |
+| fixed 25% reserve (no forecast) | 93.9% / 41.6 h / 15.3 | 97.3% / 4.8 h / 18.2 |
+| fixed 50% reserve (no forecast) | 96.3% / 25.2 h / 9.3 | 99.1% / 1.6 h / 11.3 |
+| fixed 75% reserve (no forecast) | 97.6% / 16.0 h / 3.6 | 99.7% / 0.5 h / 4.6 |
+| Seasonal naive P90 reserve | 98.0% / 13.3 h / 3.0 | 96.5% / 6.1 h / 17.9 |
+| Seasonal naive P97 reserve | 98.1% / 12.6 h / 0.9 | 99.5% / 1.0 h / 7.9 |
+| Seasonal naive P99.5 reserve | 98.1% / 12.6 h / 0.2 | 99.8% / 0.3 h / 1.8 |
+| XGBoost quantile P90 reserve | 97.8% / 15.1 h / 4.1 | 95.6% / 7.7 h / 19.2 |
+| XGBoost quantile P97 reserve | 98.1% / 12.8 h / 1.3 | 99.2% / 1.4 h / 9.4 |
+| XGBoost quantile P99.5 reserve | 98.1% / 12.5 h / 0.2 | 99.8% / 0.3 h / 2.5 |
 <!-- results:forecast_decision:end -->
 
 Details and limitations: `ai_forecasting/README.md`.
@@ -361,43 +373,55 @@ public-good reliability service, judged by its cost per household-hour of essent
 supply.
 
 <!-- results:economics:start -->
-*Computed by simulation/economics_engine.py from config/economics.yaml (base case) and the year-long results under DT-level allocation (the regime in which SAANJH can work; the NPV under today's 11 kV feeder opening is the last row). Per DT, DISCOM-owned model, simulated 100 kWh second-life battery. Payback counts every battery replacement; NPV credits the replacement battery's remaining value at year 10. Uttar Pradesh (the modelled state) has no Demand Flexibility Portfolio Obligation, so the NPV without the DFPO credit is the relevant one there.*
+*Computed by simulation/economics_engine.py from config/economics.yaml (base case) and the year-long results under DT-level allocation (the regime in which SAANJH can work; the NPV under today's 11 kV feeder opening is the last row). Per DT, DISCOM-owned. **Base case: a right-sized new LFP battery** (Peri-urban low-income DT 75 kWh / 30 kW new LFP, Mixed urban DT 50 kWh / 20 kW new LFP: the smallest simulated size that keeps essential supply at or above 95%), availability from a rerun of that size on every headline seed. **Primary figures exclude the DFPO credit**: Uttar Pradesh, the modelled state, has no Demand Flexibility Portfolio Obligation; the with-DFPO figures are secondary. Payback counts every replacement (pack only; the PCS at the end of its own life); NPV credits the remaining value of anything bought inside the 10 years.*
 
 | | Peri-urban low-income DT | Mixed urban DT |
 |---|---:|---:|
-| Up-front cost (community battery + edge) | Rs 14,04,232 | Rs 14,30,070 |
-| …of which community battery | Rs 12,90,000 | Rs 12,90,000 |
-| Annual DISCOM benefits | Rs 1,75,913 | Rs 1,14,354 |
-| …of which DFPO credit | Rs 96,000 | Rs 96,000 |
-| Annual operating cost | Rs 2,06,434 | Rs 1,27,286 |
-| …evening power bought for the extra energy served | Rs 43,497 | Rs 11,611 |
-| …compensation to homes capped at the band or tripped [ASSUMPTION rate] | Rs 7,412 | Rs 729 |
-| DISCOM NPV over 10 years | −Rs 18,20,553 | −Rs 17,38,315 |
-| DISCOM NPV without the DFPO credit | −Rs 24,10,431 | −Rs 23,28,193 |
-| Payback including battery replacement | does not pay back | does not pay back |
-| Battery replaced every | 8.0 years | 8.0 years |
+| Base-case battery | 75 kWh / 30 kW new LFP | 50 kWh / 20 kW new LFP |
+| Essential-supply availability with that battery | 96% | 96% |
+| Up-front cost (community battery + edge + enrolment) | Rs 14,34,132 | Rs 11,54,970 |
+| …of which community battery (pack / PCS / enclosure and civil) | Rs 13,07,500 (Rs 6,67,500 / Rs 2,40,000 / Rs 4,00,000) | Rs 10,05,000 (Rs 4,45,000 / Rs 1,60,000 / Rs 4,00,000) |
+| Annual DISCOM benefits without DFPO | Rs 72,522 | Rs 15,447 |
+| Annual operating cost | Rs 2,22,907 | Rs 1,28,094 |
+| …evening power bought for the extra energy served | Rs 40,492 | Rs 10,513 |
+| …compensation to homes capped at the band or tripped [ASSUMPTION rate] | Rs 30,404 | Rs 10,060 |
+| …local operator fee [ASSUMPTION Rs 4,500/month] | Rs 54,000 | Rs 54,000 |
+| **DISCOM NPV over 10 years, without DFPO (primary)** | **−Rs 22,07,336** | **−Rs 17,15,734** |
+| **Payback without DFPO, incl. replacement (primary)** | **does not pay back** | **does not pay back** |
+| DISCOM NPV with a DFPO credit (secondary; states with a DFPO) | −Rs 17,64,927 | −Rs 14,20,795 |
+| Payback with DFPO | does not pay back | does not pay back |
+| Pack replaced every | 12.0 years | 12.0 years |
+| DISCOM margin per extra kWh served from the grid in the evening | −Rs 3.5 (tariff Rs 6.5 − purchase Rs 10.0) | −Rs 3.5 (tariff Rs 6.5 − purchase Rs 10.0) |
 | Up-front cost to a low-income household | Rs 0 | Rs 0 |
-| Net cost per home per month if spread across the DT | Rs 97 | Rs 116 |
-| Cost per household-hour of essential supply preserved | Rs 8 | Rs 35 |
-| Same hour from a home inverter the family buys itself | Rs 19 | Rs 75 |
-| Up-front cost per kW of flexibility (utility BESS benchmark) | Rs 35,106 (Rs 16,000) | Rs 35,752 (Rs 16,000) |
+| Net cost per home per month if spread across the DT (no DFPO) | Rs 116 | Rs 112 |
+| Cost per household-hour of essential supply preserved | Rs 8 | Rs 29 |
+| Same hour from a home inverter the family buys itself | Rs 19 | Rs 77 |
+| Up-front cost per kW of flexibility (utility BESS benchmark) | Rs 47,804 (Rs 16,000) | Rs 57,748 (Rs 16,000) |
 | Payment to an inverter home per kWh lent (wear + charging loss) | Rs 20.6 (Rs 15.5 + Rs 1.6) | Rs 20.6 (Rs 15.5 + Rs 1.6) |
-| Societal value of lost load avoided per year (not DISCOM cash) | Rs 3,77,953 | Rs 1,17,594 |
-| DISCOM NPV under 11 kV feeder opening, today's practice (with / without DFPO) | −Rs 16,34,972 / −Rs 22,24,850 | −Rs 16,68,704 / −Rs 22,58,583 |
+| Compensation per capped or tripped home per month [ASSUMPTION rates] | Rs 17 | Rs 6 |
+| Unserved energy avoided per year (kWh) | 11,157 | 2,376 |
+| Societal value of lost load avoided per year at the segment VoLL assumptions (not DISCOM cash) | Rs 3,59,665 | Rs 93,424 |
+| **Blended VoLL at which the societal NPV is zero (break-even)** | **Rs 36/kWh** (assumed blended VoLL Rs 32/kWh) | **Rs 119/kWh** (assumed blended VoLL Rs 39/kWh) |
+| NPV without DFPO with slab tariffs instead of a flat Rs 6.5 [ASSUMPTION slabs] | −Rs 22,60,324 (marginal tariff Rs 5.73) | −Rs 17,23,861 (marginal tariff Rs 5.94) |
+| DISCOM NPV under 11 kV feeder opening, today's practice (no DFPO credit: the battery is locked out in every shortfall event) | −Rs 18,77,276 | −Rs 15,88,271 |
 
-**Battery options** (same simulation; new LFP lasts longer and, at current prices, costs little more than a repurposed pack):
+Under feeder opening the NPV is no worse than under DT-level allocation only because SAANJH then serves no extra energy, so it loses nothing on the tariff gap; it also removes no outage minutes (+0 availability), so there is no societal benefit to set against the cost.
+
+**The case is societal, not commercial.** Each extra kWh served from the grid in the evening is bought at Rs 10.0 and sold at Rs 6.5: it LOWERS DISCOM cash by Rs 3.5. A kWh from the community battery earns Rs 2.4 over its solar-hours charging cost, which does not pay for the battery. The case for SAANJH is societal (value of lost load), not commercial. SAANJH therefore never pays back to the DISCOM on energy sales; it is worth doing where the value of the outage minutes it removes (VoLL) exceeds the break-even above.
+
+**Battery options** (same simulation; primary NPV without DFPO, with-DFPO NPV in brackets):
 
 | Option | Peri-urban low-income DT | Mixed urban DT |
 |---|---:|---:|
-| Second-life pack (base) | 100 kWh / 40 kW: capex Rs 14,04,232, NPV −Rs 18,20,553 (no DFPO −Rs 24,10,431), payback does not pay back, availability 98% | 100 kWh / 40 kW: capex Rs 14,30,070, NPV −Rs 17,38,315 (no DFPO −Rs 23,28,193), payback does not pay back, availability 100% |
-| New LFP pack, same size | 100 kWh / 40 kW: capex Rs 15,34,232, NPV −Rs 16,46,502 (no DFPO −Rs 22,36,381), payback does not pay back, availability 98% | 100 kWh / 40 kW: capex Rs 15,60,070, NPV −Rs 15,64,264 (no DFPO −Rs 21,54,143), payback does not pay back, availability 100% |
-| Right-sized new LFP pack | 75 kWh / 30 kW: capex Rs 12,79,232, NPV −Rs 15,90,197 (no DFPO −Rs 20,32,606), payback does not pay back, availability 95% (simulated size on the same 10 seeds: 98%) | 50 kWh / 20 kW: capex Rs 10,50,070, NPV −Rs 13,59,300 (no DFPO −Rs 16,54,239), payback does not pay back, availability 96% (simulated size on the same 10 seeds: 100%) |
+| Right-sized new LFP pack (base case) | 75 kWh / 30 kW: capex Rs 14,34,132, NPV −Rs 22,07,336 (−Rs 17,64,927), payback does not pay back, availability 96% | 50 kWh / 20 kW: capex Rs 11,54,970, NPV −Rs 17,15,734 (−Rs 14,20,795), payback does not pay back, availability 96% |
+| New LFP pack, 100 kWh (simulated size) | 100 kWh / 40 kW: capex Rs 17,36,632, NPV −Rs 24,23,128 (−Rs 18,33,250), payback does not pay back, availability 98% | 100 kWh / 40 kW: capex Rs 17,59,970, NPV −Rs 22,99,513 (−Rs 17,09,634), payback does not pay back, availability 99.6% |
+| Second-life EV pack, 100 kWh | 100 kWh / 40 kW: capex Rs 15,30,632, NPV −Rs 23,70,309 (−Rs 17,80,430), payback does not pay back, availability 98% | 100 kWh / 40 kW: capex Rs 15,53,970, NPV −Rs 22,46,693 (−Rs 16,56,815), payback does not pay back, availability 99.6% |
 
-Right-sizing rule: smallest simulated size with SAANJH availability >= 95% under DT-level allocation (feeder-open share 0); its economics use the sensitivity runs.
+Right-sizing rule: smallest simulated size with SAANJH availability >= 95% under DT-level allocation (feeder-open share 0) in the sensitivity sweep; the chosen size was then rerun on every headline seed (Peri-urban low-income DT: right-sized rerun on all 30 headline seeds (annual.right_sized); Mixed urban DT: right-sized rerun on all 30 headline seeds (annual.right_sized)). The availability simulation in the results tables keeps the 100 kWh pack.
 
-Peri-urban low-income DT: if the community battery also shaves the evening peak, using the reserve policy that shaves most while keeping availability within 0.5 points of a fully reserved battery (XGBoost quantile P90 reserve), the DISCOM NPV becomes −Rs 16,73,062 and the net cost per home Rs 89 per month.
+Peri-urban low-income DT: if the 100 kWh new LFP battery also shaves the evening peak, using the reserve policy that shaves most while keeping availability within 0.5 points of a fully reserved battery (XGBoost quantile P90 reserve), its NPV without DFPO becomes −Rs 22,74,576 (with DFPO −Rs 16,84,698).
 
-Mixed urban DT: if the community battery also shaves the evening peak, using the reserve policy that shaves most while keeping availability within 0.5 points of a fully reserved battery (Seasonal naive P97 reserve), the DISCOM NPV becomes −Rs 14,52,330 and the net cost per home Rs 96 per month.
+Mixed urban DT: if the 100 kWh new LFP battery also shaves the evening peak, using the reserve policy that shaves most while keeping availability within 0.5 points of a fully reserved battery (Seasonal naive P97 reserve), its NPV without DFPO becomes −Rs 20,13,314 (with DFPO −Rs 14,23,436).
 <!-- results:economics:end -->
 
 Low-income households pay nothing up front and nothing monthly. Homes that lend an

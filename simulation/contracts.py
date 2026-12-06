@@ -186,6 +186,7 @@ class PolicyMetrics(ContractModel):
     feeder_open_hours_per_home: Stat
     outage_hours_dt_level_per_home: Stat
     meter_trip_hours_per_home: Stat
+    meter_trips_per_affected_home_event: Optional[Stat] = None
     banded_hours_per_home: Stat
     energy_not_served_kwh: Stat
     dt_peak_loading_pct: Stat
@@ -231,9 +232,21 @@ class Regimes(ContractModel):
     feeder_opening: RegimeB
 
 
+class RightSized(ContractModel):
+    """SAANJH with the right-sized battery (economics base case), rerun on every headline
+    seed under regime dt_allocation."""
+    capacity_kwh: float = Field(gt=0)
+    power_kw: float = Field(gt=0)
+    seeds: int = Field(ge=1)
+    rule: str
+    saanjh: SaanjhMetrics
+    essential_household_hours_preserved: Stat
+
+
 class AnnualScenario(ContractModel):
     calibration: dict[str, Any]
     regimes: Regimes
+    right_sized: Optional[RightSized] = None
     baseline: PolicyMetrics
     baseline_per_home: PolicyMetrics
     saanjh_no_battery: SaanjhMetrics
@@ -260,11 +273,25 @@ class EconomicsAnnual(ContractModel):
     benefit_dfpo: float
 
 
+class Societal(ContractModel):
+    unserved_kwh_avoided_per_year: float
+    voll_breakeven_per_kwh: Optional[float] = None
+    blended_voll_per_kwh: Optional[float] = None
+    note: str
+
+
 class EconomicsMode(ContractModel):
+    """``primary_npv`` excludes the DFPO credit (Uttar Pradesh has no DFPO); ``discom_npv``
+    includes it (secondary)."""
+    battery_option: str
     annual: EconomicsAnnual
     capex: dict[str, float]
     discom_npv: float
     no_dfpo_npv: float
+    primary_npv: float
+    primary_payback_years: Optional[float] = None
+    discom_margin: dict[str, Any]
+    societal: Societal
     payback_years: Optional[float] = None
     simple_payback_years: Optional[float] = None
     payback_note: str
@@ -286,9 +313,14 @@ class BatteryOptions(ContractModel):
 
 
 class EconomicsScenario(ContractModel):
+    """Base case (reliability_only): right-sized new LFP pack."""
     reliability_only: EconomicsMode
     with_peak_shaving: EconomicsMode
+    base_case: str
+    primary_npv: float
+    primary_payback_years: Optional[float] = None
     no_dfpo_npv: float
+    societal: Societal
     battery_options: BatteryOptions
     regime: str
     regime_feeder_opening: dict[str, Any]
@@ -296,6 +328,8 @@ class EconomicsScenario(ContractModel):
 
 class EconomicsSection(ContractModel):
     label: str
+    base_case: str
+    primary_basis: str
     scenarios: dict[str, EconomicsScenario]
 
 
@@ -348,6 +382,46 @@ class GatewaySummaryV1(ContractModel):
     note: Optional[str] = None
 
 
+class RollupPolicy(ContractModel):
+    homes: int = Field(ge=1)
+    saifi: float = Field(ge=0)
+    saidi_min: float = Field(ge=0)
+    caidi_min: Optional[float] = None
+    outage_hours_per_home: float = Field(ge=0)
+    customer_interruptions: float = Field(ge=0)
+    customer_minutes: float = Field(ge=0)
+    energy_not_served_kwh: float = Field(ge=0)
+    essential_supply_availability: Optional[float] = Field(default=None, ge=0, le=1)
+
+
+class RollupGroup(ContractModel):
+    dt_ids: list[str]
+    homes: int = Field(ge=1)
+    baseline: RollupPolicy
+    saanjh: RollupPolicy
+
+
+class RollupFeeder(RollupGroup):
+    feeder_11kv: str
+
+
+class RollupSubdivision(RollupGroup):
+    name: str
+    feeders: list[str]
+
+
+class RollupBundle(ContractModel):
+    """backend/data/rollup.json: 11 kV feeder and sub-division roll-up across DTs (regime A)."""
+    label: str
+    regime: str
+    basis: str
+    note: str
+    cases: dict[str, str]
+    dts: list[dict[str, Any]]
+    by_feeder_11kv: list[RollupFeeder]
+    subdivision: RollupSubdivision
+
+
 CONTRACTS: dict[str, type[ContractModel]] = {
     "results.json": ResultsBundle,
     "reliability.json": ReliabilityBundle,
@@ -376,6 +450,7 @@ SCHEMA_MODELS: dict[str, type[ContractModel]] = {
     "robustness_v1": RobustnessBundle,
     "calibration_v1": CalibrationBundle,
     "gateway_summary_v1": GatewaySummaryV1,
+    "rollup_v1": RollupBundle,
 }
 
 
@@ -403,6 +478,12 @@ def validate_all(results_dir: str = RESULTS_DIR, gateway_dir: Optional[str] = No
             validate_file(path, model)
         except (ValidationError, ValueError) as exc:
             errors.append(f"{name}: {exc}")
+    rollup = os.path.join(BASE_DIR, "backend", "data", "rollup.json")
+    if os.path.exists(rollup):
+        try:
+            validate_file(rollup, RollupBundle)
+        except (ValidationError, ValueError) as exc:
+            errors.append(f"backend/data/rollup.json: {exc}")
     gateway_dir = gateway_dir or os.path.join(BASE_DIR, "gateway", "data")
     for name, model in GATEWAY_CONTRACTS.items():
         path = os.path.join(gateway_dir, name)

@@ -17,43 +17,55 @@ All figures below come from `simulation/economics_engine.py` (inputs and ranges 
 ## Unit economics (DISCOM-owned)
 
 <!-- results:economics:start -->
-*Computed by simulation/economics_engine.py from config/economics.yaml (base case) and the year-long results under DT-level allocation (the regime in which SAANJH can work; the NPV under today's 11 kV feeder opening is the last row). Per DT, DISCOM-owned model, simulated 100 kWh second-life battery. Payback counts every battery replacement; NPV credits the replacement battery's remaining value at year 10. Uttar Pradesh (the modelled state) has no Demand Flexibility Portfolio Obligation, so the NPV without the DFPO credit is the relevant one there.*
+*Computed by simulation/economics_engine.py from config/economics.yaml (base case) and the year-long results under DT-level allocation (the regime in which SAANJH can work; the NPV under today's 11 kV feeder opening is the last row). Per DT, DISCOM-owned. **Base case: a right-sized new LFP battery** (Peri-urban low-income DT 75 kWh / 30 kW new LFP, Mixed urban DT 50 kWh / 20 kW new LFP: the smallest simulated size that keeps essential supply at or above 95%), availability from a rerun of that size on every headline seed. **Primary figures exclude the DFPO credit**: Uttar Pradesh, the modelled state, has no Demand Flexibility Portfolio Obligation; the with-DFPO figures are secondary. Payback counts every replacement (pack only; the PCS at the end of its own life); NPV credits the remaining value of anything bought inside the 10 years.*
 
 | | Peri-urban low-income DT | Mixed urban DT |
 |---|---:|---:|
-| Up-front cost (community battery + edge) | Rs 14,04,232 | Rs 14,30,070 |
-| …of which community battery | Rs 12,90,000 | Rs 12,90,000 |
-| Annual DISCOM benefits | Rs 1,75,913 | Rs 1,14,354 |
-| …of which DFPO credit | Rs 96,000 | Rs 96,000 |
-| Annual operating cost | Rs 2,06,434 | Rs 1,27,286 |
-| …evening power bought for the extra energy served | Rs 43,497 | Rs 11,611 |
-| …compensation to homes capped at the band or tripped [ASSUMPTION rate] | Rs 7,412 | Rs 729 |
-| DISCOM NPV over 10 years | −Rs 18,20,553 | −Rs 17,38,315 |
-| DISCOM NPV without the DFPO credit | −Rs 24,10,431 | −Rs 23,28,193 |
-| Payback including battery replacement | does not pay back | does not pay back |
-| Battery replaced every | 8.0 years | 8.0 years |
+| Base-case battery | 75 kWh / 30 kW new LFP | 50 kWh / 20 kW new LFP |
+| Essential-supply availability with that battery | 96% | 96% |
+| Up-front cost (community battery + edge + enrolment) | Rs 14,34,132 | Rs 11,54,970 |
+| …of which community battery (pack / PCS / enclosure and civil) | Rs 13,07,500 (Rs 6,67,500 / Rs 2,40,000 / Rs 4,00,000) | Rs 10,05,000 (Rs 4,45,000 / Rs 1,60,000 / Rs 4,00,000) |
+| Annual DISCOM benefits without DFPO | Rs 72,522 | Rs 15,447 |
+| Annual operating cost | Rs 2,22,907 | Rs 1,28,094 |
+| …evening power bought for the extra energy served | Rs 40,492 | Rs 10,513 |
+| …compensation to homes capped at the band or tripped [ASSUMPTION rate] | Rs 30,404 | Rs 10,060 |
+| …local operator fee [ASSUMPTION Rs 4,500/month] | Rs 54,000 | Rs 54,000 |
+| **DISCOM NPV over 10 years, without DFPO (primary)** | **−Rs 22,07,336** | **−Rs 17,15,734** |
+| **Payback without DFPO, incl. replacement (primary)** | **does not pay back** | **does not pay back** |
+| DISCOM NPV with a DFPO credit (secondary; states with a DFPO) | −Rs 17,64,927 | −Rs 14,20,795 |
+| Payback with DFPO | does not pay back | does not pay back |
+| Pack replaced every | 12.0 years | 12.0 years |
+| DISCOM margin per extra kWh served from the grid in the evening | −Rs 3.5 (tariff Rs 6.5 − purchase Rs 10.0) | −Rs 3.5 (tariff Rs 6.5 − purchase Rs 10.0) |
 | Up-front cost to a low-income household | Rs 0 | Rs 0 |
-| Net cost per home per month if spread across the DT | Rs 97 | Rs 116 |
-| Cost per household-hour of essential supply preserved | Rs 8 | Rs 35 |
-| Same hour from a home inverter the family buys itself | Rs 19 | Rs 75 |
-| Up-front cost per kW of flexibility (utility BESS benchmark) | Rs 35,106 (Rs 16,000) | Rs 35,752 (Rs 16,000) |
+| Net cost per home per month if spread across the DT (no DFPO) | Rs 116 | Rs 112 |
+| Cost per household-hour of essential supply preserved | Rs 8 | Rs 29 |
+| Same hour from a home inverter the family buys itself | Rs 19 | Rs 77 |
+| Up-front cost per kW of flexibility (utility BESS benchmark) | Rs 47,804 (Rs 16,000) | Rs 57,748 (Rs 16,000) |
 | Payment to an inverter home per kWh lent (wear + charging loss) | Rs 20.6 (Rs 15.5 + Rs 1.6) | Rs 20.6 (Rs 15.5 + Rs 1.6) |
-| Societal value of lost load avoided per year (not DISCOM cash) | Rs 3,77,953 | Rs 1,17,594 |
-| DISCOM NPV under 11 kV feeder opening, today's practice (with / without DFPO) | −Rs 16,34,972 / −Rs 22,24,850 | −Rs 16,68,704 / −Rs 22,58,583 |
+| Compensation per capped or tripped home per month [ASSUMPTION rates] | Rs 17 | Rs 6 |
+| Unserved energy avoided per year (kWh) | 11,157 | 2,376 |
+| Societal value of lost load avoided per year at the segment VoLL assumptions (not DISCOM cash) | Rs 3,59,665 | Rs 93,424 |
+| **Blended VoLL at which the societal NPV is zero (break-even)** | **Rs 36/kWh** (assumed blended VoLL Rs 32/kWh) | **Rs 119/kWh** (assumed blended VoLL Rs 39/kWh) |
+| NPV without DFPO with slab tariffs instead of a flat Rs 6.5 [ASSUMPTION slabs] | −Rs 22,60,324 (marginal tariff Rs 5.73) | −Rs 17,23,861 (marginal tariff Rs 5.94) |
+| DISCOM NPV under 11 kV feeder opening, today's practice (no DFPO credit: the battery is locked out in every shortfall event) | −Rs 18,77,276 | −Rs 15,88,271 |
 
-**Battery options** (same simulation; new LFP lasts longer and, at current prices, costs little more than a repurposed pack):
+Under feeder opening the NPV is no worse than under DT-level allocation only because SAANJH then serves no extra energy, so it loses nothing on the tariff gap; it also removes no outage minutes (+0 availability), so there is no societal benefit to set against the cost.
+
+**The case is societal, not commercial.** Each extra kWh served from the grid in the evening is bought at Rs 10.0 and sold at Rs 6.5: it LOWERS DISCOM cash by Rs 3.5. A kWh from the community battery earns Rs 2.4 over its solar-hours charging cost, which does not pay for the battery. The case for SAANJH is societal (value of lost load), not commercial. SAANJH therefore never pays back to the DISCOM on energy sales; it is worth doing where the value of the outage minutes it removes (VoLL) exceeds the break-even above.
+
+**Battery options** (same simulation; primary NPV without DFPO, with-DFPO NPV in brackets):
 
 | Option | Peri-urban low-income DT | Mixed urban DT |
 |---|---:|---:|
-| Second-life pack (base) | 100 kWh / 40 kW: capex Rs 14,04,232, NPV −Rs 18,20,553 (no DFPO −Rs 24,10,431), payback does not pay back, availability 98% | 100 kWh / 40 kW: capex Rs 14,30,070, NPV −Rs 17,38,315 (no DFPO −Rs 23,28,193), payback does not pay back, availability 100% |
-| New LFP pack, same size | 100 kWh / 40 kW: capex Rs 15,34,232, NPV −Rs 16,46,502 (no DFPO −Rs 22,36,381), payback does not pay back, availability 98% | 100 kWh / 40 kW: capex Rs 15,60,070, NPV −Rs 15,64,264 (no DFPO −Rs 21,54,143), payback does not pay back, availability 100% |
-| Right-sized new LFP pack | 75 kWh / 30 kW: capex Rs 12,79,232, NPV −Rs 15,90,197 (no DFPO −Rs 20,32,606), payback does not pay back, availability 95% (simulated size on the same 10 seeds: 98%) | 50 kWh / 20 kW: capex Rs 10,50,070, NPV −Rs 13,59,300 (no DFPO −Rs 16,54,239), payback does not pay back, availability 96% (simulated size on the same 10 seeds: 100%) |
+| Right-sized new LFP pack (base case) | 75 kWh / 30 kW: capex Rs 14,34,132, NPV −Rs 22,07,336 (−Rs 17,64,927), payback does not pay back, availability 96% | 50 kWh / 20 kW: capex Rs 11,54,970, NPV −Rs 17,15,734 (−Rs 14,20,795), payback does not pay back, availability 96% |
+| New LFP pack, 100 kWh (simulated size) | 100 kWh / 40 kW: capex Rs 17,36,632, NPV −Rs 24,23,128 (−Rs 18,33,250), payback does not pay back, availability 98% | 100 kWh / 40 kW: capex Rs 17,59,970, NPV −Rs 22,99,513 (−Rs 17,09,634), payback does not pay back, availability 99.6% |
+| Second-life EV pack, 100 kWh | 100 kWh / 40 kW: capex Rs 15,30,632, NPV −Rs 23,70,309 (−Rs 17,80,430), payback does not pay back, availability 98% | 100 kWh / 40 kW: capex Rs 15,53,970, NPV −Rs 22,46,693 (−Rs 16,56,815), payback does not pay back, availability 99.6% |
 
-Right-sizing rule: smallest simulated size with SAANJH availability >= 95% under DT-level allocation (feeder-open share 0); its economics use the sensitivity runs.
+Right-sizing rule: smallest simulated size with SAANJH availability >= 95% under DT-level allocation (feeder-open share 0) in the sensitivity sweep; the chosen size was then rerun on every headline seed (Peri-urban low-income DT: right-sized rerun on all 30 headline seeds (annual.right_sized); Mixed urban DT: right-sized rerun on all 30 headline seeds (annual.right_sized)). The availability simulation in the results tables keeps the 100 kWh pack.
 
-Peri-urban low-income DT: if the community battery also shaves the evening peak, using the reserve policy that shaves most while keeping availability within 0.5 points of a fully reserved battery (XGBoost quantile P90 reserve), the DISCOM NPV becomes −Rs 16,73,062 and the net cost per home Rs 89 per month.
+Peri-urban low-income DT: if the 100 kWh new LFP battery also shaves the evening peak, using the reserve policy that shaves most while keeping availability within 0.5 points of a fully reserved battery (XGBoost quantile P90 reserve), its NPV without DFPO becomes −Rs 22,74,576 (with DFPO −Rs 16,84,698).
 
-Mixed urban DT: if the community battery also shaves the evening peak, using the reserve policy that shaves most while keeping availability within 0.5 points of a fully reserved battery (Seasonal naive P97 reserve), the DISCOM NPV becomes −Rs 14,52,330 and the net cost per home Rs 96 per month.
+Mixed urban DT: if the 100 kWh new LFP battery also shaves the evening peak, using the reserve policy that shaves most while keeping availability within 0.5 points of a fully reserved battery (Seasonal naive P97 reserve), its NPV without DFPO becomes −Rs 20,13,314 (with DFPO −Rs 14,23,436).
 <!-- results:economics:end -->
 
 Reading the numbers:
@@ -84,27 +96,29 @@ Reading the numbers:
 ## Three ownership models
 
 <!-- results:ownership:start -->
-**Peri-urban low-income DT**
+*Base case: right-sized new LFP battery. DISCOM NPV without DFPO is the primary figure (Uttar Pradesh has no DFPO); with DFPO is secondary.*
 
-| Model | Owner of battery and nodes | Availability fee paid by DISCOM | DISCOM NPV (10 years) |
-|---|---|---:|---:|
-| A. DISCOM-owned | DISCOM | – | −Rs 18,20,553 |
-| B. Community-owned (RWA / cooperative / SHG) | Community cooperative / SHG (30% capital grant assumed) | Rs 870 per kW-month | −Rs 14,84,332 |
-| B'. Community-owned, no grant | Community cooperative / SHG, no grant | Rs 1,025 per kW-month | −Rs 19,42,459 |
-| C. Third-party aggregator | Registered aggregator | Rs 1,089 per kW-month | −Rs 21,30,268 |
+**Peri-urban low-income DT** (75 kWh / 30 kW new LFP)
 
-Highest DISCOM NPV without an outside grant: **A. DISCOM-owned**.
+| Model | Owner of battery and nodes | Availability fee paid by DISCOM | DISCOM NPV, 10 years, without DFPO (primary) | With DFPO (secondary) |
+|---|---|---:|---:|---:|
+| A. DISCOM-owned | DISCOM | – | −Rs 22,07,336 | −Rs 17,64,927 |
+| B. Community-owned (RWA / cooperative / SHG) | Community cooperative / SHG (30% capital grant assumed) | Rs 1,051 per kW-month | −Rs 18,78,778 | −Rs 14,36,369 |
+| B'. Community-owned, no grant | Community cooperative / SHG, no grant | Rs 1,262 per kW-month | −Rs 23,46,660 | −Rs 19,04,251 |
+| C. Third-party aggregator | Registered aggregator | Rs 1,359 per kW-month | −Rs 25,61,476 | −Rs 21,19,067 |
 
-**Mixed urban DT**
+Highest DISCOM NPV without DFPO and without an outside grant: **A. DISCOM-owned**.
 
-| Model | Owner of battery and nodes | Availability fee paid by DISCOM | DISCOM NPV (10 years) |
-|---|---|---:|---:|
-| A. DISCOM-owned | DISCOM | – | −Rs 17,38,315 |
-| B. Community-owned (RWA / cooperative / SHG) | Community cooperative / SHG (30% capital grant assumed) | Rs 712 per kW-month | −Rs 13,95,925 |
-| B'. Community-owned, no grant | Community cooperative / SHG, no grant | Rs 870 per kW-month | −Rs 18,62,481 |
-| C. Third-party aggregator | Registered aggregator | Rs 935 per kW-month | −Rs 20,53,825 |
+**Mixed urban DT** (50 kWh / 20 kW new LFP)
 
-Highest DISCOM NPV without an outside grant: **A. DISCOM-owned**.
+| Model | Owner of battery and nodes | Availability fee paid by DISCOM | DISCOM NPV, 10 years, without DFPO (primary) | With DFPO (secondary) |
+|---|---|---:|---:|---:|
+| A. DISCOM-owned | DISCOM | – | −Rs 17,15,734 | −Rs 14,20,795 |
+| B. Community-owned (RWA / cooperative / SHG) | Community cooperative / SHG (30% capital grant assumed) | Rs 1,049 per kW-month | −Rs 14,52,043 | −Rs 11,57,104 |
+| B'. Community-owned, no grant | Community cooperative / SHG, no grant | Rs 1,305 per kW-month | −Rs 18,28,849 | −Rs 15,33,910 |
+| C. Third-party aggregator | Registered aggregator | Rs 1,423 per kW-month | −Rs 20,03,073 | −Rs 17,08,134 |
+
+Highest DISCOM NPV without DFPO and without an outside grant: **A. DISCOM-owned**.
 <!-- results:ownership:end -->
 
 ### A. DISCOM-owned
@@ -199,23 +213,25 @@ Enrolment is by meter, and the band and battery serve whoever lives behind that 
 ## What moves the DISCOM's numbers most
 
 <!-- results:tornado:start -->
-**Peri-urban low-income DT** (base DISCOM NPV −Rs 18,20,553)
+*One input at a time from low to high; DISCOM NPV without DFPO (primary), base case right-sized new LFP. The DFPO value moves only the secondary with-DFPO NPV, so it is not a row here.*
+
+**Peri-urban low-income DT** (base DISCOM NPV without DFPO −Rs 22,07,336)
 
 | Input | Low → high | DISCOM NPV at low | DISCOM NPV at high |
 |---|---|---:|---:|
-| `value_streams.dfpo_value_per_kw_month` | 100 → 400 | −Rs 21,15,492 | −Rs 12,30,675 |
-| `operations.battery_calendar_life_years` | 6 → 10 | −Rs 21,54,159 | −Rs 15,91,772 |
-| `hardware.enclosure_fire_safety` | 150,000 → 400,000 | −Rs 16,90,529 | −Rs 20,15,589 |
-| `hardware.pcs_per_kw` | 6,000 → 12,000 | −Rs 17,16,534 | −Rs 20,28,592 |
-| `hardware.lfp_new_pack_per_kwh` | 6,000 → 9,000 | −Rs 17,42,539 | −Rs 19,76,582 |
+| `operations.meter_trip_compensation_per_trip` | 0 → 10 | −Rs 20,26,770 | −Rs 23,87,902 |
+| `hardware.lfp_new_pack_per_kwh` | 7,650 → 10,500 | −Rs 21,08,089 | −Rs 23,34,372 |
+| `hardware.enclosure_fire_safety` | 150,000 → 400,000 | −Rs 21,18,179 | −Rs 23,41,071 |
+| `operations.local_operator_fee_per_month` | 3,000 → 6,000 | −Rs 20,96,734 | −Rs 23,17,938 |
+| `hardware.pcs_per_kw` | 6,000 → 12,000 | −Rs 21,43,818 | −Rs 23,34,372 |
 
-**Mixed urban DT** (base DISCOM NPV −Rs 17,38,315)
+**Mixed urban DT** (base DISCOM NPV without DFPO −Rs 17,15,734)
 
 | Input | Low → high | DISCOM NPV at low | DISCOM NPV at high |
 |---|---|---:|---:|
-| `value_streams.dfpo_value_per_kw_month` | 100 → 400 | −Rs 20,33,254 | −Rs 11,48,436 |
-| `operations.battery_calendar_life_years` | 6 → 10 | −Rs 20,71,921 | −Rs 15,09,533 |
-| `hardware.enclosure_fire_safety` | 150,000 → 400,000 | −Rs 16,08,291 | −Rs 19,33,351 |
-| `hardware.pcs_per_kw` | 6,000 → 12,000 | −Rs 16,34,296 | −Rs 19,46,353 |
-| `hardware.lfp_new_pack_per_kwh` | 6,000 → 9,000 | −Rs 16,60,300 | −Rs 18,94,344 |
+| `hardware.enclosure_fire_safety` | 150,000 → 400,000 | −Rs 16,26,578 | −Rs 18,49,469 |
+| `operations.local_operator_fee_per_month` | 3,000 → 6,000 | −Rs 16,05,132 | −Rs 18,26,336 |
+| `hardware.lfp_new_pack_per_kwh` | 7,650 → 10,500 | −Rs 16,49,569 | −Rs 18,00,425 |
+| `hardware.battery_installation_civil` | 100,000 → 250,000 | −Rs 16,71,156 | −Rs 18,04,891 |
+| `hardware.pcs_per_kw` | 6,000 → 12,000 | −Rs 16,73,389 | −Rs 18,00,425 |
 <!-- results:tornado:end -->

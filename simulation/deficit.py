@@ -130,57 +130,89 @@ class ShortfallModel:
         return np.where(depth > 0, (1 - depth) * demand_kw, NO_LIMIT)
 
 
-def rotational_shedding(feeder_kw, allocation_kw, cum_shed):
+def rotation_order(kw, cum_shed, spell=None, slot_blocks=1, critical=None):
+    """Order in which units (LT feeders or homes) are switched off for one block.
+
+    Units already off for fewer than ``slot_blocks`` consecutive blocks come first (a
+    rotation slot is not cut short while the shortfall lasts); then the others, least
+    cumulative disconnection first and largest load first among equals; units that have
+    just completed a full slot go last. Critical homes go after every other home."""
+    idx = np.arange(len(kw))
+    sp = np.zeros(len(kw)) if spell is None else np.asarray(spell)
+    keep = (sp > 0) & (sp < slot_blocks)
+    done = sp >= slot_blocks
+    tier = np.where(keep, 0, np.where(done, 2, 1))
+    crit = np.zeros(len(kw)) if critical is None else np.asarray(critical, dtype=float)
+    return idx[np.lexsort((-np.asarray(kw), np.asarray(cum_shed), tier, crit))]
+
+
+def _update_spell(spell, shed):
+    if spell is not None:
+        spell[:] = np.where(shed, spell + 1, 0)
+
+
+def rotational_shedding(feeder_kw, allocation_kw, cum_shed, spell=None, slot_blocks=1):
     """Baseline decision for one block.
 
     feeder_kw: demand per LT feeder; cum_shed: cumulative shed blocks per feeder
-    (updated in place). Returns a boolean mask of shed feeders.
-    """
+    (updated in place); spell: consecutive blocks each feeder has been off (updated in
+    place; None = no rotation slot). Returns a boolean mask of shed feeders."""
     shed = np.zeros(len(feeder_kw), dtype=bool)
     remaining = feeder_kw.sum()
     if remaining <= allocation_kw:
+        _update_spell(spell, shed)
         return shed
-    for f in np.lexsort((-feeder_kw, cum_shed)):
+    for f in rotation_order(feeder_kw, cum_shed, spell, slot_blocks):
         if remaining <= allocation_kw:
             break
         shed[f] = True
         remaining -= feeder_kw[f]
     cum_shed += shed
+    _update_spell(spell, shed)
     return shed
 
 
-def per_home_rotation(draw_kw, allocation_kw, cum_shed, critical=None):
-    """Per-home baseline for one block: disconnect individual homes (least cumulative
-    disconnection first, largest draw first among equals, critical homes last) until the
-    remaining draw fits the allocation. ``cum_shed`` is updated in place."""
+def per_home_rotation(draw_kw, allocation_kw, cum_shed, critical=None, spell=None, slot_blocks=1):
+    """Per-home baseline for one block: disconnect individual homes (see rotation_order)
+    until the remaining draw fits the allocation. ``cum_shed`` and ``spell`` are updated
+    in place."""
     n = len(draw_kw)
     shed = np.zeros(n, dtype=bool)
     excess = float(draw_kw.sum() - allocation_kw)
     if excess <= 0:
+        _update_spell(spell, shed)
         return shed
     cand = np.where(draw_kw > 0)[0]
-    crit = np.zeros(len(cand)) if critical is None else np.asarray(critical)[cand]
-    order = cand[np.lexsort((-draw_kw[cand], cum_shed[cand], crit))]
+    crit = None if critical is None else np.asarray(critical)[cand]
+    sp = None if spell is None else np.asarray(spell)[cand]
+    order = cand[rotation_order(draw_kw[cand], cum_shed[cand], sp, slot_blocks, crit)]
     cum = np.cumsum(draw_kw[order])
     k = min(int(np.searchsorted(cum, excess - 1e-9)) + 1, len(order))
     shed[order[:k]] = True
     cum_shed += shed
+    _update_spell(spell, shed)
     return shed
 
 
 def baseline_outage_minutes(feeder_matrix, homes_per_feeder, depth, hours, step_min,
-                            evening=(17, 23)):
+                            evening=(17, 23), slot_blocks=1):
     """Mean outage minutes per home per day (all day, evening window). A cut of 1.0 is
     an open 11 kV feeder: every home is out."""
     k, T = feeder_matrix.shape
     cum = np.zeros(k)
+    spell = np.zeros(k)
     total = feeder_matrix.sum(axis=0)
     shed_homes = np.zeros(T)
+    prev = -2
     for t in np.where(depth > 0)[0]:
+        if t != prev + 1:
+            spell[:] = 0  # no cut in between: every feeder is back on
+        prev = t
         if depth[t] >= 1.0:
             shed_homes[t] = homes_per_feeder.sum()
+            spell[:] = 0
             continue
-        mask = rotational_shedding(feeder_matrix[:, t], (1 - depth[t]) * total[t], cum)
+        mask = rotational_shedding(feeder_matrix[:, t], (1 - depth[t]) * total[t], cum, spell, slot_blocks)
         shed_homes[t] = homes_per_feeder[mask].sum()
     n = homes_per_feeder.sum()
     days = T * step_min / 1440
@@ -192,7 +224,7 @@ def baseline_outage_minutes(feeder_matrix, homes_per_feeder, depth, hours, step_
 def calibrate_shortfall(feeder_matrix, homes_per_feeder, solar_idx_days, cloudiness_days,
                         hours, step_min, target_daily, target_evening, d_ref_kw,
                         duration_mix, steps_per_day=96, seed=0, feeder_open_share=0.0,
-                        depth=(DEPTH_MIN, DEPTH_MAX)):
+                        depth=(DEPTH_MIN, DEPTH_MAX), slot_blocks=1):
     """Find (rate, p): bisect ``rate`` to hit the evening target for each p on a grid,
     keep the p whose all-day minutes are closest to the daily target."""
     days = feeder_matrix.shape[1] // steps_per_day
@@ -213,14 +245,16 @@ def calibrate_shortfall(feeder_matrix, homes_per_feeder, solar_idx_days, cloudin
         for _ in range(22):
             mid = (lo + hi) / 2
             _, evening = baseline_outage_minutes(feeder_matrix, homes_per_feeder,
-                                                 depth_series(mid, p), hours, step_min)
+                                                 depth_series(mid, p), hours, step_min,
+                                                 slot_blocks=slot_blocks)
             if evening > target_evening:
                 hi = mid
             else:
                 lo = mid
         rate = (lo + hi) / 2
         daily, evening = baseline_outage_minutes(feeder_matrix, homes_per_feeder,
-                                                 depth_series(rate, p), hours, step_min)
+                                                 depth_series(rate, p), hours, step_min,
+                                                 slot_blocks=slot_blocks)
         err = abs(daily - target_daily)
         if best is None or err < best["daily_error"]:
             best = {"rate": float(rate), "concentration": float(p),

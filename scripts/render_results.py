@@ -85,11 +85,22 @@ def _m(block, key):
     return None if v is None else v["mean"]
 
 
+def pct_text(x):
+    """Percent for generated text: whole numbers, one decimal above 99% (99.54% is never
+    shown as 100%)."""
+    if x is None:
+        return "–"
+    return f"{x:.1f}%" if x > 99 else f"{x:.0f}%"
+
+
 def _rng(block, key, scale=1.0, fmt="{:.1f}", unit=""):
     v = block.get(key)
     if v is None:
         return "–"
-    f = lambda x: fmt.format(x * scale) + unit
+    if fmt == "pct":
+        f = lambda x: pct_text(x * scale)
+    else:
+        f = lambda x: fmt.format(x * scale) + unit
     return f"{f(v['mean'])} ({f(v['p10'])}–{f(v['p90'])})"
 
 
@@ -131,11 +142,13 @@ def render_annual(res):
             return f"| {label} | " + " | ".join(_rng(s[k], key, scale, fmt, unit) for k, _ in pols) + " |"
 
         lines += [
-            row("Essential-supply availability in shortfall windows", "essential_supply_availability", 100, "{:.0f}", "%"),
-            row("Outage hours per home per year (full disconnection, shortfall only)", "outage_hours_per_home"),
+            row("Essential-supply availability in shortfall windows", "essential_supply_availability", 100, "pct"),
+            row("Outage hours per home per year (off supply incl. meter trips and lockouts, shortfall only)",
+                "outage_hours_per_home"),
             row("…of which 11 kV feeder open (same for every policy)", "feeder_open_hours_per_home"),
             row("…of which disconnected at the DT", "outage_hours_dt_level_per_home"),
-            row("Smart-meter load-limit trip hours per home per year", "meter_trip_hours_per_home", fmt="{:.2f}"),
+            row("…of which smart-meter load-limit trips and lockouts", "meter_trip_hours_per_home", fmt="{:.2f}"),
+            row("Meter trips per affected home per event", "meter_trips_per_affected_home_event", fmt="{:.2f}"),
             row("Hours on essential band per home per year", "banded_hours_per_home"),
             row("Energy not served (kWh/year)", "energy_not_served_kwh", fmt="{:,.0f}"),
             row("Energy curtailed above the band (kWh/year)", "energy_curtailed_above_band_kwh", fmt="{:,.0f}"),
@@ -146,7 +159,7 @@ def render_annual(res):
             + " | ".join(f"{_m(s[k], 'min_tail_voltage_v'):.0f}" if s[k].get('min_tail_voltage_v') else "–" for k, _ in pols) + " |",
             "| Fairness of outage hours across homes (Gini, 0 = equal) | "
             + " | ".join(f"{_m(s[k], 'fairness_outage_gini'):.2f}" for k, _ in pols) + " |",
-            "| SAIFI / SAIDI per home per year (interruptions / minutes, incl. meter trips) | "
+            "| SAIFI / SAIDI per home per year (one interruption per spell off supply; SAIDI = outage hours × 60) | "
             + " | ".join(f"{s[k]['reliability_indices']['saifi']['mean']:.1f} / {s[k]['reliability_indices']['saidi_min']['mean']:,.0f}"
                          if s[k].get("reliability_indices") else "–" for k, _ in pols) + " |",
             "",
@@ -155,20 +168,29 @@ def render_annual(res):
         ]
         for seg in [k for k in SEG if k in b["by_segment"]]:
             lines.append(f"| {SEG.get(seg, seg)} | " + " | ".join(
-                f"{s[k]['by_segment'][seg]['essential_supply_availability']['mean'] * 100:.0f}%" for k, _ in pols) + " |")
+                pct_text(s[k]['by_segment'][seg]['essential_supply_availability']['mean'] * 100) for k, _ in pols) + " |")
+        rs = s.get("right_sized")
+        if rs and rs.get("saanjh"):
+            same = " (the same size as simulated above)" if abs(rs["capacity_kwh"] - 100) < 1e-9 else ""
+            lines += ["", f"Right-sized battery (economics base case): SAANJH with a {rs['capacity_kwh']:.0f} kWh / "
+                      f"{rs['power_kw']:.0f} kW battery{same}, rerun on the same {rs['seeds']} seeds: availability "
+                      f"{_rng(rs['saanjh'], 'essential_supply_availability', 100, 'pct')}, outage "
+                      f"{_rng(rs['saanjh'], 'outage_hours_per_home')} h per home "
+                      f"(of which meter trips and lockouts {_rng(rs['saanjh'], 'meter_trip_hours_per_home', fmt='{:.2f}')} h)."]
         rb = s.get("regimes", {}).get("feeder_opening", {})
         if "saanjh" in rb:
             bpols = [(k, lab) for k, lab in POL if k in rb]
             lines += [
                 "",
                 f"Regime **11 kV feeder opening (today's practice)**: every shortfall event opens the whole 11 kV "
-                f"feeder, so the DT has no supply, the band cannot act and the community battery is locked out; "
-                f"only homes with their own inverter keep essential supply. Mean of {rb['seeds']} seeds.",
+                f"feeder (feeder-open share 1.0), so the DT has no supply, the band cannot act and the community "
+                f"battery is locked out. SAANJH adds nothing (+0): homes with their own inverter keep essential "
+                f"supply under every policy. Mean of {rb['seeds']} seeds.",
                 "",
                 "| Metric | " + " | ".join(lab for _, lab in bpols) + " |",
                 "|---|" + "---:|" * len(bpols),
                 "| Essential-supply availability in shortfall windows | " + " | ".join(
-                    _rng(rb[k], "essential_supply_availability", 100, "{:.0f}", "%") for k, _ in bpols) + " |",
+                    _rng(rb[k], "essential_supply_availability", 100, "pct") for k, _ in bpols) + " |",
                 "| Outage hours per home per year (shortfall only) | " + " | ".join(
                     _rng(rb[k], "outage_hours_per_home") for k, _ in bpols) + " |",
                 "| Energy not served (kWh/year) | " + " | ".join(
@@ -204,13 +226,15 @@ def render_sensitivity(res):
              "deficit_share": "Share of outages caused by shortfall", "shortfall_depth": "Shortfall depth",
              "feeder_open_share": "Share of shortfall events that open the 11 kV feeder",
              "meter_peak_to_average": "Meter-trip peak-to-average factor (median)",
+             "meter_target_share": "Homes' self-limiting share of the band [ASSUMPTION]",
+             "meter_lockout_after_trips": "Meter lockout after N trips in one event [ASSUMPTION]",
              "forecast": "Battery reserve policy"}
     names = list(sens["scenarios"])
     lines = [f"*SIMULATED. Each row changes one input; mean of {sens['seeds']} seeds. Base: DT-level "
              "allocation (no 11 kV feeder opening); the feeder-open share row 1.0 is today's practice. "
              "Availability = essential-supply availability in shortfall windows. Inputs that cannot change the "
              "LT-feeder baseline reuse its main runs.*", "",
-             "| Input | Value | " + " | ".join(f"{SCEN[n]}: baseline / SAANJH availability, SAANJH outage h" for n in names) + " |",
+             "| Input | Value | " + " | ".join(f"{SCEN[n]}: baseline / SAANJH availability, SAANJH outage h, trips per affected home per event" for n in names) + " |",
              "|---|---|" + "---:|" * len(names)]
     params = list(sens["scenarios"][names[0]])
     for p in params:
@@ -218,9 +242,11 @@ def render_sensitivity(res):
             cells = []
             for n in names:
                 r = sens["scenarios"][n][p][i]
-                cells.append(f"{r['baseline']['essential_supply_availability']['mean'] * 100:.0f}% / "
-                             f"{r['saanjh']['essential_supply_availability']['mean'] * 100:.0f}%, "
-                             f"{r['saanjh']['outage_hours_per_home']['mean']:.1f} h")
+                tr = r["saanjh"].get("meter_trips_per_affected_home_event")
+                cells.append(f"{pct_text(r['baseline']['essential_supply_availability']['mean'] * 100)} / "
+                             f"{pct_text(r['saanjh']['essential_supply_availability']['mean'] * 100)}, "
+                             f"{r['saanjh']['outage_hours_per_home']['mean']:.1f} h"
+                             + (f", {tr['mean']:.1f} trips/event" if tr else ""))
             lines.append(f"| {label.get(p, p)} | {row['value']} | " + " | ".join(cells) + " |")
     fo = {n: sens["scenarios"][n].get("feeder_open_share") for n in names}
     if all(fo.values()):
@@ -232,7 +258,7 @@ def render_sensitivity(res):
             cells = []
             for n in names:
                 r = fo[n][i]
-                cells.append(" → ".join(f"{r[k]['essential_supply_availability']['mean'] * 100:.0f}%"
+                cells.append(" → ".join(pct_text(r[k]['essential_supply_availability']['mean'] * 100)
                                         for k, _ in POL if k in r))
             lines.append(f"| {row['value']} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
