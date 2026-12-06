@@ -572,7 +572,15 @@ def _option_summary(m):
             "net_cost_per_home_per_month_no_dfpo": m["net_cost_per_home_per_month_no_dfpo"],
             "essential_supply_availability": m["essential_supply_availability"],
             "outage_hours_per_home": m["outage_hours_per_home"], "inputs_basis": m["inputs_basis"],
-            "voll_breakeven_per_kwh": m["societal"]["voll_breakeven_per_kwh"]}
+            "voll_breakeven_per_kwh": m["societal"]["voll_breakeven_per_kwh"],
+            "blended_voll_per_kwh": m["societal"]["blended_voll_per_kwh"],
+            "societal_voll_benefit": m["societal_voll_benefit"],
+            "societal_npv_at_base_voll": m["societal"]["societal_npv_at_base_voll"],
+            "unserved_kwh_avoided_per_year": m["societal"]["unserved_kwh_avoided_per_year"],
+            "annualised_cost": m["annualised_cost"],
+            "household_hours_preserved": m["household_hours_preserved"],
+            "cost_per_household_hour_preserved": m["cost_per_household_hour_preserved"],
+            "net_cost_per_household_hour_preserved": m["net_cost_per_household_hour_preserved"]}
 
 
 def home_inverter_benchmark(e, outage_hours):

@@ -127,3 +127,14 @@ def test_assumptions_labelled_in_config():
     for path in (("tariffs", "residential_tariff_per_kwh"), ("operations", "band_compensation_per_home_hour"),
                  ("operations", "local_operator_fee_per_month"), ("operations", "operator_honorarium_per_enrolment")):
         assert "[ASSUMPTION]" in raw[path[0]][path[1]]["note"], path
+
+
+def test_every_battery_option_has_its_own_societal_and_cost_figures(res):
+    keys = ("cost_per_household_hour_preserved", "annualised_cost", "voll_breakeven_per_kwh",
+            "societal_voll_benefit", "household_hours_preserved")
+    for s in res["economics"]["scenarios"].values():
+        base = s["battery_options"]["right_sized_new_lfp"]
+        for k in keys:
+            for o in s["battery_options"].values():
+                assert o.get(k) is not None, k
+        assert base["annualised_cost"] == pytest.approx(s["reliability_only"]["annualised_cost"])
