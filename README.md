@@ -219,7 +219,7 @@ More diagrams (event sequence, data model, failure propagation, cash flows) are 
 | Native firmware tests | `cd firmware/rak4631_node && pio test -e native` | 72 test cases, 72 succeeded (CRC, golden v2 frames, HMAC, anti-replay, 70% reserve, heartbeat, plausibility, OCV) | `TESTED` |
 | Firmware images | `pio run -e node101 -e node102 -e node103 -e bench1` | Build in CI | `TESTED` |
 | React UI | `python scripts/sync_ui_data.py && cd ui && npm run typecheck && npm run build && npm run test:e2e` | 36 Playwright tests (routing, charts, approvals, SLDC split, Marathi, offline operator app, axe) | `TESTED` |
-| Gateway replay | `python -m gateway.service --mode replay --nodes 3 --hours 6 --duration-min 45 --packet-loss 0.02` | 97.78% telemetry (6,336 / 6,480), 18 / 18 commands acknowledged, 123.5 ms mean latency (seeded), minimum SoC 70.0%, 0 reserve breaches | `SEEDED SOFTWARE REPLAY (no hardware)` |
+| Gateway replay | `python -m gateway.service --mode replay --nodes 3 --hours 6 --duration-min 45 --packet-loss 0.02` | 97.5% telemetry (1,053 / 1,080), 19 / 19 commands acknowledged (18 accepted, 1 refused after an opt-out), 150.6 ms mean latency (seeded), minimum SoC 70.0%, 0 reserve breaches | `SEEDED SOFTWARE REPLAY (no hardware)` |
 | One-board bench script | `python scripts/bench_demo.py --loopback --auto` | 7 / 7 on the host. **Not yet run on the board** | `BENCH-PENDING` |
 | Containers | `docker compose config -q` | Exit 0; ports bound to 127.0.0.1 | `TESTED` |
 

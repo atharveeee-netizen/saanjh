@@ -156,13 +156,13 @@ replay with no hardware: latency and loss are seeded draws, not measurements.
 
 | Metric | Value |
 |---|---:|
-| Telemetry sent / received | 6,480 / 6,336 (97.78%) |
-| Commands sent / delivered / accepted | 18 / 18 / 18 (100.0%) |
-| ACKs received | 18 (100.0%) |
-| Mean / p95 command latency | 123.5 / 239.4 ms |
+| Telemetry sent / received | 1,080 / 1,053 (97.5%) |
+| Commands sent / delivered / accepted / refused | 19 / 19 / 18 / 1 |
+| ACKs received | 19 (100.0%) |
+| Mean / p95 command latency | 150.6 / 231.9 ms |
 | Minimum SoC | 70.0% |
 | Reserve breaches | 0 |
-| Battery energy delivered | 1.656 kWh |
+| Battery energy delivered | 1.660 kWh |
 | Feeder peak before / after | 154.0 / 154.0 kW |
 | Overload minutes before / after | 244 / 243 |
 | Replay rejections / auth failures / bad frames | 0 / 0 / 0 |

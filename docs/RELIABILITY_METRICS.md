@@ -112,11 +112,11 @@ zero. The replay reports zero.
 
 | Metric | Definition | Replay value |
 |---|---|---|
-| Telemetry success | `telemetry_received / telemetry_sent * 100` | 97.78% (6,336 / 6,480) |
-| Command delivery | `commands_delivered / commands_sent * 100` | 100.0% (18 / 18) |
-| Command ACK | `acks_received / commands_sent * 100` | 100.0% (18 / 18) |
-| Mean command latency | Mean time from send to ACK | 123.5 ms |
-| p95 command latency | 95th percentile send-to-ACK time | 239.4 ms |
+| Telemetry success | `telemetry_received / telemetry_sent * 100` | 97.5% (1,053 / 1,080) |
+| Command delivery | `commands_delivered / commands_sent * 100` | 100.0% (19 / 19) |
+| Command ACK | `acks_received / commands_sent * 100` | 100.0% (19 / 19) |
+| Mean command latency | Mean time from send to ACK | 150.6 ms |
+| p95 command latency | 95th percentile send-to-ACK time | 231.9 ms |
 
 Replay values are from `gateway/data/replay_summary.json` (seed 7, 2% loss): a seeded
 software replay with no hardware. In replay these are seeded draws. In live mode they are measured from the radio. The two

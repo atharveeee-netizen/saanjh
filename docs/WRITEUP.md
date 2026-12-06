@@ -533,8 +533,9 @@ software replay with no hardware.
   CRC and golden frames, SHA-256 and HMAC vectors, anti-replay, the 70.0% boundary,
   opt-out, expiry, heartbeat, power limit, plausibility, coulomb counting and OCV.
 - **Seeded software replay.** A six-hour, three-node replay (seed 7, 2% loss) receives
-  6,336 of 6,480 telemetry frames (97.78%). All 18 commands are delivered, accepted and
-  acknowledged, with a mean latency of 123.5 ms (p95 239.4 ms). The minimum SoC is
+  1,053 of 1,080 telemetry frames (97.5%). All 19 commands are delivered and
+  acknowledged; 18 are accepted and 1 is refused (node 102 had just opted out). The mean
+  latency is 150.6 ms (p95 231.9 ms). The minimum SoC is
   70.0%, with zero reserve breaches. These are seeded draws, not measurements. The
   replay commands about 1.7 kWh against a 154 kW feeder, so it exercises the control
   path, not the system benefit.
