@@ -26,7 +26,7 @@ const NAV = [
 const COMPANION_LINKS = [
   { to: "/home", label: "About SAANJH", Icon: Info },
   { to: "/operator", label: "Operator app", Icon: Smartphone },
-  { to: "/household/ussd", label: "USSD *123#", Icon: Phone },
+  { to: "/household/ussd", label: "USSD menu", Icon: Phone },
   { to: "/household/messages", label: "SMS alerts", Icon: MessageSquare },
   { to: "/design/service-blueprint", label: "Blueprint", Icon: Workflow },
 ];
