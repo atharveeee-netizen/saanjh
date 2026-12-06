@@ -348,3 +348,11 @@ test.describe("offline operator app", () => {
     await expect(page.getByTestId("sync-badge")).toContainText("डेमो");
   });
 });
+
+test("tab rows never widen the page on a narrow phone (Reports at 320 px after a desktop load)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/#/reports");
+  await expect(page.getByRole("tablist").first()).toBeVisible({ timeout: 20_000 });
+  await page.setViewportSize({ width: 320, height: 700 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});

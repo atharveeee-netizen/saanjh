@@ -234,10 +234,10 @@ export function Tabs({ value, onValueChange, items, label }:
     items: { value: string; label: string; content: React.ReactNode }[] }) {
   return (
     <RTabs.Root value={value} onValueChange={onValueChange}>
-      <RTabs.List aria-label={label} className="flex gap-4 border-b border-rule">
+      <RTabs.List aria-label={label} className="flex max-w-full gap-4 overflow-x-auto border-b border-rule">
         {items.map((i) => (
           <RTabs.Trigger key={i.value} value={i.value}
-            className="-mb-px border-b-2 border-transparent pb-2 text-base text-muted data-[state=active]:border-accent data-[state=active]:font-semibold data-[state=active]:text-ink">
+            className="-mb-px shrink-0 whitespace-nowrap border-b-2 border-transparent pb-2 text-base text-muted data-[state=active]:border-accent data-[state=active]:font-semibold data-[state=active]:text-ink">
             {i.label}
           </RTabs.Trigger>
         ))}
