@@ -137,3 +137,46 @@ def test_fleet_outage_matches_reports_saidi_for_drillable_dts():
             assert row["outage_basis"] == "seed0_replay"
             assert row["outage_hours_year"] == pytest.approx(
                 r["reliability_indices"]["saanjh"]["saidi_min"] / 60, abs=0.06)
+
+
+def test_rollup_counts_unequipped_dts_at_baseline():
+    """X5: SAANJH applies only to DTs with a gateway; the others contribute their baseline
+    to the "saanjh" case, so the roll-up never credits SAANJH to an unequipped DT."""
+    ru = json.load(open(os.path.join(DATA, "rollup.json"), encoding="utf-8"))
+    fleet = json.load(open(os.path.join(DATA, "fleet.json"), encoding="utf-8"))
+    gateway = {r["dt_id"]: r["drillable"] for r in fleet["rows"]}
+    assert "only to equipped DTs" in ru["note"] and "counted at baseline" in ru["equipped_note"]
+    unequipped = [d for d in ru["dts"] if not d["equipped"]]
+    assert {d["dt_id"] for d in unequipped} == {k for k, v in gateway.items() if not v} != set()
+    for d in ru["dts"]:
+        assert d["equipped"] is gateway[d["dt_id"]], d["dt_id"]
+    for d in unequipped:
+        assert d["saanjh"] == d["baseline"], d["dt_id"]
+        assert d["saanjh_if_equipped"]["customer_minutes"] < d["baseline"]["customer_minutes"]
+    for f in ru["by_feeder_11kv"]:
+        assert set(f["equipped_dt_ids"]) <= set(f["dt_ids"])
+    for row in fleet["rows"]:
+        assert row["equipped"] is row["drillable"], row["dt_id"]
+        if not row["equipped"]:
+            d = next(x for x in ru["dts"] if x["dt_id"] == row["dt_id"])
+            assert row["outage_hours_year"] == pytest.approx(d["baseline"]["outage_hours_per_home"], abs=0.06)
+
+
+def test_seed0_outage_hours_agree_across_the_bundle():
+    """X3: every seed-0 "outage hours per home" figure counts meter-trip and lockout time,
+    so the Reports months add up to SAIDI / 60, fleet.json and dts.json."""
+    fleet = {r["dt_id"]: r for r in json.load(open(os.path.join(DATA, "fleet.json"), encoding="utf-8"))["rows"]}
+    dts = {d["id"]: d for d in json.load(open(os.path.join(DATA, "dts.json"), encoding="utf-8"))}
+    for dt_id, d in dts.items():
+        r = json.load(open(os.path.join(DATA, f"dt_{dt_id}", "reports.json"), encoding="utf-8"))
+        annual = r["reliability_indices"]["saanjh"]["saidi_min"] / 60
+        months = sum(m["saanjh_outage_hours_per_home"] for m in r["months"])
+        assert months == pytest.approx(annual, abs=0.06), dt_id
+        assert r["months_total"]["saanjh_outage_hours_per_home"] == pytest.approx(annual, abs=0.01), dt_id
+        shed_only = sum(m["saanjh_outage_hours_per_home_shed_only"] for m in r["months"])
+        trips = sum(m["saanjh_meter_trip_hours_per_home"] for m in r["months"])
+        assert shed_only + trips == pytest.approx(months, abs=0.06), dt_id
+        base = sum(m["baseline_outage_hours_per_home"] for m in r["months"])
+        assert base == pytest.approx(r["reliability_indices"]["baseline"]["saidi_min"] / 60, abs=0.06), dt_id
+        assert fleet[dt_id]["outage_hours_year"] == pytest.approx(annual, abs=0.06), dt_id
+        assert d["outage_hours_per_home_seed0"] == pytest.approx(annual, abs=0.06), dt_id

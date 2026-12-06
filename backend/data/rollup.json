@@ -6,12 +6,14 @@
   "baseline": "LT-feeder rotation (regime A)",
   "saanjh": "SAANJH (regime A)"
  },
- "note": "Customer-weighted roll-up: SAIFI = customer interruptions / homes, SAIDI = customer minutes off supply / homes (= outage hours per home x 60), CAIDI = SAIDI / SAIFI. One interruption = one contiguous spell off supply per home (rotation in 1-hour slots; each meter trip is a spell). Shortfall outages only; fault outages not modelled. Feeder and sub-division names are anonymised demo labels.",
+ "note": "Customer-weighted roll-up: SAIFI = customer interruptions / homes, SAIDI = customer minutes off supply / homes (= outage hours per home x 60), CAIDI = SAIDI / SAIFI. One interruption = one contiguous spell off supply per home (rotation in 1-hour slots; each meter trip is a spell). Shortfall outages only; fault outages not modelled. SAANJH applies only to equipped DTs; others are counted at baseline. Feeder and sub-division names are anonymised demo labels.",
+ "equipped_note": "SAANJH applies only to equipped DTs; others are counted at baseline. A DT without a SAANJH gateway has equipped=false and identical baseline and saanjh blocks; saanjh_if_equipped is a what-if for that DT and is not summed into any feeder or sub-division figure.",
  "dts": [
   {
    "dt_id": "DT-0423",
    "feeder_11kv": "FDR-11kV-07",
    "subdivision": "Sub-division 4",
+   "equipped": true,
    "scenario": "peri_urban_low_income",
    "seed": 0,
    "basis": "seed0_replay",
@@ -47,6 +49,7 @@
    "dt_id": "DT-0431",
    "feeder_11kv": "FDR-11kV-07",
    "subdivision": "Sub-division 4",
+   "equipped": false,
    "scenario": "peri_urban_low_income",
    "seed": 1,
    "basis": "seed1_run",
@@ -66,6 +69,19 @@
    },
    "saanjh": {
     "homes": 250,
+    "saifi": 331.012,
+    "saidi_min": 16728.78,
+    "caidi_min": 50.53828864210361,
+    "outage_hours_per_home": 278.813,
+    "customer_interruptions": 82753.0,
+    "customer_minutes": 4182194.9999999995,
+    "energy_not_served_kwh": 12350.230002843298,
+    "essential_supply_availability": 0.6039051828043391,
+    "deficit_household_hours": 155562.5,
+    "essential_household_hours": 93945.0
+   },
+   "saanjh_if_equipped": {
+    "homes": 250,
     "saifi": 18.344,
     "saidi_min": 566.6604627107148,
     "caidi_min": 30.890779694216896,
@@ -82,6 +98,7 @@
    "dt_id": "DT-0452",
    "feeder_11kv": "FDR-11kV-12",
    "subdivision": "Sub-division 4",
+   "equipped": false,
    "scenario": "peri_urban_low_income",
    "seed": 2,
    "basis": "seed2_run",
@@ -101,6 +118,19 @@
    },
    "saanjh": {
     "homes": 250,
+    "saifi": 346.288,
+    "saidi_min": 17508.78,
+    "caidi_min": 50.5613246777249,
+    "outage_hours_per_home": 291.813,
+    "customer_interruptions": 86572.0,
+    "customer_minutes": 4377195.0,
+    "energy_not_served_kwh": 13628.132240091909,
+    "essential_supply_availability": 0.6013838158871566,
+    "deficit_household_hours": 168375.0,
+    "essential_household_hours": 101258.0
+   },
+   "saanjh_if_equipped": {
+    "homes": 250,
     "saifi": 25.62,
     "saidi_min": 858.0247092402078,
     "caidi_min": 33.49042580953192,
@@ -117,6 +147,7 @@
    "dt_id": "DT-0187",
    "feeder_11kv": "FDR-11kV-07",
    "subdivision": "Sub-division 4",
+   "equipped": true,
    "scenario": "mixed_urban",
    "seed": 0,
    "basis": "seed0_replay",
@@ -152,6 +183,7 @@
    "dt_id": "DT-0192",
    "feeder_11kv": "FDR-11kV-07",
    "subdivision": "Sub-division 4",
+   "equipped": false,
    "scenario": "mixed_urban",
    "seed": 1,
    "basis": "seed1_run",
@@ -171,6 +203,19 @@
    },
    "saanjh": {
     "homes": 200,
+    "saifi": 86.75,
+    "saidi_min": 4316.25,
+    "caidi_min": 49.75504322766571,
+    "outage_hours_per_home": 71.9375,
+    "customer_interruptions": 17350.0,
+    "customer_minutes": 863250.0,
+    "energy_not_served_kwh": 3066.076904756791,
+    "essential_supply_availability": 0.6282535885167464,
+    "deficit_household_hours": 31350.0,
+    "essential_household_hours": 19695.75
+   },
+   "saanjh_if_equipped": {
+    "homes": 200,
     "saifi": 1.41,
     "saidi_min": 28.315879672372102,
     "caidi_min": 20.08218416480291,
@@ -187,6 +232,7 @@
    "dt_id": "DT-0205",
    "feeder_11kv": "FDR-11kV-12",
    "subdivision": "Sub-division 4",
+   "equipped": false,
    "scenario": "mixed_urban",
    "seed": 2,
    "basis": "seed2_run",
@@ -205,6 +251,19 @@
     "essential_household_hours": 15047.25
    },
    "saanjh": {
+    "homes": 200,
+    "saifi": 70.0,
+    "saidi_min": 3663.75,
+    "caidi_min": 52.339285714285715,
+    "outage_hours_per_home": 61.0625,
+    "customer_interruptions": 14000.0,
+    "customer_minutes": 732750.0,
+    "energy_not_served_kwh": 2468.8364108494306,
+    "essential_supply_availability": 0.5889334637964775,
+    "deficit_household_hours": 25550.0,
+    "essential_household_hours": 15047.25
+   },
+   "saanjh_if_equipped": {
     "homes": 200,
     "saifi": 1.02,
     "saidi_min": 18.58342880839907,
@@ -228,6 +287,10 @@
     "DT-0187",
     "DT-0192"
    ],
+   "equipped_dt_ids": [
+    "DT-0423",
+    "DT-0187"
+   ],
    "homes": 900,
    "baseline": {
     "homes": 900,
@@ -242,14 +305,14 @@
    },
    "saanjh": {
     "homes": 900,
-    "saifi": 10.705555555555556,
-    "saidi_min": 311.5288006733128,
-    "caidi_min": 29.099732289152204,
-    "outage_hours_per_home": 5.192146677888546,
-    "customer_interruptions": 9635.0,
-    "customer_minutes": 280375.9206059815,
-    "energy_not_served_kwh": 1092.3965285164466,
-    "essential_supply_availability": 0.9887060034727085
+    "saifi": 116.52222222222223,
+    "saidi_min": 5753.880698882031,
+    "caidi_min": 49.38011470386028,
+    "outage_hours_per_home": 95.89801164803384,
+    "customer_interruptions": 104870.0,
+    "customer_minutes": 5178492.628993828,
+    "energy_not_served_kwh": 15960.661318149216,
+    "essential_supply_availability": 0.7904845585702549
    }
   },
   {
@@ -258,6 +321,7 @@
     "DT-0452",
     "DT-0205"
    ],
+   "equipped_dt_ids": [],
    "homes": 450,
    "baseline": {
     "homes": 450,
@@ -272,14 +336,14 @@
    },
    "saanjh": {
     "homes": 450,
-    "saifi": 14.686666666666667,
-    "saidi_min": 484.93969571495944,
-    "caidi_min": 33.019044193029465,
-    "outage_hours_per_home": 8.082328261915992,
-    "customer_interruptions": 6609.0,
-    "customer_minutes": 218222.86307173176,
-    "energy_not_served_kwh": 786.868991367742,
-    "essential_supply_availability": 0.9832408132678665
+    "saifi": 223.49333333333334,
+    "saidi_min": 11355.433333333332,
+    "caidi_min": 50.80882352941177,
+    "outage_hours_per_home": 189.2572222222222,
+    "customer_interruptions": 100572.0,
+    "customer_minutes": 5109945.0,
+    "energy_not_served_kwh": 16096.96865094134,
+    "essential_supply_availability": 0.599743457522238
    }
   }
  ],
@@ -292,6 +356,10 @@
    "DT-0187",
    "DT-0192",
    "DT-0205"
+  ],
+  "equipped_dt_ids": [
+   "DT-0423",
+   "DT-0187"
   ],
   "feeders": [
    "FDR-11kV-07",
@@ -311,14 +379,14 @@
   },
   "saanjh": {
    "homes": 1350,
-   "saifi": 12.032592592592593,
-   "saidi_min": 369.3324323538617,
-   "caidi_min": 30.694335365532705,
-   "outage_hours_per_home": 6.155540539231028,
-   "customer_interruptions": 16244.0,
-   "customer_minutes": 498598.78367771325,
-   "energy_not_served_kwh": 1879.2655198841885,
-   "essential_supply_availability": 0.9867890475414872
+   "saifi": 152.17925925925925,
+   "saidi_min": 7621.064910365799,
+   "caidi_min": 50.07952428906371,
+   "outage_hours_per_home": 127.01774850609665,
+   "customer_interruptions": 205442.0,
+   "customer_minutes": 10288437.628993828,
+   "energy_not_served_kwh": 32057.629969090554,
+   "essential_supply_availability": 0.7235807050396437
   }
  }
 }

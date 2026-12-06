@@ -1,5 +1,55 @@
 {
   "$defs": {
+    "RollupDT": {
+      "additionalProperties": true,
+      "description": "One DT in the roll-up. ``equipped`` is False for a DT without a SAANJH gateway; its\n``saanjh`` block is then its baseline (SAANJH applies only to equipped DTs).",
+      "properties": {
+        "baseline": {
+          "$ref": "#/$defs/RollupPolicy"
+        },
+        "dt_id": {
+          "title": "Dt Id",
+          "type": "string"
+        },
+        "equipped": {
+          "title": "Equipped",
+          "type": "boolean"
+        },
+        "feeder_11kv": {
+          "title": "Feeder 11Kv",
+          "type": "string"
+        },
+        "homes": {
+          "minimum": 1,
+          "title": "Homes",
+          "type": "integer"
+        },
+        "saanjh": {
+          "$ref": "#/$defs/RollupPolicy"
+        },
+        "saanjh_if_equipped": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RollupPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "dt_id",
+        "feeder_11kv",
+        "homes",
+        "equipped",
+        "baseline",
+        "saanjh"
+      ],
+      "title": "RollupDT",
+      "type": "object"
+    },
     "RollupFeeder": {
       "additionalProperties": true,
       "properties": {
@@ -160,7 +210,7 @@
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "backend/data/rollup.json: 11 kV feeder and sub-division roll-up across DTs (regime A).",
+  "description": "backend/data/rollup.json: 11 kV feeder and sub-division roll-up across DTs (regime A).\nSAANJH applies only to equipped DTs; others are counted at baseline.",
   "properties": {
     "basis": {
       "title": "Basis",
@@ -182,11 +232,14 @@
     },
     "dts": {
       "items": {
-        "additionalProperties": true,
-        "type": "object"
+        "$ref": "#/$defs/RollupDT"
       },
       "title": "Dts",
       "type": "array"
+    },
+    "equipped_note": {
+      "title": "Equipped Note",
+      "type": "string"
     },
     "label": {
       "title": "Label",
@@ -209,6 +262,7 @@
     "regime",
     "basis",
     "note",
+    "equipped_note",
     "cases",
     "dts",
     "by_feeder_11kv",
