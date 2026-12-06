@@ -257,3 +257,14 @@ def test_operator_media_upload_is_bounded_typed_and_idempotent():
     item = {"id": "q-media-1", "kind": "enrol", "created": "2026-12-05T10:00:00Z",
             "payload": {"consent_audio": {"name": "consent.wav", "media_id": r1.json()["media_id"], "type": "audio/wav", "size": len(blob)}}}
     assert client.post("/api/operator/sync", json=[item], headers=AUTH).status_code == 200
+
+
+def test_modify_records_sldc_cap_and_rejects_unsupported_band(dt_id):
+    evs = client.get("/api/events", params={"dt_id": dt_id}).json()
+    eid = evs[2]["id"]
+    r = client.post(f"/api/events/{eid}/modify", headers=AUTH,
+                    json={"dt_cap_kw": 42.5, "sldc_ref": "ALDC/LKO/07", "sldc_homes_off_est": 12})
+    assert r.status_code == 200 and r.json()["status"] == "modified"
+    text = r.json()["decision_log"][-1]["text"]
+    assert "42.5 kW" in text and "ALDC/LKO/07" in text and "about 12 homes off" in text
+    assert client.post(f"/api/events/{eid}/modify", headers=AUTH, json={"band_floor_w": 300}).status_code == 422

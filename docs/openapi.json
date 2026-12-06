@@ -235,7 +235,6 @@
             "anyOf": [
               {
                 "enum": [
-                  300,
                   500,
                   750,
                   1000
@@ -261,6 +260,19 @@
             ],
             "title": "Battery Reserve Kwh"
           },
+          "dt_cap_kw": {
+            "anyOf": [
+              {
+                "maximum": 2000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dt Cap Kw"
+          },
           "exclude_homes": {
             "items": {
               "maxLength": 64,
@@ -276,6 +288,31 @@
             "maxLength": 500,
             "title": "Note",
             "type": "string"
+          },
+          "sldc_homes_off_est": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sldc Homes Off Est"
+          },
+          "sldc_ref": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sldc Ref"
           }
         },
         "title": "EventModify",

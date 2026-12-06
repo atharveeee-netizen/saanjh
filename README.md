@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/PlatformIO-RAK4631%20SX1262-FF7F00?style=for-the-badge&logo=platformio&logoColor=white" alt="PlatformIO RAK4631 firmware" />
   <img src="https://img.shields.io/badge/FastAPI-OpenAPI%203.1-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
   <img src="https://img.shields.io/badge/OpenADR-2.0b%20XML-1B5E8C?style=for-the-badge" alt="OpenADR 2.0b" />
-  <img src="https://img.shields.io/badge/Tests-251%20Py%20%7C%2082%20C%2B%2B%20%7C%2079%20E2E-brightgreen?style=for-the-badge" alt="Tests: 251 Python collected, 82 native C++, 79 end-to-end" />
+  <img src="https://img.shields.io/badge/Tests-252%20Py%20%7C%2082%20C%2B%2B%20%7C%2079%20E2E-brightgreen?style=for-the-badge" alt="Tests: 252 Python collected, 82 native C++, 79 end-to-end" />
   <img src="https://img.shields.io/badge/Hardware-bench%20pending-lightgrey?style=for-the-badge" alt="Hardware: control-path bench pending" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License MIT" />
 </p>
@@ -226,7 +226,7 @@ More diagrams (event sequence, data model, failure propagation, cash flows) are 
 
 | Gate | Command | Result | Label |
 |---|---|---|---|
-| Python suite | `pytest -q` | 251 tests collected (contracts, physics, gateway, API, remediation regressions) | `TESTED` |
+| Python suite | `pytest -q` | 252 tests collected (contracts, physics, gateway, API, remediation regressions) | `TESTED` |
 | Native firmware tests | `cd firmware/rak4631_node && pio test -e native` | 82 test cases, 82 succeeded (CRC, golden v2 frames, HMAC, anti-replay, 70% reserve, heartbeat, plausibility, OCV) | `TESTED` |
 | Firmware images | `export SAANJH_LORA_KEY_HEX=<64 hex>; pio run -e node101 -e node102 -e node103 -e bench1` | Build in CI | `TESTED` |
 | React UI | `python scripts/sync_ui_data.py && cd ui && npm run typecheck && npm run build && npm run test:e2e` | 79 Playwright tests (routing, charts, approvals, SLDC split, Marathi, offline operator app, axe, API mode against the FastAPI backend) | `TESTED` |

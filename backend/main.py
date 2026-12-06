@@ -254,9 +254,14 @@ HouseholdId = Annotated[str, StringConstraints(pattern=r"^HH-[A-Za-z0-9]+-[A-Za-
 
 class EventModify(BaseModel):
     battery_reserve_kwh: Optional[float] = Field(None, ge=0, le=500)
-    band_floor_w: Optional[Literal[300, 500, 750, 1000]] = None
+    band_floor_w: Optional[Literal[500, 750, 1000]] = None
     exclude_homes: list[HouseholdId] = Field(default_factory=list, max_length=MAX_EXCLUDE_HOMES)
     note: str = Field("", max_length=MAX_NOTE_CHARS)
+    # SLDC/ALDC intake: the per-DT import cap written into this plan, its instruction reference
+    # and the intake's estimate of homes off if the cap is below the essential floor.
+    dt_cap_kw: Optional[float] = Field(None, ge=0, le=2000)
+    sldc_ref: Optional[str] = Field(None, max_length=80)
+    sldc_homes_off_est: Optional[int] = Field(None, ge=0, le=10_000)
 
 
 class OperatorNote(BaseModel):
@@ -456,6 +461,11 @@ def modify(event_id: str, body: EventModify, operator: str = Depends(require_ope
         parts.append(f"band floor set to {body.band_floor_w} W")
     if body.exclude_homes:
         parts.append(f"{len(body.exclude_homes)} homes excluded from banding")
+    if body.dt_cap_kw is not None:
+        parts.append(f"DT import capped at {body.dt_cap_kw:.1f} kW"
+                     + (f" (SLDC/ALDC instruction {body.sldc_ref})" if body.sldc_ref else ""))
+    if body.sldc_homes_off_est:
+        parts.append(f"intake estimate: about {body.sldc_homes_off_est} homes off (projection not recalculated)")
     text = "Plan modified: " + (", ".join(parts) if parts else "no changes") + (f". {body.note}" if body.note else ".")
     # A modification is not an approval: the plan needs an explicit approve afterwards.
     return _act(event_id, "modified", text + " Awaiting approval.", operator)

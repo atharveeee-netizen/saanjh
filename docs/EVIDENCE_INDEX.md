@@ -94,7 +94,7 @@ headline.
 | OpenAPI parity | `scripts/export_openapi.py`, `tests/test_openapi.py` | `python scripts/export_openapi.py --check` | TESTED |
 | SQLite backup and restore | `gateway/backup.py`, `tests/test_backup.py` | `pytest tests/test_backup.py -q` | TESTED |
 | Fault injection and soak invariants | `tests/test_fault_injection.py`, `tests/test_soak.py` | `pytest tests/test_fault_injection.py tests/test_soak.py -q` | TESTED |
-| Python suite | `tests/` | `pytest -q` | 251 collected |
+| Python suite | `tests/` | `pytest -q` | 252 collected |
 | Native firmware suite | `firmware/rak4631_node/test/` | `pio test -e native` | 82 passed |
 | Firmware images build | `platformio.ini` | `export SAANJH_LORA_KEY_HEX=<64 hex>; pio run -e node101 -e node102 -e node103 -e bench1` | TESTED |
 
