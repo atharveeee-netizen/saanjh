@@ -10,10 +10,10 @@ This is for the person applying the fixes to GitHub. Everything was implemented 
 | `VERIFY_REPORT_final.txt` | The verification run on a fresh clone with **this exact patch** applied; its `tree` line is the hash to compare against |
 
 ## Option A: apply the patch (recommended)
-Run these from a clean clone of `atharveeee-netizen/saanjh` at `main` (`f633251`):
+Run these from a clean clone of `atharveeee-netizen/saanjh` at `main` (`d098fb2`):
 
 ```bash
-git checkout -b remediation f633251
+git checkout -b remediation d098fb2
 ```
 
 ```bash
@@ -27,7 +27,7 @@ git push -u origin remediation
 Then open a pull request from `remediation` into `main`.
 
 - **`--keep-cr` is required.** Some files in the repo use Windows (CRLF) line endings, and without the flag `git am` corrupts them and stops. You will see "whitespace errors" warnings; they are expected, so don't pass `--whitespace=fix`.
-- If `main` has moved past `f633251`, apply onto `f633251` as above, then merge `main` into the branch and resolve the conflicts. Don't rebase the patch by hand.
+- If `main` has moved past `d098fb2`, apply onto `d098fb2` as above, then merge `main` into the branch and resolve the conflicts. Don't rebase the patch by hand.
 
 ## Option B: use the bundle (keeps the full commit history)
 ```bash

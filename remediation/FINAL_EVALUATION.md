@@ -20,9 +20,9 @@
 ## 2. Engineering
 | | Before | After |
 |---|---|---|
-| Python tests | 117 | **252**, including behavioural regression tests checked by putting the original bug back |
+| Python tests | 117 | **261**, including behavioural regression tests checked by putting the original bug back |
 | Firmware native tests | 34 | **82** (HMAC RFC 4231 vectors, replay window, heartbeat, plausibility, power limit, airtime) |
-| UI end-to-end | 15, render smoke only | **79**: behavioural, axe accessibility, offline, API mode, simulated deploy |
+| UI end-to-end | 15, render smoke only | **92**: behavioural, axe accessibility, offline, API mode, simulated deploy, Home and City Grid |
 | Fresh-clone CI (`verify.sh`) | n/a | All stages pass, e2e passes 3 runs in a row with no retries, replay output reproducible, keyless firmware build refused |
 | LoRa security | Unauthenticated, replayable | Protocol v2: HMAC-SHA256/4-byte MAC, 64-entry anti-replay window kept across reboots, replayed ACKs ignored, per-deployment key required |
 | Gateway robustness | Crashed on a short frame, leaving nodes discharging | Fail-safe loop, cancels on every exit path, periodic commits, SIGTERM handled |

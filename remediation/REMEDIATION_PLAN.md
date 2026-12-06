@@ -1,6 +1,6 @@
 # SAANJH remediation plan and issue register
 
-**Baseline:** upstream `f633251`. All fixes were made and verified in the Claude Code session; the person applying the patches only runs `APPLY.md`.
+**Baseline:** upstream `f633251`. **Merged onto upstream `d098fb2`** (teammate's Home page, City Grid and responsive fixes): routes moved to `#/home` and `#/city` under HashRouter, Home figures read from `meta.json` with the feeder-on precondition and negative NPV, "LIVE" labels kept with a "Simulated data (demo)" note, City Grid relabelled as an illustrative model (no Hz, homes-scaled load, feeder-open scenario, Python/TS parity test), and its overclaims (100%, HIL, offline-first, ADMS/DFPO, physics-grounded) removed. All fixes were made and verified in the Claude Code session; the person applying the patches only runs `APPLY.md`.
 
 **Workstreams:**
 - **WS-A:** gateway, firmware and backend security
