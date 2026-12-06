@@ -44,6 +44,7 @@ step() {  # step <name> <cmd...>
 }
 
 echo "SAANJH verification @ $(git rev-parse --short HEAD) on $(date -u +%FT%TZ)" | tee -a "$REPORT"
+echo "tree $(git rev-parse HEAD^{tree})  (compare with: git rev-parse HEAD^{tree})" | tee -a "$REPORT"
 
 # --- Python: mirrors .github/workflows/ci.yml job "python" + "quickstart"
 step contracts            $PY -m simulation.contracts
