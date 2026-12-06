@@ -32,6 +32,8 @@ class ContractModel(BaseModel):
 
 
 class TelemetryV1(ContractModel):
+    __doc__ = 'Decoded TELEMETRY payload. On air it travels in a protocol-v2 frame: header(6, version=2) | payload | HMAC-SHA256 truncated to 4 bytes | CRC-16 (gateway/protocol.py). load_w is measured only while the relay is on and is 0 otherwise.'
+
     node_id: int = Field(ge=1, le=65535)
     seq: int = Field(ge=0, le=65535)
     battery_mv: int = Field(ge=0)
@@ -43,6 +45,8 @@ class TelemetryV1(ContractModel):
 
 
 class CommandV1(ContractModel):
+    __doc__ = "Decoded COMMAND payload. On air it travels in a protocol-v2 frame: header(6, version=2) | payload | HMAC-SHA256 truncated to 4 bytes | CRC-16 (gateway/protocol.py). seq must be fresh for the node's 64-entry anti-replay window; the gateway never sends seq 0. power_limit_w is the load the gateway budgeted (the relay cannot throttle): the node stops if measured load exceeds it by max(50 W, 20 %) for more than 5 s."
+
     node_id: int = Field(ge=1, le=65535)
     seq: int = Field(ge=0, le=65535)
     command_id: int = Field(ge=0, le=65535)
@@ -52,10 +56,12 @@ class CommandV1(ContractModel):
 
 
 class AckV1(ContractModel):
+    __doc__ = 'Decoded ACK payload. On air it travels in a protocol-v2 frame: header(6, version=2) | payload | HMAC-SHA256 truncated to 4 bytes | CRC-16 (gateway/protocol.py). status: 0 accepted, 1 refused (reserve), 2 refused (opt-out), 3 done, 4 error, 5 refused (replayed seq).'
+
     node_id: int = Field(ge=1, le=65535)
     seq: int = Field(ge=0, le=65535)
     command_id: int = Field(ge=0, le=65535)
-    status: int = Field(ge=0, le=4)
+    status: int = Field(ge=0, le=5)  # 5 = ACK_REFUSED_REPLAY (protocol v2)
     soc_pct: int = Field(ge=0, le=100)
 
 
@@ -163,12 +169,168 @@ class CalibrationBundle(ContractModel):
     honest_read: list[str] = Field(default_factory=list)
 
 
+class Stat(ContractModel):
+    """Monte Carlo summary of one metric."""
+
+    mean: float
+    p10: float
+    p90: float
+
+
+class PolicyMetrics(ContractModel):
+    """One policy's annual metric block (all four policies share it)."""
+
+    label: Optional[str] = None
+    essential_supply_availability: Stat
+    outage_hours_per_home: Stat
+    feeder_open_hours_per_home: Stat
+    outage_hours_dt_level_per_home: Stat
+    meter_trip_hours_per_home: Stat
+    meter_trips_per_affected_home_event: Optional[Stat] = None
+    banded_hours_per_home: Stat
+    energy_not_served_kwh: Stat
+    dt_peak_loading_pct: Stat
+    reliability_indices: dict[str, Any]
+    by_segment: dict[str, Any]
+
+
+class SaanjhMetrics(PolicyMetrics):
+    flexibility: dict[str, Any]
+
+
+class FeederTripModel(ContractModel):
+    label: str
+    feeder_open_share: float = Field(ge=0, le=1)
+    description: str
+    counting: str
+    effect_by_share: list[dict[str, Any]]
+
+
+class RegimeA(ContractModel):
+    label: str
+    feeder_open_share: float = Field(ge=0, le=1)
+    seeds: int = Field(ge=1)
+    same_as_top_level: bool
+    summary: dict[str, dict[str, float]]
+
+
+class RegimeB(ContractModel):
+    label: str
+    feeder_open_share: float = Field(ge=0, le=1)
+    seeds: int = Field(ge=1)
+    summary: dict[str, dict[str, float]]
+    baseline: PolicyMetrics
+    baseline_per_home: PolicyMetrics
+    saanjh_no_battery: SaanjhMetrics
+    saanjh: SaanjhMetrics
+
+
+class Regimes(ContractModel):
+    """dt_allocation: the DISCOM trims supply per transformer (headline, equal to the
+    top-level policy blocks). feeder_opening: today's 11 kV feeder opening."""
+    dt_allocation: RegimeA
+    feeder_opening: RegimeB
+
+
+class RightSized(ContractModel):
+    """SAANJH with the right-sized battery (economics base case), rerun on every headline
+    seed under regime dt_allocation."""
+    capacity_kwh: float = Field(gt=0)
+    power_kw: float = Field(gt=0)
+    seeds: int = Field(ge=1)
+    rule: str
+    saanjh: SaanjhMetrics
+    essential_household_hours_preserved: Stat
+
+
+class AnnualScenario(ContractModel):
+    calibration: dict[str, Any]
+    regimes: Regimes
+    right_sized: Optional[RightSized] = None
+    baseline: PolicyMetrics
+    baseline_per_home: PolicyMetrics
+    saanjh_no_battery: SaanjhMetrics
+    saanjh: SaanjhMetrics
+    feeder_trip_model: FeederTripModel
+    essential_household_hours_preserved: Stat
+
+
 class AnnualSection(ContractModel):
     label: str
     seeds: int = Field(ge=1)
     days: int = Field(ge=1)
     site: dict[str, Any]
-    scenarios: dict[str, Any]
+    scope: str
+    scenarios: dict[str, AnnualScenario]
+
+
+class EconomicsAnnual(ContractModel):
+    benefits_total: float
+    opex_total: float
+    cost_battery_charging: float
+    cost_energy_purchase: float = Field(ge=0)
+    cost_band_compensation: float = Field(ge=0)
+    benefit_dfpo: float
+
+
+class Societal(ContractModel):
+    unserved_kwh_avoided_per_year: float
+    voll_breakeven_per_kwh: Optional[float] = None
+    blended_voll_per_kwh: Optional[float] = None
+    note: str
+
+
+class EconomicsMode(ContractModel):
+    """``primary_npv`` excludes the DFPO credit (Uttar Pradesh has no DFPO); ``discom_npv``
+    includes it (secondary)."""
+    battery_option: str
+    annual: EconomicsAnnual
+    capex: dict[str, float]
+    discom_npv: float
+    no_dfpo_npv: float
+    primary_npv: float
+    primary_payback_years: Optional[float] = None
+    discom_margin: dict[str, Any]
+    societal: Societal
+    payback_years: Optional[float] = None
+    simple_payback_years: Optional[float] = None
+    payback_note: str
+
+
+class BatteryOption(ContractModel):
+    capacity_kwh: float
+    power_kw: float
+    capex: float
+    npv: float
+    no_dfpo_npv: float
+    payback: Optional[float] = None
+
+
+class BatteryOptions(ContractModel):
+    new_lfp: BatteryOption
+    second_life: BatteryOption
+    right_sized_new_lfp: dict[str, Any]
+
+
+class EconomicsScenario(ContractModel):
+    """Base case (reliability_only): right-sized new LFP pack."""
+    reliability_only: EconomicsMode
+    with_peak_shaving: EconomicsMode
+    base_case: str
+    primary_npv: float
+    primary_payback_years: Optional[float] = None
+    no_dfpo_npv: float
+    societal: Societal
+    battery_options: BatteryOptions
+    regime: str
+    regime_feeder_opening: dict[str, Any]
+
+
+class EconomicsSection(ContractModel):
+    label: str
+    base_case: str
+    primary_basis: str
+    scenarios: dict[str, EconomicsScenario]
 
 
 class ResultsBundle(ContractModel):
@@ -180,7 +342,8 @@ class ResultsBundle(ContractModel):
     sensitivity: dict[str, Any]
     figures: dict[str, Any]
     forecast: dict[str, Any]
-    economics: dict[str, Any]
+    economics: EconomicsSection
+    pypsa_validation: Optional[dict[str, Any]] = None
 
 
 class GatewaySummaryV1(ContractModel):
@@ -219,6 +382,66 @@ class GatewaySummaryV1(ContractModel):
     note: Optional[str] = None
 
 
+class RollupPolicy(ContractModel):
+    homes: int = Field(ge=1)
+    saifi: float = Field(ge=0)
+    saidi_min: float = Field(ge=0)
+    caidi_min: Optional[float] = None
+    outage_hours_per_home: float = Field(ge=0)
+    customer_interruptions: float = Field(ge=0)
+    customer_minutes: float = Field(ge=0)
+    energy_not_served_kwh: float = Field(ge=0)
+    essential_supply_availability: Optional[float] = Field(default=None, ge=0, le=1)
+
+
+class RollupGroup(ContractModel):
+    dt_ids: list[str]
+    homes: int = Field(ge=1)
+    baseline: RollupPolicy
+    saanjh: RollupPolicy
+
+
+class RollupFeeder(RollupGroup):
+    feeder_11kv: str
+
+
+class RollupSubdivision(RollupGroup):
+    name: str
+    feeders: list[str]
+
+
+class RollupDT(ContractModel):
+    """One DT in the roll-up. ``equipped`` is False for a DT without a SAANJH gateway; its
+    ``saanjh`` block is then its baseline (SAANJH applies only to equipped DTs)."""
+    dt_id: str
+    feeder_11kv: str
+    homes: int = Field(ge=1)
+    equipped: bool
+    baseline: RollupPolicy
+    saanjh: RollupPolicy
+    saanjh_if_equipped: Optional[RollupPolicy] = None
+
+    @model_validator(mode="after")
+    def _unequipped_is_baseline(self):
+        if not self.equipped and self.saanjh.model_dump() != self.baseline.model_dump():
+            raise ValueError(f"{self.dt_id} has no SAANJH gateway: its saanjh block must equal its baseline")
+        return self
+
+
+class RollupBundle(ContractModel):
+    """backend/data/rollup.json: 11 kV feeder and sub-division roll-up across DTs (regime A).
+    SAANJH applies only to equipped DTs; others are counted at baseline."""
+    label: str
+    regime: str
+    basis: str
+    note: str
+    equipped_note: str
+    cases: dict[str, str]
+    dts: list[RollupDT]
+    by_feeder_11kv: list[RollupFeeder]
+    subdivision: RollupSubdivision
+
+
 CONTRACTS: dict[str, type[ContractModel]] = {
     "results.json": ResultsBundle,
     "reliability.json": ReliabilityBundle,
@@ -247,6 +470,7 @@ SCHEMA_MODELS: dict[str, type[ContractModel]] = {
     "robustness_v1": RobustnessBundle,
     "calibration_v1": CalibrationBundle,
     "gateway_summary_v1": GatewaySummaryV1,
+    "rollup_v1": RollupBundle,
 }
 
 
@@ -274,6 +498,12 @@ def validate_all(results_dir: str = RESULTS_DIR, gateway_dir: Optional[str] = No
             validate_file(path, model)
         except (ValidationError, ValueError) as exc:
             errors.append(f"{name}: {exc}")
+    rollup = os.path.join(BASE_DIR, "backend", "data", "rollup.json")
+    if os.path.exists(rollup):
+        try:
+            validate_file(rollup, RollupBundle)
+        except (ValidationError, ValueError) as exc:
+            errors.append(f"backend/data/rollup.json: {exc}")
     gateway_dir = gateway_dir or os.path.join(BASE_DIR, "gateway", "data")
     for name, model in GATEWAY_CONTRACTS.items():
         path = os.path.join(gateway_dir, name)

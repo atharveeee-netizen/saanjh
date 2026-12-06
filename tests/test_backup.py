@@ -81,3 +81,14 @@ def test_backup_cli(tmp_path: Path):
     assert backup_main(["verify", "--path", str(bak)]) == 0
     assert backup_main(["restore", "--backup", str(bak), "--dst", str(dst)]) == 0
     assert backup_main(["verify", "--path", str(tmp_path / "nope.sqlite")]) == 1
+
+
+def test_paths_with_uri_special_characters(tmp_path: Path):
+    """A '?', '#' or '%' in the path must not be parsed as URI syntax."""
+    odd = tmp_path / "dir ?#%20 x"
+    odd.mkdir()
+    src = odd / "gate#way?.sqlite"
+    _make_sample_db(src)
+    assert verify_database(src) == (True, "ok")
+    bak = backup_database(src, odd / "bak%41.sqlite")
+    assert verify_database(bak) == (True, "ok")

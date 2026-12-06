@@ -7,7 +7,13 @@ from ESMI, depth range). The forecaster knows those rates but not the random dra
 as an SLDC's day-ahead adequacy assessment knows the risk but not the outcome. Demand
 uncertainty comes from the net-demand quantile forecast: we sample demand paths between
 P10, P50 and P90 and shortfall events, and report quantiles of the deficit per block and
-of the evening deficit energy.
+of the evening deficit energy. A share of sampled events opens the whole 11 kV feeder
+(cut 1.0), as in the simulation.
+
+CIRCULARITY (stated wherever results are shown): the shortfall part of this forecast
+reuses the simulator's own generative shortfall model. Its calibration against the
+simulated shortfalls therefore shows that the decision logic works when the risk model is
+right; it is not evidence that real SLDC shortfalls can be forecast this well.
 
 Decision. The community battery can either sit fully charged for deficits (safest, earns
 nothing on normal days) or shave the DT's evening peak (18:00-22:00), which is the
@@ -49,7 +55,8 @@ def deficit_quantiles(model: ShortfallModel, demand_q, solar_idx, cloudiness, n_
             minutes = rng.uniform(15, 60) if x < mix["under_1h"] else (
                 rng.uniform(60, 180) if x < mix["under_1h"] + mix["one_to_3h"] else rng.uniform(180, 300))
             events.append((start, max(1, int(round(minutes / model.step_min))), float(rng.uniform(*model.depth))))
-        depth = model.depth_profile(events, STEPS)
+        flags = rng.random(len(events)) < getattr(model, "feeder_open_share", 0.0)
+        depth = model.depth_profile(events, STEPS, flags)
         gaps[k] = depth * np.maximum(path, 0)
     w0, w1 = window
     energy = gaps[:, w0:w1].sum(axis=1) * 0.25
@@ -57,6 +64,10 @@ def deficit_quantiles(model: ShortfallModel, demand_q, solar_idx, cloudiness, n_
         "block_q": np.quantile(gaps, [0.1, 0.5, 0.9], axis=0),
         "window_kwh_q": {q: float(np.quantile(energy, q)) for q in (0.1, 0.5, 0.9, 0.97, 0.995)},
         "p_any_deficit": float((gaps.sum(axis=1) > 0).mean()),
+        # Per-block P50 is usually 0 even on a risky evening: an event hits a given block in
+        # fewer than half of the samples. The mean and the probability show that risk.
+        "block_mean": gaps.mean(axis=0),
+        "block_p_any": (gaps > 0).mean(axis=0),
     }
 
 

@@ -11,8 +11,9 @@ installation.
 ## 1. Purpose
 
 The simulation says that an essential-supply layer on a distribution transformer (DT) can
-raise essential-supply availability from about 59% to about 98% on a peri-urban low-income
-DT. The pilot exists to test whether that result survives contact with real households,
+raise essential-supply availability on a peri-urban low-income DT, if the DISCOM keeps the
+11 kV feeder on and trims per DT (see the README results block and
+[`OPERATIONS.md`](OPERATIONS.md#8-operating-model-from-sldc-instruction-to-per-dt-caps)). The pilot exists to test whether that result survives contact with real households,
 real meters, real batteries and real DISCOM operations.
 
 The pilot is deliberately small. It is a **feasibility and effect-size study**, not a
@@ -42,7 +43,11 @@ meaningful difference and to estimate the variance for Stage B.
 
 ### 3.1 Stage A: feasibility (the proposed pilot)
 
-* **One treatment DT** with the full SAANJH service.
+Stage A is funded in two tranches with go/no-go gates (section 12). Tranche 1 tests the
+band without a battery; the battery is bought only if tranche 1 passes and the measured
+re-baseline shows that a battery is worth having.
+
+* **One treatment DT** with the full SAANJH service (battery from tranche 2 only).
 * **One matched control DT** under normal rotational shedding.
 * **Four-week baseline** before installation.
 * **Twelve-week intervention** during the shortfall season.
@@ -146,9 +151,13 @@ Consent is a process, not a signature.
 1. **Essential-band load limiting** through the existing smart meters. The default band is
    500 W, with 750 W and 1,000 W steps. The band is a floor, not a target: a home can use
    less.
-2. **A community battery** at the DT, sized from the forecast and the shortfall history.
-   The base design is 100 kWh / 40 kW, second-life LFP, with a certified BMS and thermal
-   protection.
+2. **A community battery** at the DT (tranche 2 only), sized from the forecast and the
+   measured shortfall history. Stage A specifies the **right-sized new-LFP pack** from the
+   economics results (`economics.scenarios.<dt>.battery_options`, the right-sized new-LFP
+   option; see [`OWNERSHIP_MODEL.md`](OWNERSHIP_MODEL.md)), not the 100 kWh nominal design
+   the simulation uses as its reference. It has a certified BMS, thermal protection,
+   anti-islanding lockout and CEA Chapter XA compliance. The size is re-checked against the
+   tranche-1 re-baseline before the order is placed.
 3. **A DT gateway** with the dispatch, safety, logging and OpenADR adapter.
 4. **Relay nodes** at inverter homes that consent. The relay's normally-closed contact is
    the grid path.
@@ -230,7 +239,7 @@ Measurement sources:
 |---|---|---|---|
 | Smart-meter load and disconnect events | 15 min | DISCOM | Per DISCOM policy; anonymised extract for analysis |
 | DT meter | 15 min | DISCOM | Same |
-| Gateway telemetry, commands, ACKs | 10 s | SAANJH operator | 12 months raw, aggregates longer |
+| Gateway telemetry, commands, ACKs | 60 s telemetry; commands and ACKs per event | SAANJH operator | 12 months raw, aggregates longer |
 | Voltage monitors | 1 min | SAANJH | 12 months |
 | Battery BMS | 1 min | Battery supplier | 12 months |
 | Household survey | Baseline, mid, end | SAANJH evaluation | 24 months, anonymised |
@@ -352,6 +361,34 @@ reported.
 
 ## 12. Go/no-go criteria
 
+### 12.1 Tranche 1: band only, no battery (about ₹10–15 lakh)
+
+Tranche 1 pays for meter integration, the DT gateway, relay nodes at consenting inverter
+homes, the local operator, household communication and the four-week baseline. It buys
+no battery. Tranche 2 is released only if **every** gate below is met:
+
+| Gate | Go criterion | Evidence |
+|---|---|---|
+| Head-end push | The HES/AMISP pushes the essential-band profile to **at least 200 meters** on the treatment DT with **end-to-end latency under 15 minutes** (instruction entered to last meter confirmed), in repeated trials | HES command and acknowledgement logs, timed |
+| Regulatory | A **SERC pilot order** (or equivalent written approval) that permits meter-based load limiting of paying consumers on the pilot DT | The order |
+| M&V acceptance | The DISCOM and the SERC accept the measurement and verification method in sections 7–10 (endpoints, baseline, control DT, analysis plan) in writing | Signed note or order |
+| Safety | Zero serious electrical incidents in tranche 1; all near-misses investigated | Incident log |
+
+### 12.2 Tranche 2: the battery
+
+Tranche 2 buys and installs the community battery. It proceeds only if:
+
+| Gate | Go criterion | Evidence |
+|---|---|---|
+| Need | A **measured four-week re-baseline** on the treatment DT shows that evening outages there are driven by supply shortfall (not faults), at a level where a battery changes the outcome | Meter interval data, DISCOM outage log, analysis note |
+| Price | A **firm quote for the right-sized new-LFP pack (section 6.1) that meets both caps**: (a) **pack at most ₹8,900 per kWh** (cells, modules and BMS; the `lfp_new_pack_per_kwh` base in `config/economics.yaml`), and (b) **all-in installed cost at most ₹13.1 lakh for the 75 kWh / 30 kW pack** (peri-urban DT; ₹10.05 lakh for the 50 kWh / 20 kW mixed-urban pack), about ₹17,400 per kWh including PCS, enclosure, fire safety, installation and commissioning. These are the model's base case (`economics.scenarios.<dt>.reliability_only.capex.community_battery`), at which the 10-year NPV is already negative (−₹22.1 lakh peri-urban, −₹17.2 lakh mixed urban, without DFPO). Each ₹1,000 per kWh above ₹8,900 on the pack lowers the peri-urban NPV by about ₹79,000 (−₹23.3 lakh at ₹10,500 per kWh); each ₹1 lakh of installed cost above the cap lowers it by about ₹0.9–1.1 lakh, depending on the item (tornado in [`OWNERSHIP_MODEL.md`](OWNERSHIP_MODEL.md#what-moves-the-discoms-numbers-most)) | Written, itemised quotation (pack, PCS, enclosure and fire safety, installation) |
+| Size | The pack size is re-checked against the re-baseline; the order is for the right-sized pack from the economics results unless the re-baseline points to a different size | Sizing note |
+
+If a tranche-1 gate fails, the pilot stops before any battery is bought, and the result is
+published.
+
+### 12.3 Stage A to Stage B
+
 Stage A proceeds to Stage B only if all of the following hold:
 
 | Area | Criterion |
@@ -371,7 +408,7 @@ criterion is a finding, not a reason to change the endpoint.
 
 | Phase | Duration | Key activities |
 |---|---|---|
-| Approvals and site selection | 6-8 weeks | DISCOM NOC, ethics, site survey, metering check, battery procurement |
+| Approvals and site selection | 6-8 weeks | DISCOM NOC, SERC pilot order, ethics, site survey, metering check, HES push trial on ≥ 200 meters, battery quotation (order only after the tranche-2 gates) |
 | Baseline | 4 weeks | Meter data, voltage monitors, household survey, control matching |
 | Installation | 2 weeks | Battery, gateway, relay nodes, operator training, safety checklist |
 | Intervention | 12 weeks | Operations, weekly data quality review, monthly report |
@@ -387,7 +424,7 @@ The pilot budget is not a quotation. It has the following categories:
 
 | Category | What it covers |
 |---|---|
-| Community battery | 100 kWh / 40 kW second-life LFP, certified BMS, enclosure, installation |
+| Community battery (tranche 2) | Right-sized new-LFP pack (section 6.1), certified BMS, PCS, enclosure, installation, Chapter XA compliance; bought only after the tranche-2 gates |
 | Gateway and nodes | DT gateway, 20-30 relay nodes, sensors, enclosures |
 | Meter integration | DISCOM head-end work, load-limit profile, data extract |
 | Installation | Licensed electrician, civil works, earthing, surge protection |
@@ -434,13 +471,13 @@ The pilot follows the DPDP Act 2023 principles:
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
 | DISCOM approval delayed | High | High | Start with a letter of intent; use an existing RDSS site; keep the bench demo ready |
-| Meter cannot hold a load-limit profile | Medium | High | Test the profile on one meter before enrolment; have a fallback relay/actuator plan |
+| Meter cannot hold a load-limit profile | Medium | High | Test the profile on **at least 200 meters** of the treatment DT, through the HES, before enrolment (the tranche-1 gate); have a fallback relay/actuator plan |
 | Battery siting rejected | Medium | High | Survey three sites; use a containerised certified unit; community consultation |
 | Households refuse the band | Medium | Medium | Co-design the band; start at 1,000 W; explain the opt-out; measure acceptance |
 | Inverter owners refuse the relay | Medium | Medium | Pay above wear; make it optional; show the reserve and opt-out |
 | Data quality poor | Medium | High | Weekly completeness review; voltage monitors; backup logging |
 | Theft or vandalism | Low | Medium | Secure enclosure; community ownership; insurance |
-| Cyber incident | Low | High | Network isolation; no inbound ports; HMAC roadmap; incident plan |
+| Cyber incident | Low | High | Network isolation; no inbound ports; HMAC-authenticated radio frames (not encrypted) with a key-rotation plan; incident plan |
 | Staff turnover | Medium | Medium | Train two operators; document the runbook |
 | Seasonality | High | Medium | Baseline in the same season; use a control DT; report weather |
 | Compensation delays | Medium | Medium | Pre-fund the first quarter; publish the payment schedule |

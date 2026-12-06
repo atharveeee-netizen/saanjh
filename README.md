@@ -1,331 +1,420 @@
-# SAANJH — Neighbourhood Flexibility Network for Renewable-Deficit Reliability
+# SAANJH: essential supply for every home on the transformer
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python Version" />
-  <img src="https://img.shields.io/badge/React%2018-TypeScript%205.9-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React TypeScript" />
-  <img src="https://img.shields.io/badge/PlatformIO-RAK4631%20SX1262-FF7F00?style=for-the-badge&logo=platformio&logoColor=white" alt="PlatformIO Firmware" />
+  <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11 | 3.12" />
+  <img src="https://img.shields.io/badge/React%2018-TypeScript%205.9-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 18, TypeScript 5.9" />
+  <img src="https://img.shields.io/badge/PlatformIO-RAK4631%20SX1262-FF7F00?style=for-the-badge&logo=platformio&logoColor=white" alt="PlatformIO RAK4631 firmware" />
   <img src="https://img.shields.io/badge/FastAPI-OpenAPI%203.1-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
   <img src="https://img.shields.io/badge/OpenADR-2.0b%20XML-1B5E8C?style=for-the-badge" alt="OpenADR 2.0b" />
-  <img src="https://img.shields.io/badge/Tests-117%20Py%20%7C%2034%20C%2B%2B%20%7C%2015%20E2E-brightgreen?style=for-the-badge" alt="Test Suites" />
+  <img src="https://img.shields.io/badge/Tests-252%20Py%20%7C%2082%20C%2B%2B%20%7C%2079%20E2E-brightgreen?style=for-the-badge" alt="Tests: 252 Python collected, 82 native C++, 79 end-to-end" />
+  <img src="https://img.shields.io/badge/Hardware-bench%20pending-lightgrey?style=for-the-badge" alt="Hardware: control-path bench pending" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License MIT" />
 </p>
 
-When a state runs short of power in the evening, DISCOMs switch off whole feeders in rotation and every home on them loses everything. **SAANJH** keeps every home's essential loads (lights, fans, refrigerator, phone charging) powered instead. It uses the smart meters DISCOMs are already installing to apply gentle essential bands (`1000 W -> 750 W -> 500 W`), shares a second-life community battery at the distribution transformer (DT), borrows spare energy strictly above a hardware-enforced **70% SoC floor** from homes with inverters via LoRa P2P relays, and schedules reserve each evening with probabilistic forecasting. Built for the **Schneider Electric Yuva Yodha 2026** hackathon (*Grid Reliability & Renewable Intermittency*).
+When a state runs short of power in the evening, the load despatch centre tells the
+DISCOM to cut megawatts. Today the DISCOM does that by opening whole 11 kV feeders, and
+every home on them loses everything. **SAANJH** asks the DISCOM to keep the feeder on
+and trim each distribution transformer (DT) instead:
+
+- the smart meters DISCOMs are installing hold homes to an essential band
+  (1,000 → 750 → 500 W) for lights, fans, the fridge and phone charging;
+- a community battery at the DT carries the gap;
+- homes with inverters can lend part of their battery over LoRa-controlled relays. The
+  firmware enforces a 70% reserve on an estimated state of charge (OCV + coulomb
+  counting);
+- a probabilistic forecast sets how much battery to hold back each evening.
+
+Built for the **Schneider Electric Yuva Yodha 2026** hackathon (*Grid Reliability &
+Renewable Intermittency*).
+
+**Evidence boundary:**
+- `SIMULATED`: the annual results.
+- `TESTED`: the control logic.
+- `SEEDED SOFTWARE REPLAY (no hardware)`: the gateway run.
+- `BENCH-PENDING`: the control-path hardware.
+
+Read [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) before quoting any number.
 
 <!-- results:headline:start -->
-On the simulated peri-urban low-income DT (250 homes), homes kept their essential supply during 98% of supply-shortfall time with SAANJH, against 59% under today's rotational load shedding, and full disconnection fell from 240 to 10.8 hours per home per year (mean of 30 Monte Carlo runs). On the simulated mixed urban DT (200 homes), homes kept their essential supply during 100% of supply-shortfall time with SAANJH, against 62% under today's rotational load shedding, and full disconnection fell from 78 to 0.7 hours per home per year (mean of 30 Monte Carlo runs). Most of the gain comes from the shared community battery: without it, essential-supply availability is 76% on the peri-urban low-income DT and 82% on the mixed urban DT.
+**Precondition: these results hold only if the DISCOM allocates a supply shortfall per transformer, keeping the 11 kV feeder on (regime A), instead of opening whole 11 kV feeders as is common today.** Essential supply kept during shortfall time (LT-feeder rotation → per-home rotation → SAANJH without its battery → SAANJH): peri-urban low-income DT 59% → 71% → 75% → 98%; mixed urban DT 62% → 74% → 81% → 99.6%. The community battery gives the largest share of the gain (22.5 of 38.5 points and 18.5 of 37.4 points). Under 11 kV feeder opening, today's practice, SAANJH adds +0.0 points on both DTs. Shortfall outages only; fault outages excluded. Mean of 30 runs; SIMULATED. Detail below.
 <!-- results:headline:end -->
 
+<!-- results:headline_detail:start -->
+Under DT-level allocation (regime A), on the simulated peri-urban low-income DT (250 homes), essential supply was kept during 59% of shortfall time with today's LT-feeder rotation, 71% with per-home rotation at the same smart-meter granularity SAANJH uses, 75% with SAANJH without its community battery and 98% with SAANJH (100 kWh battery): most of the gain comes from the community battery (+22.5 points, against +4.5 from coordination and +11.4 from granularity). Time off supply was 271 → 195 → 165 → 14.2 hours per home per year, counting smart-meter load-limit trips and lockouts as outage (4.17 h of SAANJH's figure; 2.0 trips per affected home per event). With the right-sized 75 kWh battery used in the economics, availability is 96% (30 seeds). Under 11 kV feeder opening (today's practice, every shortfall event) SAANJH adds +0.0 points (9% → 9%): the band cannot act and the battery is locked out when the feeder is dead; homes with their own inverters ride through under every policy, so that is not a SAANJH gain. Economics (base case 75 kWh / 30 kW new LFP, DISCOM-owned, without DFPO since Uttar Pradesh has none): 10-year NPV −Rs 22,07,336, never pays back; each extra kWh served from the grid costs the DISCOM Rs 3.5, so the case is societal: it breaks even at a blended value of lost load of Rs 36/kWh.
+
+Under DT-level allocation (regime A), on the simulated mixed urban DT (200 homes), essential supply was kept during 62% of shortfall time with today's LT-feeder rotation, 74% with per-home rotation at the same smart-meter granularity SAANJH uses, 81% with SAANJH without its community battery and 99.6% with SAANJH (100 kWh battery): most of the gain comes from the community battery (+18.5 points, against +7.4 from coordination and +11.5 from granularity). Time off supply was 67 → 46 → 33 → 0.7 hours per home per year, counting smart-meter load-limit trips and lockouts as outage (0.31 h of SAANJH's figure; 1.6 trips per affected home per event). With the right-sized 50 kWh battery used in the economics, availability is 96% (30 seeds). Under 11 kV feeder opening (today's practice, every shortfall event) SAANJH adds +0.0 points (16% → 16%): the band cannot act and the battery is locked out when the feeder is dead; homes with their own inverters ride through under every policy, so that is not a SAANJH gain. Economics (base case 50 kWh / 20 kW new LFP, DISCOM-owned, without DFPO since Uttar Pradesh has none): 10-year NPV −Rs 17,15,734, never pays back; each extra kWh served from the grid costs the DISCOM Rs 3.5, so the case is societal: it breaks even at a blended value of lost load of Rs 119/kWh.
+
+All outage hours are shortfall outages only: fault outages are excluded (the model attributes deficit_share = 50% of ESMI outage minutes to supply shortfall). Mean of 30 Monte Carlo runs (feeder-opening regime: 10); SIMULATED on inputs calibrated to real data.
+<!-- results:headline_detail:end -->
+
 <p align="center">
-  <img src="docs/figures/saanjh_overview_diagram.jpg" alt="SAANJH Neighbourhood Flexibility Network Overview" width="880" />
+  <img src="docs/figures/saanjh_overview_diagram.jpg" alt="SAANJH overview" width="880" />
 </p>
 
 ---
 
-## ⚡ Quick Access & Submission Highlights
+## Quick access
 
-| Resource | Purpose | Command / Link |
+| Resource | Purpose | Command / link |
 |---|---|---|
-| 🧪 **One-Command Audit Gate** | Validates schemas, contracts, HIL replay, docs sync, OpenAPI & 117 tests | `python scripts/run_all.py --quick` |
-| 📊 **Streamlit Evidence Console** | 7-tab scorecard: reliability, energy balance, economics, calibration, HIL | `streamlit run dashboard/app.py` |
-| 🖥️ **React Operator, Field & USSD UI** | Interactive SLD, DFPO portfolio, What-if balance, `*123#` USSD, SHG app | [`ui/`](ui/package.json) · `cd ui && npm run dev` |
-| 🌐 **FastAPI Replay & OpenAPI Spec** | Simulated DT clock, event workflow, fleet & band routes | [`docs/API.md`](docs/API.md) · [`docs/openapi.json`](docs/openapi.json) |
-| 📡 **RAK4631 Firmware & Native Suite** | Three node images + 34 Unity tests (protocol, 70% reserve, OCV) | [`firmware/rak4631_node/`](firmware/rak4631_node/README.md) · `pio test -e native` |
-| 📑 **Submission Write-up & Pitch Script** | Complete technical analysis and 5-minute demo runbook | [`docs/WRITEUP.md`](docs/WRITEUP.md) · [`docs/DEMO.md`](docs/DEMO.md) |
-| ⚠️ **Evidence Boundary & Checklist** | Exact separation of `SIMULATED`, `TESTED`, `SEEDED REPLAY`, `BENCH-PENDING` | [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) · [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md) |
+| One-command check | Contracts, seeded replay, docs-vs-results check, OpenAPI, UI data sync, Python tests | `python scripts/run_all.py --quick` |
+| React operator console | DT overview, events with named approval, SLDC intake, household CSV, SAIFI/SAIDI, USSD/SMS, offline operator app | [`ui/`](ui/package.json): `python scripts/sync_ui_data.py`, then `cd ui && npm ci && npm run dev` |
+| Streamlit evidence console | Seven tabs over the committed result bundles | `streamlit run dashboard/app.py` |
+| FastAPI replay API | Simulated DT clock, event workflow; write routes need a bearer token | [`docs/API.md`](docs/API.md), [`docs/openapi.json`](docs/openapi.json) |
+| RAK4631 firmware | Node images, the one-board bench image, 82 native tests | [`firmware/rak4631_node/`](firmware/rak4631_node/README.md): `pio test -e native` |
+| Write-up and demo | Technical write-up and the five-minute React demo | [`docs/WRITEUP.md`](docs/WRITEUP.md), [`docs/DEMO.md`](docs/DEMO.md) |
+| Limits and open items | What is simulated, tested, replayed or pending | [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md), [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md) |
 
 ---
 
-## 📸 Visual Showcase Gallery
+## How it would operate
 
-### 1. Operator Console — Interactive Single-Line Diagram & Shortfall Dispatch (`#overview`)
-> *Real-time replay of a simulated 100 kVA DT (`DT-0423`, 250 homes), interactive LT feeder topology, P10–P90 demand forecasts, phase currents, tail-end voltage, and event plan approval/modification log.*
+1. The SLDC/ALDC instructs the DISCOM to cut a number of MW on a feeder for a window.
+2. **Today:** the substation opens whole 11 kV feeders. The DT is dead, the meter band
+   cannot act, and the battery must stay off (anti-islanding).
+3. **With SAANJH:** the feeder stays on. The console splits the MW into per-DT caps. Each
+   DT gateway turns its cap into a band that the DISCOM's meter head-end (HES) pushes to
+   the meters. The battery and relays fill the gap.
+
+The results are reported for both regimes: **A, DT-level allocation** (the headline) and
+**B, 11 kV feeder opening** (today's practice).
+
+Preconditions, none of them in place yet:
+- SERC approval for meter-based load limiting;
+- HES bulk-command latency within 15 minutes;
+- a protection coordination study for the battery inverter;
+- CEA Chapter XA compliance for the battery;
+- a staggered cold-load pickup.
+
+IS 16444 meters enforce a limit by tripping and reconnecting; the model counts trips as
+outage time. See
+[`docs/OPERATIONS.md`](docs/OPERATIONS.md#8-operating-model-from-sldc-instruction-to-per-dt-caps)
+and [`docs/POLICY_ALIGNMENT.md`](docs/POLICY_ALIGNMENT.md).
+
+**Prior art.** DT-level batteries (Tata Power-DDL, JVVNL), OpenADR in an Indian DISCOM
+(Tata Power-DDL, since 2015), load limiting instead of load-shedding (Eskom), and the
+guaranteed-minimum-supply idea (Brookings India, 2014) all exist. SAANJH's contribution is
+the integration and the equity guarantee. See [`docs/RELATED_WORK.md`](docs/RELATED_WORK.md).
+
+**Cost.** As a DISCOM asset the scheme has a negative NPV and never pays back, with or
+without a flexibility credit. It is argued as a public-good reliability service. See
+[`docs/OWNERSHIP_MODEL.md`](docs/OWNERSHIP_MODEL.md).
+
+---
+
+## Screens
+
+### Operator console (`#/`)
+> *Simulated 100 kVA DT (`DT-0423`, 250 homes): single-line diagram, P10–P90 forecast, DT
+> loading with the CEA 80% / 90% bands, and the event plan with named approval.*
 
 <p align="center">
-  <img src="docs/figures/ui_overview.png" alt="Operator Console Overview" width="880" />
+  <img src="docs/figures/ui_overview.png" alt="Operator console overview" width="880" />
 </p>
 
-### 2. DFPO Sub-Division Aggregation & Transparent What-If Explorer
-> *Portfolio aggregation across Sub-division 4 transformers aligned with state DFPO targets (`#portfolio`) paired with an interactive first-order energy-balance calculator (`#whatif`).*
+### Portfolio (`#/portfolio`) and what-if (`#/what-if`); SLDC intake is on `#/fleet`
 
 <p align="center">
-  <img src="docs/figures/ui_portfolio.png" alt="Portfolio & DFPO Aggregation View" width="49%" />
-  <img src="docs/figures/ui_whatif.png" alt="Transparent What-If Energy Balance Calculator" width="49%" />
+  <img src="docs/figures/ui_portfolio.png" alt="Portfolio" width="49%" />
+  <img src="docs/figures/ui_whatif.png" alt="What-if energy balance" width="49%" />
 </p>
 
-### 3. Equitable Reach — Local Operator App & Feature-Phone `*123#` USSD Fallback
-> *Offline-first 360 px SHG/operator workflow (`#operator`), zero-data `*123#` feature-phone USSD menu with instant `STOP` opt-out (`#ussd`), and multilingual Hindi/Marathi/English SMS alerts (`#messages`).*
+### Local operator app (`#/operator`), USSD (`#/household/ussd`) and messages (`#/household/messages`)
+> *The operator app works offline in production builds: a service worker caches the app,
+> self-hosted fonts and data, and enrolments wait in an IndexedDB queue. This does not
+> apply to `npm run dev`. The USSD code `*XXX#` is a placeholder until an aggregator
+> assigns one. Hindi and Marathi text still needs a native-speaker review. The
+> screenshots may predate the latest UI changes.*
 
 <p align="center">
-  <img src="docs/figures/ui_operator.png" alt="Offline-First Operator Mobile App" width="32%" />
-  <img src="docs/figures/ui_ussd.png" alt="Feature-Phone USSD Fallback Menu" width="33%" />
-  <img src="docs/figures/ui_messages.png" alt="Multilingual SMS & WhatsApp Alerts" width="33%" />
+  <img src="docs/figures/ui_operator.png" alt="Local operator app" width="32%" />
+  <img src="docs/figures/ui_ussd.png" alt="USSD menu" width="33%" />
+  <img src="docs/figures/ui_messages.png" alt="SMS and WhatsApp messages" width="33%" />
 </p>
 
-### 4. Streamlit 7-Tab Evidence Console & Hardware-in-the-Loop (HIL) Gateway Telemetry
-> *Primary verification scorecard (`dashboard/app.py`): Monte Carlo reliability (`1_reliability`), seeded 6-hour LoRa replay telemetry (`6_hil_gateway`), and 15-minute DISCOM dispatch trace (`7_discom_dispatch`).*
+### Streamlit evidence console
+> *Reliability scorecard (tab 1), the seeded gateway replay (tab 6, "Gateway replay
+> (seeded, no hardware)") and the DISCOM dispatch trace (tab 7).*
 
 <p align="center">
-  <img src="docs/figures/streamlit_reliability.png" alt="Streamlit Reliability Scorecard" width="880" />
+  <img src="docs/figures/streamlit_reliability.png" alt="Streamlit reliability scorecard" width="880" />
 </p>
 <p align="center">
-  <img src="docs/figures/dashboard/6_hil_gateway.png" alt="HIL Gateway Telemetry Tab" width="49%" />
-  <img src="docs/figures/dashboard/7_discom_dispatch.png" alt="DISCOM Dispatch Decisions Tab" width="49%" />
+  <img src="docs/figures/dashboard/6_hil_gateway.png" alt="Seeded software replay of the gateway (no hardware)" width="49%" />
+  <img src="docs/figures/dashboard/7_discom_dispatch.png" alt="DISCOM dispatch tab" width="49%" />
 </p>
 
 ---
 
-## 🛰️ System Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
-    subgraph C1["1 · Utility & Planning"]
+    subgraph C1["1 · Utility & planning"]
         direction TB
-        ADMS["DISCOM ADMS<br/>OpenADR 2.0b XML"]
-        FC["Forecaster & Sim<br/>Chronos-2 · XGBoost · PyPSA"]
-        HES["RDSS Meter HES<br/>Band Limits"]
-        MV["11 kV Feeder"]
+        SLDC["SLDC / ALDC<br/>MW instruction"]
+        ADMS["DISCOM ADMS<br/>OpenADR 2.0b"]
+        FC["Forecast & simulation<br/>XGBoost · Chronos-2 · PyPSA check"]
+        HES["Meter head-end (HES)<br/>AMISP"]
+        MV["11 kV feeder<br/>(kept on in regime A)"]
     end
 
-    subgraph C2["2 · 100 kVA DT Site"]
+    subgraph C2["2 · 100 kVA DT site"]
         direction TB
-        GW["SAANJH CM4 Gateway<br/>Safety · Dispatch · SQLite · API"]
-        DT["100 kVA DT + Meter<br/>+ 100 kWh / 40 kW LFP BESS<br/>4 LT Feeders · 95 kW Target"]
+        GW["SAANJH gateway<br/>per-DT cap · safety · SQLite · API"]
+        DT["100 kVA DT<br/>+ 100 kWh / 40 kW battery<br/>(anti-islanding lockout)<br/>dispatch ≤ 90% loading"]
     end
 
-    subgraph C3["3 · Homes & Edge (200–250 Consumers)"]
+    subgraph C3["3 · Homes"]
         direction TB
-        NODE["RAK4631 LoRa Node<br/>SX1262 · INA226 0.05 Ω<br/>1.5 s Opt-Out Button"]
-        SM["RDSS Smart Meter<br/>1000 → 750 → 500 W<br/>Powers Essential Band"]
-        INV["Fail-Safe NC Relay & Inverter<br/>Grid Default · 70.0% SoC Floor<br/>Backed-Up Essentials"]
+        SM["IS 16444 smart meter<br/>1000 → 750 → 500 W band<br/>(trip-and-reconnect)"]
+        NODE["RAK4631 node<br/>protocol v2 (HMAC, anti-replay)<br/>INA226 · opt-out button"]
+        INV["NC relay + inverter<br/>grid by default<br/>70% reserve on estimated SoC"]
     end
 
+    SLDC -.->|"MW cut"| ADMS
     ADMS <-.->|"OpenADR 2.0b"| GW
     FC -.->|"P10/P50/P90"| GW
-    GW -.->|"Band Cmd"| HES
-
-    GW <-.->|"LoRa 865 MHz · CRC-16"| NODE
-    HES -.->|"Band Limit"| SM
+    GW -.->|"band request"| HES
+    HES -.->|"band profile"| SM
+    GW <-.->|"LoRa 865 MHz"| NODE
     MV -->|"11 kV"| DT
     DT -->|"415 / 230 V"| SM
-
     NODE -.->|"GPIO17"| INV
-    SM -->|"NC Relay"| INV
+    SM -->|"supply"| INV
 
     classDef pwr fill:#F4F7F5,stroke:#1D2421,stroke-width:1.5px,color:#1D2421
     classDef ctl fill:#EEF5FA,stroke:#1B5E8C,stroke-width:1.5px,color:#1D2421
     classDef saf fill:#F2F8F4,stroke:#2F7A4F,stroke-width:1.5px,color:#1D2421
     class MV,DT,SM pwr
-    class ADMS,FC,HES,GW ctl
+    class SLDC,ADMS,FC,HES,GW ctl
     class NODE,INV saf
-    style C1 fill:#FAFAFA,stroke:#CBD5E1,stroke-width:1px
-    style C2 fill:#F8FAFC,stroke:#93C5FD,stroke-width:1px
-    style C3 fill:#F7FAF8,stroke:#86EFAC,stroke-width:1px
 ```
 
-*(Additional sequence, data model, failure propagation, and cash-flow diagrams are in [`docs/architecture/`](docs/architecture/).)*
+More diagrams (event sequence, data model, failure propagation, cash flows) are in
+[`docs/architecture/`](docs/architecture/).
 
 ---
 
-## 📊 Quantitative Benchmarks & Evaluation
+## Results
 
-### Annual DT Simulation (30 Monte Carlo Seeds · Calibrated to NASA POWER, eMARC & ESMI)
+### Annual DT simulation (30 Monte Carlo seeds, calibrated to NASA POWER, Prayas eMARC and ESMI)
 
 <!-- results:readme_results:start -->
-*SIMULATED on inputs calibrated to real data. Mean of 30 Monte Carlo runs over one year (Lucknow 2023 weather). Full tables, ranges and sensitivity: [docs/WRITEUP.md](docs/WRITEUP.md).*
+*SIMULATED on inputs calibrated to real data. Mean of 30 Monte Carlo runs over one year (Lucknow 2023 weather, resampled within month for seeds ≥ 1). Shortfall outages only; fault outages are not modelled. Regime: DT-level allocation (the DISCOM trims supply per transformer instead of opening the 11 kV feeder); the availability row marked 'feeder opening' is today's practice. Columns: today's practice (LT-feeder rotation) → per-home rotation → SAANJH without battery → SAANJH (100 kWh). Outage hours count meter trips and lockouts. Economics: base case a right-sized new LFP battery; primary NPV without DFPO (Uttar Pradesh has none). Full tables, ranges and sensitivity: [docs/WRITEUP.md](docs/WRITEUP.md).*
 
-| Metric | Peri-urban low-income DT: baseline → SAANJH | Mixed urban DT: baseline → SAANJH |
+| Metric | Peri-urban low-income DT | Mixed urban DT |
 |---|---:|---:|
-| Essential-supply availability in deficit windows | 59% → 98% | 62% → 100% |
-| Outage hours per home per year | 240.3 → 10.8 | 78.0 → 0.7 |
-| Energy not served (kWh/year) | 11,457 → 527 | 3,019 → 36 |
-| Hours on essential band per home per year | 0.0 → 1.2 | 0.0 → 0.2 |
-| Net cost per home per month (DISCOM-owned) | Rs 103 | Rs 138 |
-| Cost per household-hour of essential supply preserved | Rs 9 | Rs 35 |
+| Essential-supply availability in shortfall windows | 59% → 71% → 75% → 98% | 62% → 74% → 81% → 99.6% |
+| Outage hours per home per year (incl. meter trips) | 271.4 → 194.8 → 165.0 → 14.2 | 66.6 → 46.3 → 33.3 → 0.7 |
+| …of which meter trips and lockouts | 0.00 → 0.00 → 45.38 → 4.17 | 0.00 → 0.00 → 14.33 → 0.31 |
+| Energy not served (kWh/year) | 12,820 → 9,408 → 9,031 → 806 | 2,757 → 1,992 → 1,742 → 47 |
+| Hours on essential band per home per year | 0.0 → 0.0 → 7.5 → 1.0 | 0.0 → 0.0 → 3.5 → 0.1 |
+| DT peak loading | 87% → 86% → 87% → 89% | 83% → 82% → 83% → 88% |
+| SAANJH availability with the right-sized battery (economics base case) | 96% (75 kWh) | 96% (50 kWh) |
+| Availability under 11 kV feeder opening (today's practice) | 9% → 9% → 9% → 9% | 16% → 16% → 16% → 16% |
+| DISCOM NPV, 10 years, without DFPO (primary) / with DFPO | −Rs 22,07,336 / −Rs 17,64,927 | −Rs 17,15,734 / −Rs 14,20,795 |
+| DISCOM NPV under 11 kV feeder opening (no DFPO: battery locked out) | −Rs 18,77,276 | −Rs 15,88,271 |
+| Payback without DFPO, incl. replacement | does not pay back | does not pay back |
+| DISCOM margin per extra kWh served from the grid | −Rs 3.5 | −Rs 3.5 |
+| Blended VoLL break-even (societal NPV = 0) | Rs 36/kWh | Rs 119/kWh |
+| Net cost per home per month (DISCOM-owned, no DFPO) | Rs 116 | Rs 112 |
+| Cost per household-hour of essential supply preserved | Rs 8 | Rs 29 |
 <!-- results:readme_results:end -->
 
-### Automated Code, HIL Gateway & Firmware Verification Summary
+### Verification summary
 
-| Verification Gate | Command | Measured Result | Scope Label |
+| Gate | Command | Result | Label |
 |---|---|---|---|
-| **Python Contracts & Suite** | `pytest -q` | **117 passed**, 0 failed (incl. API security, OpenADR, backup, soak, fault tests) | `TESTED` |
-| **Native Firmware Unity Suite** | `cd firmware/rak4631_node && pio test -e native` | **34 passed**, 0 failed (CRC-16, golden frames, 70% reserve, OCV) | `TESTED` |
-| **RAK4631 Firmware Images** | `pio run -e node101 -e node102 -e node103` | **3 / 3 built** (`14,328 B` RAM / 5.8%, `121,740 B` Flash / 14.9%) | `TESTED` |
-| **React Typecheck, Build & E2E** | `cd ui && npm run typecheck && npm run build && npm run test:e2e` | **15 / 15 Chromium E2E passed** (`tsc -b` + Vite bundle clean) | `TESTED` |
-| **HIL 6-Hour Gateway Replay** | `python -m gateway.service --mode replay --nodes 3 --hours 6` | `97.89%` telemetry (`6,343/6,480`), `100%` command/ACK (`11/11`), `0` reserve breaches (`min SoC 70.0%`), `139.9 ms` mean RTT | `SEEDED REPLAY` |
-| **Container & Compose Config** | `docker compose config -q` | Exit `0` (non-root API + Streamlit compose stack) | `TESTED` |
+| Python suite | `pytest -q` | 252 tests collected (contracts, physics, gateway, API, remediation regressions) | `TESTED` |
+| Native firmware tests | `cd firmware/rak4631_node && pio test -e native` | 82 test cases, 82 succeeded (CRC, golden v2 frames, HMAC, anti-replay, 70% reserve, heartbeat, plausibility, OCV) | `TESTED` |
+| Firmware images | `export SAANJH_LORA_KEY_HEX=<64 hex>; pio run -e node101 -e node102 -e node103 -e bench1` | Build in CI | `TESTED` |
+| React UI | `python scripts/sync_ui_data.py && cd ui && npm run typecheck && npm run build && npm run test:e2e` | 79 Playwright tests (routing, charts, approvals, SLDC split, Marathi, offline operator app, axe, API mode against the FastAPI backend) | `TESTED` |
+| Gateway replay | `python -m gateway.service --mode replay --nodes 3 --hours 6 --duration-min 45 --packet-loss 0.02` | 97.5% telemetry (1,053 / 1,080), 19 / 19 commands acknowledged (18 accepted, 1 refused after an opt-out), 150.6 ms mean latency (seeded), minimum SoC 70.0%, 0 reserve breaches | `SEEDED SOFTWARE REPLAY (no hardware)` |
+| One-board bench script | `python scripts/bench_demo.py --loopback --auto` | 7 / 7 on the host. **Not yet run on the board** | `BENCH-PENDING` |
+| Containers | `docker compose config -q` | Exit 0; ports bound to 127.0.0.1 | `TESTED` |
 
 <p align="center">
-  <img src="docs/figures/availability_by_segment.png" alt="Essential-Supply Availability by Segment" width="49%" />
-  <img src="docs/figures/event_day_peri_urban_low_income.png" alt="Simulated Event Day Profile" width="49%" />
+  <img src="docs/figures/availability_by_segment.png" alt="Essential-supply availability by segment" width="49%" />
+  <img src="docs/figures/event_day_peri_urban_low_income.png" alt="Simulated shortfall evening" width="49%" />
 </p>
 <p align="center">
-  <img src="docs/figures/monthly_outages_peri_urban_low_income.png" alt="Monthly Outage Reduction" width="49%" />
-  <img src="docs/figures/sensitivity.png" alt="Sensitivity Sweeps across Battery, Band and Adoption" width="49%" />
+  <img src="docs/figures/monthly_outages_peri_urban_low_income.png" alt="Monthly outages" width="49%" />
+  <img src="docs/figures/sensitivity.png" alt="Sensitivity sweeps" width="49%" />
 </p>
 
 ---
 
-## 📦 Project Structure
+## Getting started
 
-```text
-├── config/                     # Parameter YAML files with SOURCE / ASSUMPTION provenance
-│   ├── saanjh.yaml             # Transformer rating, 70% reserve, BESS, NASA site & scenarios
-│   ├── load_segments.yaml      # Prayas eMARC calibrated load profiles (low_income, middle, affluent)
-│   └── economics.yaml          # Component BOM, tariffs, DFPO, VoLL & O&M sensitivities
-├── simulation/                 # 365-day 15-min Monte Carlo engine, dispatch & economics
-│   ├── contracts.py            # Pydantic v2 contract models & JSON Schema generator
-│   ├── dispatcher.py           # 7-step priority deficit dispatcher & fair rotation
-│   ├── economics_engine.py     # Unit economics, NPV, payback & tornado analysis
-│   ├── phase_unbalance.py      # Exploratory 3-phase 4-wire R-Y-B-N unbalance study
-│   └── validators/             # PyPSA radial power-flow tail-voltage validator
-├── ai_forecasting/             # Day-ahead quantile demand & deficit risk forecasting
-│   ├── models.py               # Chronos-2, XGBoostQuantile, Seasonal/Weekly naive & CQR
-│   ├── deficit_forecast.py     # Shortfall Monte Carlo quantiles (P10..P99.5) & BatteryPlanner
-│   └── evaluate.py             # Rolling-origin MASE, pinball loss, coverage & decision value
-├── gateway/                    # CM4 gateway runtime & HIL replay engine
-│   ├── service.py              # Live (SPI/serial) & seeded replay service; 6-table SQLite/CSV
-│   ├── dispatch.py & safety.py # 70% SoC percentage reserve gate, expiry cancel, C_CANCEL
-│   ├── protocol.py             # Little-endian binary codec (CRC-16/CCITT-FALSE, HMAC helpers)
-│   ├── openadr.py              # OpenADR 2.0b XML serializer/parser (VTN <-> VEN)
-│   └── backup.py               # Online SQLite backup, PRAGMA integrity check & atomic restore
-├── firmware/rak4631_node/      # PlatformIO C++17 firmware & 34 native Unity tests
-├── backend/                    # FastAPI replay server (`main.py`) & bundle exporter (`export.py`)
-├── dashboard/                  # Primary 7-tab Streamlit Evidence Console (`app.py`, `data.py`)
-├── ui/                         # React 18 + TypeScript + Tailwind + uPlot + Playwright E2E
-├── scripts/                    # `run_all.py`, `render_results.py`, `sync_ui_data.py`, `export_openapi.py`
-├── schemas/                    # 12 exported Draft 2020-12 JSON Schemas
-├── docs/                       # Submission write-up, API, BOM, FMEA, security, equity, figures
-├── .spec/                      # SYZYGY 8-File Spec-Driven Development specs
-├── Dockerfile & docker-compose.yml  # Non-root multi-service container definitions
-└── tests/                      # 117 pytest checks across simulation, API, gateway & UI sync
-```
+### Prerequisites
+- Python 3.11 or 3.12
+- Node.js 22 LTS (for the React UI and Playwright)
+- PlatformIO (`pip install platformio`, for firmware)
+- A C++17 compiler (for `scripts/bench_demo.py --loopback`)
 
----
-
-## 🚀 Installation & Getting Started
-
-### 1. Prerequisites
-- **Python 3.11 or 3.12** (tested in `.venv` and GitHub Actions CI)
-- **Node.js 22 LTS** (optional, for rebuilding React UI or running Playwright E2E)
-- **PlatformIO** (already inside `requirements` / `pip install platformio`, optional for firmware builds)
-
-### 2. Clone & Quick Verification (Fresh Machine)
+### Quick check
 
 ```bash
 git clone https://github.com/atharveeee-netizen/saanjh.git
 cd saanjh
-
 python -m venv .venv
-# Windows: .venv\Scripts\activate
-# Linux/macOS: source .venv/bin/activate
+# Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 
-# One-command audit: contracts, 6h replay, docs parity, OpenAPI check, UI sync & 117 tests
-python scripts/run_all.py --quick
+python scripts/run_all.py --quick          # ends "All requested stages completed."
 ```
 
-### 3. Launch Consoles & API
+### React UI
+
+`ui/public/data` is gitignored. **Run `python scripts/sync_ui_data.py` before any UI
+build or e2e run.** Otherwise every screen says "Replay data did not load".
 
 ```bash
-# Primary 7-tab Streamlit Evidence Console (http://localhost:8501)
-streamlit run dashboard/app.py
-
-# FastAPI Replay Backend (http://localhost:8000/docs for Swagger UI)
-uvicorn backend.main:app --port 8000
-
-# Secondary React 18 Operator Console (http://localhost:5173)
 python scripts/sync_ui_data.py
-cd ui && npm ci && npm run dev
+cd ui
+npm ci
+npm run dev                                # http://localhost:5173 (no offline support in dev)
+npm run build && npx vite preview --port 4173   # production build: offline operator app works
+npx playwright install chromium            # or set PW_CHROMIUM_PATH to an installed Chromium
+npm run test:e2e
 ```
 
-Or run the containerized stack (non-root API on `:8000` and Streamlit dashboard on `:8501`):
+### API and Streamlit
 
 ```bash
-docker compose up --build
+# Write routes need a bearer token; each entry is token or token:Operator name
+export SAANJH_API_TOKEN="tok-abc:Asha (SDO),tok-def:Ravi (JE)"
+uvicorn backend.main:app --port 8000       # http://localhost:8000/docs
+# local demo only, unauthenticated writes: SAANJH_API_INSECURE_DEV=1
+
+streamlit run dashboard/app.py             # http://localhost:8501
+docker compose up --build                  # both, on 127.0.0.1 only
 ```
 
----
+### Firmware and bench
 
-## 🎮 Execution Modes & CLI Reference
+```bash
+cd firmware/rak4631_node
+pio test -e native                         # 82 native tests
+export SAANJH_LORA_KEY_HEX=<64 hex>        # e.g. python -c "import secrets; print(secrets.token_hex(32))"
+pio run -e node101 -e node102 -e node103   # node images: a build without the key stops by design
+pio run -e bench1 -t upload                # one-board bench demonstrator (public dev key, no export needed)
+cd ../..
+python scripts/bench_demo.py --port /dev/ttyACM0      # on the board
+python scripts/bench_demo.py --loopback --auto        # host build, no board
+```
+
+See [`firmware/rak4631_node/BENCH_ONE_BOARD.md`](firmware/rak4631_node/BENCH_ONE_BOARD.md)
+for what the bench proves and does not prove.
+
+### Environment variables and flags
+
+| Name | Where | Meaning |
+|---|---|---|
+| `SAANJH_LORA_KEY` | gateway, live mode | Network key in hex. The live gateway refuses to start without it and refuses the public development key |
+| `--insecure-dev` | `python -m gateway.service --mode live` | Run live without a key and accept injected-SoC bench telemetry. Development only |
+| `SAANJH_LORA_KEY_HEX` | firmware build, node images | Node key, 32–128 hex digits (64 for a 32-byte key), the same value as the gateway's `SAANJH_LORA_KEY`. Required: `pio run -e node101` stops with `#error`/`static_assert` without it. Only `native` and `bench1` build with the public development key |
+| `SAANJH_API_TOKEN` | FastAPI | Comma-separated `token` or `token:Operator name` entries. The operator name in the decision log comes from the token |
+| `SAANJH_API_INSECURE_DEV` | FastAPI | `1` allows unauthenticated writes for a local demo |
+| `PW_CHROMIUM_PATH` | Playwright | Path to an installed Chromium, instead of `npx playwright install` |
+| `SAANJH_PYTHON` | Playwright | Python with `requirements.txt` installed; the e2e run starts the FastAPI backend with it on port 8765 for `ui/e2e/api.spec.ts` (default `python3`) |
+| `SAANJH_CORS_ORIGINS` | FastAPI | Comma-separated allowed origins. Default: the local Vite dev and preview origins (`localhost`/`127.0.0.1` on 5173, 4173, 8000) |
+| `bench1` | PlatformIO env | One-board bench demonstrator (USB serial, injected SoC, TMP117) |
+| `SAANJH_RADIO_BACKEND`, `SAANJH_SERIAL` | gateway | Radio backend (`auto`, `lorarf`, `custom`) and serial port |
+
+### Command reference
 
 | Action | Command |
 |---|---|
-| **Quick audit + firmware build & native tests** | `python scripts/run_all.py --quick --firmware` |
-| **Build 3 RAK4631 node images** | `cd firmware/rak4631_node && pio run -e node101 -e node102 -e node103` |
-| **Run 34 native C++ firmware unit tests** | `cd firmware/rak4631_node && pio test -e native` |
-| **React typecheck, build & 15 Playwright tests** | `cd ui && npm run typecheck && npm run build && npm run test:e2e -- --workers=1` |
-| **Seeded 6h HIL gateway replay** | `python -m gateway.service --mode replay --nodes 3 --hours 6 --duration-min 45` |
-| **Live CM4 gateway mode (hardware attached)** | `python -m gateway.service --mode live --transport spi --nodes 3` |
-| **SQLite online backup & integrity drill** | `python -m gateway.backup backup --src gateway/data/gateway.sqlite --dst gateway/data/gateway.bak.sqlite` |
-| **Sample OpenADR 2.0b VTN XML round-trip** | `python -m gateway.openadr --sample` |
-| **Full year-long Monte Carlo + analysis rebuild** | `python simulation/run_year.py && python ai_forecasting/evaluate.py && python simulation/economics_engine.py` |
-| **Regenerate docs tables, figures & API schema** | `python scripts/make_figures.py && python backend/export.py && python scripts/render_results.py && python scripts/export_openapi.py` |
+| Quick check plus firmware | `python scripts/run_all.py --quick --firmware` |
+| Seeded software replay | `python -m gateway.service --mode replay --nodes 3 --hours 6 --duration-min 45 --packet-loss 0.02` |
+| Live gateway (assembled hardware only) | `SAANJH_LORA_KEY=<hex> python -m gateway.service --mode live --transport spi --nodes 3` |
+| SQLite backup | `python -m gateway.backup backup --src gateway/data/gateway.sqlite --dst gateway/data/gateway.bak.sqlite` |
+| OpenADR round trip | `python -m gateway.openadr --sample` |
+| Full annual rebuild | `python simulation/run_year.py && python ai_forecasting/evaluate.py && python simulation/economics_engine.py` |
+| Regenerate docs, figures, API schema | `python scripts/make_figures.py && python backend/export.py && python scripts/render_results.py && python scripts/export_openapi.py` |
+| Check doc links | `python scripts/check_doc_links.py` |
 
 ---
 
-## 🔧 Hardware Prototype Architecture & Safety (`<=12 V DC`)
+## Hardware
 
-```text
-+-----------------------------------------------------------------------+
-|                    12 V DC BENCH PROTOTYPE TOPOLOGY                   |
-|                 (Zero Mains Wiring — Safe Bench Setup)                |
-+-----------------------------------+-----------------------------------+
-                                    |
-        +---------------------------+---------------------------+
-        v                                                       v
-+-------------------------------+                       +-------------------------------+
-|     CM4 GATEWAY + SX1262      |    LoRa P2P 865 MHz   |      3x RAK4631 EDGE NODE     |
-|  • Raspberry Pi CM4 / Linux   |<=====================>|  • Nordic nRF52840 + SX1262   |
-|  • Sync Word 0x1424, SF9, 14dBm|  14-19B CRC-16 Frames |  • Persistent LittleFS optout |
-|  • SQLite3 + CSV + SafetyGate |                       |  • Push-button override (1.5s)|
-+-------------------------------+                       +---------------+---------------+
-                                                                        |
-                        +-----------------------------------------------+
-                        | I2C (0x40, 0.05 Ω shunt)                      | GPIO17 (MOSFET Gate)
-                        v                                               v
-                +---------------+                               +---------------+
-                | INA226 Sensor |                               | NC Power Relay|
-                | 12.8V 6Ah Pack|                               | NC: 12V Grid  |
-                | 70% SoC Floor |                               | NO: 12V Pack  |
-                +---------------+                               +---------------+
-```
+The design is a ≤ 12 V DC bench with no mains wiring: RAK4631 nodes with an INA226, a
+relay whose normally-closed contact is the grid path, a 12.8 V LiFePO4 pack, a dummy load
+and a CM4 + SX1262 gateway. Reset, watchdog, sensor fault, opt-out, command expiry, 180 s
+of gateway silence or the 70% reserve all return the load to grid.
+Telemetry every 60 s and gateway keepalives every 45 s (62 s with three active nodes)
+keep node and gateway inside the 1% duty cycle of G.S.R. 853(E) (2021), which allows at
+most four simultaneously discharging nodes per gateway (see
+[`docs/HARDWARE.md`](docs/HARDWARE.md)).
 
-- **Fail-Safe by Construction:** The relay's **Normally Closed (NC)** contact carries the grid/dummy-load path. Reset, brown-out, MCU crash, INA226 sensor failure, `70.0%` SoC boundary, or push-button opt-out immediately returns power to grid.
-- **Honest Bench Status (`BENCH-PENDING`):** Firmware builds (`node101..node103`) and 34 native unit tests pass, and [`gateway/data/simulated_bench_report.json`](gateway/data/simulated_bench_report.json) (`scripts/simulate_bench.py`) documents simulated/mathematical model outputs (`NOT hardware data`) across all 7 bench scenarios; no live physical radio log (`gateway/data/live_summary.json`) is committed yet. Hardware bring-up verification is tracked in [`docs/HARDWARE.md`](docs/HARDWARE.md) and [`docs/BOM.md`](docs/BOM.md).
+| What | Status |
+|---|---|
+| Firmware for three nodes and the bench image | Builds; 82 native tests pass |
+| One-board bench demonstrator (one RAK4631 + TMP117, commands over USB, injected SoC) | Built. It runs the same firmware logic compiled for the host (loopback), 7/7 there; **not yet run on the MCU**. Once run on the board it would show the protocol and safety logic on the MCU; it cannot show RF, power switching or measured SoC |
+| Control-path bench (second radio, INA226, relay, pack, load) | **Pending** |
+| Radio, power or SoC measurements | **None in this repository** |
+
+See [`docs/HARDWARE.md`](docs/HARDWARE.md) and [`docs/BOM.md`](docs/BOM.md).
 
 ---
 
-## ⚠️ What This Does and Does Not Prove
+## What this does and does not prove
 
-- **30-Seed Annual Simulation (`SIMULATED on inputs calibrated to real data`):** System availability (`98%` / `100%`) and outage reductions are simulated on inputs calibrated to NASA POWER (2023 weather), Prayas eMARC (residential load targets), and Prayas ESMI (UP feeder outage averages). See [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md).
-- **Control & Safety Interlocks (`TESTED`):** Proven across **117 Python tests**, **34 native C++ tests**, and **15 Chromium Playwright tests** covering the `70.0%` SoC floor, opt-out override, relay transfer logic, and OpenADR/SQLite resilience.
-- **Legacy Correction:** An earlier 45-minute fixture claimed `42.19 kWh`; the reconciled audit delivers `7.22 kWh` and discloses `34.97 kWh` unmet. Annual Monte Carlo metrics never depended on that fixture.
-- **Mandatory Reading Before Citing Figures:** [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+- **Simulated:** reliability and economics, on inputs calibrated to NASA POWER, Prayas
+  eMARC and Prayas ESMI. Most of the gain comes from the community battery. Feeder-open
+  hours are outside any DT-level scheme. See [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md).
+- **Tested:** the control logic (70% reserve, opt-out, expiry, heartbeat, protocol v2
+  authentication and anti-replay, fail-safe gateway) in Python, C++ and the browser.
+- **Seeded software replay:** the gateway packet path, with no hardware.
+- **Security limits:** radio frames are authenticated (truncated HMAC, anti-replay), not
+  encrypted, so anyone in range can read them. One static key covers a whole deployment;
+  it has to be rotated before the 16-bit sequence number wraps (procedure in
+  [`docs/SECURITY.md`](docs/SECURITY.md)). A node with no saved replay floor accepts a
+  replayed command until it has seen its first fresh one. See
+  [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md#communications-and-security).
+- **Pending:**
+  - the control-path bench;
+  - a DISCOM partner and an AMISP latency trial;
+  - SERC approval;
+  - a protection study;
+  - native-speaker translation review;
+  - a real USSD short code.
+
+  These are listed as open items in
+  [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md).
+- **Legacy correction:** an earlier 45-minute case claimed 42.19 kWh. The audit finds
+  7.22 kWh delivered and 34.97 kWh unmet.
 
 ---
 
-## 🗺️ Complete Repository Documentation Map
+## Documentation map
 
 | Document | Focus |
 |---|---|
-| [`docs/WRITEUP.md`](docs/WRITEUP.md) | Master technical report, assumptions, results & sensitivity analysis |
-| [`docs/PROJECT_BRIEF.md`](docs/PROJECT_BRIEF.md) | Project charter, sources & strict non-fabrication guardrails |
-| [`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md) | Claim-to-file traceability matrix & test commands |
-| [`docs/RELATED_WORK.md`](docs/RELATED_WORK.md) | Literature & precedent comparison across 17 grid/DR systems |
-| [`docs/RELIABILITY_METRICS.md`](docs/RELIABILITY_METRICS.md) | SAIDI, SAIFI, ASAI, Gini fairness & what-if model equations |
-| [`docs/PILOT_PROTOCOL.md`](docs/PILOT_PROTOCOL.md) | Stage A matched-DT pilot design, IR/consent protocol & endpoints |
-| [`docs/POLICY_ALIGNMENT.md`](docs/POLICY_ALIGNMENT.md) | Electricity Act, RDSS, state DFPO policies & DPDP Act 2023 |
-| [`docs/EQUITY.md`](docs/EQUITY.md) | Distributional fairness across segments & low-income safeguards |
-| [`docs/FMEA.md`](docs/FMEA.md) & [`docs/SECURITY.md`](docs/SECURITY.md) | Failure-mode RPN register, RF/API threat model & roadmap |
-| [`docs/CARBON.md`](docs/CARBON.md) & [`docs/OWNERSHIP_MODEL.md`](docs/OWNERSHIP_MODEL.md) | Operational/embodied emissions boundary & unit economics |
-| [`docs/API.md`](docs/API.md) & [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | REST endpoints, OpenADR 2.0b adapter & backup/restore runbook |
-| [`docs/HARDWARE.md`](docs/HARDWARE.md) & [`docs/BOM.md`](docs/BOM.md) | Pinouts, radio parameters, safety interlocks & itemized BOM |
-| [`docs/DEMO.md`](docs/DEMO.md) & [`docs/FAQ.md`](docs/FAQ.md) | 5-minute demonstration script & 28 judge Q&A responses |
-| [`.spec/`](.spec/Tracker.md) | 8-File SYZYGY Spec-Driven Development specifications |
+| [`docs/WRITEUP.md`](docs/WRITEUP.md) | Technical write-up, assumptions, results, sensitivity |
+| [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) | What is and is not proven |
+| [`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md) | Claim-to-file map and test commands |
+| [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | Operating model (SLDC → per-DT caps) and runbook |
+| [`docs/RELATED_WORK.md`](docs/RELATED_WORK.md) | Prior art and what is new |
+| [`docs/POLICY_ALIGNMENT.md`](docs/POLICY_ALIGNMENT.md) | DFPO status, RDSS, Supply Code, CEA BESS safety, consumer rights |
+| [`docs/OWNERSHIP_MODEL.md`](docs/OWNERSHIP_MODEL.md) | NPV, ownership models, funding, SHG operators |
+| [`docs/EQUITY.md`](docs/EQUITY.md) | Consent script, band choice, compensation, Gini disclosure |
+| [`docs/RELIABILITY_METRICS.md`](docs/RELIABILITY_METRICS.md) | SAIDI, SAIFI, Gini and availability definitions |
+| [`docs/PILOT_PROTOCOL.md`](docs/PILOT_PROTOCOL.md) | One-DT pilot design |
+| [`docs/FMEA.md`](docs/FMEA.md), [`docs/SECURITY.md`](docs/SECURITY.md) | Failure modes, threat model |
+| [`docs/CARBON.md`](docs/CARBON.md) | Carbon accounting boundary |
+| [`docs/API.md`](docs/API.md) | REST endpoints and OpenADR adapter |
+| [`docs/HARDWARE.md`](docs/HARDWARE.md), [`docs/BOM.md`](docs/BOM.md) | Pinouts, radio, interlocks, parts |
+| [`docs/DEMO.md`](docs/DEMO.md), [`docs/FAQ.md`](docs/FAQ.md) | Five-minute demo, reviewer Q&A |
+| [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md) | Submission gates and open items |
+
+`.spec/` holds the project's process history (planning specs). It is not evidence.
 
 ---
 
-## 📄 Licence
+## Licence
 
-Licensed under the MIT License. See [`LICENSE`](LICENSE) and [`docs/OPEN_SOURCE_NOTICES.md`](docs/OPEN_SOURCE_NOTICES.md). Third-party public datasets retain their original licences in [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md).
+MIT. See [`LICENSE`](LICENSE) and [`docs/OPEN_SOURCE_NOTICES.md`](docs/OPEN_SOURCE_NOTICES.md).
+Third-party datasets keep their own licences; see [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md).

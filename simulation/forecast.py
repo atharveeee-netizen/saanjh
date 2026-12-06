@@ -5,7 +5,12 @@ The XGBoost model was trained on the UCI household dataset (one French household
 feeder total is divided by the number of homes to match the model's single-household
 domain, then multiplied back. This is a methodology demonstration, not an Indian-trained
 forecaster; a day-ahead probabilistic deficit forecast is evaluated separately.
+
+Calendar features (day of week, month, weekend flag) come from the real date of the
+observation being forecast; there are no hard-coded defaults.
 """
+import datetime as _dt
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -23,8 +28,15 @@ class OneStepLoadForecaster:
     def observe(self, total_kw):
         self.history.append(total_kw / self.num_homes)
 
-    def predict(self, hour_of_last_obs, day_of_week=2, month=10):
-        """Forecast the next step's feeder total from observations so far."""
+    def predict(self, hour_of_last_obs, when):
+        """Forecast the next step's feeder total from observations so far.
+
+        ``when`` is the calendar date (``datetime.date`` or ``datetime``) of the last
+        observation; day of week (Monday = 0, as in training) and month come from it.
+        """
+        if not isinstance(when, (_dt.date, _dt.datetime)):
+            raise TypeError("predict() needs the observation's calendar date")
+        day_of_week, month = when.weekday(), when.month
         h = self.history
         if not h:
             return None

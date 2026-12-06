@@ -1,31 +1,20 @@
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FleetRow, useFleet } from "../data/fleet";
 import { useReplay } from "../data/replay";
 import { EmptyState, ErrorState, Panel, Reading, Skeleton, StatusBadge } from "../design/data";
 import { fmt, fmtDate } from "../design/format";
 import { Button } from "../design/primitives";
+import { Table } from "../design/Table";
+import { RISK_LABEL, riskStatus } from "../data/thresholds";
+import { Basis } from "../design/Basis";
 
-type SortKey = "dt_id" | "homes" | "risk_p90_kwh" | "p_any" | "outage_hours_year";
-
-function riskStatus(p90: number): "alarm" | "warn" | "ok" {
-  if (p90 > 40) return "alarm";
-  if (p90 > 10) return "warn";
-  return "ok";
-}
-
-function SortIcon({ active, dir }: { active: boolean; dir: "asc" | "desc" }) {
-  if (!active) return <ArrowUpDown size={13} aria-hidden className="text-faint" />;
-  return dir === "asc" ? <ArrowUp size={13} aria-hidden /> : <ArrowDown size={13} aria-hidden />;
-}
+/** Older bundles have no `equipped`: a drillable DT is the one with a gateway. */
+export const isEquipped = (r: FleetRow) => r.equipped ?? r.drillable;
 
 export default function Portfolio() {
   const { setDtId } = useReplay();
   const nav = useNavigate();
   const q = useFleet();
-  const [sortKey, setSortKey] = useState<SortKey>("risk_p90_kwh");
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
   if (q.error) return <ErrorState title="Portfolio view did not load" body={(q.error as Error).message} />;
   if (!q.data) return <Skeleton className="h-96" />;
@@ -37,22 +26,11 @@ export default function Portfolio() {
   const weightedOutage = totalHomes
     ? rawRows.reduce((acc, r) => acc + (r.outage_hours_year ?? 0) * r.homes, 0) / totalHomes
     : 0;
-  const atRiskCount = rawRows.filter((r) => r.risk_p90_kwh > 40).length;
+  // fleet.json outage hours are the replay year (seed 0) unless the export says otherwise.
+  const outageBasis = q.data.basis ?? rawRows.find((r) => r.basis)?.basis ?? "seed0_replay";
+  const atRiskCount = rawRows.filter((r) => riskStatus(r.risk_p90_kwh) === "alarm").length;
 
-  const toggleSort = (key: SortKey) => {
-    if (sortKey === key) {
-      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    } else {
-      setSortKey(key);
-      setSortDir(key === "dt_id" ? "asc" : "desc");
-    }
-  };
-
-  const rows: FleetRow[] = [...rawRows].sort((a, b) => {
-    const dir = sortDir === "asc" ? 1 : -1;
-    if (sortKey === "dt_id") return a.dt_id.localeCompare(b.dt_id) * dir;
-    return ((a[sortKey] ?? -1) - (b[sortKey] ?? -1)) * dir;
-  });
+  const rows: FleetRow[] = [...rawRows].sort((a, b) => b.risk_p90_kwh - a.risk_p90_kwh);
 
   return (
     <div className="flex flex-col gap-4">
@@ -74,7 +52,8 @@ export default function Portfolio() {
           <Reading label="Aggregate P90 risk" value={fmt.num1(aggRiskP90)} unit="kWh" delta="Evening window sum" />
         </Panel>
         <Panel className="p-4">
-          <Reading label="Weighted outage" value={fmt.num1(weightedOutage)} unit="h / home / yr" />
+          <Reading label={<>Weighted outage, all DTs as they run <Basis basis={outageBasis} fallback="seed0_replay" /></>} value={fmt.num1(weightedOutage)} unit="h / home / yr"
+            delta={`SAANJH (incl. meter trips) on the ${rawRows.filter(isEquipped).length} equipped DTs; baseline on the other ${rawRows.filter((r) => !isEquipped(r)).length}`} />
         </Panel>
         <Panel className="p-4">
           <Reading
@@ -88,11 +67,14 @@ export default function Portfolio() {
 
       <Panel title="Demand Flexibility Portfolio Obligation (DFPO) framing">
         <div className="flex flex-col gap-2 p-4 text-sm text-muted">
-          <p>
-            <b className="text-ink">How DFPO aggregation works:</b> State frameworks in Maharashtra (2024, 1.5% target),
-            Karnataka (Oct 2025), and Rajasthan (Feb 2026, 0.25% target; draft aggregator route) require DISCOMs to
-            procure verifiable demand flexibility. Each SAANJH DT gateway executes local essential-band and storage
-            dispatch and can report verified kW/kWh curtailment via OpenADR 2.0b (<code className="text-xs">gateway/openadr.py</code>).
+          <p data-testid="dfpo-policy">
+            <b className="text-ink">How DFPO aggregation works:</b> state Demand Flexibility Portfolio Obligations require DISCOMs to procure
+            verifiable demand flexibility. <b className="text-ink">Rajasthan</b>: RERC Demand Flexibility and DSM Regulations, 2026, final
+            (April 2026); DFPO rises from 0.25% of the previous year's peak in FY 2026-27 to 2% in FY 2029-30. <b className="text-ink">Karnataka</b>:
+            KERC framework notified in March 2026. <b className="text-ink">Maharashtra</b>: draft regulations (2024) only; we found no final
+            notification, so no target is quoted here. Whether a DT battery counts toward a DFPO is not confirmed in any of them. Each SAANJH DT
+            gateway runs local essential-band and storage dispatch and can report verified kW/kWh curtailment via OpenADR 2.0b
+            (<code className="text-xs">gateway/openadr.py</code>).
           </p>
           <p className="text-xs">
             Note: DT rows below reflect the simulated Sub-division 4 bundle (<code className="text-xs">fleet.json</code>).
@@ -103,69 +85,34 @@ export default function Portfolio() {
 
       <Panel title="Transformer portfolio">
         {rows.length ? (
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-rule text-xs text-muted">
-                  <th className="px-4 py-2.5">
-                    <button type="button" onClick={() => toggleSort("dt_id")} className="inline-flex items-center gap-1 font-semibold hover:text-ink">
-                      DT <SortIcon active={sortKey === "dt_id"} dir={sortDir} />
-                    </button>
-                  </th>
-                  <th className="px-4 py-2.5">Segment mix</th>
-                  <th className="px-4 py-2.5">
-                    <button type="button" onClick={() => toggleSort("homes")} className="inline-flex items-center gap-1 font-semibold hover:text-ink">
-                      Homes <SortIcon active={sortKey === "homes"} dir={sortDir} />
-                    </button>
-                  </th>
-                  <th className="px-4 py-2.5">Risk</th>
-                  <th className="px-4 py-2.5">
-                    <button type="button" onClick={() => toggleSort("risk_p90_kwh")} className="inline-flex items-center gap-1 font-semibold hover:text-ink">
-                      P90 deficit (kWh) <SortIcon active={sortKey === "risk_p90_kwh"} dir={sortDir} />
-                    </button>
-                  </th>
-                  <th className="px-4 py-2.5">
-                    <button type="button" onClick={() => toggleSort("p_any")} className="inline-flex items-center gap-1 font-semibold hover:text-ink">
-                      P(shortfall) <SortIcon active={sortKey === "p_any"} dir={sortDir} />
-                    </button>
-                  </th>
-                  <th className="px-4 py-2.5">
-                    <button type="button" onClick={() => toggleSort("outage_hours_year")} className="inline-flex items-center gap-1 font-semibold hover:text-ink">
-                      Outage (h/yr) <SortIcon active={sortKey === "outage_hours_year"} dir={sortDir} />
-                    </button>
-                  </th>
-                  <th className="px-4 py-2.5">Drill-down</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--rule)]">
-                {rows.map((r) => {
-                  const status = riskStatus(r.risk_p90_kwh);
-                  return (
-                    <tr key={r.dt_id} className="hover:bg-sunken/50">
-                      <td className="px-4 py-3 font-semibold">{r.dt_id}<br /><span className="text-xs font-normal text-muted">{r.rating_kva} kVA</span></td>
-                      <td className="px-4 py-3 text-muted">{r.segment_mix}</td>
-                      <td className="num px-4 py-3">{fmt.int(r.homes)}</td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={status} label={status === "alarm" ? "High risk" : status === "warn" ? "Watch" : "Low risk"} />
-                      </td>
-                      <td className="num px-4 py-3 font-semibold">{fmt.num1(r.risk_p90_kwh)}</td>
-                      <td className="num px-4 py-3">{fmt.frac(r.p_any)}</td>
-                      <td className="num px-4 py-3">{fmt.num1(r.outage_hours_year)}</td>
-                      <td className="px-4 py-3">
-                        {r.drillable
-                          ? <Button size="sm" variant="secondary" onClick={() => { setDtId(r.dt_id); nav("/overview"); }}>Open {r.dt_id}</Button>
-                          : <span className="text-xs text-muted">Summary only</span>}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <Table caption="Transformer portfolio" data={rows} maxHeight={560}
+            columns={[
+              { header: "DT", accessorKey: "dt_id", cell: (c) => <span className="font-semibold">{c.row.original.dt_id}<br /><span className="text-xs font-normal text-muted">{c.row.original.rating_kva} kVA</span></span> },
+              { header: "Segment mix", accessorKey: "segment_mix", enableSorting: false, cell: (c) => <span className="text-muted">{c.getValue() as string}</span> },
+              { header: "Homes", accessorKey: "homes", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
+              { header: "Risk", id: "risk", accessorFn: (r) => r.risk_p90_kwh, cell: (c) => { const st = riskStatus(c.getValue() as number); return <StatusBadge status={st} label={RISK_LABEL[st]} />; } },
+              { header: "P90 deficit (kWh)", accessorKey: "risk_p90_kwh", meta: { align: "right" }, cell: (c) => <b>{fmt.num1(c.getValue() as number)}</b> },
+              { header: "P(shortfall)", accessorKey: "p_any", meta: { align: "right" }, cell: (c) => fmt.frac(c.getValue() as number) },
+              { header: "SAANJH", id: "equipped", accessorFn: (r) => (isEquipped(r) ? 1 : 0), cell: (c) => (isEquipped(c.row.original)
+                ? <span data-testid={`equipped-${c.row.original.dt_id}`}><StatusBadge status="ok" label="Equipped" /></span>
+                : <span data-testid={`equipped-${c.row.original.dt_id}`}><StatusBadge status="offline" label="Not equipped (counted at baseline)" /></span>) },
+              { header: "Outage (h/home/yr, own simulated year)", id: "outage", accessorFn: (r) => r.outage_hours_year ?? -1, meta: { align: "right" }, cell: (c) => {
+                const r = c.row.original;
+                return (
+                  <span data-testid={`outage-${r.dt_id}`}>{fmt.num1(r.outage_hours_year)}
+                    <br /><span className="text-xs text-muted">{isEquipped(r) ? "SAANJH, incl. meter trips" : `baseline${r.outage_hours_year_if_equipped != null ? `; ${fmt.num1(r.outage_hours_year_if_equipped)} if equipped (what-if)` : ""}`}</span>
+                  </span>
+                );
+              } },
+              { header: "Drill-down", id: "drill", enableSorting: false, cell: (c) => c.row.original.drillable
+                ? <Button size="sm" variant="secondary" onClick={() => { setDtId(c.row.original.dt_id); nav(`/?dt=${encodeURIComponent(c.row.original.dt_id)}`); }}>Open {c.row.original.dt_id}</Button>
+                : <span className="text-xs text-muted">Summary only</span> },
+            ]} />
         ) : (
-          <div className="p-4"><EmptyState title="No transformers" body="Run the export to build the fleet list." /></div>
+          <div className="p-4"><EmptyState title="No transformers" body="Run python scripts/sync_ui_data.py to build the fleet list." /></div>
         )}
       </Panel>
+      <p className="text-sm text-muted">To turn an SLDC/ALDC MW instruction into per-transformer caps, use the <Link to="/fleet" className="text-accent underline">instruction intake on the Transformers page</Link>.</p>
     </div>
   );
 }

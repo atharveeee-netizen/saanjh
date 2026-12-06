@@ -11,6 +11,7 @@ scenario under two policies on identical demand:
 
 All outputs are SIMULATED.
 """
+import datetime
 import json
 import os
 import sys
@@ -30,10 +31,14 @@ from simulation.validators.pypsa_validator import run_power_flow
 RESULTS_DIR = repo_path("simulation", "results")
 TIMESERIES_DIR = repo_path("simulation", "results", "timeseries")
 START_HOUR = 12.0
+# The legacy evening case is one representative day (clear-sky PV, no weather file). Its
+# calendar date feeds the forecaster's day-of-week and month features. [SIMULATED choice:
+# an October weekday, as in the original prototype]
+EVENING_CASE_DATE = datetime.date(2023, 10, 11)
 
 
 def run_simulation(policy="baseline", scenario_name="evening_peak_legacy", seed=42,
-                   cfg=None, overrides=None, use_forecast=True):
+                   cfg=None, overrides=None, use_forecast=True, date=EVENING_CASE_DATE):
     cfg = cfg or load_config(overrides)
     scenario = cfg["scenarios"][scenario_name]
     step_h = cfg["simulation"]["step_min"] / 60.0
@@ -70,7 +75,9 @@ def run_simulation(policy="baseline", scenario_name="evening_peak_legacy", seed=
         curtail = set()
         if policy == "saanjh":
             if forecaster is not None:
-                f = forecaster.predict(hours[t - 1] if t else hours[t])
+                k = t - 1 if t else t
+                obs_date = date + datetime.timedelta(days=int((START_HOUR + k * step_h) // 24))
+                f = forecaster.predict(hours[k], obs_date)
                 forecast_kw = uncontrolled if f is None else f
             else:
                 forecast_kw = uncontrolled

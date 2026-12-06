@@ -88,8 +88,10 @@ class _Store:
 def test_ack_done_counts_as_completion_not_refusal():
     rec = service.Recorder()
     store = _Store()
+    sent = service.SentFrames()
+    sent.add(Command(101, 2, 7, 600, 300), "command")
     ack = Ack(101, 2, 7, ACK_DONE, 70)
-    service._handle_ack(ack, NOW, store, rec, {})
+    service._handle_ack(ack, NOW, store, rec, {}, {}, None, sent)
     assert rec.acks == 1
     assert rec.commands_completed == 1
     assert rec.commands_refused == 0

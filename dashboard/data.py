@@ -5,7 +5,7 @@ The dashboard reads two sources and nothing else:
 * ``simulation/results/`` - committed result bundles from the annual,
   reliability, energy-balance, low-income, overload, robustness and
   calibration analyses;
-* ``gateway/data/`` - hardware-in-the-loop evidence written by
+* ``gateway/data/`` - seeded software replay evidence (not hardware) written by
   ``python -m gateway.service`` (CSV, SQLite and the run summary).
 
 Every loader degrades gracefully, so a fresh clone renders before any
@@ -156,13 +156,18 @@ def _mean(value: Any) -> Any:
 
 
 def annual_rows(data: DashboardData, scenario: str) -> pd.DataFrame:
-    """Baseline vs SAANJH headline metrics for one scenario."""
+    """Headline metrics for one scenario: today's practice (LT-feeder rotation, column
+    ``baseline``), per-home rotation, SAANJH without battery and SAANJH."""
     block = data.scenario(scenario)
     baseline = block.get("baseline", {})
     saanjh = block.get("saanjh", {})
+    per_home = block.get("baseline_per_home", {})
+    no_batt = block.get("saanjh_no_battery", {})
     rows = [
         ("Essential supply availability", "essential_supply_availability", "%", 100.0),
-        ("Outage hours per home", "outage_hours_per_home", "h", 1.0),
+        ("Outage hours per home (shortfall only)", "outage_hours_per_home", "h", 1.0),
+        ("…with the 11 kV feeder open", "feeder_open_hours_per_home", "h", 1.0),
+        ("Smart-meter trip hours per home", "meter_trip_hours_per_home", "h", 1.0),
         ("Outage hours inside deficit", "outage_hours_in_deficit_per_home", "h", 1.0),
         ("Banded (partial-service) hours", "banded_hours_per_home", "h", 1.0),
         ("Energy not served", "energy_not_served_kwh", "kWh", 1.0),
@@ -175,10 +180,13 @@ def annual_rows(data: DashboardData, scenario: str) -> pd.DataFrame:
         after = _mean(saanjh.get(key))
         if before is None and after is None:
             continue
+        ph, nb = _mean(per_home.get(key)), _mean(no_batt.get(key))
         out.append({
             "metric": label,
             "unit": unit,
             "baseline": None if before is None else before * scale,
+            "baseline_per_home": None if ph is None else ph * scale,
+            "saanjh_no_battery": None if nb is None else nb * scale,
             "saanjh": None if after is None else after * scale,
             "delta": None if before is None or after is None else (after - before) * scale,
         })

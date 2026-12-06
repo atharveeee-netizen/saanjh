@@ -1,19 +1,18 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { MemoryRouter } from "react-router-dom";
+import { HashRouter } from "react-router-dom";
 import App from "./App";
 import { ReplayProvider } from "./data/replay";
-import { ToastProvider, TooltipProvider } from "./design/primitives";
+import { ToastProvider } from "./design/providers";
+import { registerServiceWorker, UpdateBanner } from "./swUpdate";
+import { legacyHashTarget } from "./routes";
+import "./fonts";
 import "./index.css";
 
-const START: Record<string, string> = {
-  home: "/", overview: "/overview", city: "/city", events: "/events", forecast: "/forecast", households: "/households", reports: "/reports",
-  fleet: "/fleet", portfolio: "/portfolio", whatif: "/what-if", "what-if": "/what-if", settings: "/settings", design: "/design", blueprint: "/design/service-blueprint",
-  operator: "/operator", messages: "/household/messages", status: "/household/status", ussd: "/household/ussd",
-};
-const token = window.location.hash.replace(/^#/, "");
-const initial = START[token] ?? "/";
+// Old short links (#overview, #ussd, #whatif …) become real routes (#/, #/household/ussd, #/what-if …).
+const legacy = legacyHashTarget(window.location.hash);
+if (legacy) window.history.replaceState(window.history.state, "", `#${legacy}`);
 
 try {
   const t = localStorage.getItem("saanjh.theme");
@@ -25,15 +24,18 @@ const qc = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, r
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <QueryClientProvider client={qc}>
-      <TooltipProvider>
         <ToastProvider>
-          <MemoryRouter initialEntries={[initial]}>
+          <HashRouter>
             <ReplayProvider>
               <App />
+              <UpdateBanner />
             </ReplayProvider>
-          </MemoryRouter>
+          </HashRouter>
         </ToastProvider>
-      </TooltipProvider>
     </QueryClientProvider>
   </React.StrictMode>,
 );
+
+// Offline support for the SHG operator app: production builds only (the dev server must not be cached),
+// and never in the single-file artifact build.
+if (import.meta.env.PROD && import.meta.env.MODE !== "artifact") registerServiceWorker();

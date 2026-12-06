@@ -67,8 +67,9 @@ its ±81.92 mV range up to 1.6 A.
 | 1 × gateway | 15,250 |
 | **Bench prototype** | **40,987** |
 
-For comparison, the annual simulation's shared-battery case costs about
-₹6,980 per home at 100% adoption, dominated by storage rather than radios. The
+For comparison, the community battery dominates the cost of the simulated
+DT scheme, not the radios (see the economics block in
+[`WRITEUP.md`](WRITEUP.md#8-ownership-operations-and-unit-economics)). The
 bench BOM is dominated by the CM4 and the three LiFePO4 packs; neither price
 scales to a production per-home cost.
 
@@ -77,11 +78,31 @@ scales to a production per-home cost.
 * No mains contactor, energy meter, CT clamp or inverter. It is a 12 V DC
   analogue of the transfer decision, not a service entrance.
 * No fingerprint sensor, camera, CO₂ sensor, microphone, load cell or
-  accelerometer. None is needed for the control path, and each adds cost,
-  privacy surface and failure modes.
+  accelerometer **in the node**. None is needed for the control path, and each
+  adds cost, privacy surface and failure modes. A separate battery-enclosure
+  monitor is planned (next section); the microphone stays excluded everywhere.
 * No certified BMS beyond the pack's own protection board. SoC is estimated,
   not guaranteed.
 * No weatherproofing or surge protection. It is a bench unit.
+
+## Planned add-on: battery-enclosure safety monitor (wired, not yet integrated)
+
+The team has wired these breakouts to a RAK4631 on the bench (shared I²C bus and power
+through lever connectors). They are **not** part of the node above, and the SAANJH firmware
+does not read them yet: integrating them is the next step. The team's hardware clip shows the
+wired kit, not a powered run. They are listed so the parts in that clip match the documentation.
+
+| Part (in hand) | Planned role | Caveat |
+|---|---|---|
+| Bosch BME680/688-type gas sensor (I²C) | Primary off-gas early warning: electrolyte-solvent vapour from a venting cell, the approach commercial off-gas detectors use | Metal-oxide sensor; cannot tell gases apart; needs warm-up; not a certified BESS gas detector |
+| Sensirion SCD41 CO₂ (I²C) | Secondary confirmation only | In cell-level tests CO₂ rises late (around thermal runaway), so it is not an early warning |
+| TMP117 + waterproof temperature probes | Battery over-temperature cut-off (set below the pack BMS trip, typically ~65 °C for LiFePO4) and a DT top-oil temperature stand-in for the console | Alarm thresholds are a design choice; IS 1180 sets temperature-rise limits, not alarm points |
+| LIS3DH accelerometer (I²C) | Enclosure tamper / tilt alert, like a meter cover-open event | Alert only; does not stop discharge |
+| INMP441 microphone | **Not used** (privacy) | Excluded by design |
+
+All four I²C parts have distinct addresses and can share one bus. Any future wording is "in
+line with" battery-storage safety practice (for example CEA's BESS safety rules), never
+"compliant with".
 
 ## Reuse and licences
 

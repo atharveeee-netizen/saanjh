@@ -4,6 +4,15 @@
 #   [ASSUMPTION]   engineering or market assumption; varied in the tornado analysis
 # Rupees (INR) unless stated. Simulation outputs (energy, hours, cycles) are not set here;
 # they are read from simulation/results/results.json.
+#
+# Base case: a right-sized NEW LFP pack (the smallest simulated size that keeps essential
+# supply >= 95% under DT-level allocation), DISCOM-owned. The simulated 100 kWh pack and a
+# second-life pack are compared options. Uttar Pradesh has no DFPO, so the PRIMARY NPV and
+# payback exclude the DFPO credit; the with-DFPO figures are secondary.
+#
+# DISCOM cash: every extra kWh served from the grid in the evening is bought at
+# peak_power_purchase_per_kwh (Rs 10) and sold at residential_tariff_per_kwh (Rs 6.5), so
+# it LOWERS DISCOM cash. The case for SAANJH is societal (value of lost load), not commercial.
 
 general:
   discount_rate:        {low: 0.08, base: 0.10, high: 0.12, note: "[ASSUMPTION] real discount rate"}
@@ -15,22 +24,28 @@ hardware:
   relay_node:                      {low: 1500, base: 2500, high: 4000, note: "[ASSUMPTION] LoRa node + normally-closed relay + enclosure at volume; the hand-built prototype node cost Rs 7,073 [MEASURED]"}
   appliance_actuator:              {low: 800, base: 1500, high: 2500, note: "[ASSUMPTION] smart plug or contactor"}
   dt_gateway:                      {low: 12000, base: 22420, high: 30000, note: "[MEASURED] base is the prototype CM4 + LoRa HAT bill of materials"}
-  lfp_new_pack_per_kwh:            {low: 10000, base: 12000, high: 15000, note: "[ASSUMPTION] new LFP pack price, India 2026"}
-  second_life_share_of_new:        {low: 0.40, base: 0.55, high: 0.70, note: "[SOURCE: brief, 40-70% of new LFP pack cost]"}
+  lfp_new_pack_per_kwh:            {low: 7650, base: 8900, high: 10500, note: "[SOURCE: BNEF Lithium-Ion Battery Price Survey, 1 Dec 2026 (reported by energy-storage.news / Bloomberg): first price rise since 2022, stationary-storage racks up 23% to US$89/kWh (LFP packs US$88/kWh, all-pack average US$117/kWh). At Rs 86/US$, US$89/kWh = ~Rs 7,650/kWh ex-works (low). Base adds ~17% for Indian import duty, GST and small-order logistics (ASSUMPTION) = ~Rs 8,900/kWh; high ~37% mark-up (ASSUMPTION)]"}
+  second_life_share_of_new:        {low: 0.50, base: 0.60, high: 0.70, note: "[SOURCE: TERI, second-life EV batteries need a 30-50% discount to new packs to be competitive; ASSUMPTION that a pack is bought at that discount (50-70% of new)]"}
   repurposing_bms_per_kwh:         {low: 1000, base: 1500, high: 2500, note: "[ASSUMPTION] testing, regrouping and a new BMS"}
-  pcs_per_kw:                      {low: 8000, base: 10000, high: 15000, note: "[ASSUMPTION] bidirectional inverter / PCS"}
+  pcs_per_kw:                      {low: 6000, base: 8000, high: 12000, note: "[ASSUMPTION] bidirectional inverter / PCS at 20-80 kW; utility-scale PCS is cheaper (CTUIL full-system benchmark ~Rs 16,000/kW for 2-hour BESS)"}
+  pcs_life_years:                  {low: 10, base: 12, high: 15, note: "[ASSUMPTION] PCS / bidirectional inverter life; it is replaced (at pcs_per_kw) only if its life ends inside the period. A battery replacement buys the pack (and, for second-life, its BMS) only"}
+  enclosure_civil_life_years:      {low: 20, base: 25, high: 30, note: "[ASSUMPTION] enclosure, fire safety and civil works outlive the appraisal period; never re-bought on a battery replacement"}
   enclosure_fire_safety:           {low: 150000, base: 250000, high: 400000, note: "[ASSUMPTION] outdoor enclosure, thermal monitoring, aerosol suppression"}
   battery_installation_civil:      {low: 100000, base: 150000, high: 250000, note: "[ASSUMPTION] plinth, cabling, protection, commissioning"}
 
 tariffs:
-  residential_tariff_per_kwh:      {low: 5.5, base: 6.5, high: 7.5, note: "[ASSUMPTION] average residential energy charge"}
+  residential_tariff_per_kwh:      {low: 5.5, base: 6.5, high: 7.5, note: "[ASSUMPTION] flat average residential energy charge; real UP domestic tariffs are slabbed (see tariff_slab_marginal_per_kwh, reported as a sensitivity). Below the evening purchase price, so each extra kWh served from the grid lowers DISCOM cash"}
+  tariff_slab_marginal_per_kwh:    # [ASSUMPTION] indicative marginal slab rate by segment (low-income homes sit in the lowest slab); used only in the tariff-slab sensitivity
+    low_income: {low: 5.5, base: 5.5, high: 5.5, note: "[ASSUMPTION] lowest domestic slab"}
+    middle:     {low: 6.0, base: 6.0, high: 6.0, note: "[ASSUMPTION] middle domestic slab"}
+    affluent:   {low: 6.5, base: 6.5, high: 6.5, note: "[ASSUMPTION] top domestic slab"}
   tod_peak_premium:                {low: 0.10, base: 0.15, high: 0.20, note: "[SOURCE: brief, ToD peak 10-20% dearer]"}
   tod_solar_discount:              {low: 0.10, base: 0.15, high: 0.20, note: "[SOURCE: brief, solar hours 10-20% cheaper]"}
   peak_power_purchase_per_kwh:     {low: 8.0, base: 10.0, high: 12.0, note: "[ASSUMPTION] DISCOM marginal evening purchase price (exchange evening blocks)"}
   solar_hours_purchase_per_kwh:    {low: 3.0, base: 3.5, high: 4.5, note: "[ASSUMPTION] DISCOM marginal purchase price in solar hours"}
 
 value_streams:
-  dfpo_value_per_kw_month:         {low: 100, base: 200, high: 400, note: "[ASSUMPTION] value of flexibility counted toward the Demand Flexibility Portfolio Obligation"}
+  dfpo_value_per_kw_month:         {low: 100, base: 200, high: 400, note: "[ASSUMPTION] value of flexibility counted toward a Demand Flexibility Portfolio Obligation where a state has one (Rajasthan, Karnataka); Uttar Pradesh, the modelled state, has none, so no_dfpo_npv is also reported"}
   dt_augmentation_cost:            {low: 300000, base: 450000, high: 600000, note: "[ASSUMPTION] replacing a 100 kVA DT with a larger one; counted only if the baseline DT overloads"}
   voll_per_kwh:                    # [ASSUMPTION] societal value of lost load, by segment (not a DISCOM cash flow)
     low_income: {low: 15, base: 25, high: 40, note: "[ASSUMPTION]"}
@@ -43,7 +58,8 @@ household_battery:
   compensation_margin:             {low: 1.1, base: 1.2, high: 1.3, note: "[ASSUMPTION] compensation as a multiple of wear + charging-loss cost"}
 
 operations:
-  local_operator_fee_per_month:    {low: 3000, base: 4500, high: 6000, note: "[ASSUMPTION] part-time RWA/SHG operator per DT"}
+  local_operator_fee_per_month:    {low: 3000, base: 4500, high: 6000, note: "[ASSUMPTION] part-time RWA/SHG operator (bijli sakhi) per DT; no benchmark, set near a part-time community-worker honorarium"}
+  operator_honorarium_per_enrolment: {low: 30, base: 50, high: 100, note: "[ASSUMPTION] one-time payment to the local operator per household enrolled (consent read aloud and recorded); counted in up-front cost"}
   technician_visits_per_year:      {low: 4, base: 6, high: 12, note: "[ASSUMPTION] per DT"}
   technician_visit_cost:           {low: 800, base: 1200, high: 2000, note: "[ASSUMPTION]"}
   node_maintenance_share:          {low: 0.03, base: 0.05, high: 0.08, note: "[ASSUMPTION] of node/actuator/gateway capex per year"}
@@ -51,8 +67,14 @@ operations:
   communications_per_year:         {low: 2400, base: 3600, high: 6000, note: "[ASSUMPTION] gateway backhaul SIM"}
   battery_end_of_life_capacity:    {low: 0.6, base: 0.6, high: 0.6, note: "[ASSUMPTION] second-life pack retired at 60% of its starting capacity"}
   battery_calendar_life_years:     {low: 6, base: 8, high: 10, note: "[ASSUMPTION] second-life pack calendar limit"}
+  new_lfp_calendar_life_years:     {low: 10, base: 12, high: 15, note: "[ASSUMPTION] new stationary LFP pack calendar life"}
+  new_lfp_fade_per_efc:            {low: 0.00003, base: 0.00004, high: 0.00006, note: "[ASSUMPTION] ~6,000 equivalent full cycles to 75% capacity (stationary LFP datasheets)"}
+  new_lfp_end_of_life_capacity:    {low: 0.7, base: 0.7, high: 0.7, note: "[ASSUMPTION] new pack retired at 70% capacity"}
+  salvage_straight_line:           {low: 1, base: 1, high: 1, note: "[ASSUMPTION] a battery installed during the appraisal period is credited at the end of it with the straight-line share of its life left"}
+  band_compensation_per_home_hour: {low: 1, base: 2, high: 5, note: "[ASSUMPTION] Rs 2 per hour a household's supply is capped at the essential band; no regulatory basis yet, set so capped homes are not left uncompensated"}
+  meter_trip_compensation_per_trip: {low: 0, base: 5, high: 10, note: "[ASSUMPTION] payment per smart-meter load-limit trip during a SAANJH event"}
 
 benchmarks:
-  utility_bess_per_kw:             {low: 30000, base: 40000, high: 50000, note: "[ASSUMPTION] new utility-scale 2-hour BESS installed cost per kW"}
+  utility_bess_per_kw:             {low: 14000, base: 16000, high: 20000, note: "[SOURCE: CTUIL / tariff-based BESS bids 2025, ~Rs 0.80 crore per MWh for a 2-hour system = ~Rs 16,000 per kW]"}
   home_inverter_kit:               {low: 15000, base: 19500, high: 25000, note: "[ASSUMPTION] a household's own inverter (~Rs 6,000) plus 150 Ah battery"}
   home_inverter_battery_life_years: {low: 4, base: 5, high: 6, note: "[ASSUMPTION] battery replacement interval"}

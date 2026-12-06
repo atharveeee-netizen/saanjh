@@ -10,6 +10,11 @@ statistical shortfall model (event rate rising with demand stress and cloudiness
 ESMI-based durations). The forecaster knows those rates but not the random draws, as a
 day-ahead adequacy assessment would.
 
+**Caveat: the deficit forecast is circular.** The shortfall rates it uses are the same
+rates that generate the simulated shortfalls, so its calibration on simulated data is an
+upper bound, not evidence of skill on a real feeder. The demand it forecasts is also
+simulated (on real weather).
+
 The forecast drives one operating decision: **how much community-battery energy to keep
 in reserve for deficits** while the battery shaves the DT's evening peak (18:00–22:00)
 on normal days.
@@ -26,12 +31,17 @@ on normal days.
 Everything runs on CPU. The UCI single-household XGBoost model in
 `artifacts/models/real_xgboost_model.pkl` (trained by `train_real_model.py` on French
 data) is kept only as the one-step forecaster of the legacy evening case and as a
-methodology benchmark. Running `python ai_forecasting/train_real_model.py` can also regenerate optional enhanced XGBoost, HistGradientBoosting and conformal-quantile artefacts locally; they are omitted from the submitted bundle and the annual simulation and dashboard do not load them.
+methodology benchmark. It is a **proxy**: one French household is not an Indian
+DT, so its accuracy says nothing about Indian demand. Running `python ai_forecasting/train_real_model.py` can also regenerate optional enhanced XGBoost, HistGradientBoosting and conformal-quantile artefacts locally; they are omitted from the submitted bundle and the annual simulation and dashboard do not load them.
 
 ## Accuracy (rolling origin)
 
 <!-- results:forecast_accuracy:start -->
-*Forecasts of SIMULATED DT demand on REAL weather (see ai_forecasting/README.md). Day-ahead, 96 blocks, issued at midnight; test days 28–364 of seed 0. MASE below 1 beats yesterday's profile. Chronos: amazon/chronos-2 (zero-shot).*
+*Forecasts of SIMULATED DT demand on REAL weather (see ai_forecasting/README.md). Day-ahead, 96 blocks, issued at midnight; test days 28–364 of seed 0. MASE below 1 beats yesterday's profile. Chronos: amazon/chronos-2 (zero-shot): seed-0 demand forecasts reused from the committed run (seed-0 inputs are unchanged); Chronos was not re-run, so it is not in the decision-value runs.*
+
+- The demand series is simulated by the household model, not metered Indian data.
+- The deficit forecast samples the same statistical shortfall model that generates the simulated shortfalls (it knows the true event rates, not the draws), so its calibration is circular: it shows the decision logic works, not that real shortfalls are forecastable.
+- The one-step XGBoost model in artifacts/models/ (legacy evening case) is trained on one French household (UCI dataset): a methodology proxy, not an Indian-trained forecaster.
 
 **Peri-urban low-income DT**
 
@@ -39,14 +49,14 @@ methodology benchmark. Running `python ai_forecasting/train_real_model.py` can a
 |---|---:|---:|---:|---:|
 | Seasonal naive | 1.02 | 1.2 | 0.48 | 53% |
 | Weekly naive | 1.91 | 2.2 | 1.11 | – |
-| XGBoost quantile | 1.55 | 1.8 | 0.65 | 69% |
+| XGBoost quantile | 1.54 | 1.8 | 0.65 | 68% |
 | Chronos-2 (zero-shot) | 0.99 | 1.2 | 0.42 | 68% |
 
 | Evening deficit-energy forecast from | P10–P90 coverage | Days above P90 | Mean P90 (kWh) | Mean realised (kWh) |
 |---|---:|---:|---:|---:|
-| Seasonal naive | 88% | 12% | 60.0 | 22.9 |
-| XGBoost quantile | 84% | 16% | 53.8 | 22.9 |
-| Chronos-2 (zero-shot) | 87% | 13% | 57.8 | 22.9 |
+| Seasonal naive | 87% | 13% | 59.8 | 22.9 |
+| XGBoost quantile | 84% | 16% | 54.0 | 22.9 |
+| Chronos-2 (zero-shot) | 85% | 15% | 57.9 | 22.9 |
 
 **Mixed urban DT**
 
@@ -54,36 +64,33 @@ methodology benchmark. Running `python ai_forecasting/train_real_model.py` can a
 |---|---:|---:|---:|---:|
 | Seasonal naive | 1.01 | 1.6 | 0.60 | 53% |
 | Weekly naive | 1.60 | 2.5 | 1.26 | – |
-| XGBoost quantile | 1.38 | 2.2 | 0.74 | 69% |
+| XGBoost quantile | 1.37 | 2.2 | 0.74 | 68% |
 | Chronos-2 (zero-shot) | 0.83 | 1.3 | 0.45 | 69% |
 
 | Evening deficit-energy forecast from | P10–P90 coverage | Days above P90 | Mean P90 (kWh) | Mean realised (kWh) |
 |---|---:|---:|---:|---:|
-| Seasonal naive | 91% | 9% | 12.6 | 4.7 |
-| XGBoost quantile | 90% | 10% | 9.5 | 4.7 |
-| Chronos-2 (zero-shot) | 91% | 9% | 10.9 | 4.7 |
+| Seasonal naive | 91% | 9% | 12.6 | 4.6 |
+| XGBoost quantile | 90% | 10% | 9.1 | 4.6 |
+| Chronos-2 (zero-shot) | 90% | 10% | 10.7 | 4.6 |
 <!-- results:forecast_accuracy:end -->
 
 ## Decision value
 
 <!-- results:forecast_decision:start -->
-*SIMULATED. Year-long SAANJH runs, mean of 3 seeds. The community battery shaves the 18:00–22:00 peak but keeps a deficit reserve set by each policy.*
+*SIMULATED. Year-long SAANJH runs, mean of 5 seeds. The community battery shaves the 18:00–22:00 peak but keeps a deficit reserve set by each policy.*
 
 | Reserve policy | Peri-urban low-income DT: availability / outage h / peak shaved (MWh) | Mixed urban DT: availability / outage h / peak shaved (MWh) |
 |---|---:|---:|
-| full reserve (no peak shaving) | 98.6% / 8.3 h / 0.0 | 99.7% / 0.7 h / 0.0 |
-| fixed 25% reserve (no forecast) | 94.3% / 33.5 h / 15.8 | 97.2% / 5.5 h / 18.2 |
-| fixed 50% reserve (no forecast) | 96.9% / 18.4 h / 9.6 | 98.8% / 2.3 h / 11.3 |
-| fixed 75% reserve (no forecast) | 98.1% / 11.2 h / 3.7 | 99.4% / 1.1 h / 4.5 |
-| Seasonal naive P90 reserve | 98.4% / 9.6 h / 3.9 | 96.0% / 7.7 h / 19.3 |
-| Seasonal naive P97 reserve | 98.6% / 8.4 h / 1.1 | 99.1% / 1.7 h / 9.1 |
-| Seasonal naive P99.5 reserve | 98.6% / 8.3 h / 0.2 | 99.6% / 0.7 h / 2.2 |
-| XGBoost quantile P90 reserve | 98.1% / 11.1 h / 5.2 | 95.4% / 9.0 h / 20.4 |
-| XGBoost quantile P97 reserve | 98.5% / 8.6 h / 1.7 | 98.8% / 2.3 h / 10.6 |
-| XGBoost quantile P99.5 reserve | 98.6% / 8.4 h / 0.4 | 99.6% / 0.7 h / 3.0 |
-| Chronos-2 (zero-shot) P90 reserve | 98.3% / 9.8 h / 4.4 | 95.6% / 8.4 h / 19.8 |
-| Chronos-2 (zero-shot) P97 reserve | 98.6% / 8.4 h / 1.3 | 99.1% / 1.7 h / 9.7 |
-| Chronos-2 (zero-shot) P99.5 reserve | 98.6% / 8.3 h / 0.3 | 99.6% / 0.8 h / 2.5 |
+| full reserve (no peak shaving) | 98.1% / 12.5 h / 0.0 | 99.9% / 0.3 h / 0.0 |
+| fixed 25% reserve (no forecast) | 93.9% / 41.6 h / 15.3 | 97.3% / 4.8 h / 18.2 |
+| fixed 50% reserve (no forecast) | 96.3% / 25.2 h / 9.3 | 99.1% / 1.6 h / 11.3 |
+| fixed 75% reserve (no forecast) | 97.6% / 16.0 h / 3.6 | 99.7% / 0.5 h / 4.6 |
+| Seasonal naive P90 reserve | 98.0% / 13.3 h / 3.0 | 96.5% / 6.1 h / 17.9 |
+| Seasonal naive P97 reserve | 98.1% / 12.6 h / 0.9 | 99.5% / 1.0 h / 7.9 |
+| Seasonal naive P99.5 reserve | 98.1% / 12.6 h / 0.2 | 99.8% / 0.3 h / 1.8 |
+| XGBoost quantile P90 reserve | 97.8% / 15.1 h / 4.1 | 95.6% / 7.7 h / 19.2 |
+| XGBoost quantile P97 reserve | 98.1% / 12.8 h / 1.3 | 99.2% / 1.4 h / 9.4 |
+| XGBoost quantile P99.5 reserve | 98.1% / 12.5 h / 0.2 | 99.8% / 0.3 h / 2.5 |
 <!-- results:forecast_decision:end -->
 
 ## Limitations
@@ -96,4 +103,11 @@ methodology benchmark. Running `python ai_forecasting/train_real_model.py` can a
   the deficit forecast is well specified by construction. A real SLDC adequacy forecast
   would be less well matched.
 
-Run: `python ai_forecasting/evaluate.py` (about 25 minutes on CPU with Chronos-2).
+- Chronos-2 forecasts are reused from the committed seed-0 run (the seed-0 inputs did not
+  change). Chronos was not re-run, so it is not in the decision-value runs.
+- Features use the real calendar (weekday and month of each forecast day).
+
+Run: `python ai_forecasting/evaluate.py --no-chronos` with the base requirements. With
+Chronos-2, first `pip install -r requirements-forecast.txt` (it pulls in PyTorch, about
+1 GB), then `python ai_forecasting/evaluate.py` (about 25 minutes on CPU). Chronos is
+Apache-2.0 licensed; see [`docs/OPEN_SOURCE_NOTICES.md`](../docs/OPEN_SOURCE_NOTICES.md).

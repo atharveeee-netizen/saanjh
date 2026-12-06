@@ -4,7 +4,7 @@ SAANJH has four kinds of assets on a distribution transformer (DT):
 
 1. smart meters with load limiting, already owned by the DISCOM under RDSS;
 2. a gateway at the DT;
-3. a community battery (second-life EV packs);
+3. a community battery (base case: a right-sized new LFP pack; a second-life EV pack is compared and comes out worse);
 4. relay nodes on inverters, and actuators on appliances, at the few homes that offer
    flexibility.
 
@@ -17,27 +17,55 @@ All figures below come from `simulation/economics_engine.py` (inputs and ranges 
 ## Unit economics (DISCOM-owned)
 
 <!-- results:economics:start -->
-*Computed by simulation/economics_engine.py from config/economics.yaml (base case) and the year-long results. Per DT, DISCOM-owned model.*
+*Computed by simulation/economics_engine.py from config/economics.yaml (base case) and the year-long results under DT-level allocation (the regime in which SAANJH can work; the NPV under today's 11 kV feeder opening is the last row). Per DT, DISCOM-owned. **Base case: a right-sized new LFP battery** (Peri-urban low-income DT 75 kWh / 30 kW new LFP, Mixed urban DT 50 kWh / 20 kW new LFP: the smallest simulated size that keeps essential supply at or above 95%), availability from a rerun of that size on every headline seed. **Primary figures exclude the DFPO credit**: Uttar Pradesh, the modelled state, has no Demand Flexibility Portfolio Obligation; the with-DFPO figures are secondary. Payback counts every replacement (pack only; the PCS at the end of its own life); NPV credits the remaining value of anything bought inside the 10 years.*
 
 | | Peri-urban low-income DT | Mixed urban DT |
 |---|---:|---:|
-| Up-front cost (community battery + edge) | Rs 17,24,232 | Rs 17,50,070 |
-| …of which community battery | Rs 16,10,000 | Rs 16,10,000 |
-| Annual DISCOM benefits | Rs 1,67,043 | Rs 1,15,386 |
-| Annual operating cost | Rs 1,55,271 | Rs 1,21,936 |
-| DISCOM NPV over 10 years | −Rs 24,02,979 | −Rs 25,41,400 |
-| Simple payback | 146.5 years | does not pay back |
+| Base-case battery | 75 kWh / 30 kW new LFP | 50 kWh / 20 kW new LFP |
+| Essential-supply availability with that battery | 96% | 96% |
+| Up-front cost (community battery + edge + enrolment) | Rs 14,34,132 | Rs 11,54,970 |
+| …of which community battery (pack / PCS / enclosure and civil) | Rs 13,07,500 (Rs 6,67,500 / Rs 2,40,000 / Rs 4,00,000) | Rs 10,05,000 (Rs 4,45,000 / Rs 1,60,000 / Rs 4,00,000) |
+| Annual DISCOM benefits without DFPO | Rs 72,522 | Rs 15,447 |
+| Annual operating cost | Rs 2,22,907 | Rs 1,28,094 |
+| …evening power bought for the extra energy served | Rs 40,492 | Rs 10,513 |
+| …compensation to homes capped at the band or tripped [ASSUMPTION rate] | Rs 30,404 | Rs 10,060 |
+| …local operator fee [ASSUMPTION Rs 4,500/month] | Rs 54,000 | Rs 54,000 |
+| **DISCOM NPV over 10 years, without DFPO (primary)** | **−Rs 22,07,336** | **−Rs 17,15,734** |
+| **Payback without DFPO, incl. replacement (primary)** | **does not pay back** | **does not pay back** |
+| DISCOM NPV with a DFPO credit (secondary; states with a DFPO) | −Rs 17,64,927 | −Rs 14,20,795 |
+| Payback with DFPO | does not pay back | does not pay back |
+| Pack replaced every | 12.0 years | 12.0 years |
+| DISCOM margin per extra kWh served from the grid in the evening | −Rs 3.5 (tariff Rs 6.5 − purchase Rs 10.0) | −Rs 3.5 (tariff Rs 6.5 − purchase Rs 10.0) |
 | Up-front cost to a low-income household | Rs 0 | Rs 0 |
-| Net cost per home per month if spread across the DT | Rs 103 | Rs 138 |
-| Cost per household-hour of essential supply preserved | Rs 9 | Rs 35 |
-| Same hour from a home inverter the family buys itself | Rs 21 | Rs 66 |
-| Up-front cost per kW of flexibility (utility BESS benchmark) | Rs 43,106 (Rs 40,000) | Rs 43,752 (Rs 40,000) |
+| Net cost per home per month if spread across the DT (no DFPO) | Rs 116 | Rs 112 |
+| Cost per household-hour of essential supply preserved | Rs 8 | Rs 29 |
+| Same hour from a home inverter the family buys itself | Rs 19 | Rs 77 |
+| Up-front cost per kW of flexibility (utility BESS benchmark) | Rs 47,804 (Rs 16,000) | Rs 57,748 (Rs 16,000) |
 | Payment to an inverter home per kWh lent (wear + charging loss) | Rs 20.6 (Rs 15.5 + Rs 1.6) | Rs 20.6 (Rs 15.5 + Rs 1.6) |
-| Societal value of lost load avoided per year (not DISCOM cash) | Rs 3,79,545 | Rs 1,17,775 |
+| Compensation per capped or tripped home per month [ASSUMPTION rates] | Rs 17 | Rs 6 |
+| Unserved energy avoided per year (kWh) | 11,157 | 2,376 |
+| Societal value of lost load avoided per year at the segment VoLL assumptions (not DISCOM cash) | Rs 3,59,665 | Rs 93,424 |
+| **Blended VoLL at which the societal NPV is zero (break-even)** | **Rs 36/kWh** (assumed blended VoLL Rs 32/kWh) | **Rs 119/kWh** (assumed blended VoLL Rs 39/kWh) |
+| NPV without DFPO with slab tariffs instead of a flat Rs 6.5 [ASSUMPTION slabs] | −Rs 22,60,324 (marginal tariff Rs 5.73) | −Rs 17,23,861 (marginal tariff Rs 5.94) |
+| DISCOM NPV under 11 kV feeder opening, today's practice (no DFPO credit: the battery is locked out in every shortfall event) | −Rs 18,77,276 | −Rs 15,88,271 |
 
-Peri-urban low-income DT: if the community battery also shaves the evening peak, using the reserve policy that shaves most while keeping availability within 0.5 points of a fully reserved battery (XGBoost quantile P90 reserve), the DISCOM NPV becomes −Rs 22,16,284 and the net cost per home Rs 93 per month.
+Under feeder opening the NPV is no worse than under DT-level allocation only because SAANJH then serves no extra energy, so it loses nothing on the tariff gap; it also removes no outage minutes (+0 availability), so there is no societal benefit to set against the cost.
 
-Mixed urban DT: if the community battery also shaves the evening peak, using the reserve policy that shaves most while keeping availability within 0.5 points of a fully reserved battery (fixed 75% reserve (no forecast)), the DISCOM NPV becomes −Rs 23,77,319 and the net cost per home Rs 127 per month.
+**The case is societal, not commercial.** Each extra kWh served from the grid in the evening is bought at Rs 10.0 and sold at Rs 6.5: it LOWERS DISCOM cash by Rs 3.5. A kWh from the community battery earns Rs 2.4 over its solar-hours charging cost, which does not pay for the battery. The case for SAANJH is societal (value of lost load), not commercial. SAANJH therefore never pays back to the DISCOM on energy sales; it is worth doing where the value of the outage minutes it removes (VoLL) exceeds the break-even above.
+
+**Battery options** (same simulation; primary NPV without DFPO, with-DFPO NPV in brackets):
+
+| Option | Peri-urban low-income DT | Mixed urban DT |
+|---|---:|---:|
+| Right-sized new LFP pack (base case) | 75 kWh / 30 kW: capex Rs 14,34,132, NPV −Rs 22,07,336 (−Rs 17,64,927), payback does not pay back, availability 96% | 50 kWh / 20 kW: capex Rs 11,54,970, NPV −Rs 17,15,734 (−Rs 14,20,795), payback does not pay back, availability 96% |
+| New LFP pack, 100 kWh (simulated size) | 100 kWh / 40 kW: capex Rs 17,36,632, NPV −Rs 24,23,128 (−Rs 18,33,250), payback does not pay back, availability 98% | 100 kWh / 40 kW: capex Rs 17,59,970, NPV −Rs 22,99,513 (−Rs 17,09,634), payback does not pay back, availability 99.6% |
+| Second-life EV pack, 100 kWh | 100 kWh / 40 kW: capex Rs 15,30,632, NPV −Rs 23,70,309 (−Rs 17,80,430), payback does not pay back, availability 98% | 100 kWh / 40 kW: capex Rs 15,53,970, NPV −Rs 22,46,693 (−Rs 16,56,815), payback does not pay back, availability 99.6% |
+
+Right-sizing rule: smallest simulated size with SAANJH availability >= 95% under DT-level allocation (feeder-open share 0) in the sensitivity sweep; the chosen size was then rerun on every headline seed (Peri-urban low-income DT: right-sized rerun on all 30 headline seeds (annual.right_sized); Mixed urban DT: right-sized rerun on all 30 headline seeds (annual.right_sized)). The availability simulation in the results tables keeps the 100 kWh pack.
+
+Peri-urban low-income DT: if the 100 kWh new LFP battery also shaves the evening peak, using the reserve policy that shaves most while keeping availability within 0.5 points of a fully reserved battery (XGBoost quantile P90 reserve), its NPV without DFPO becomes −Rs 22,74,576 (with DFPO −Rs 16,84,698).
+
+Mixed urban DT: if the 100 kWh new LFP battery also shaves the evening peak, using the reserve policy that shaves most while keeping availability within 0.5 points of a fully reserved battery (Seasonal naive P97 reserve), its NPV without DFPO becomes −Rs 20,13,314 (with DFPO −Rs 14,23,436).
 <!-- results:economics:end -->
 
 Reading the numbers:
@@ -45,12 +73,21 @@ Reading the numbers:
 - The **community battery** is most of the cost. The essential band and the inverter
   relays are cheap but, on a low-income DT, they cannot close deep shortfalls on their
   own (see the sensitivity table in the README).
-- The DISCOM's **cash** benefits (energy it can still sell during shortfalls, flexibility
-  credit toward its demand-flexibility obligation) do not repay the battery on their
-  own. SAANJH is a reliability service with a cost. It should be judged by what it
+- The DISCOM's **cash** benefits do not repay the battery. These are the margin on
+  energy it can still sell during shortfalls, net of the purchase cost, and any
+  flexibility credit toward a demand-flexibility obligation. **The NPV is negative and the
+  scheme never pays back as a DISCOM asset**, with or without the DFPO credit (see the
+  block above). Uttar Pradesh, the modelled state, has no DFPO, and a DT battery may not
+  count toward one where it exists (see [`POLICY_ALIGNMENT.md`](POLICY_ALIGNMENT.md#25-demand-flexibility-obligations)).
+  SAANJH is a reliability service with a cost, a **public good** like other reliability
+  spending. It should be judged by what it
   costs per household-hour of essential supply, against what families pay today to get
   the same hour from their own inverters, and against what a utility battery costs per
   kW.
+- **Capped households are compensated** in the model: a payment per hour held at the
+  essential band and per meter trip (`band_compensation_per_home_hour`,
+  `meter_trip_compensation_per_trip` in `config/economics.yaml`). These are modelled cost
+  lines, not an approved tariff. Their rates are assumptions for the SERC to set.
 - Lending a household's lead-acid inverter battery is expensive per kWh because of
   battery wear. Compensation is set above wear plus charging losses, so no lending
   household loses money. This is why SAANJH uses inverter relays only during
@@ -59,27 +96,29 @@ Reading the numbers:
 ## Three ownership models
 
 <!-- results:ownership:start -->
-**Peri-urban low-income DT**
+*Base case: right-sized new LFP battery. DISCOM NPV without DFPO is the primary figure (Uttar Pradesh has no DFPO); with DFPO is secondary.*
 
-| Model | Owner of battery and nodes | Availability fee paid by DISCOM | DISCOM NPV (10 years) |
-|---|---|---:|---:|
-| A. DISCOM-owned | DISCOM | – | −Rs 24,02,979 |
-| B. Community-owned (RWA / cooperative / SHG) | Community cooperative / SHG (30% capital grant assumed) | Rs 1,008 per kW-month | −Rs 19,47,374 |
-| B'. Community-owned, no grant | Community cooperative / SHG, no grant | Rs 1,199 per kW-month | −Rs 25,09,900 |
-| C. Third-party aggregator | Registered aggregator | Rs 1,258 per kW-month | −Rs 26,83,051 |
+**Peri-urban low-income DT** (75 kWh / 30 kW new LFP)
 
-Highest DISCOM NPV without an outside grant: **A. DISCOM-owned**.
+| Model | Owner of battery and nodes | Availability fee paid by DISCOM | DISCOM NPV, 10 years, without DFPO (primary) | With DFPO (secondary) |
+|---|---|---:|---:|---:|
+| A. DISCOM-owned | DISCOM | – | −Rs 22,07,336 | −Rs 17,64,927 |
+| B. Community-owned (RWA / cooperative / SHG) | Community cooperative / SHG (30% capital grant assumed) | Rs 1,051 per kW-month | −Rs 18,78,778 | −Rs 14,36,369 |
+| B'. Community-owned, no grant | Community cooperative / SHG, no grant | Rs 1,262 per kW-month | −Rs 23,46,660 | −Rs 19,04,251 |
+| C. Third-party aggregator | Registered aggregator | Rs 1,359 per kW-month | −Rs 25,61,476 | −Rs 21,19,067 |
 
-**Mixed urban DT**
+Highest DISCOM NPV without DFPO and without an outside grant: **A. DISCOM-owned**.
 
-| Model | Owner of battery and nodes | Availability fee paid by DISCOM | DISCOM NPV (10 years) |
-|---|---|---:|---:|
-| A. DISCOM-owned | DISCOM | – | −Rs 25,41,400 |
-| B. Community-owned (RWA / cooperative / SHG) | Community cooperative / SHG (30% capital grant assumed) | Rs 945 per kW-month | −Rs 20,79,626 |
-| B'. Community-owned, no grant | Community cooperative / SHG, no grant | Rs 1,139 per kW-month | −Rs 26,50,581 |
-| C. Third-party aggregator | Registered aggregator | Rs 1,199 per kW-month | −Rs 28,27,267 |
+**Mixed urban DT** (50 kWh / 20 kW new LFP)
 
-Highest DISCOM NPV without an outside grant: **A. DISCOM-owned**.
+| Model | Owner of battery and nodes | Availability fee paid by DISCOM | DISCOM NPV, 10 years, without DFPO (primary) | With DFPO (secondary) |
+|---|---|---:|---:|---:|
+| A. DISCOM-owned | DISCOM | – | −Rs 17,15,734 | −Rs 14,20,795 |
+| B. Community-owned (RWA / cooperative / SHG) | Community cooperative / SHG (30% capital grant assumed) | Rs 1,049 per kW-month | −Rs 14,52,043 | −Rs 11,57,104 |
+| B'. Community-owned, no grant | Community cooperative / SHG, no grant | Rs 1,305 per kW-month | −Rs 18,28,849 | −Rs 15,33,910 |
+| C. Third-party aggregator | Registered aggregator | Rs 1,423 per kW-month | −Rs 20,03,073 | −Rs 17,08,134 |
+
+Highest DISCOM NPV without DFPO and without an outside grant: **A. DISCOM-owned**.
 <!-- results:ownership:end -->
 
 ### A. DISCOM-owned
@@ -109,7 +148,7 @@ Highest DISCOM NPV without an outside grant: **A. DISCOM-owned**.
 | Owns | Battery, gateway and nodes across many DTs |
 | Operates locally | The aggregator's field staff, or subcontracted local operators |
 | Maintains | The aggregator, under a service-level agreement on availability |
-| Cash flows | The DISCOM pays an availability fee per kW-month; the aggregator registers under the state's demand-flexibility regulations (as Rajasthan's draft rules provide) |
+| Cash flows | The DISCOM pays an availability fee per kW-month; the aggregator registers under the state's demand-flexibility regulations where they provide an aggregator route |
 | Risks | Highest cost of capital; the aggregator chases the most profitable DTs, which may not be the poorest |
 
 ## Recommendation
@@ -125,26 +164,94 @@ the cost. That is worth pursuing where a state or CSR scheme exists, but it move
 rather than removing it. `tests/test_economics.py` checks that this recommendation still
 matches the computed numbers.
 
+## Funding: why this is a public-good case
+
+No ownership model makes the battery pay for itself.
+
+### Who pays in Uttar Pradesh: concrete routes, none secured
+
+**None of these routes is secured.** SAANJH has no filing, grant, CSR commitment or
+regulatory order today. The table says what each route would take and what it has
+funded before. The amounts to raise per DT are the base case above: about ₹14.3 lakh
+up front for the peri-urban DT (₹13.1 lakh of it the battery) and ₹11.5 lakh for the
+mixed-urban DT. The pilot's battery is bought only after the tranche-2 gates in
+[`PILOT_PROTOCOL.md`](PILOT_PROTOCOL.md#122-tranche-2-the-battery). Its price gate has two
+numbers taken from `config/economics.yaml`: pack at most ₹8,900 per kWh, and all-in installed
+cost at most ₹13.1 lakh for 75 kWh / 30 kW (about ₹17,400 per kWh, since PCS, enclosure, fire
+safety and civil works add about ₹6.4 lakh to the pack).
+
+| Route (UP) | What it would take | Precedent and source | Status |
+|---|---|---|---|
+| **1. UPERC filing: the asset in the DISCOM's regulated asset base / ARR** | The UP DISCOM (e.g. MVVNL for Lucknow) includes the gateway and battery in its capital investment plan and asks UPERC to allow the capex, depreciation, return and O&M in its Aggregate Revenue Requirement under the distribution MYT regulations (UPERC's MYT for Distribution Regulations, 2025, listed 26 March 2025). UPERC admits capex after a prudence check, so the filing must justify a reliability asset with no cash payback, using the cost per household-hour above. All consumers then pay through the tariff | UPERC regulations register ([IIT Kanpur ERC Hub, UPERC](https://cer.iitk.ac.in/ERC_Hub/ercs?erc=UPERC)) | Not filed. Needs a DISCOM sponsor (open item E-2 in [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md)) |
+| **2. RDSS context** | RDSS already pays for the smart meters SAANJH uses. Its loss-reduction part funds up to 60% of the approved cost of distribution works (90% for special-category states) against an approved DPR. The scheme was approved for FY 2021-22 to FY 2025-26, and a community battery is not a listed item. RDSS is the context that makes the band possible, not a confirmed source of money for the battery | CCEA approval ([PIB](https://pib.gov.in/PressReleasePage.aspx?PRID=1731473)); [RDSS guidelines, Sept 2023](https://ipds.gov.in/webappdocs/RDSS_Docs/RDSS_Guidelines_dt_22_Sep_2023.pdf); 60% / 90% cap stated in a Lok Sabha reply ([Sansad](https://eparlib.sansad.in/bitstream/123456789/2983267/1/AS48_pB7S3E.pdf)) | No DPR includes it. Eligibility of a DT battery is unconfirmed |
+| **3. Grant: multilateral or MNRE** | A pilot grant for the first DT, as for DT-level storage elsewhere. In 2023 ADB administered a US$2 million grant from the Climate Innovation and Development Fund (Goldman Sachs and Bloomberg Philanthropies) towards Tata Power-DDL's 10 MWh pilot BESS at distribution-transformer level, alongside ADB debt for grid upgrades. MNRE has also let DISCOMs use unspent "Incentives to DISCOMs" money under PM Surya Ghar for battery storage, provided it does not duplicate other government-funded projects | [ADB](https://www.adb.org/news/adb-tata-power-sign-deal-enhance-delhi-s-power-distribution-through-grid-enhancements-and); [Tata Power](https://www.tatapower.com/news-and-media/media-releases/adb-tata-power-sign-deal-to-enhance-delhis-power-distribution-through-grid-enhancements-and-battery-energy-storage-system); [Mercom, July 2026](https://mercomindia.com/mnre-allows-discoms-to-use-surya-ghar-funds-for-energy-storage-projects) | No application made. Whether the Surya Ghar funds cover a DT battery depends on the MNRE order and the DISCOM |
+| **4. CSR (Companies Act 2013, Schedule VII)** | A company's CSR spend funds the battery (and, if wanted, the gateway and nodes) as a project under Schedule VII: rural development projects (item x) and environmental sustainability and conservation of natural resources (item iv), under which MCA's 2014 clarification places renewable energy projects. Fits a rural or peri-urban DT best; an urban DT may not count as "rural development". The asset then has to be handed to the DISCOM or a community owner (model B) | MCA General Circular 21/2014 clarifications ([copy](https://www.ncl.res.in/files/PartnershipWithIndustry/CSR/Documents/Clarifications_18.06.2014.pdf)). MCA proposed amendments to Schedule VII in November 2026; check the final text | No CSR partner. Moves cost rather than removing it |
+| **5. A UP DFPO, once UPERC notifies one** | If UPERC notifies a demand-flexibility obligation, SAANJH's flexibility could earn the credit shown as the secondary "with DFPO" NPV above. **Uttar Pradesh has none today.** UPERC's Demand Side Management Regulations, 2014 are the existing demand-side rules; the draft UP Grid Code 2026 mentions demand response in planning but is not a DFPO. Even where a DFPO exists, whether a DT battery counts is unconfirmed (Rajasthan pays ₹0.20 crore per MW above target) | [UPERC DSM Regulations 2014 (India Code)](https://www.indiacode.nic.in/handle/123456789/22076); [draft UP Grid Code 2026 (Energetica India)](https://www.energetica-india.net/news/uperc-proposes-grid-code-regulations-2026-to-strengthen-re-and-energy-storage-integration); [Rajasthan DFDSM 2026 (Energetica India)](https://www.energetica-india.net/news/rerc-issues-dfdsm-regulations-2026-with-fy-29-30-targets-bans-diesel-gensets) | Does not exist in UP. The primary NPV assumes none |
+
+Not a route for a single DT battery: **VGF for BESS** (Ministry of Power, PSDF). It supports
+storage awarded through tariff-based competitive bidding by states and NTPC
+([pv magazine India](https://www.pv-magazine-india.com/2025/06/10/power-ministry-announces-inr-5400-crore-viability-gap-funding-to-support-30-gwh-bess-development)),
+so a DT battery would have to be bundled into a state tender.
+
+The likely pilot path is route 3 or 4 for the first DT, which buys measured evidence,
+followed by route 1 for any scale-up. Every route moves the cost; none removes it.
+
+Whoever funds it must also meet the CEA BESS safety regulations (Chapter XA) and get SERC
+approval for meter-based load limiting. See
+[`POLICY_ALIGNMENT.md`](POLICY_ALIGNMENT.md#211-load-limiting-is-not-a-disconnection-ground).
+
+## Local operators: existing SHG models
+
+The local operator role should build on programmes that already pay women from
+self-help groups (SHGs) to do electricity work:
+
+- **Vidyut Sakhi (Uttar Pradesh).** Women from SHGs collect electricity bills door to door
+  for a per-bill commission. CEEW reports that more than 30,000 women were onboarded
+  statewide by FY25, about half of them active. Press reports put the active number at
+  over 16,000 ([CEEW](https://www.ceew.in/publications/women-empowerment-in-rural-up-lessons-from-vidyut-sakhis);
+  [Free Press Journal](https://www.freepressjournal.in/uttar-pradesh/ups-16000-vidyut-sakhis-collect-153-crore-electricity-bills-earn-454-crore-through-commissions)).
+  A SAANJH operator could be a Vidyut Sakhi with an added enrolment and complaints role,
+  paid per enrolment and per month.
+- **DAY-NRLM and Kudumbashree.** DAY-NRLM organises SHGs nationally. Kudumbashree is
+  Kerala's State Rural Livelihoods Mission and a National Resource Organisation for
+  enterprise support under DAY-NRLM
+  ([Kudumbashree, DAY-NRLM](https://www.kudumbashree.org/pages/68)). Either could host a
+  SAANJH operator enterprise covering several DTs.
+
+The operator handles enrolment with the consent script, the per-event household list,
+complaints and first-line checks. They never handle money owed by the household and never
+label households by income (see [`EQUITY.md`](EQUITY.md)).
+
+## Renters and households without a roof
+
+Rooftop-solar subsidies do not reach renters. PM Surya Ghar requires the applicant to own
+a house with a suitable roof ([myScheme](https://www.myscheme.gov.in/schemes/pmsgmb);
+[The Wire](https://m.thewire.in/article/energy/rooftop-solar-scheme-access)). SAANJH's
+essential band and community battery need no roof, no ownership and no upfront payment.
+Enrolment is by meter, and the band and battery serve whoever lives behind that meter, so tenants are covered on the same terms as owners.
+
 ## What moves the DISCOM's numbers most
 
 <!-- results:tornado:start -->
-**Peri-urban low-income DT** (base DISCOM NPV −Rs 24,02,979)
+*One input at a time from low to high; DISCOM NPV without DFPO (primary), base case right-sized new LFP. The DFPO value moves only the secondary with-DFPO NPV, so it is not a row here.*
+
+**Peri-urban low-income DT** (base DISCOM NPV without DFPO −Rs 22,07,336)
 
 | Input | Low → high | DISCOM NPV at low | DISCOM NPV at high |
 |---|---|---:|---:|
-| `operations.battery_calendar_life_years` | 6 → 10 | −Rs 25,60,705 | −Rs 16,51,902 |
-| `value_streams.dfpo_value_per_kw_month` | 100 → 400 | −Rs 26,97,918 | −Rs 18,13,100 |
-| `hardware.second_life_share_of_new` | 0.4 → 0.7 | −Rs 21,16,887 | −Rs 26,89,071 |
-| `hardware.pcs_per_kw` | 8,000 → 15,000 | −Rs 22,75,827 | −Rs 27,20,859 |
-| `hardware.lfp_new_pack_per_kwh` | 10,000 → 15,000 | −Rs 22,28,145 | −Rs 26,65,230 |
+| `operations.meter_trip_compensation_per_trip` | 0 → 10 | −Rs 20,26,770 | −Rs 23,87,902 |
+| `hardware.lfp_new_pack_per_kwh` | 7,650 → 10,500 | −Rs 21,08,089 | −Rs 23,34,372 |
+| `hardware.enclosure_fire_safety` | 150,000 → 400,000 | −Rs 21,18,179 | −Rs 23,41,071 |
+| `operations.local_operator_fee_per_month` | 3,000 → 6,000 | −Rs 20,96,734 | −Rs 23,17,938 |
+| `hardware.pcs_per_kw` | 6,000 → 12,000 | −Rs 21,43,818 | −Rs 23,34,372 |
 
-**Mixed urban DT** (base DISCOM NPV −Rs 25,41,400)
+**Mixed urban DT** (base DISCOM NPV without DFPO −Rs 17,15,734)
 
 | Input | Low → high | DISCOM NPV at low | DISCOM NPV at high |
 |---|---|---:|---:|
-| `operations.battery_calendar_life_years` | 6 → 10 | −Rs 26,99,126 | −Rs 17,90,323 |
-| `value_streams.dfpo_value_per_kw_month` | 100 → 400 | −Rs 28,36,339 | −Rs 19,51,521 |
-| `hardware.second_life_share_of_new` | 0.4 → 0.7 | −Rs 22,55,308 | −Rs 28,27,491 |
-| `hardware.pcs_per_kw` | 8,000 → 15,000 | −Rs 24,14,248 | −Rs 28,59,279 |
-| `hardware.lfp_new_pack_per_kwh` | 10,000 → 15,000 | −Rs 23,66,566 | −Rs 28,03,650 |
+| `hardware.enclosure_fire_safety` | 150,000 → 400,000 | −Rs 16,26,578 | −Rs 18,49,469 |
+| `operations.local_operator_fee_per_month` | 3,000 → 6,000 | −Rs 16,05,132 | −Rs 18,26,336 |
+| `hardware.lfp_new_pack_per_kwh` | 7,650 → 10,500 | −Rs 16,49,569 | −Rs 18,00,425 |
+| `hardware.battery_installation_civil` | 100,000 → 250,000 | −Rs 16,71,156 | −Rs 18,04,891 |
+| `hardware.pcs_per_kw` | 6,000 → 12,000 | −Rs 16,73,389 | −Rs 18,00,425 |
 <!-- results:tornado:end -->

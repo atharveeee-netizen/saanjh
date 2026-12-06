@@ -28,5 +28,8 @@ plotly==7.1.0
 # Gateway: USB RAK4631 radio bridge (--transport serial)
 pyserial==3.5
 
+# Gateway: hardened XML parsing for the OpenADR adapter
+defusedxml==0.7.1
+
 # Tests
 pytest==9.1.1

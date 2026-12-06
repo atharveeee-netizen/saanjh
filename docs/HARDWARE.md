@@ -83,7 +83,7 @@ these constants.
 
 | Parameter | Value |
 |---|---|
-| Band | 865–867 MHz Indian ISM |
+| Band | 865–867 MHz, licence-exempt in India (see below) |
 | Frequency | 865.0625 MHz |
 | Spreading factor | SF9 |
 | Bandwidth | 125 kHz |
@@ -93,12 +93,78 @@ these constants.
 | Preamble | 8 symbols |
 | TCXO | 1.8 V |
 | Regulator | DC-DC |
-| Frame header | `53 4A` magic, version 1, type, node id (6 B) |
+| Frame header | `53 4A` magic, version 2, type, node id (6 B) |
 
-Frames are 19 B telemetry, 17 B command, 14 B ACK, with CRC-16/CCITT-FALSE.
-The three golden frames in `tests/test_gateway_protocol.py` and
+Protocol v2 frames are header | payload | 4-byte MAC | CRC-16: 23 B telemetry,
+21 B command, 18 B ACK. The MAC is HMAC-SHA256 over header and payload,
+truncated to 4 bytes; the CRC-16/CCITT-FALSE covers everything before it.
+Commands carry a sequence number checked against a 64-entry anti-replay window
+on the node (see `docs/SECURITY.md`). The three golden frames in
+`tests/test_gateway_protocol.py` and
 `firmware/rak4631_node/test/test_native/test_protocol.cpp` are byte-identical
-across Python and C++.
+across Python and C++, MAC included (public development key).
+
+**Network key.** Build each node with the deployment key and give the gateway
+the same key:
+
+```bash
+export SAANJH_LORA_KEY_HEX=<64 hex chars>
+pio run -e node101 -t upload        # platformio.ini: ${sysenv.SAANJH_LORA_KEY_HEX}
+SAANJH_LORA_KEY=$SAANJH_LORA_KEY_HEX python -m gateway.service --mode live --transport spi
+```
+
+A node image does **not** build without `SAANJH_LORA_KEY_HEX` (`#error` /
+`static_assert` in `config.h`, also for an empty or short key), and refuses the
+public development key at boot if it is passed in explicitly. Only `env:native`
+and `env:bench1` opt in to the dev key (`-DSAANJH_ALLOW_DEV_KEY=1`). The live
+gateway refuses the dev key (and refuses to start without a key) unless
+`--insecure-dev` is passed. Rotate the key before the 16-bit sequence horizon is
+used up (`docs/SECURITY.md`, key rotation).
+
+### Regulatory note (India, 865–868 MHz): duty-cycle budget
+
+The band is licence-exempt under the Department of Telecommunications'
+short-range-device exemption rules, **G.S.R. 853(E) of 10 December 2021**
+(865–868 MHz). Those rules set a power limit **and a duty cycle** per device class:
+
+* **Table I** (general telemetry / telecommand): 25 mW e.r.p., duty cycle ≤ 1 %.
+* **Table II** (electricity sensors and actuators): 500 mW e.r.p. *with adaptive
+  power control*, duty cycle ≤ 2.5 % (10 % for network access points).
+
+The node and the gateway transmit at 14 dBm (about 25 mW) with no adaptive power
+control, so SAANJH budgets **both** under Table I: at most 1 % airtime, planned
+to 0.9 % for margin. Airtime comes from the Semtech formula (SX1261/2 datasheet
+6.1.4) at SF9, 125 kHz, CR 4/5, 8-symbol preamble, explicit header, CRC on
+(`gateway/airtime.py`, firmware `lora_airtime_us()`, same golden values in both
+test suites):
+
+| Frame | Bytes | Time on air |
+|---|---|---|
+| Telemetry | 23 | 205.8 ms |
+| Command / keepalive / cancel | 21 | 185.3 ms |
+| ACK | 18 | 185.3 ms |
+
+**Node.** Telemetry every 60 s (`SAANJH_TELEMETRY_MS`): 205.8 ms / 60 s =
+0.34 %. While discharging, each gateway keepalive costs the node one ACK (no
+extra telemetry): 185.3 ms / 45 s = 0.41 % at the fastest keepalive. Worst case
+0.76 % < 0.9 % budget < 1 % limit. A token-bucket limiter in the firmware
+(`DutyCycle`, 0.9 % rate, 2 s burst) defers periodic telemetry while over budget;
+ACKs and state-change telemetry (relay change, opt-out, stop) are always sent and
+counted. The previous 10 s period was 2.06 % on telemetry alone, over the limit.
+
+**Gateway.** Every frame the gateway sends counts against its own 1 % (it has no
+adaptive power control, so it is not a Table II access point). Keepalives are the
+recurring traffic: the period is `max(45 s, N_active × 185.3 ms / 0.9 %)`, i.e.
+45 s for one or two active nodes, 62 s for three, 82 s for four. Keepalives
+wait for duty credit (`--duty-cycle-pct`); commands and cancels always go out.
+The node heartbeat timeout is 180 s, so one lost keepalive is tolerated up to a
+90 s spacing: **four simultaneously discharging nodes per gateway** at 1 %. More
+needs a faster data rate (SF7 is about 3.3× shorter), more channels/gateways, or
+Table II operation with adaptive power control.
+
+The seeded replay follows these rules and reports `node_duty_cycle_pct_max`
+(0.489 %) and `gateway_duty_cycle_pct` (0.293 %). Check the current notification
+(and any later amendment) before a field deployment.
 
 ## Gateway pin map (CM4 + Waveshare SX1262 HAT)
 
@@ -128,6 +194,7 @@ On a Windows bench, a RAK4631 can act as a USB radio bridge:
 
 ```bash
 cd firmware/rak4631_node
+export SAANJH_LORA_KEY_HEX=<64 hex>   # required; a keyless node build stops by design
 pio run -e node101 -t upload
 pio run -e node102 -t upload
 pio run -e node103 -t upload
@@ -138,16 +205,17 @@ Latest verified build (PlatformIO, release):
 
 | Environment | RAM | Flash |
 |---|---:|---:|
-| node101 | 14,328 B / 248,832 B (5.8%) | 121,740 B / 815,104 B (14.9%) |
-| node102 | 14,328 B / 248,832 B (5.8%) | 121,740 B / 815,104 B (14.9%) |
-| node103 | 14,328 B / 248,832 B (5.8%) | 121,740 B / 815,104 B (14.9%) |
+| node101 | 14,440 B / 248,832 B (5.8%) | 126,220 B / 815,104 B (15.5%) |
+| node102 | 14,440 B / 248,832 B (5.8%) | 126,220 B / 815,104 B (15.5%) |
+| node103 | 14,440 B / 248,832 B (5.8%) | 126,220 B / 815,104 B (15.5%) |
 
 Expected boot output:
 
 ```text
-SAANJH node 101 fw 1.0.0
+SAANJH node 101 fw 2.0.0
 INA226=ok mv=13320 soc=82.0%
 RADIO ok 865.0625 MHz SF9 BW125 CR4/5
+DUTY budget 0.90% airtime tel=205.8ms ack=185.3ms period=60s
 CONSENT opted_out=0 relay=grid
 TX seq=1 soc=82.0 mv=13320 w=0 a=0.00 flags=0x01
 ```
@@ -163,11 +231,27 @@ TX seq=1 soc=82.0 mv=13320 w=0 a=0.00 flags=0x01
 | Push-button opt-out | grid immediately | `F_OPTED_OUT` |
 | INA226 missing / implausible battery | grid, discharge refused | `F_FAULT` |
 | Command duration expires | grid, `ACK_DONE` | relay bit cleared |
-| Radio dies | grid after the last command expires | none (link is down) |
+| No authenticated gateway frame for 180 s while on battery | grid, `ACK_DONE` (gateway timeout) | relay bit cleared |
+| Radio or gateway dies | grid within 180 s (heartbeat), at most 3600 s (duration cap) | none (link is down) |
+| First boot / no saved seq floor | grid; first discharge refused (`ACK_REFUSED_REPLAY`) until a command sets the anti-replay window | — |
+| Replayed / forged / v1 command | ignored (`ACK_REFUSED_REPLAY` for a replayed seq; bad MAC or v1 dropped) | — |
+| Measured load above `power_limit_w` + max(50 W, 20 %) for > 5 s | grid, `ACK_ERROR` | relay bit cleared |
+| SoC estimate rises > 1 % while discharging | grid, `ACK_ERROR`, latched until reboot | `F_FAULT` |
+| Firmware hang | MCU reset by the 8 s hardware watchdog; gate pull-down keeps the coil off | — |
 
 The gateway independently enforces the same reserve and opt-out rules in
 `gateway/safety.py`; a command that violates either is dropped before it is
-transmitted. The node is the second, independent layer.
+transmitted. The node is the second, independent layer. The 70% floor is a
+firmware check on an *estimated* SoC (OCV curve plus coulomb counting), not a
+hardware cut-off; the pack's own BMS remains the last line of defence.
+
+**`power_limit_w`.** The relay moves the whole household load to the battery;
+it cannot throttle it. The gateway therefore sizes each command from the
+load the node last measured while its relay was on (a never-measured node is
+assumed to draw a nominal 300 W and gets the inverter rating as its limit),
+and the node treats `power_limit_w` as a ceiling: if the measured load stays
+above the limit plus max(50 W, 20 %) for more than 5 s it stops and reports
+`ACK_ERROR`, rather than draining the battery faster than planned.
 
 ## Bench validation checklist
 
@@ -181,25 +265,29 @@ Record the pass/fail and the measured values in the evidence table below.
    is `0` (accepted), and the load current appears in telemetry.
 4. **Opt-out:** hold the button 1.5 s. Relay opens within one loop, telemetry
    shows `F_OPTED_OUT`, and the state survives a power cycle.
-5. **Expiry:** opt back in and command discharge, then disconnect the gateway.
-   The node opens the relay when the command duration expires (max 60 min).
+5. **Gateway loss:** opt back in and command discharge, then switch the gateway
+   off. The node opens the relay within 180 s (heartbeat timeout) and sends an
+   `ACK_DONE`.
 6. **Reserve:** run the pack down to 70.0%. The next command is refused with
    `ACK_REFUSED_RESERVE` and the relay stays on grid.
 7. **Range:** log RSSI/SNR at the gateway over the demo distance.
+8. **Replay:** capture a command frame with a second radio and re-transmit it
+   after the command ends. The node answers `ACK_REFUSED_REPLAY` (5) and the
+   relay stays on grid. Repeat after power-cycling the node.
 
 ### Evidence log (simulated model completed; physical hardware `BENCH-PENDING`)
 
-> **Simulated vs physical boundary:** The repository currently contains **no live physical hardware measurements** (`gateway/data/live_summary.json` is absent). Every value in the **Simulated / Model Result** column is generated by SAANJH's Python gateway/node models (`scripts/simulate_bench.py` → `gateway/data/simulated_bench_report.json`), seeded HIL replay (`gateway/data/replay_summary.json`), native C++ Unity firmware tests (`pio test -e native`), and analytical RF path-loss physics — **not measured on physical hardware**.
+> **Simulated vs physical boundary:** The repository currently contains **no live physical hardware measurements** (`gateway/data/live_summary.json` is absent). Every value in the **Simulated / Model Result** column is generated by SAANJH's Python gateway/node models (`scripts/simulate_bench.py` → `gateway/data/simulated_bench_report.json`), seeded software replay (`gateway/data/replay_summary.json`, no hardware involved), native C++ Unity firmware tests (`pio test -e native`), and analytical RF path-loss physics — **not measured on physical hardware**.
 
 | Check | Simulated / Model Result (NOT Hardware Data) | Physical Bench Status |
 |---|---|---|
 | 1. No battery fails safe | `SIMULATED` + `TESTED`: `9,000 mV` (< `10,500 mV` floor) / sensor absent → `gateway_guard_allowed=False`, `node_ack=1`, `relay=grid (NC)` (`test_refuses_without_sensor`, `test_fault_stop_during_tick`, `test_low_voltage_is_implausible`) | `BENCH-PENDING` |
-| 2. SoC > 70% accepted | `SIMULATED` + `TESTED`: `90.0%` OCV (`13.42 V`), `17 B` CRC-16 frame decoded, `ACK_ACCEPTED (0)`, `F_RESERVE_OK=True`; HIL replay `11/11` commands accepted (`100.0%`) | `BENCH-PENDING` |
-| 3. Relay transfers to battery | `SIMULATED` + `SEEDED REPLAY`: `76.8 Wh` pack @ `36 W` dummy load (`1,200 s`) → SoC `90.0% → 73.17%` (`13.42 V → 13.12 V`), `11.9 Wh` delivered; HIL replay `1.379 kWh` delivered across 3 nodes | `BENCH-PENDING` |
-| 4. Opt-out stops & blocks re-dispatch | `SIMULATED` + `TESTED`: `opted_out=True` drops relay immediately (`True → False`), sets `F_OPTED_OUT`, blocks new `100%` SoC command (`ACK_REFUSED_OPT_OUT=2`); HIL node `102` event recorded (`18:59:50+05:30`) | `BENCH-PENDING` (LittleFS flash across power cycle) |
+| 2. SoC > 70% accepted | `SIMULATED` + `TESTED`: `90.0%` OCV (`13.42 V`), `21 B` v2 frame (MAC + CRC-16) decoded, `ACK_ACCEPTED (0)`, `F_RESERVE_OK=True`; seeded software replay `18/19` commands accepted (1 refused: node 102 had just opted out) | `BENCH-PENDING` |
+| 3. Relay transfers to battery | `SIMULATED` + `SEEDED REPLAY`: `76.8 Wh` pack @ `36 W` dummy load (`1,200 s`) → SoC `90.0% → 72.64%` (`13.42 V → 13.11 V`), `12.0 Wh` delivered; seeded software replay `1.660 kWh` delivered across 3 nodes | `BENCH-PENDING` |
+| 4. Opt-out stops & blocks re-dispatch | `SIMULATED` + `TESTED`: `opted_out=True` drops relay immediately (`True → False`), sets `F_OPTED_OUT`, blocks new `100%` SoC command (`ACK_REFUSED_OPT_OUT=2`); replay node `102` event recorded (`18:59:50+05:30`) | `BENCH-PENDING` (LittleFS flash across power cycle) |
 | 5. Command expiry opens relay | `SIMULATED` + `TESTED`: `60 s` command holds relay ON at `t=50 s`, auto-opens at `t=60 s` (`ACK_DONE=3`); `7,200 s` request clamps to `3,600 s` (`test_expiry_stops_and_reports_completed`) | `BENCH-PENDING` |
-| 6. 70.0% boundary refused | `SIMULATED` + `TESTED`: sweep `70.1% → ACK 0 (relay ON)`, `70.0% → ACK 1 (relay OFF)`, `69.9% → ACK 1 (relay OFF)`; HIL replay `soc_min_pct=70.0%`, `0` reserve breaches | `BENCH-PENDING` |
-| 7. Link budget / RSSI at range | `SIMULATED RF MODEL`: `865.0625 MHz, +14 dBm, SF9, BW 125 kHz` (`−117.03 dBm` noise floor, `−129.53 dBm` sens.): `−42.19 dBm` (`10 m`, `n=2.5`) to `−103.56 dBm` (`500 m`, `n=3.2`, `+25.98 dB` margin); HIL `97.89%` telemetry (`139.9 ms` mean latency @ `2%` PER) | `BENCH-PENDING` (physical RSSI/SNR) |
+| 6. 70.0% boundary refused | `SIMULATED` + `TESTED`: sweep `70.1% → ACK 0 (relay ON)`, `70.0% → ACK 1 (relay OFF)`, `69.9% → ACK 1 (relay OFF)`; seeded replay `soc_min_pct=70.0%`, `0` reserve breaches (the node model stops at the reserve; SoC is no longer clamped, so a breach would be counted) | `BENCH-PENDING` |
+| 7. Link budget / RSSI at range | `SIMULATED RF MODEL`: `865.0625 MHz, +14 dBm, SF9, BW 125 kHz` (`−117.03 dBm` noise floor, `−129.53 dBm` sens.): `−42.19 dBm` (`10 m`, `n=2.5`) to `−103.56 dBm` (`500 m`, `n=3.2`, `+25.98 dB` margin); seeded replay `97.5%` telemetry (`150.6 ms` mean latency is a seeded draw, not a measurement, @ `2%` PER) | `BENCH-PENDING` (physical RSSI/SNR) |
 
 All committed gateway summaries remain simulated/replayed rather than field/bench hardware measurements until the physical bench columns above are recorded on connected hardware.
 
@@ -212,18 +300,27 @@ cd firmware/rak4631_node
 pio test -e native
 ```
 
-All 34 tests build as one native binary in `test/test_native/`, because
+All 82 tests build as one native binary in `test/test_native/`, because
 PlatformIO compiles every file under `test/` into the same program. The
-coverage is the CRC check value and golden frames, rejection of bad magic / CRC
-/ short frames, the exact 70.0% boundary, opt-out refusal, command expiry and
-duplicate handling, coulomb counting, OCV interpolation and implausible battery
-handling.
+coverage is the CRC check value and v2 golden frames, SHA-256 (FIPS 180-4) and
+HMAC-SHA256 (RFC 4231) known-answer tests, rejection of bad magic / CRC / MAC /
+v1 / short frames and of a missing key, the anti-replay window (including
+wrap, the post-reboot floor, old seqs after a gateway seq jump and the
+fresh-start handshake), LoRa airtime and the duty-cycle limiter, dev-key
+detection, the gateway heartbeat timeout, the
+power-limit overrun stop, the coulomb-counter plausibility fault, the exact
+70.0% boundary, opt-out refusal, command expiry and keepalive/duplicate
+handling, coulomb counting, OCV interpolation and implausible battery
+handling. The watchdog lives in `main.cpp` and is compiled only for the nRF52
+targets.
 
 On the Python side, `tests/test_gateway_live.py` replaces the radio with a fake
 driver and exercises the live loop end to end: telemetry decode, dispatch,
 command send, ACK handling, SQLite/CSV logging and `live_summary.json`. It also
 guards the startup ordering that makes the first dispatch use the telemetry just
-received rather than an empty registry.
+received rather than an empty registry, rejects unauthenticated and replayed
+frames when a key is set, and checks that stale nodes and shutdown both send
+real cancels with fresh sequence numbers.
 
 ## Known hardware limits
 

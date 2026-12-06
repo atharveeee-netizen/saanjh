@@ -5,7 +5,10 @@
   "season": "spring",
   "deficit_kwh": 38.1,
   "featured": false,
-  "events": []
+  "events": [
+   "EV-0423-0303-2045"
+  ],
+  "featured_event": null
  },
  {
   "date": "2023-03-26",
@@ -14,8 +17,10 @@
   "deficit_kwh": 62.8,
   "featured": false,
   "events": [
-   "EV-0423-0326-0615"
-  ]
+   "EV-0423-0326-0615",
+   "EV-0423-0326-2115"
+  ],
+  "featured_event": null
  },
  {
   "date": "2023-04-13",
@@ -25,7 +30,8 @@
   "featured": false,
   "events": [
    "EV-0423-0413-1830"
-  ]
+  ],
+  "featured_event": null
  },
  {
   "date": "2023-04-15",
@@ -33,7 +39,22 @@
   "season": "summer",
   "deficit_kwh": 59.7,
   "featured": false,
-  "events": []
+  "events": [
+   "EV-0423-0415-2115"
+  ],
+  "featured_event": null
+ },
+ {
+  "date": "2023-05-31",
+  "day_type": "heatwave",
+  "season": "summer",
+  "deficit_kwh": 65.9,
+  "featured": true,
+  "events": [
+   "EV-0423-0531-1500",
+   "EV-0423-0531-1930"
+  ],
+  "featured_event": "EV-0423-0531-1930"
  },
  {
   "date": "2023-06-04",
@@ -42,8 +63,10 @@
   "deficit_kwh": 93.9,
   "featured": false,
   "events": [
-   "EV-0423-0604-0315"
-  ]
+   "EV-0423-0604-0315",
+   "EV-0423-0604-2130"
+  ],
+  "featured_event": null
  },
  {
   "date": "2023-06-25",
@@ -51,7 +74,8 @@
   "season": "summer",
   "deficit_kwh": 0.0,
   "featured": false,
-  "events": []
+  "events": [],
+  "featured_event": null
  },
  {
   "date": "2023-07-21",
@@ -61,7 +85,8 @@
   "featured": false,
   "events": [
    "EV-0423-0721-1945"
-  ]
+  ],
+  "featured_event": null
  },
  {
   "date": "2023-08-02",
@@ -71,7 +96,8 @@
   "featured": false,
   "events": [
    "EV-0423-0802-1915"
-  ]
+  ],
+  "featured_event": null
  },
  {
   "date": "2023-10-05",
@@ -81,18 +107,7 @@
   "featured": false,
   "events": [
    "EV-0423-1005-2000"
-  ]
- },
- {
-  "date": "2023-11-15",
-  "day_type": "clear",
-  "season": "post_monsoon",
-  "deficit_kwh": 86.7,
-  "featured": true,
-  "events": [
-   "EV-0423-1115-0115",
-   "EV-0423-1115-0645",
-   "EV-0423-1115-1915"
-  ]
+  ],
+  "featured_event": null
  }
 ]

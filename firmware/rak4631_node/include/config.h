@@ -10,15 +10,83 @@
 #define SAANJH_RESERVE_PCT 70.0f
 #endif
 
+// Telemetry period. 60 s keeps the node inside the 1 % duty cycle of G.S.R. 853(E)
+// Table I with keepalive ACKs included: telemetry 205.8 ms / 60 s = 0.34 %, ACKs
+// 185.3 ms per gateway keepalive (>= 45 s) = 0.41 %, total 0.76 %. See HARDWARE.md.
 #ifndef SAANJH_TELEMETRY_MS
-#define SAANJH_TELEMETRY_MS 10000UL
+#define SAANJH_TELEMETRY_MS 60000UL
 #endif
+
+// Duty-cycle budget the node plans to (legal limit 1 %; 10 % margin) and the token
+// bucket's burst cap. Periodic telemetry is deferred while over budget; ACKs and
+// state-change telemetry are always sent and counted.
+#ifndef SAANJH_DUTY_CYCLE_PCT
+#define SAANJH_DUTY_CYCLE_PCT 0.9f
+#endif
+#define SAANJH_DUTY_CAP_MS 2000.0f
+#define SAANJH_TELEMETRY_RETRY_MS 5000UL
 
 #ifndef SAANJH_BATTERY_CAPACITY_WH
 #define SAANJH_BATTERY_CAPACITY_WH 76.8f
 #endif
 
-#define SAANJH_FW_VERSION "1.0.0"
+#define SAANJH_FW_VERSION "2.0.0"
+
+// Protocol v2 network key (hex, 16..64 bytes = 32..128 hex digits). Deployment images
+// (env:node101..103) take it from the build environment:
+//   export SAANJH_LORA_KEY_HEX=<hex>      # same value as SAANJH_LORA_KEY on the gateway
+//   pio run -e node101
+// platformio.ini passes it as -DSAANJH_LORA_KEY_HEX="${sysenv.SAANJH_LORA_KEY_HEX}".
+// A build with no key, or an empty or too short one, stops with #error/static_assert:
+// there is no silent fallback. Only builds that opt in with -DSAANJH_ALLOW_DEV_KEY=1
+// (env:native and env:bench1, never a node env) get the PUBLIC development key below
+// (ASCII "SAANJH-DEV-KEY-DO-NOT-DEPLOY-000", also gateway.protocol.DEV_KEY), which the
+// live gateway refuses unless started with --insecure-dev.
+#ifndef SAANJH_ALLOW_DEV_KEY
+#define SAANJH_ALLOW_DEV_KEY 0
+#endif
+#ifndef SAANJH_LORA_KEY_HEX
+#if SAANJH_ALLOW_DEV_KEY
+#define SAANJH_LORA_KEY_HEX \
+  "5341414e4a482d4445562d4b45592d444f2d4e4f542d4445504c4f592d303030"
+#define SAANJH_LORA_KEY_IS_DEV 1
+#else
+#error "SAANJH_LORA_KEY_HEX is not set: export SAANJH_LORA_KEY_HEX=<hex> before 'pio run -e nodeNNN' (see firmware/rak4631_node/README.md). Only env:native/env:bench1 may use the public dev key (SAANJH_ALLOW_DEV_KEY=1)."
+#endif
+#else
+#define SAANJH_LORA_KEY_IS_DEV 0
+// sizeof a string literal counts the NUL: 32..128 hex digits => 33..129. An unset
+// ${sysenv.SAANJH_LORA_KEY_HEX} expands to "" and stops the build here.
+static_assert(sizeof(SAANJH_LORA_KEY_HEX) >= 33 && sizeof(SAANJH_LORA_KEY_HEX) <= 129,
+              "SAANJH_LORA_KEY_HEX must be 32..128 hex digits (16..64 bytes); is the "
+              "SAANJH_LORA_KEY_HEX environment variable set?");
+#endif
+
+// Anti-replay window for command seq numbers (must be <= 64: one uint64_t bitmap).
+#define SAANJH_REPLAY_WINDOW 64
+
+// Gateway heartbeat: with the relay on, stop if no authenticated, fresh frame has
+// arrived from the gateway for this long. The gateway re-sends the active command
+// (same command_id, new seq) as a keepalive every 45 s, or slower when its own 1 %
+// duty budget is shared by several active nodes (3 nodes: ~62 s); 180 s tolerates
+// one lost keepalive at up to 90 s spacing (4 active nodes per gateway).
+#ifndef SAANJH_GATEWAY_TIMEOUT_MS
+#define SAANJH_GATEWAY_TIMEOUT_MS 180000UL
+#endif
+
+// power_limit_w: the relay moves the whole load, it cannot throttle. If the measured
+// load stays above limit + max(MARGIN_W, MARGIN_PCT % of limit) for longer than
+// HOLD_MS, the node stops and reports ACK_ERROR.
+#define SAANJH_OVER_LIMIT_MARGIN_W 50.0f
+#define SAANJH_OVER_LIMIT_MARGIN_PCT 20.0f
+#define SAANJH_OVER_LIMIT_HOLD_MS 5000UL
+
+// Coulomb-counter plausibility: SoC estimate rising by more than this while
+// discharging latches a sensor fault (FaultStop) until reboot.
+#define SAANJH_SOC_RISE_FAULT_PCT 1.0f
+
+// nRF52 hardware watchdog period; loop() feeds it every pass.
+#define SAANJH_WDT_TIMEOUT_S 8UL
 
 #define PIN_RADIO_CS 42
 #define PIN_RADIO_DIO1 47
@@ -37,6 +105,11 @@
 #define SAANJH_RADIO_TCXO_V 1.8f
 #define SAANJH_RADIO_RETRY_MS 5000UL
 
+// Relay driver: GPIO 17 -> 220 ohm -> IRLZ44N gate, with an EXTERNAL 10 kohm
+// gate-to-GND pull-down (BOM item 8, docs/HARDWARE.md wiring table). The pull-down
+// holds the MOSFET off while the pin floats (reset, watchdog reset, brown-out,
+// bootloader), so the relay coil is de-energised and the NC contact keeps the load
+// on the grid. Firmware does not (and cannot) provide this; it is a hardware part.
 #define PIN_RELAY 17
 #define PIN_BUTTON 21
 #define PIN_LED_STATUS 35
@@ -71,4 +144,19 @@
 
 #ifndef SAANJH_ALLOW_NO_SENSOR
 #define SAANJH_ALLOW_NO_SENSOR 0
+#endif
+
+// One-board bench demonstrator (env:bench1 only; see BENCH_ONE_BOARD.md). USB serial
+// replaces LoRa, SoC is injected from the console, relay state is mirrored on the
+// LEDs. It must never be combined with a deployment key or the sensor bypass.
+#ifndef SAANJH_BENCH_ONE_BOARD
+#define SAANJH_BENCH_ONE_BOARD 0
+#endif
+#if SAANJH_BENCH_ONE_BOARD
+#if !SAANJH_LORA_KEY_IS_DEV
+#error "SAANJH_BENCH_ONE_BOARD builds must use the public development key only"
+#endif
+#if SAANJH_ALLOW_NO_SENSOR
+#error "SAANJH_BENCH_ONE_BOARD uses an injected SoC; do not also set SAANJH_ALLOW_NO_SENSOR"
+#endif
 #endif

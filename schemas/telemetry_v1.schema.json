@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
+  "description": "Decoded TELEMETRY payload. On air it travels in a protocol-v2 frame: header(6, version=2) | payload | HMAC-SHA256 truncated to 4 bytes | CRC-16 (gateway/protocol.py). load_w is measured only while the relay is on and is 0 otherwise.",
   "properties": {
     "battery_mv": {
       "minimum": 0,

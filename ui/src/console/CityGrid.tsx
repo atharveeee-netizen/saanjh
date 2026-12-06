@@ -396,7 +396,7 @@ export default function CityGrid() {
                 delta={`${selected.homesBanded} banded · ${selected.homesShed} off`} />
             </div>
             {selected.spec.drillable ? (
-              <Button variant="primary" onClick={() => { setDtId(selected.spec.id); nav("/overview"); }}>
+              <Button variant="primary" onClick={() => { setDtId(selected.spec.id); nav("/"); }}>
                 Open {selected.spec.id} Single-Line Diagram
               </Button>
             ) : (

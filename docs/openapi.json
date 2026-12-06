@@ -235,7 +235,6 @@
             "anyOf": [
               {
                 "enum": [
-                  300,
                   500,
                   750,
                   1000
@@ -261,18 +260,59 @@
             ],
             "title": "Battery Reserve Kwh"
           },
+          "dt_cap_kw": {
+            "anyOf": [
+              {
+                "maximum": 2000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dt Cap Kw"
+          },
           "exclude_homes": {
-            "default": [],
             "items": {
+              "maxLength": 64,
+              "pattern": "^HH-[A-Za-z0-9]+-[A-Za-z0-9_-]+$",
               "type": "string"
             },
+            "maxItems": 300,
             "title": "Exclude Homes",
             "type": "array"
           },
           "note": {
             "default": "",
+            "maxLength": 500,
             "title": "Note",
             "type": "string"
+          },
+          "sldc_homes_off_est": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sldc Homes Off Est"
+          },
+          "sldc_ref": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sldc Ref"
           }
         },
         "title": "EventModify",
@@ -292,19 +332,52 @@
         "type": "object"
       },
       "OperatorNote": {
+        "description": "Free-text note. The operator identity comes from the bearer token, not the body.",
         "properties": {
           "note": {
             "default": "",
+            "maxLength": 500,
             "title": "Note",
-            "type": "string"
-          },
-          "operator": {
-            "default": "SDO duty engineer",
-            "title": "Operator",
             "type": "string"
           }
         },
         "title": "OperatorNote",
+        "type": "object"
+      },
+      "OperatorSyncItem": {
+        "properties": {
+          "created": {
+            "maxLength": 40,
+            "title": "Created",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "enrol",
+              "install",
+              "call"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "created"
+        ],
+        "title": "OperatorSyncItem",
         "type": "object"
       },
       "PhaseReading": {
@@ -369,6 +442,13 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "description": "Operator token from SAANJH_API_TOKEN",
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
@@ -843,8 +923,7 @@
               "schema": {
                 "$ref": "#/components/schemas/OperatorNote",
                 "default": {
-                  "note": "",
-                  "operator": "SDO duty engineer"
+                  "note": ""
                 }
               }
             }
@@ -870,6 +949,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Approve"
       }
     },
@@ -893,8 +977,7 @@
               "schema": {
                 "$ref": "#/components/schemas/OperatorNote",
                 "default": {
-                  "note": "",
-                  "operator": "SDO duty engineer"
+                  "note": ""
                 }
               }
             }
@@ -920,6 +1003,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Cancel"
       }
     },
@@ -967,6 +1055,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Modify"
       }
     },
@@ -1108,6 +1201,74 @@
         "summary": "Meta"
       }
     },
+    "/api/operator/media": {
+      "post": {
+        "description": "Upload one consent recording or photo as the raw request body.\n\nReturns a ``media_id`` (SHA-256 of the bytes) that a sync item references instead of\ncarrying the file inline, so sync items stay under the per-item payload limit.\nIdempotent: the same bytes give the same id.",
+        "operationId": "operator_media_api_operator_media_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Operator Media"
+      }
+    },
+    "/api/operator/sync": {
+      "post": {
+        "description": "Receive the field operator app's offline queue. Idempotent on item id.\n\nAt most 500 items per request (413) and 10 000 held in the inbox: a sync that would\ntake it past that is refused whole with 507, nothing stored, so the app keeps the\nitems queued and retries.",
+        "operationId": "operator_sync_api_operator_sync_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/OperatorSyncItem"
+                },
+                "title": "Items",
+                "type": "array"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Operator Sync"
+      }
+    },
     "/api/protocol/samples": {
       "get": {
         "operationId": "protocol_samples_api_protocol_samples_get",
@@ -1208,6 +1369,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Set Clock"
       }
     }

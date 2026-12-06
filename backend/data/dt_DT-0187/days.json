@@ -5,7 +5,10 @@
   "season": "winter",
   "deficit_kwh": 42.0,
   "featured": false,
-  "events": []
+  "events": [
+   "EV-0187-0110-1945"
+  ],
+  "featured_event": null
  },
  {
   "date": "2023-03-26",
@@ -15,7 +18,8 @@
   "featured": false,
   "events": [
    "EV-0187-0326-0530"
-  ]
+  ],
+  "featured_event": null
  },
  {
   "date": "2023-03-30",
@@ -25,7 +29,8 @@
   "featured": false,
   "events": [
    "EV-0187-0330-1900"
-  ]
+  ],
+  "featured_event": null
  },
  {
   "date": "2023-04-09",
@@ -35,17 +40,19 @@
   "featured": false,
   "events": [
    "EV-0187-0409-2000"
-  ]
+  ],
+  "featured_event": null
  },
  {
   "date": "2023-05-15",
   "day_type": "heatwave",
   "season": "summer",
   "deficit_kwh": 80.0,
-  "featured": true,
+  "featured": false,
   "events": [
    "EV-0187-0515-1530"
-  ]
+  ],
+  "featured_event": null
  },
  {
   "date": "2023-06-11",
@@ -55,7 +62,8 @@
   "featured": false,
   "events": [
    "EV-0187-0611-0145"
-  ]
+  ],
+  "featured_event": null
  },
  {
   "date": "2023-07-03",
@@ -65,7 +73,19 @@
   "featured": false,
   "events": [
    "EV-0187-0703-1845"
-  ]
+  ],
+  "featured_event": null
+ },
+ {
+  "date": "2023-07-06",
+  "day_type": "monsoon",
+  "season": "monsoon",
+  "deficit_kwh": 85.1,
+  "featured": true,
+  "events": [
+   "EV-0187-0706-1915"
+  ],
+  "featured_event": "EV-0187-0706-1915"
  },
  {
   "date": "2023-07-10",
@@ -75,7 +95,8 @@
   "featured": false,
   "events": [
    "EV-0187-0710-2130"
-  ]
+  ],
+  "featured_event": null
  },
  {
   "date": "2023-07-11",
@@ -83,16 +104,7 @@
   "season": "monsoon",
   "deficit_kwh": 0.0,
   "featured": false,
-  "events": []
- },
- {
-  "date": "2023-10-04",
-  "day_type": "clear",
-  "season": "post_monsoon",
-  "deficit_kwh": 17.3,
-  "featured": false,
-  "events": [
-   "EV-0187-1004-1915"
-  ]
+  "events": [],
+  "featured_event": null
  }
 ]

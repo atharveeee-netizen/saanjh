@@ -1,172 +1,155 @@
-# Submission checklist — Prototype Phase
+# Submission checklist: Prototype Phase
 
 **Working deadline: 7 December 2026, 23:59 IST. Portal: YouNoodle.**
-> **Portal schedule check:** Official public competition schedules have listed the Prototype Phase ending 22 November 2026 and top teams announced 6 December 2026. Verify live portal status before relying on the working 7 December assumption; the repository remains kept submission-ready regardless.
+> **Portal schedule check:** public competition schedules have listed the Prototype Phase
+> ending 22 November 2026, with top teams announced on 6 December 2026. Check the live
+> portal before relying on the 7 December working date.
 
-Round 1 is cleared; this checklist covers the Prototype Phase package for the
-Schneider Electric Yuva Yodha 2026 submission, track *Grid Reliability &
-Renewable Intermittency*.
-
-Work backwards from **7 December 18:00 IST**, not 23:59. Portal uploads fail at
-the worst possible moment.
+Track: *Grid Reliability & Renewable Intermittency*, Schneider Electric Yuva Yodha 2026.
+Work backwards from **7 December 18:00 IST**, not 23:59.
 
 ## 1. What must be true
 
 | # | Requirement | Evidence | State |
 |---|---|---|---|
-| 1 | Reliability scorecard | `simulation/results/reliability.json`, dashboard tab 1 | ✅ |
-| 2 | Battery vs deferred energy reconciliation | `simulation/results/energy_balance.json`, dashboard tab 2 | ✅ |
-| 3 | Low-income, three adoption groups | `simulation/results/low_income.json`, dashboard tab 3 | ✅ |
-| 4 | Overload and sensitivity | `simulation/results/overload.json`, dashboard tab 4 | ✅ |
-| 5 | Packet-loss and dropout robustness | `simulation/results/robustness.json`, dashboard tab 4 | ✅ |
-| 6 | Indian calibration | `simulation/results/calibration.json`, dashboard tab 5 | ✅ |
-| 7 | LoRa driver and protocol | `gateway/lora_driver.py`, `gateway/protocol.py`, `firmware/rak4631_node/` | ✅ |
-| 8 | Dashboard: KPI, live node, DISCOM view | `dashboard/app.py`, seven tabs | ✅ |
-| 9 | Ownership, O&M, BOM, limitations | `docs/OWNERSHIP_MODEL.md`, `docs/BOM.md`, `docs/LIMITATIONS.md` | ✅ |
-| 10 | Tests and fresh-clone runnability | 117 Python tests, 34 native C++ tests, 15 Playwright E2E tests, CI python/firmware/quickstart/ui/container jobs | ✅ |
-| 11 | 2–3 RAK4631 nodes with battery, dummy load, relay | `firmware/rak4631_node/`, `docs/HARDWARE.md`, `gateway/data/simulated_bench_report.json` | ⚠️ builds & simulated model; bench pending |
-| 12 | ~10 s telemetry, command listen, relay transfer, 70% refusal, opt-out | firmware + 34 native tests + `scripts/simulate_bench.py` | ⚠️ logic & simulated bench tested; hardware pending |
-| 13 | CM4 + SX1262 Python gateway: CSV/SQLite, Streamlit, 154 kW replay | `gateway/`, `gateway/data/`, dashboard tab 6 | ✅ replay + simulated model; ⚠️ live pending |
-| 14 | Demo video | `docs/DEMO.md` script | ⬜ record |
+| 1 | Reliability scorecard against two baselines (today's practice; per-home rotation) and SAANJH without its battery | `simulation/results/results.json`, README results block | ✅ |
+| 2 | Both operating regimes: DT-level allocation and 11 kV feeder opening | `results.json`, [`OPERATIONS.md`](OPERATIONS.md#8-operating-model-from-sldc-instruction-to-per-dt-caps) | ✅ (final numbers from WS-B) |
+| 3 | Battery vs deferred energy reconciliation | `simulation/results/energy_balance.json` | ✅ |
+| 4 | Economics: NPV with replacement, new vs second-life battery, no-DFPO case | `results.json` → `economics`, [`OWNERSHIP_MODEL.md`](OWNERSHIP_MODEL.md) | ✅ |
+| 5 | DISCOM workflow: SLDC intake, named approval, per-event household CSV, SAIFI/SAIDI | React console (`#/fleet`, `#/events/<id>`, `#/reports`) | ✅ |
+| 6 | Household channels: USSD, SMS in en/hi/mr with STOP, separate non-inverter flow | `#/household/ussd`, `#/household/messages` | ✅ (native-speaker review open) |
+| 7 | Offline operator app | `#/operator`; service worker + IndexedDB queue, production builds only | ✅ |
+| 8 | Authenticated LoRa protocol (v2), fail-safe gateway, watchdog, heartbeat | `gateway/`, `firmware/rak4631_node/` | ✅ TESTED in logic |
+| 9 | Tests and fresh-clone runnability | 252 Python tests collected, 82 native firmware tests, 79 Playwright e2e tests; CI | ✅ |
+| 10 | One-board bench demonstrator | `env:bench1`, `scripts/bench_demo.py`; 7/7 in loopback | ⚠️ built; **not yet run on the board** |
+| 11 | Control-path bench build: 2–3 RAK4631 nodes with INA226, relay, LiFePO4 pack, dummy load | [`HARDWARE.md`](HARDWARE.md), [`BOM.md`](BOM.md) | ⬜ **pending** |
+| 12 | Demo video | [`DEMO.md`](DEMO.md) | ⬜ record |
 
 Legend: ✅ done, ⚠️ partial, ⬜ not started.
 
-## 2. Artefacts to upload or link
+**Hardware evidence rule.** Only the SAANJH control path counts as hardware evidence: the
+one-board demonstrator run on the board, or the full bench. Footage of other sensor
+hardware is not SAANJH evidence and must not be presented as such. Until a clip exists,
+say "radio core in hand; control-path bench build pending".
+
+## 2. Open items outside the repository
+
+Code cannot close these. They are listed here so that no one claims they are done.
+
+| # | Item | What closes it | Owner | State |
+|---|---|---|---|---|
+| E-1 | **Bench evidence** | A 2-minute clip: relay click, refusal at the 70% floor, RSSI/SNR in the gateway log (shot list in [`BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md) for the one-board stage). Parts for the full bench: INA226, SRD-12VDC relay, IRLZ44N, resistors, flyback diode, 2 A fuse, 12 V adapter and dummy load, a 12.8 V LiFePO4 pack | team | open |
+| E-2 | **DISCOM letter of intent** | A letter from a DISCOM sub-division willing to host a one-DT pilot with the feeder kept on | team | open |
+| E-3 | **AMISP / HES trial** | Agreement with the metering service provider to push a band profile to at least 200 meters, with measured end-to-end latency (target ≤ 15 minutes) | team | open |
+| E-4 | **Regulatory approvals** | SERC approval for meter-based load limiting; an approval route for a DT-level battery (CEA safety regulations, Chapter XA) | team | open |
+| E-5 | **Translation review** | Native-speaker review of all Hindi and Marathi text | team | open |
+| E-6 | **USSD short code** | A short code assigned through a USSD aggregator (replace the `*XXX#` placeholder) | team | open |
+| E-7 | **Protection study** | A coordination study for the battery inverter against LT fuses/MCCBs and the 11 kV drop-out fuse | team | open |
+| E-8 | **Battery price quote** (tranche-2 gate, [`PILOT_PROTOCOL.md`](PILOT_PROTOCOL.md#122-tranche-2-the-battery)) | An itemised quote meeting both caps from `config/economics.yaml`: pack at most ₹8,900 per kWh, and all-in installed at most ₹13.1 lakh for 75 kWh / 30 kW (about ₹17,400 per kWh; ₹10.05 lakh for 50 kWh / 20 kW). That is the base case, whose NPV is already negative; a dearer quote makes it worse | team | open |
+
+## 3. Artefacts to upload or link
 
 | Artefact | Path | Notes |
 |---|---|---|
-| Written submission | `docs/WRITEUP.md` | The long-form document |
-| Project brief | `docs/PROJECT_BRIEF.md` | Facts and ground rules |
+| Written submission | [`WRITEUP.md`](WRITEUP.md) | The long-form document |
 | Repository | `https://github.com/atharveeee-netizen/saanjh` | MIT licence |
-| Demo video | _to record_ | 3–5 min, follows `docs/DEMO.md` |
-| Dashboard screenshots | `docs/figures/dashboard/` | One 1920×1080 image per tab, regenerate with `scripts/capture_dashboard.py` |
-| Architecture diagrams | `docs/architecture/*.svg` | Mermaid + SVG |
-| BOM | `docs/BOM.md` | Rough prices, labelled |
-| Limitations | `docs/LIMITATIONS.md` | Do not hide this |
-| Evidence index & FAQ | `docs/EVIDENCE_INDEX.md`, `docs/FAQ.md` | Claim-to-file map and 28 reviewer questions |
-| Related work, pilot & policy | `docs/RELATED_WORK.md`, `docs/PILOT_PROTOCOL.md`, `docs/POLICY_ALIGNMENT.md`, `docs/EQUITY.md` | Prior art, Stage A protocol, DFPO/DPDP and equity |
-| Assurance & metrics | `docs/FMEA.md`, `docs/SECURITY.md`, `docs/CARBON.md`, `docs/RELIABILITY_METRICS.md` | Risk register, threat model, carbon boundary and metric definitions |
-| API & operations | `docs/API.md`, `docs/openapi.json`, `docs/OPERATIONS.md`, `docker-compose.yml` | Endpoint reference, OpenAPI schema, SQLite backup/restore & container config |
-| Replay evidence | `gateway/data/replay_summary.json` | Labelled seeded replay |
-| Test evidence | CI run + `pytest -q` + `pio test -e native` | Screenshot or log |
+| Demo video | _to record_ | 3–5 min, follows [`DEMO.md`](DEMO.md) |
+| Limitations | [`LIMITATIONS.md`](LIMITATIONS.md) | Do not hide this |
+| Evidence index, FAQ | [`EVIDENCE_INDEX.md`](EVIDENCE_INDEX.md), [`FAQ.md`](FAQ.md) | Claim-to-file map |
+| Prior art, policy, equity | [`RELATED_WORK.md`](RELATED_WORK.md), [`POLICY_ALIGNMENT.md`](POLICY_ALIGNMENT.md), [`EQUITY.md`](EQUITY.md), [`OWNERSHIP_MODEL.md`](OWNERSHIP_MODEL.md) | |
+| Operations | [`OPERATIONS.md`](OPERATIONS.md) | Operating model and runbook |
+| Assurance | [`FMEA.md`](FMEA.md), [`SECURITY.md`](SECURITY.md) | |
+| Replay evidence | `gateway/data/replay_summary.json` | SEEDED SOFTWARE REPLAY (no hardware) |
+| Test evidence | CI run, `pytest -q`, `pio test -e native`, `npm run test:e2e` | Screenshot or log |
 
-If the portal limits file size, link the repository and attach the write-up and
-video. Do not attach the SQLite database or raw CSVs unless asked.
+## 4. Three claims to get right
 
-## 3. The three evidence claims to get right
+### 4.1 The headline is simulated
 
-Reviewers will probe these. Have the answers ready.
+> "These numbers come from a simulation: 30 Monte Carlo seeds on inputs calibrated to
+> NASA POWER, Prayas eMARC and Prayas ESMI. They are not from a field trial. Most of the
+> gain comes from the battery. During 11 kV feeder-open hours, nothing at the DT helps."
 
-### 3.1 The headline is simulated, not field data
+Quote the numbers from the README results block on screen, never from memory.
 
-> "98% essential availability is a simulation over 30 Monte Carlo seeds on
-> inputs calibrated to NASA POWER, Prayas eMARC and Prayas ESMI. It is not a
-> field trial. The hardware proves the control path, not the system benefit."
+### 4.2 It costs money
 
-### 3.2 The energy claim was corrected downward
+> "As a DISCOM asset, it has a negative NPV and never pays back, with or without a
+> flexibility credit. We argue for it as a reliability service: so many rupees per
+> household-hour of essential supply."
 
-> "The legacy 45-minute case claimed 42.19 kWh. The audit delivers 7.22 kWh and
-> shows 34.97 kWh unmet. The identity holds. The annual result does not depend
-> on the legacy number."
+### 4.3 The hardware is firmware plus a one-board demonstrator
 
-### 3.3 The hardware is a ≤12 V bench prototype
+> "The node firmware and gateway are built and unit-tested. A one-board demonstrator runs
+> the real decoder, anti-replay, reserve and opt-out logic on a RAK4631 over USB. The
+> radio link, battery, relay and current-sensor bench is pending."
 
-> "Three RAK4631 nodes, a 12 V dummy load, a relay, a LiFePO4 pack and a CM4
-> gateway. No mains. The relay's NC contact is the grid path, so reset and fault
-> both return the load to grid. The node enforces the 70% reserve itself."
+If the one-board demonstrator has not been run on the board by recording day, drop the
+second sentence.
 
-## 4. Final verification (run on 6 December)
+## 5. Final verification (6 December)
 
 ```bash
-# 1. Fresh clone, not the working tree
 git clone https://github.com/atharveeee-netizen/saanjh.git /tmp/saanjh-check
 cd /tmp/saanjh-check
-python -m venv .venv
-# Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
+python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# 2. One-command check
 python scripts/run_all.py --quick
+python scripts/render_results.py --check
 
-# 3. Firmware
 cd firmware/rak4631_node
-pio run -e node101 -e node102 -e node103
+export SAANJH_LORA_KEY_HEX=$(python -c "import secrets; print(secrets.token_hex(32))")  # node images need a key
+pio run -e node101 -e node102 -e node103 -e bench1
 pio test -e native
-
-# 4. Dashboard renders
 cd ../..
-streamlit run dashboard/app.py
+
+python scripts/sync_ui_data.py
+cd ui && npm ci && npm run typecheck && npm run build && npm run test:e2e
 ```
 
 Acceptance gates:
 
-* `run_all.py --quick` ends `All requested stages completed.`
-* `pytest -q` reports **117 passed**.
-* `pio test -e native` reports **34 tests, 0 failures**.
-* `npm run typecheck && npm run build && npm run test:e2e` inside `ui/` reports **15 passed**.
-* All three firmware images link, each under 6% RAM and 15% flash.
-* Dashboard renders seven tabs with no exception.
+* `run_all.py --quick` ends with `All requested stages completed.`
+* `pytest -q` passes (252 tests collected at the time of writing).
+* `pio test -e native` reports **82 test cases, 82 succeeded**.
+* `npm run test:e2e` reports **79 passed**.
 * `python scripts/render_results.py --check` exits 0.
-* `python -m simulation.contracts` validates 7 bundles and the gateway summary.
+* `python scripts/bench_demo.py --loopback --auto` reports 7/7.
 
-## 5. Repository hygiene before submission
+## 6. Repository hygiene
 
-* [ ] `git status` is clean; no `.pio/`, `.venv/`, `__pycache__/` or logs staged.
-* [ ] `LICENSE` is MIT and matches `docs/OPEN_SOURCE_NOTICES.md`.
-* [ ] `README.md` quick start works from a fresh clone.
-* [ ] No secrets, tokens, personal paths or private links in the tree.
-* [ ] No stale vendored platforms, generated pages or research notes remain in the tree.
-* [ ] The demo video does not show a private dashboard link or API key.
-* [ ] `docs/LIMITATIONS.md` is linked from the README.
+* [ ] `git status` is clean; no `.pio/`, `.venv/`, `__pycache__/`, `ui/public/data/` or logs staged.
+* [ ] No `SAANJH_LORA_KEY`, `SAANJH_API_TOKEN` or other secrets in the tree, in screenshots or in the video.
+* [ ] `LICENSE` is MIT and matches [`OPEN_SOURCE_NOTICES.md`](OPEN_SOURCE_NOTICES.md).
+* [ ] The README quick start works from a fresh clone (including `scripts/sync_ui_data.py`).
+* [ ] [`LIMITATIONS.md`](LIMITATIONS.md) is linked from the README.
 * [ ] The latest commit is pushed and CI is green.
 
-## 6. Demo video plan (record 5 December)
+## 7. Demo video plan
 
-| Time | Shot | Audio |
-|---|---|---|
-| 0:00–0:30 | Problem: dark feeder, headline numbers | The 59% → 98% claim, labelled simulated |
-| 0:30–1:15 | Architecture diagram | Three layers: meter band, gateway, node |
-| 1:15–2:00 | Dashboard tab 1 and 2 | Reliability and the energy correction |
-| 2:00–2:40 | Dashboard tab 3 | Three low-income routes and payback |
-| 2:40–3:20 | Dashboard tab 4 and 5 | Robustness and Indian calibration |
-| 3:20–4:20 | Bench: nodes, relay click, serial ACK | 70% refusal and opt-out |
-| 4:20–5:00 | Limitations and next step | Bench, not field; 20–50 homes next |
+Follow [`DEMO.md`](DEMO.md). Rules:
 
-Recording rules:
+* Say "simulated" and "seeded software replay" out loud.
+* Show the 70% refusal only from the real board (bench) or from a native test, never from
+  an edited number.
+* Use the exact bench caption from [`BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md).
+* Keep the terminal font readable at 1080p.
 
-* Show the replay/live badge explicitly. Never let a replay look live.
-* Show the 70% refusal with a real bench supply or a native test, not an edited
-  number.
-* Keep the terminal font large enough to read at 1080p.
-* Record a backup narration over the replay in case the hardware fails.
-
-## 7. Risk register
+## 8. Risk register
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| Hardware not ready or a node fails on the day | Medium | High | Replay is the default demo; live is the stretch |
-| Relay or MOSFET damaged | Low | Medium | Spare IRLZ44N, 1N4007 and SRD-12VDC relay |
-| Battery below 70% at demo time | Medium | Medium | Charge the night before; bench supply for the boundary test |
+| One-board demonstrator does not boot or enumerate on the day | Medium | Medium | Loopback run as backup, clearly labelled as a host build |
+| A reviewer challenges the simulated headline | High | Medium | Lead with [`LIMITATIONS.md`](LIMITATIONS.md); say feeder-open hours are out of scope |
+| A reviewer asks about prior art | High | Medium | [`RELATED_WORK.md`](RELATED_WORK.md): the novelty is the integration and the equity guarantee |
+| A reviewer asks "who pays?" | High | Medium | [`OWNERSHIP_MODEL.md`](OWNERSHIP_MODEL.md): public-good framing, negative NPV stated |
 | Portal upload fails near the deadline | Low | High | Upload by 18:00 IST; keep a zip and a private video link |
-| Reviewer challenges the simulated headline | High | Medium | Lead with `docs/LIMITATIONS.md`; never overclaim |
-| `run_all.py` fails on the reviewer's machine | Low | Medium | CI quickstart job runs the same command on Ubuntu |
-| Python 3.12 vs 3.11 package drift | Low | Low | CI uses 3.11; document the tested version |
-
-## 8. Submission-day sequence
-
-1. **09:00** — final `git pull`, `python scripts/run_all.py --quick`, confirm
-   green.
-2. **10:00** — record or finalise the video; watch it once end to end.
-3. **12:00** — upload the write-up, video and repository link to YouNoodle.
-4. **14:00** — verify the portal shows the submission as complete; download the
-   confirmation.
-5. **16:00** — optional buffer for fixes. Do not start new features.
-6. **18:00** — stop. The remaining five hours are for portal problems, not code.
+| `ui/public/data` missing on a fresh clone | Medium | Medium | `python scripts/sync_ui_data.py` before `npm run build` |
 
 ## 9. What "done" means
 
-The submission is done when a reviewer can clone the repository, run
-`python scripts/run_all.py --quick`, open the dashboard, read
-`docs/LIMITATIONS.md`, and see exactly which claims are simulated, which are
-tested and which are still bench-pending. Nothing in the package should require
-a verbal footnote to be honest.
+A reviewer can clone the repository, run `python scripts/run_all.py --quick`, open the
+console, read [`LIMITATIONS.md`](LIMITATIONS.md), and see which claims are simulated,
+which are tested and which are still bench-pending. Nothing should need a verbal
+footnote to be honest.

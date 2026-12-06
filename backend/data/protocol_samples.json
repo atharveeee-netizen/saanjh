@@ -3,20 +3,20 @@
  "openadr_event": {
   "eiEvent": {
    "eventDescriptor": {
-    "eventID": "EV-0423-0404-1900",
+    "eventID": "EV-0423-0420-2200",
     "modificationNumber": 0,
     "priority": 1,
     "marketContext": "http://demo-discom.example/dfpo",
     "eventStatus": "far",
-    "createdDateTime": "2023-04-04T12:00:00+05:30"
+    "createdDateTime": "2023-04-20T12:00:00+05:30"
    },
    "eiActivePeriod": {
     "properties": {
      "dtstart": {
-      "date-time": "2023-04-04T19:00:00+05:30"
+      "date-time": "2023-04-20T22:00:00+05:30"
      },
      "duration": {
-      "duration": "PT180M"
+      "duration": "PT45M"
      }
     }
    },
@@ -28,7 +28,7 @@
       "signalID": "SIG-1",
       "currentValue": {
        "payloadFloat": {
-        "value": 34.7
+        "value": 34.3
        }
       },
       "itemBase": {
@@ -48,11 +48,11 @@
  },
  "ieee2030_5_dercontrol": {
   "DERControl": {
-   "mRID": "EV042304041900",
+   "mRID": "EV042304202200",
    "description": "SAANJH essential band for DT-0423",
    "interval": {
-    "start": "2023-04-04T19:00:00+05:30",
-    "duration": 10800
+    "start": "2023-04-20T22:00:00+05:30",
+    "duration": 2700
    },
    "DERControlBase": {
     "opModMaxLimW": {
@@ -67,9 +67,9 @@
  },
  "flexibility_report": {
   "dt_id": "DT-0423",
-  "event_id": "EV-0423-0404-1900",
-  "delivered_kwh": 9.4,
-  "battery_kwh": 73.6,
-  "outage_minutes_avoided": 21375.0
+  "event_id": "EV-0423-0420-2200",
+  "delivered_kwh": 2.5,
+  "battery_kwh": 22.8,
+  "outage_minutes_avoided": 5625.0
  }
 }

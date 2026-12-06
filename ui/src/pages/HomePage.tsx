@@ -177,7 +177,7 @@ const PILLARS = [
 
 const DESTINATIONS = [
   {
-    to: "/overview",
+    to: "/",
     title: "Operator Console (SLD & Replay)",
     desc: "Interactive single-line diagram, 24h replay, P10–P90 forecasts, and event plan approval.",
     Icon: Gauge,
@@ -258,7 +258,7 @@ export default function HomePage() {
               {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
             </IconButton>
             <Button variant="secondary" size="sm" onClick={() => nav("/city")}>City Grid</Button>
-            <Button variant="primary" size="sm" onClick={() => nav("/overview")}>
+            <Button variant="primary" size="sm" onClick={() => nav("/")}>
               Open Console <ArrowRight size={14} />
             </Button>
           </div>
@@ -296,7 +296,7 @@ export default function HomePage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button variant="primary" size="md" onClick={() => nav("/overview")}>
+              <Button variant="primary" size="md" onClick={() => nav("/")}>
                 Launch Operator Console <ArrowRight size={16} />
               </Button>
               <Button variant="secondary" size="md" onClick={() => nav("/city")}>
@@ -433,7 +433,7 @@ export default function HomePage() {
           <div className="flex items-center gap-4">
             <Link to="/design" className="hover:text-ink">Design system</Link>
             <Link to="/design/service-blueprint" className="hover:text-ink">Service blueprint</Link>
-            <Link to="/overview" className="font-semibold text-accent hover:underline">Operator Console</Link>
+            <Link to="/" className="font-semibold text-accent hover:underline">Operator Console</Link>
           </div>
         </div>
       </footer>

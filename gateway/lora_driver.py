@@ -13,7 +13,7 @@ Four transports implement the same small interface:
   (spidev + RPi.GPIO). Pins are configurable; defaults match the Waveshare
   SX1262 XXXM HAT sample (CS0, RESET 18, BUSY 20, DIO1 16, TXEN 6, RXEN -1).
 * ``SerialDriver`` reads hex frames from a USB-connected RAK4631 used as a radio bridge,
-  handy on a bench or on Windows.
+  handy on a bench or on Windows. ``#`` lines are node logs and are skipped.
 * ``LoopbackDriver`` is an in-memory pair used by tests and the replay service.
 
 The SPI register sequence follows the Semtech SX1261/2 datasheet. It is intentionally
@@ -63,9 +63,35 @@ SET_TCXO = 0x97
 
 IRQ_TX_DONE = 0x0001
 IRQ_RX_DONE = 0x0002
+IRQ_HEADER_ERR = 0x0020
 IRQ_CRC_ERR = 0x0040
 IRQ_TIMEOUT = 0x0200
 IRQ_ALL = 0x03FF
+
+
+# CalibrateImage band (SX1261/2 datasheet 9.2.1, table 9-2; RadioLib
+# RADIOLIB_SX126X_CAL_IMG_863_MHZ_1/2): 863-870 MHz is 0xD7, 0xDB. 0x6B, 0x6F is the
+# 430-440 MHz band and leaves the image rejection uncalibrated at 865 MHz.
+CAL_IMG_863_870 = (0xD7, 0xDB)
+
+# SetDIO3AsTCXOCtrl (datasheet 13.3.6): Delay(23:0) is in units of 15.625 us. 5 ms
+# (320 = 0x000140) is the usual TCXO start-up allowance (RadioLib's default).
+TCXO_DELAY_UNIT_US = 15.625
+TCXO_DELAY_US = 5000
+
+
+def _tcxo_delay_bytes(delay_us: float = TCXO_DELAY_US) -> list:
+    steps = int(round(delay_us / TCXO_DELAY_UNIT_US))
+    return list(steps.to_bytes(3, "big"))
+
+
+def _packet_params(payload_len: int) -> list:
+    """SetPacketParams for LoRa (SX126x datasheet 13.4.6): 6 parameter bytes.
+
+    PreambleLength MSB, LSB, HeaderType (0 = explicit), PayloadLength,
+    CRCType (1 = on), InvertIQ (0 = standard).
+    """
+    return [(PREAMBLE >> 8) & 0xFF, PREAMBLE & 0xFF, 0x00, payload_len & 0xFF, 0x01, 0x00]
 
 
 class RadioDriver:
@@ -134,9 +160,9 @@ class SX1262Driver(RadioDriver):
         if self.tcxo_voltage:
             code = {1.6: 0x00, 1.7: 0x01, 1.8: 0x02, 2.2: 0x03,
                     2.4: 0x04, 2.7: 0x05, 3.0: 0x06, 3.3: 0x07}[self.tcxo_voltage]
-            self._cmd(SET_TCXO, [code, 0x00, 0x00, 0x05])
+            self._cmd(SET_TCXO, [code] + _tcxo_delay_bytes())
         self._cmd(SET_DIO2_RF, [0x01])
-        self._cmd(CALIBRATE_IMAGE, [0x6B, 0x6F])
+        self._cmd(CALIBRATE_IMAGE, list(CAL_IMG_863_870))
         self._cmd(SET_PACKET_TYPE, [0x01])
         freq = int(self.frequency_hz * (1 << 25) / 32_000_000)
         self._cmd(SET_RF_FREQUENCY, list(freq.to_bytes(4, "big")))
@@ -144,7 +170,7 @@ class SX1262Driver(RadioDriver):
         self._cmd(SET_TX_PARAMS, [self.tx_dbm, 0x04])
         self._cmd(SET_BUFFER_BASE, [0x00, 0x00])
         self._cmd(SET_MODULATION, [SF, BW, CR, 0x00])
-        self._cmd(SET_PACKET_PARAMS, [PREAMBLE, 0x00, 0xFF, 0x01, 0x00])
+        self._cmd(SET_PACKET_PARAMS, _packet_params(0xFF))
         self._cmd(SET_DIO_IRQ, list(IRQ_ALL.to_bytes(2, "big")) * 2 + [0, 0, 0, 0])
         self._cmd(WRITE_REGISTER, [0x07, 0x40, (SYNC_WORD >> 8) & 0xFF, SYNC_WORD & 0xFF])
 
@@ -165,7 +191,7 @@ class SX1262Driver(RadioDriver):
         self._cmd(SET_STANDBY, [0x00])
         self._cmd(SET_BUFFER_BASE, [0x00, 0x00])
         self._cmd(WRITE_BUFFER, [0x00] + list(payload))
-        self._cmd(SET_PACKET_PARAMS, [PREAMBLE, 0x00, len(payload), 0x01, 0x00])
+        self._cmd(SET_PACKET_PARAMS, _packet_params(len(payload)))
         self._clear()
         self._set_txen(transmitting=True)
         try:
@@ -182,7 +208,7 @@ class SX1262Driver(RadioDriver):
 
     def recv(self, timeout_s: float = 1.0):
         self._clear()
-        self._cmd(SET_PACKET_PARAMS, [PREAMBLE, 0x00, 0xFF, 0x01, 0x00])
+        self._cmd(SET_PACKET_PARAMS, _packet_params(0xFF))
         self._set_txen(transmitting=False)
         self._cmd(SET_RX, [0xFF, 0xFF, 0xFF])
         t0 = time.time()
@@ -194,15 +220,23 @@ class SX1262Driver(RadioDriver):
         irq = self._irq()
         self._clear()
         self._cmd(SET_STANDBY, [0x00])
-        if irq & IRQ_CRC_ERR and not irq & IRQ_RX_DONE:
+        # RxDone is raised for a corrupted packet too, with CrcErr (payload CRC) or
+        # HeaderErr set alongside it: any error bit drops the packet.
+        if irq & (IRQ_CRC_ERR | IRQ_HEADER_ERR):
             return None
         if not irq & IRQ_RX_DONE:
             return None
+        # GetRxBufferStatus (datasheet 13.5.2): Status, PayloadLengthRx,
+        # RxStartBufferPointer -- length first, then start.
         buf = self._read_cmd(GET_RX_BUFFER, 2)
-        start, length = buf[0], buf[1]
-        rx = self.spi.xfer2([READ_BUFFER, start] + [0x00] * length)
+        length, start = buf[0], buf[1]
+        if length == 0:
+            return None
+        # ReadBuffer (13.2.4): opcode, offset, then one NOP while the chip
+        # returns status; payload bytes start at rx[3].
+        rx = self.spi.xfer2([READ_BUFFER, start, 0x00] + [0x00] * length)
         self._wait_busy()
-        return bytes(rx[2:])
+        return bytes(rx[3:3 + length])
 
     def packet_status(self):
         raw = self._read_cmd(GET_PACKET_STATUS, 3)
@@ -280,15 +314,30 @@ class LoRaRfDriver(RadioDriver):
 
 
 class SerialDriver(RadioDriver):
-    """Hex-frame transport over USB serial (e.g. a RAK4631 USB bridge)."""
+    """Hex-frame transport over USB serial (e.g. a RAK4631 USB bridge).
 
-    def __init__(self, port, baud=115200, timeout=0.2):
-        if serial is None:
-            raise RuntimeError("pyserial is not installed: pip install pyserial")
-        self.ser = serial.Serial(port, baud, timeout=timeout)
+    One frame per line, hex-encoded. Lines starting with ``#`` are human-readable
+    logs from the node (the bench1 firmware prefixes every log line with ``#``);
+    they are never decoded as frames and are passed to ``on_log`` if given.
+    ``ser`` injects an already-open pyserial-like object (``readline``/``write``/
+    ``flush``/``close``), used by ``scripts/bench_demo.py --loopback``.
+    """
+
+    def __init__(self, port=None, baud=115200, timeout=0.2, ser=None, on_log=None):
+        if ser is None:
+            if serial is None:
+                raise RuntimeError("pyserial is not installed: pip install pyserial")
+            ser = serial.Serial(port, baud, timeout=timeout)
+        self.ser = ser
+        self.on_log = on_log
 
     def send(self, payload: bytes) -> None:
         self.ser.write(payload.hex().encode("ascii") + b"\n")
+        self.ser.flush()
+
+    def send_line(self, text: str) -> None:
+        """Send one raw text line (bench console commands such as ``#SOC 70``)."""
+        self.ser.write(text.strip().encode("ascii") + b"\n")
         self.ser.flush()
 
     def recv(self, timeout_s: float = 1.0):
@@ -296,6 +345,10 @@ class SerialDriver(RadioDriver):
         while time.time() - t0 < timeout_s:
             line = self.ser.readline().strip()
             if not line:
+                continue
+            if line.startswith(b"#"):
+                if self.on_log is not None:
+                    self.on_log(line.decode("utf-8", "replace"))
                 continue
             try:
                 return bytes.fromhex(line.decode("ascii"))

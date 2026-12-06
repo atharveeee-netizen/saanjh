@@ -30,8 +30,10 @@ def test_annual_rows_have_both_policies():
     assert rows["baseline"].notna().all()
     assert rows["saanjh"].notna().all()
     availability = rows[rows["metric"] == "Essential supply availability"].iloc[0]
-    assert availability["baseline"] < availability["saanjh"]
-    assert 90.0 <= availability["saanjh"] <= 100.0
+    # Ordering of the four policies on identical inputs; absolute level depends on the
+    # share of 11 kV feeder-open events (no policy can act on those).
+    assert availability["baseline"] < availability["baseline_per_home"] < availability["saanjh"]
+    assert availability["saanjh_no_battery"] < availability["saanjh"] <= 100.0
 
 
 def test_scorecard_and_robustness_are_populated():
@@ -51,7 +53,11 @@ def test_low_income_curves_are_monotonic_in_adoption():
         frame = low_income_points(data, group)
         assert len(frame) >= 3
         assert frame["adoption"].is_monotonic_increasing
-        assert frame["essential_supply_availability_pct"].is_monotonic_increasing
+        # Monotonic up to Monte Carlo noise (0.05 points): with 11 kV feeder-open events the
+        # inverter-relay effect is small, so neighbouring adoption levels can tie.
+        avail = frame["essential_supply_availability_pct"].to_numpy()
+        assert (avail[1:] - avail[:-1] >= -0.05).all(), avail
+        assert avail[-1] > avail[0]
 
 
 def test_calibration_checks_pass_and_forecast_has_models():

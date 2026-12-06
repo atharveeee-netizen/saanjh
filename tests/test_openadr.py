@@ -94,3 +94,17 @@ def test_cli_sample_smoke(capsys):
     captured = capsys.readouterr()
     assert "EV-0423-0404-1900" in captured.out
     assert from_oadr_event(captured.out).dt_id == "DT-0423"
+
+
+def test_hardened_parser_used_when_available():
+    import gateway.openadr as oadr
+    pytest.importorskip("defusedxml")
+    assert oadr._safe_fromstring is not None
+    # The parser itself refuses DTDs/entities, independent of the string pre-check.
+    with pytest.raises(oadr._DefusedError):
+        oadr._safe_fromstring('<!DOCTYPE x [<!ENTITY a "b">]><x>&a;</x>')
+
+
+def test_signature_limitation_is_documented():
+    import gateway.openadr as oadr
+    assert "neither creates nor verifies XML signatures" in oadr.__doc__
