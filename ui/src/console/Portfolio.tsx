@@ -153,7 +153,7 @@ export default function Portfolio() {
                       <td className="num px-4 py-3">{fmt.num1(r.outage_hours_year)}</td>
                       <td className="px-4 py-3">
                         {r.drillable
-                          ? <Button size="sm" variant="secondary" onClick={() => { setDtId(r.dt_id); nav("/"); }}>Open {r.dt_id}</Button>
+                          ? <Button size="sm" variant="secondary" onClick={() => { setDtId(r.dt_id); nav("/overview"); }}>Open {r.dt_id}</Button>
                           : <span className="text-xs text-muted">Summary only</span>}
                       </td>
                     </tr>

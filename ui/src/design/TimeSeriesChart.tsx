@@ -197,7 +197,7 @@ export function TimeSeriesChart({ series, band, rating, windows = [], now, yLabe
 
   return (
     <figure className="relative m-0 min-w-0">
-      <div ref={host} className="w-full" role="img" aria-label={summary} />
+      <div ref={host} className="w-full overflow-hidden" role="img" aria-label={summary} />
       <div ref={tip} hidden className="pointer-events-none absolute z-10 w-48 rounded-ctl border border-rule bg-raised px-2 py-1.5 text-xs text-ink shadow-float" />
       <figcaption className="sr-only">{summary}</figcaption>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-hidden>

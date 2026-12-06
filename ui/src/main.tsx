@@ -8,7 +8,7 @@ import { ToastProvider, TooltipProvider } from "./design/primitives";
 import "./index.css";
 
 const START: Record<string, string> = {
-  overview: "/", events: "/events", forecast: "/forecast", households: "/households", reports: "/reports",
+  home: "/", overview: "/overview", city: "/city", events: "/events", forecast: "/forecast", households: "/households", reports: "/reports",
   fleet: "/fleet", portfolio: "/portfolio", whatif: "/what-if", "what-if": "/what-if", settings: "/settings", design: "/design", blueprint: "/design/service-blueprint",
   operator: "/operator", messages: "/household/messages", status: "/household/status", ussd: "/household/ussd",
 };

@@ -82,10 +82,10 @@ export default function WhatIf() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg">What-if energy balance calculator</h1>
-          <p className="text-sm text-muted">
-            <StatusBadge status="warn" label="Illustrative energy balance, not a simulation result" />{" "}
-            Adjust DT size, second-life storage, and inverter relay adoption to inspect first-order energy adequacy.
-          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
+            <StatusBadge status="warn" label="Illustrative energy balance, not a simulation result" />
+            <span>Adjust DT size, second-life storage, and inverter relay adoption to inspect first-order energy adequacy.</span>
+          </div>
         </div>
       </div>
 

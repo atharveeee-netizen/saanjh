@@ -211,7 +211,7 @@ export default function OperatorApp() {
   return (
     <div className="flex min-h-full flex-col items-center gap-4 px-4 py-6">
       <div className="flex w-full max-w-[392px] flex-wrap items-center justify-between gap-2">
-        <Link to="/" className="text-sm text-accent hover:underline">← Operator console</Link>
+        <Link to="/overview" className="text-sm text-accent hover:underline">← Operator console</Link>
         <div className="flex gap-3 text-sm">
           <Link to="/household/ussd" className="text-accent hover:underline">*123# USSD</Link>
           <Link to="/household/messages" className="text-accent hover:underline">Household messages →</Link>

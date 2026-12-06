@@ -47,7 +47,7 @@ export default function DesignPage() {
           <p className="text-sm text-muted">Tokens and components for the operator console, the local operator app and the household pages.</p>
         </div>
         <div className="flex gap-3 text-sm">
-          <Link className="text-accent hover:underline" to="/">Operator console</Link>
+          <Link className="text-accent hover:underline" to="/overview">Operator console</Link>
           <Link className="text-accent hover:underline" to="/design/service-blueprint">Service blueprint</Link>
         </div>
       </header>
@@ -106,7 +106,7 @@ export default function DesignPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Overlays and navigation">
+        <Panel title="Overlays and navigation" className="min-w-0">
           <div className="flex flex-col gap-4 p-4">
             <Breadcrumb items={[{ label: "Demo Circle" }, { label: "Division 2" }, { label: "Sub-division 4" }, { label: "DT-0423, 100 kVA" }]} />
             <div className="flex flex-wrap gap-3">
@@ -119,10 +119,12 @@ export default function DesignPage() {
               { value: "a", label: "Monthly reliability", content: <p className="text-sm">Tab content.</p> },
               { value: "b", label: "Demand flexibility", content: <p className="text-sm">Second tab.</p> },
             ]} />
-            <Stepper steps={["Forecast", "Plan", "Approved", "Dispatching", "Completed", "Verified"]} current={2} />
+            <div className="overflow-x-auto">
+              <Stepper steps={["Forecast", "Plan", "Approved", "Dispatching", "Completed", "Verified"]} current={2} />
+            </div>
           </div>
         </Panel>
-        <Panel title="Readings and states">
+        <Panel title="Readings and states" className="min-w-0">
           <div className="grid gap-4 p-4 sm:grid-cols-2">
             <Reading label="DT loading" value="94" unit="%" status="warn" at="18:15 IST" />
             <PhaseReading label="Phase current" values={[118, 96, 104]} unit="A" />
@@ -140,7 +142,7 @@ export default function DesignPage() {
         </div>
         <Table caption="Example households" data={rows} density={density} selectable
           columns={[{ header: "ID", accessorKey: "id" }, { header: "Segment", accessorKey: "segment" },
-            { header: "Band (W)", accessorKey: "band", meta: { align: "right" } }, { header: "Curtailed (min)", accessorKey: "minutes", meta: { align: "right" } }]} />
+          { header: "Band (W)", accessorKey: "band", meta: { align: "right" } }, { header: "Curtailed (min)", accessorKey: "minutes", meta: { align: "right" } }]} />
       </Panel>
 
       <Panel title="Time series">
@@ -154,7 +156,7 @@ export default function DesignPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <EmptyState title="No events match" body="Clear the search or choose All months." />
-        <ErrorState title="Meter data delayed" body="Meter data for DT-0423 hasn't arrived since 17:40 IST. Showing the last known state." onRetry={() => {}} />
+        <ErrorState title="Meter data delayed" body="Meter data for DT-0423 hasn't arrived since 17:40 IST. Showing the last known state." onRetry={() => { }} />
         <div className="flex flex-col gap-2"><Skeleton className="h-6 w-1/2" /><Skeleton className="h-24" /><Skeleton className="h-6" /></div>
       </div>
 

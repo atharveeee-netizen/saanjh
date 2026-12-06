@@ -19,6 +19,12 @@ import streamlit as st
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from dashboard.city_sim import (
+    CITY_DTS,
+    SCENARIOS as CITY_SCENARIOS,
+    build_city_map,
+    simulate_city,
+)
 from dashboard.data import (
     GROUP_LABELS,
     SCENARIO_LABELS,
@@ -181,7 +187,7 @@ if not rows.empty:
         ("DT peak loading", _num(peak, 1, "%"), "100% of the 100 kVA rating"),
     ])
 
-tab_reliability, tab_energy, tab_low_income, tab_stress, tab_cal, tab_hil, tab_discom = st.tabs([
+tab_reliability, tab_energy, tab_low_income, tab_stress, tab_cal, tab_hil, tab_discom, tab_city = st.tabs([
     "1 · Reliability",
     "2 · Energy balance",
     "3 · Low-income economics",
@@ -189,6 +195,7 @@ tab_reliability, tab_energy, tab_low_income, tab_stress, tab_cal, tab_hil, tab_d
     "5 · India calibration",
     "6 · HIL gateway",
     "7 · DISCOM dispatch",
+    "8 · City grid simulation",
 ])
 
 with tab_reliability:
@@ -555,6 +562,82 @@ with tab_discom:
         st.plotly_chart(fig, use_container_width=True)
         _table(dispatch.tail(12)[["ts", "grid_load_kw", "limit_kw", "gap_kw",
                                   "commanded_kw", "residual_kw", "action", "headline"]])
+
+with tab_city:
+    st.subheader("City distribution grid simulation (33/11 kV · Sub-division 4)")
+    st.caption(
+        "Physics-grounded 24-hour distribution network simulation across 3 feeders, 6 distribution "
+        "transformers, and 1,360 homes. Compare rotational load shedding (Baseline) against SAANJH."
+    )
+    c1, c2, c3, c4 = st.columns([1.4, 1.0, 1.0, 1.0])
+    city_scen = c1.selectbox(
+        "Grid condition",
+        options=list(CITY_SCENARIOS.keys()),
+        index=1,
+        format_func=lambda k: CITY_SCENARIOS[k][0],
+        key="city_scen",
+    )
+    city_mode = c2.radio(
+        "Dispatch mode",
+        options=["saanjh", "baseline"],
+        format_func=lambda m: "SAANJH Active" if m == "saanjh" else "Baseline (Shedding)",
+        horizontal=True,
+        key="city_mode",
+    )
+    city_t = c3.slider(
+        "Time of day (IST)",
+        min_value=0,
+        max_value=95,
+        value=78,  # 19:30 IST evening peak
+        format="%d",
+        key="city_t",
+    )
+    selected_dt_id = c4.selectbox(
+        "Inspect transformer",
+        options=[d.dt_id for d in CITY_DTS],
+        key="city_dt",
+    )
+
+    sim_df = simulate_city(city_scen, city_mode)
+    snap = sim_df[sim_df["t"] == city_t]
+    time_str = snap["time"].iloc[0] if not snap.empty else "19:30"
+    total_homes = int(snap["homes"].sum())
+    homes_ok = int(snap["homes_ok"].sum())
+    homes_banded = int(snap["homes_banded"].sum())
+    homes_shed = int(snap["homes_shed"].sum())
+    sub_kw = float(snap["net_kw"].sum())
+
+    _metric_row([
+        (f"Substation load ({time_str} IST)", _num(sub_kw, 1, " kW"), "GSS-04 33/11 kV busbar"),
+        ("Homes on full supply", f"{homes_ok:,} / {total_homes:,}", None),
+        ("Homes on essential band", f"{homes_banded:,}", "Lights, fans, fridge, phone"),
+        ("Homes disconnected", f"{homes_shed:,}", "0 under SAANJH when BESS + band suffice"),
+    ])
+
+    st.plotly_chart(build_city_map(snap, selected_dt_id), use_container_width=True)
+
+    dt_series = sim_df[sim_df["dt_id"] == selected_dt_id]
+    col_left, col_right = st.columns(2)
+    with col_left:
+        fig_dt = _fig(300)
+        fig_dt.add_trace(go.Scatter(x=dt_series["time"], y=dt_series["demand_kw"], name="Gross demand",
+                                    line=dict(color=GREY, width=1.5, dash="dot")))
+        fig_dt.add_trace(go.Scatter(x=dt_series["time"], y=dt_series["net_kw"], name="DT net load",
+                                    line=dict(color=GREEN if city_mode == "saanjh" else RED, width=2.2)))
+        fig_dt.add_trace(go.Scatter(x=dt_series["time"], y=dt_series["bess_kw"], name="BESS (+out/-in)",
+                                    line=dict(color=BLUE, width=1.8)))
+        fig_dt.update_layout(title=f"{selected_dt_id} — 24h Load & BESS Dispatch", yaxis_title="kW")
+        st.plotly_chart(fig_dt, use_container_width=True)
+    with col_right:
+        fig_v = _fig(300)
+        fig_v.add_trace(go.Scatter(x=dt_series["time"], y=dt_series["tail_voltage_v"], name="Tail-end voltage (V)",
+                                   line=dict(color=AMBER, width=2)))
+        fig_v.add_hline(y=216.2, line_dash="dash", line_color=RED, annotation_text="216 V statutory min")
+        fig_v.update_layout(title=f"{selected_dt_id} — Tail-End Feeder Voltage", yaxis_title="Volts (V)")
+        st.plotly_chart(fig_v, use_container_width=True)
+
+    _table(snap[["dt_id", "feeder", "ward", "rating_kva", "net_kw", "loading_pct",
+                 "tail_voltage_v", "bess_soc_pct", "homes_ok", "homes_banded", "homes_shed", "status"]])
 
 st.divider()
 st.caption(

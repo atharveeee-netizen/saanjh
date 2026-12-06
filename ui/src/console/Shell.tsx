@@ -1,16 +1,17 @@
 import {
-  BarChart3, CalendarClock, FileText, Gauge, Home, ListOrdered, Menu, Moon, PanelLeftClose, PanelLeftOpen,
-  Settings as SettingsIcon, Sun, Users,
+  BarChart3, CalendarClock, FileText, Gauge, Home, ListOrdered, MapPin, Menu, MessageSquare, Moon,
+  PanelLeftClose, PanelLeftOpen, Phone, Settings as SettingsIcon, Smartphone, Sun, Users, Workflow,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useReplay } from "../data/replay";
 import { StatusBadge } from "../design/data";
 import { blockTime, fmtDate } from "../design/format";
 import { Breadcrumb, cx, IconButton, Kbd, Tooltip } from "../design/primitives";
 
 const NAV = [
-  { to: "/", label: "Overview", Icon: Home, key: "o" },
+  { to: "/overview", label: "Overview", Icon: Home, key: "o" },
+  { to: "/city", label: "City Grid", Icon: MapPin, key: "c" },
   { to: "/events", label: "Events", Icon: ListOrdered, key: "e" },
   { to: "/forecast", label: "Forecast", Icon: CalendarClock, key: "f" },
   { to: "/households", label: "Households", Icon: Users, key: "h" },
@@ -19,6 +20,13 @@ const NAV = [
   { to: "/portfolio", label: "Portfolio", Icon: Gauge, key: "p" },
   { to: "/what-if", label: "What-if", Icon: FileText, key: "w" },
   { to: "/settings", label: "Settings", Icon: SettingsIcon, key: "s" },
+];
+
+const COMPANION_LINKS = [
+  { to: "/operator", label: "Operator app", Icon: Smartphone },
+  { to: "/household/ussd", label: "USSD *123#", Icon: Phone },
+  { to: "/household/messages", label: "SMS alerts", Icon: MessageSquare },
+  { to: "/design/service-blueprint", label: "Blueprint", Icon: Workflow },
 ];
 
 function readTheme(): "light" | "dark" {
@@ -41,6 +49,7 @@ export default function Shell() {
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "Escape") { setMobileNav(false); return; }
       if (pending.current === "g") {
         const hit = NAV.find((n) => n.key === e.key);
         pending.current = null;
@@ -65,19 +74,35 @@ export default function Shell() {
   };
 
   const navList = (
-    <ul className="flex flex-col gap-0.5 p-2">
-      {NAV.map(({ to, label, Icon, key }) => (
-        <li key={to}>
-          <NavLink to={to} end={to === "/"} onClick={() => setMobileNav(false)}
-            className={({ isActive }) => cx("flex h-9 items-center gap-3 rounded-ctl px-2.5 text-base",
-              isActive ? "bg-accent-wash font-semibold text-ink" : "text-muted hover:bg-sunken hover:text-ink")}>
-            <Icon size={18} aria-hidden className="shrink-0" />
-            {!collapsed && <span className="flex-1">{label}</span>}
-            {!collapsed && <span className="hidden xl:inline"><Kbd keys={["g", key]} /></span>}
-          </NavLink>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-2 p-2">
+      <ul className="flex flex-col gap-0.5">
+        {NAV.map(({ to, label, Icon, key }) => (
+          <li key={to}>
+            <NavLink to={to} end={to === "/"} onClick={() => setMobileNav(false)}
+              className={({ isActive }) => cx("flex h-9 items-center gap-3 rounded-ctl px-2.5 text-base",
+                isActive ? "bg-accent-wash font-semibold text-ink" : "text-muted hover:bg-sunken hover:text-ink")}>
+              <Icon size={18} aria-hidden className="shrink-0" />
+              {!collapsed && <span className="flex-1">{label}</span>}
+              {!collapsed && <span className="hidden xl:inline"><Kbd keys={["g", key]} /></span>}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+      <div className="border-t border-rule pt-2">
+        {!collapsed && <p className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-faint">Field &amp; Household</p>}
+        <ul className="flex flex-col gap-0.5">
+          {COMPANION_LINKS.map(({ to, label, Icon }) => (
+            <li key={to}>
+              <Link to={to} onClick={() => setMobileNav(false)}
+                className="flex h-8 items-center gap-3 rounded-ctl px-2.5 text-sm text-muted hover:bg-sunken hover:text-ink">
+                <Icon size={16} aria-hidden className="shrink-0" />
+                {!collapsed && <span className="flex-1 truncate">{label}</span>}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 
   return (
@@ -86,14 +111,14 @@ export default function Shell() {
         style={{ top: "env(safe-area-inset-top, 0px)" }}>
         <div className="flex items-center gap-2">
           <IconButton label="Open navigation" className="lg:hidden" onClick={() => setMobileNav((x) => !x)}><Menu size={18} /></IconButton>
-          <span className="flex items-center gap-2 font-semibold">
+          <Link to="/" className="flex items-center gap-2 font-semibold text-ink no-underline hover:text-accent">
             <Gauge size={18} aria-hidden className="text-accent" />
             SAANJH
-          </span>
+          </Link>
         </div>
         <div className="min-w-0 flex-1">
           {dt && <Breadcrumb items={[{ label: dt.circle }, { label: dt.division }, { label: dt.subdivision },
-            { label: dt.name, onClick: loc.pathname !== "/" ? () => nav("/") : undefined }]} />}
+          { label: dt.name, onClick: loc.pathname !== "/overview" ? () => nav("/overview") : undefined }]} />}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
           {date && (
@@ -123,7 +148,10 @@ export default function Shell() {
           </div>
         </nav>
         {mobileNav && (
-          <nav aria-label="Main" className="absolute inset-x-0 top-0 z-30 border-b border-rule bg-raised shadow-float lg:hidden">{navList}</nav>
+          <>
+            <div className="fixed inset-0 z-20 bg-black/25 lg:hidden" aria-hidden onClick={() => setMobileNav(false)} />
+            <nav aria-label="Main" className="absolute inset-x-0 top-0 z-30 border-b border-rule bg-raised shadow-float lg:hidden">{navList}</nav>
+          </>
         )}
         <main className="min-w-0 flex-1 px-4 py-4 lg:px-6">
           <Outlet />

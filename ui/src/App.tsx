@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Shell from "./console/Shell";
 import Overview from "./console/Overview";
+import CityGrid from "./console/CityGrid";
 import Events from "./console/Events";
 import EventDetail from "./console/EventDetail";
 import Forecast from "./console/Forecast";
@@ -12,6 +13,7 @@ import WhatIf from "./console/WhatIf";
 import Settings from "./console/Settings";
 import DesignPage from "./pages/DesignPage";
 import ServiceBlueprint from "./pages/ServiceBlueprint";
+import HomePage from "./pages/HomePage";
 import OperatorApp from "./operator/OperatorApp";
 import Messages from "./household/Messages";
 import StatusPage from "./household/StatusPage";
@@ -20,8 +22,10 @@ import Ussd from "./household/Ussd";
 export default function App() {
   return (
     <Routes>
+      <Route index element={<HomePage />} />
       <Route element={<Shell />}>
-        <Route index element={<Overview />} />
+        <Route path="overview" element={<Overview />} />
+        <Route path="city" element={<CityGrid />} />
         <Route path="events" element={<Events />} />
         <Route path="events/:id" element={<EventDetail />} />
         <Route path="forecast" element={<Forecast />} />

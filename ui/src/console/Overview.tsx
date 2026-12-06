@@ -88,38 +88,38 @@ function NextWindow({ events }: { events: DEvent[] }) {
   };
   return (
     <div onKeyDown={onKey} tabIndex={-1} className="outline-none">
-    <Panel title="Next deficit window" actions={<StatusBadge status={next.status === "cancelled" ? "offline" : "warn"} label={next.status === "verified" ? "Plan ready" : next.status === "approved" ? "Plan approved" : next.status === "cancelled" ? "Cancelled" : "Plan ready"} />}>
-      <div className="flex flex-col gap-4 p-4">
-        <div>
-          <p className="num text-xl font-semibold">{next.start}–{next.end} IST</p>
-          <p className="text-sm text-muted">{fmtDate(next.date)} · {next.id}</p>
+      <Panel title="Next deficit window" actions={<StatusBadge status={next.status === "cancelled" ? "offline" : "warn"} label={next.status === "verified" ? "Plan ready" : next.status === "approved" ? "Plan approved" : next.status === "cancelled" ? "Cancelled" : "Plan ready"} />}>
+        <div className="flex flex-col gap-4 p-4">
+          <div>
+            <p className="num text-xl font-semibold">{next.start}–{next.end} IST</p>
+            <p className="text-sm text-muted">{fmtDate(next.date)} · {next.id}</p>
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <Reading label="Gap, forecast P50" value={fmt.num1(p50)} unit="kW" />
+            <Reading label="Gap, forecast P90" value={fmt.num1(p90)} unit="kW" />
+            <Reading label="Gap, measured peak" value={fmt.num1(next.peak_gap_kw)} unit="kW" />
+          </div>
+          <div>
+            <h3 className="mb-2 text-sm font-semibold">Recommended plan</h3>
+            <ol className="flex flex-col gap-2">
+              {(fc.plan ?? []).map((s, i) => (
+                <li key={i} className="grid grid-cols-[20px_1fr] gap-2 text-sm">
+                  <span className="num text-muted">{i + 1}.</span>
+                  <span><b className="font-semibold">{s.step}</b><br /><span className="text-muted">{s.detail}</span></span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="primary" loading={approve.isPending} disabled={decided} onClick={() => approve.mutate()}
+              data-shortcut="approve">{next.status === "approved" ? "Plan approved" : "Approve plan"}</Button>
+            <Button variant="secondary" disabled={next.status === "cancelled"} onClick={() => setModify(true)}>Modify</Button>
+            <Button variant="quiet" onClick={() => nav(`/events/${next.id}`)}>Open event</Button>
+          </div>
+          <ModifyPlanDialog open={modify} onOpenChange={setModify} event={next} />
+          <p className="text-xs text-muted">Press <kbd className="font-cond">a</kbd> while this panel has focus to approve.</p>
         </div>
-        <div className="grid grid-cols-3 gap-3">
-          <Reading label="Gap, forecast P50" value={fmt.num1(p50)} unit="kW" />
-          <Reading label="Gap, forecast P90" value={fmt.num1(p90)} unit="kW" />
-          <Reading label="Gap, measured peak" value={fmt.num1(next.peak_gap_kw)} unit="kW" />
-        </div>
-        <div>
-          <h3 className="mb-2 text-sm font-semibold">Recommended plan</h3>
-          <ol className="flex flex-col gap-2">
-            {(fc.plan ?? []).map((s, i) => (
-              <li key={i} className="grid grid-cols-[20px_1fr] gap-2 text-sm">
-                <span className="num text-muted">{i + 1}.</span>
-                <span><b className="font-semibold">{s.step}</b><br /><span className="text-muted">{s.detail}</span></span>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="primary" loading={approve.isPending} disabled={decided} onClick={() => approve.mutate()}
-            data-shortcut="approve">{next.status === "approved" ? "Plan approved" : "Approve plan"}</Button>
-          <Button variant="secondary" disabled={next.status === "cancelled"} onClick={() => setModify(true)}>Modify</Button>
-          <Button variant="quiet" onClick={() => nav(`/events/${next.id}`)}>Open event</Button>
-        </div>
-        <ModifyPlanDialog open={modify} onOpenChange={setModify} event={next} />
-        <p className="text-xs text-muted">Press <kbd className="font-cond">a</kbd> while this panel has focus to approve.</p>
-      </div>
-    </Panel>
+      </Panel>
     </div>
   );
 }
@@ -133,10 +133,10 @@ function ElementDrawer({ el, onClose, b }: { el: SldElement | null; onClose: () 
   };
   const rows: [string, string][] =
     el.kind === "incomer" ? [["Supply limit", b.allocation_kw != null ? fmt.kw(b.allocation_kw) : "No limit"], ["Cut ordered", fmt.pct(b.cut_pct)], ["Breaker", "Closed"]]
-    : el.kind === "dt" ? [["Loading", fmt.pct(b.loading_pct)], ["Net load", fmt.kw(b.net_kw)], ["Demand before PV", fmt.kw(b.demand_kw)], ["Rooftop PV", fmt.kw(b.pv_kw)], ["Tail-end voltage", fmt.volts(b.tail_voltage_v)], ["R / Y / B current", b.phase_a.map((a) => fmt.amps(a)).join(" / ")]]
-    : el.kind === "battery" ? [["State of charge", fmt.pct(b.battery_soc_pct)], ["Power", b.battery_kw >= 0 ? `${fmt.kw(b.battery_kw)} out` : `${fmt.kw(-b.battery_kw)} in`]]
-    : el.kind === "gateway" ? [["Backhaul", "Connected"], ["Plan", b.event_id ? `Running ${b.event_id}` : "Standby"], ["Inverter relays carrying", fmt.kw(b.relay_kw)], ["Appliances deferred", fmt.kw(b.appliance_kw)]]
-    : [["Load", fmt.kw((b.feeder_kw ?? [])[el.index])], ["Homes on band", String((b.feeder_banded ?? [])[el.index] ?? 0)], ["Homes disconnected", String((b.feeder_shed ?? [])[el.index] ?? 0)]];
+      : el.kind === "dt" ? [["Loading", fmt.pct(b.loading_pct)], ["Net load", fmt.kw(b.net_kw)], ["Demand before PV", fmt.kw(b.demand_kw)], ["Rooftop PV", fmt.kw(b.pv_kw)], ["Tail-end voltage", fmt.volts(b.tail_voltage_v)], ["R / Y / B current", b.phase_a?.map((a) => fmt.amps(a)).join(" / ") ?? "n/a"]]
+        : el.kind === "battery" ? [["State of charge", fmt.pct(b.battery_soc_pct)], ["Power", b.battery_kw >= 0 ? `${fmt.kw(b.battery_kw)} out` : `${fmt.kw(-b.battery_kw)} in`]]
+          : el.kind === "gateway" ? [["Backhaul", "Connected"], ["Plan", b.event_id ? `Running ${b.event_id}` : "Standby"], ["Inverter relays carrying", fmt.kw(b.relay_kw)], ["Appliances deferred", fmt.kw(b.appliance_kw)]]
+            : [["Load", fmt.kw((b.feeder_kw ?? [])[el.index])], ["Homes on band", String((b.feeder_banded ?? [])[el.index] ?? 0)], ["Homes disconnected", String((b.feeder_shed ?? [])[el.index] ?? 0)]];
   return (
     <Drawer open onOpenChange={(o) => !o && onClose()} title={titles[el.kind]} subtitle={`Readings at ${b.time} IST (simulated)`}>
       <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-base">

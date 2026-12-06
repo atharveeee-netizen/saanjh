@@ -54,14 +54,14 @@ export default function Forecast() {
         <EmptyState title="No forecast for this day" body="Forecasts start on day 28 of the year, after four weeks of history. Choose a later replay day." />
       ) : (
         <>
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
-            <Panel title="Deficit forecast, next 24 hours">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
+            <Panel title="Deficit forecast, next 24 hours" className="min-w-0">
               <div className="p-4">
                 {deficit && <TimeSeriesChart {...deficit} yLabel="Deficit" height={240}
                   summary={`Forecast deficit for ${fmtDate(day.date)}: evening P50 ${fmt.kwh(fc.evening_deficit_kwh?.["0.5"])}, P90 ${fmt.kwh(fc.evening_deficit_kwh?.["0.9"])}.`} />}
               </div>
             </Panel>
-            <Panel title="What we'll do">
+            <Panel title="What we'll do" className="min-w-0">
               <div className="flex flex-col gap-4 p-4">
                 <div className="grid grid-cols-3 gap-3">
                   <Reading label="Evening deficit P50" value={fmt.num1(fc.evening_deficit_kwh?.["0.5"])} unit="kWh" />
@@ -82,8 +82,8 @@ export default function Forecast() {
               </div>
             </Panel>
           </div>
-          <Panel title="Unmanaged demand against forecast">
-            <div className="p-4">
+          <Panel title="Unmanaged demand against forecast" className="min-w-0">
+            <div className="overflow-x-auto p-4">
               {demand && <TimeSeriesChart {...demand} yLabel="Power" height={240}
                 summary={`Unmanaged demand and its day-ahead forecast for ${fmtDate(day.date)}.`} />}
             </div>
@@ -92,7 +92,7 @@ export default function Forecast() {
       )}
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <Panel title="Accuracy over the test year (simulated DT)">
+        <Panel title="Accuracy over the test year (simulated DT)" className="min-w-0">
           {acc ? (
             <Table caption="Forecast accuracy by model" density="compact" data={Object.entries(acc).map(([k, v]) => ({ model: k, ...v }))}
               columns={[
@@ -104,7 +104,7 @@ export default function Forecast() {
           ) : <div className="p-4"><Skeleton className="h-24" /></div>}
           <p className="px-4 pb-3 pt-2 text-xs text-muted">MASE below 1 beats repeating yesterday's profile. A well-calibrated P10–P90 band covers 80% of blocks.</p>
         </Panel>
-        <Panel title="Value of the forecast for the battery reserve">
+        <Panel title="Value of the forecast for the battery reserve" className="min-w-0">
           {dv ? (
             <Table caption="Reserve policy comparison" density="compact"
               data={Object.entries(dv).map(([k, v]) => ({ policy: k, ...v }))}
