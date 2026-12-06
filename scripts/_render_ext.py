@@ -282,27 +282,75 @@ def _sens_row(res, name, param, value):
     return next((r for r in rows if str(r["value"]) == str(value)), None)
 
 
+def _gains(s):
+    b, ph, nb, v = s["baseline"], s.get("baseline_per_home"), s.get("saanjh_no_battery"), s["saanjh"]
+    if ph is None or nb is None:
+        return None
+    gb, gp, gn, gs = _pc(b), _pc(ph), _pc(nb), _pc(v)
+    return (gb, gp, gn, gs), {"granularity": gp - gb, "coordination": gn - gp, "battery": gs - gn}
+
+
+def _deficit_share(a):
+    try:
+        return a[next(iter(a))]["calibration"].get("deficit_share")
+    except (StopIteration, KeyError):
+        return None
+
+
 def render_headline(res):
-    """Headline: regime DT-level allocation (four policies, battery share of the gain), the
-    precondition, the feeder-opening comparison, the economics and the shortfall-only scope."""
+    """Short headline (about 120 words): the precondition, the four-policy availability for
+    each DT under DT-level allocation (regime A), the +0 under 11 kV feeder opening, the
+    battery share of the gain and the shortfall-only scope. Detail: render_headline_detail."""
+    ann = res["annual"]
+    a = ann["scenarios"]
+    parts = ["**Precondition: these results hold only if the DISCOM allocates a supply shortfall per transformer, "
+             "keeping the 11 kV feeder on (regime A), instead of opening whole 11 kV feeders as is common today.**",
+             "Essential supply kept during shortfall time (LT-feeder rotation → per-home rotation → SAANJH without "
+             "its battery → SAANJH):"]
+    rows, batt, feeder, batt_top = [], [], [], True
+    for n, s in a.items():
+        g = _gains(s)
+        if g is None:
+            continue
+        (gb, gp, gn, gs), gains = g
+        rows.append(f"{_lc(SCEN[n])} {pct_text(gb)} → {pct_text(gp)} → {pct_text(gn)} → {pct_text(gs)}")
+        batt.append(f"{gains['battery']:.1f} of {gs - gb:.1f} points")
+        batt_top = batt_top and max(gains, key=gains.get) == "battery"
+        rb = s.get("regimes", {}).get("feeder_opening", {})
+        if "saanjh" in rb and "baseline" in rb:
+            feeder.append(f"{_pc(rb['saanjh']) - _pc(rb['baseline']):+.1f}")
+    parts.append("; ".join(rows) + ".")
+    parts.append(("The community battery gives the largest share of the gain" if batt_top
+                  else "The community battery's share of the gain is") + f" ({' and '.join(batt)}).")
+    if feeder:
+        added = (f"{feeder[0]} points on {'both DTs' if len(feeder) == 2 else 'every DT'}" if len(set(feeder)) == 1
+                 else f"{' / '.join(feeder)} points")
+        parts.append(f"Under 11 kV feeder opening, today's practice, SAANJH adds {added}.")
+    parts.append(f"Shortfall outages only; fault outages excluded. Mean of {ann['seeds']} runs; SIMULATED. "
+                 "Detail below.")
+    return " ".join(parts)
+
+
+def render_headline_detail(res):
+    """Detail behind the headline: outage hours, meter trips, the right-sized battery, the
+    feeder-opening comparison, the economics and the deficit-share scope, per DT."""
     ann = res["annual"]
     a = ann["scenarios"]
     ec = res.get("economics", {}).get("scenarios", {})
-    parts = ["**These results hold only if the DISCOM allocates a supply shortfall per transformer (keeping the "
-             "11 kV feeder on) instead of opening whole 11 kV feeders, as is common today.**"]
+    parts = []
     for n, s in a.items():
         b, ph, nb, v = s["baseline"], s.get("baseline_per_home"), s.get("saanjh_no_battery"), s["saanjh"]
-        if ph is None or nb is None:
+        g = _gains(s)
+        if g is None:
             continue
-        gb, gp, gn, gs = _pc(b), _pc(ph), _pc(nb), _pc(v)
-        gains = {"granularity": gp - gb, "coordination": gn - gp, "battery": gs - gn}
+        (gb, gp, gn, gs), gains = g
         top = max(gains, key=gains.get)
         why = {"battery": "most of the gain comes from the community battery",
                "granularity": "most of the gain comes from switching homes one at a time (granularity), not from SAANJH",
                "coordination": "most of the gain comes from SAANJH's coordination of household flexibility"}[top]
         trips = v.get("meter_trips_per_affected_home_event") or {}
         txt = (
-            f"Under that DT-level allocation, on the simulated {_lc(SCEN[n])} ({s['homes']} homes), essential "
+            f"Under DT-level allocation (regime A), on the simulated {_lc(SCEN[n])} ({s['homes']} homes), essential "
             f"supply was kept during {pct_text(gb)} of shortfall time with today's LT-feeder rotation, "
             f"{pct_text(gp)} with per-home rotation at the same smart-meter granularity SAANJH uses, "
             f"{pct_text(gn)} with SAANJH without its community battery and {pct_text(gs)} with SAANJH (100 kWh "
@@ -336,21 +384,18 @@ def render_headline(res):
                     f"{-m['discom_margin']['grid_served_per_kwh']:.1f}, so the case is societal: it breaks even at a "
                     f"blended value of lost load of {_voll(m['societal']['voll_breakeven_per_kwh'])}.")
         parts.append(txt)
-    ds = None
-    try:
-        ds = a[next(iter(a))]["calibration"].get("deficit_share")
-    except (StopIteration, KeyError):
-        pass
+    ds = _deficit_share(a)
     parts.append(
         f"All outage hours are shortfall outages only: fault outages are excluded (the model attributes "
         f"deficit_share = {ds if ds is not None else 0.5:.0%} of ESMI outage minutes to supply shortfall). "
         f"Mean of {ann['seeds']} Monte Carlo runs (feeder-opening regime: "
         f"{ann.get('regimes', {}).get('feeder_opening', {}).get('seeds', '–')}); SIMULATED on inputs calibrated "
         "to real data.")
-    return " ".join(parts)
+    return "\n\n".join(parts)
 
 
 EXTRA["headline"] = render_headline
+EXTRA["headline_detail"] = render_headline_detail
 
 
 def render_readme_results(res):
