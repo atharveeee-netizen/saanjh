@@ -51,7 +51,7 @@ const en: Dict = {
   tenure: "Is the house their own or rented?", owner: "Own house", tenant: "Rented",
   owner_consent: "The house owner also agreed (needed before a relay is wired in a rented house)",
   owner_contact: "Owner's name and phone", owner_needed: "For a rented house with an inverter, record the owner's agreement first.",
-  sent_local: "Demo – no server; kept in local sent log", sent_log: "Sent log on this phone", attached: "Attached",
+  sent_local: "Demo – no server; kept in local sent log", sent_local_short: "Demo · kept on phone", sent_log: "Sent log on this phone", attached: "Attached",
 };
 const hi: Dict = {
   today: "आज", enrol: "नामांकन", install: "रिले लगाना", battery: "बैटरी", payouts: "भुगतान",
@@ -99,7 +99,7 @@ const hi: Dict = {
   tenure: "घर अपना है या किराये का?", owner: "अपना घर", tenant: "किराये का",
   owner_consent: "मकान मालिक ने भी हाँ कहा (किराये के घर में रिले लगाने से पहले ज़रूरी)",
   owner_contact: "मकान मालिक का नाम और फोन", owner_needed: "किराये के घर में इन्वर्टर है तो पहले मालिक की सहमति दर्ज करें।",
-  sent_local: "डेमो: सर्वर नहीं; इस फोन की भेजी-सूची में रखा", sent_log: "इस फोन पर भेजी गई सूची", attached: "जुड़ा",
+  sent_local: "डेमो: सर्वर नहीं; इस फोन की भेजी-सूची में रखा", sent_local_short: "डेमो · फोन में रखा", sent_log: "इस फोन पर भेजी गई सूची", attached: "जुड़ा",
 };
 const mr: Dict = {
   today: "आज", enrol: "नोंदणी", install: "बसवणूक", battery: "बॅटरी", payouts: "मिळणारी रक्कम",
@@ -147,7 +147,7 @@ const mr: Dict = {
   tenure: "घर स्वतःचे आहे की भाड्याचे?", owner: "स्वतःचे घर", tenant: "भाड्याचे",
   owner_consent: "घरमालकानेही होकार दिला (भाड्याच्या घरात रिले बसवण्यापूर्वी आवश्यक)",
   owner_contact: "घरमालकाचे नाव आणि फोन", owner_needed: "भाड्याच्या घरात इन्व्हर्टर असल्यास आधी मालकाची संमती नोंदवा.",
-  sent_local: "डेमो: सर्व्हर नाही; या फोनच्या पाठवलेल्या यादीत ठेवले", sent_log: "या फोनवरील पाठवलेली यादी", attached: "जोडले",
+  sent_local: "डेमो: सर्व्हर नाही; या फोनच्या पाठवलेल्या यादीत ठेवले", sent_local_short: "डेमो · फोनमध्ये ठेवले", sent_log: "या फोनवरील पाठवलेली यादी", attached: "जोडले",
 };
 const DICTS: Record<Lang, Dict> = { en, hi, mr };
 export const t = (lang: Lang, key: string) => DICTS[lang][key] ?? en[key] ?? key;

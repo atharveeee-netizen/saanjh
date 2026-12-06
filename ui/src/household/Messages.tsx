@@ -51,11 +51,14 @@ export default function Messages() {
     : typeof rate === "number" && Number.isFinite(rate) ? rupees((MINS / 60) * rate) // ₹ per home-hour on the band × hours (economics config)
     : null;
   const m = messages(lang, { s, e, d, mins: MINS, money, inverter, bandW: BAND_W });
-  // The example meter trip happens inside the window (start + 45 min), never before it.
+  // The example meter trip happens inside the window (its midpoint, at most 45 min in), never before or after it.
   const tripAt = (() => {
-    const m = /^(\d{1,2}):(\d{2})$/.exec(s);
-    if (!m) return s;
-    const t = (Number(m[1]) * 60 + Number(m[2]) + 45) % (24 * 60);
+    const ms = /^(\d{1,2}):(\d{2})$/.exec(s), me = /^(\d{1,2}):(\d{2})$/.exec(e);
+    if (!ms) return s;
+    const a = Number(ms[1]) * 60 + Number(ms[2]);
+    let b = me ? Number(me[1]) * 60 + Number(me[2]) : a + 90;
+    if (b <= a) b += 24 * 60;
+    const t = (a + Math.min(45, Math.floor((b - a) / 2 / 5) * 5)) % (24 * 60);
     return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
   })();
   const flows: [Key, string, string][] = [

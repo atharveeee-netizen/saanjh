@@ -326,17 +326,18 @@ function SyncBadge({ lang, q }: { lang: Lang; q: ReturnType<typeof useOfflineQue
   const label = q.state === "offline" ? `${t(lang, "offline")} · ${n} ${t(lang, "waiting_sync")}`
     : q.state === "syncing" ? t(lang, "syncing")
     : q.state === "synced" ? t(lang, "synced")
-    : q.state === "sent-local" ? t(lang, "sent_local")
+    : q.state === "sent-local" ? t(lang, "sent_local_short")
     : `${n} ${t(lang, "waiting_sync")}`;
   return (
     <button onClick={() => void q.sync()} disabled={!q.online || !n} data-testid="sync-badge" data-state={q.state} data-queued={n} data-sent={q.sent.length}
-      className="flex min-h-[36px] items-center gap-1 text-left text-xs" aria-live="polite"
+      className="flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap text-left text-xs" aria-live="polite"
       title={q.error ?? (q.demo ? t(lang, "sent_local") : undefined)}>
       {q.state === "synced" || q.state === "sent-local" ? <Cloud size={14} className="text-ok" aria-hidden />
         : q.state === "syncing" ? <Loader2 size={14} className="animate-spin" aria-hidden />
         : q.state === "offline" ? <CloudOff size={14} className="text-warn" aria-hidden />
         : <RefreshCw size={14} className="text-warn" aria-hidden />}
       {label}
+      {q.state === "sent-local" && <span className="sr-only"> ({t(lang, "sent_local")})</span>}
     </button>
   );
 }

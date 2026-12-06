@@ -54,6 +54,8 @@ export function SldcIntake({ rows }: { rows: FleetRow[] }) {
   const out = useMemo(() => allocateCut(sldcDts, ins), [sldcDts, feeder, mwNum, from, to, feederOpen, pf]); // eslint-disable-line react-hooks/exhaustive-deps
   const res = out.ok ? out : null;
   const refMissing = !ins.ref;
+  // Only flag the empty reference once the operator has left the field or tried to log/apply.
+  const [refTouched, setRefTouched] = useState(false);
   // Caps below a DT's essential floor disconnect homes: Apply needs an explicit acknowledgement of that
   // allocation. Any change to the split (MW, window, feeder) clears it.
   const offRows = res && !res.feederOpen ? res.rows.filter((r) => r.homes_off > 0) : [];
@@ -64,6 +66,7 @@ export function SldcIntake({ rows }: { rows: FleetRow[] }) {
   const unmet = res && !res.feederOpen && res.unmet_kw > 0.05 ? res.unmet_kw : 0;
 
   const apply = async () => {
+    if (refMissing) setRefTouched(true);
     if (!res || res.feederOpen || refMissing || !operator || (needsAck && !ack)) return;
     setBusy(true);
     const applied: string[] = [], noPlan: string[] = [];
@@ -95,6 +98,7 @@ export function SldcIntake({ rows }: { rows: FleetRow[] }) {
     }
   };
   const logOnly = () => {
+    if (refMissing) setRefTouched(true);
     if (refMissing || !res) return;
     appendSldcLog({ ref: ins.ref, received, feeder, mw: mwNum, from, to, feeder_open: feederOpen, logged_at: replayStamp(date, block), logged_by: operator || "Operator not set", applied: [], no_plan: [] });
     toast({ title: "Instruction logged", body: `${ins.ref}: ${feeder}, ${mw} MW, ${from}-${to} IST.` });
@@ -110,8 +114,9 @@ export function SldcIntake({ rows }: { rows: FleetRow[] }) {
           "Apply caps" adds the cap to each DT's pending plan as a modification awaiting approval.
         </p>
         <form className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(e) => e.preventDefault()}>
-          <TextField id="sldc-ref" label="Instruction reference" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="e.g. ALDC/LKO/2023/0412"
-            error={refMissing ? "Required to log or apply." : undefined} />
+          <TextField id="sldc-ref" label="Instruction reference" value={ref} onChange={(e) => setRef(e.target.value)} onBlur={() => setRefTouched(true)} placeholder="e.g. ALDC/LKO/2023/0412"
+            error={refMissing && refTouched ? "Required to log or apply." : undefined}
+            hint={refMissing && !refTouched ? "Required before the caps can be logged or applied." : undefined} />
           <TextField id="sldc-received" label="Received at (IST)" type="time" value={received} onChange={(e) => setReceived(e.target.value)} />
           <Select id="sldc-feeder" label="11 kV feeder" value={feeder} onValueChange={setFeeder}
             options={feeders.map((f) => ({ value: f, label: f }))} />
