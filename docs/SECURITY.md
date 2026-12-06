@@ -117,7 +117,7 @@ Under India's **Digital Personal Data Protection (DPDP) Act 2023**, smart-meter 
 | Sequence horizon reached | `key_rotation_due` event / live-summary flag | none | Rotate the key (§3.4) |
 | Gateway tampering or missing heartbeat | Cloud M&V detects backhaul silence + DT meter mismatch | Energised nodes return to grid within 180 s (heartbeat) and at most 3600 s (command cap); smart meters keep approved profile | Dispatch local operator to inspect DT enclosure tamper switch |
 
-**Automated checks today:** `tests/test_gateway_protocol.py`, `tests/test_gateway_live.py`, `tests/test_gateway_ack_replay.py` (replayed ACKs, seq-jump bound, persisted telemetry window, key rotation, sync cancel), `tests/test_gateway_lora_driver.py`, `tests/test_gateway_airtime.py`, `tests/test_api.py` (auth and bounds), `tests/test_fault_injection.py`, `tests/test_remediation.py` (GW-01..GW-08), and the 82 native firmware tests (`pio test -e native`).
+**Automated checks today:** `tests/test_gateway_protocol.py`, `tests/test_gateway_live.py`, `tests/test_gateway_ack_replay.py` (replayed ACKs, seq-jump bound, persisted telemetry window, key rotation, sync cancel), `tests/test_gateway_lora_driver.py`, `tests/test_gateway_airtime.py`, `tests/test_api.py` (auth and bounds), `tests/test_fault_injection.py`, `tests/test_remediation.py` (GW-01..GW-08), and the 95 native firmware tests (`pio test -e native`).
 
 **Pre-pilot security verification gate (open):**
 * Coverage-guided fuzzing of `saanjh_protocol.cpp` and `gateway/protocol.py` decoders.

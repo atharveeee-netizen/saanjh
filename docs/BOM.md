@@ -88,8 +88,10 @@ scales to a production per-home cost.
 ## Planned add-on: battery-enclosure safety monitor (wired, not yet integrated)
 
 The team has wired these breakouts to a RAK4631 on the bench (shared I²C bus and power
-through lever connectors). They are **not** part of the node above, and the SAANJH firmware
-does not read them yet: integrating them is the next step. The team's hardware clip shows the
+through lever connectors). They are **not** part of the node above. The bench image
+(`env:bench1`) lists them in a boot-time I²C inventory and reads the TMP117 for `temp_c` and
+a battery-temperature discharge interlock; it reads nothing else from them, and integrating the
+monitor is the next step ([`BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md#wired-sensor-kit)). The team's hardware clip shows the
 wired kit, not a powered run. They are listed so the parts in that clip match the documentation.
 
 | Part (in hand) | Planned role | Caveat |

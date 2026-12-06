@@ -564,9 +564,10 @@ runs the Python service:
 software replay with no hardware.
 
 **What is verified.**
-- **Firmware.** The node images and the `bench1` image build. 82 native C++ tests pass:
+- **Firmware.** The node images and the `bench1` image build. 95 native C++ tests pass:
   CRC and golden frames, SHA-256 and HMAC vectors, anti-replay, the 70.0% boundary,
-  opt-out, expiry, heartbeat, power limit, plausibility, coulomb counting and OCV.
+  opt-out, expiry, heartbeat, power limit, plausibility, coulomb counting, OCV and the
+  battery-temperature interlock.
 - **Seeded software replay.** A six-hour, three-node replay (seed 7, 2% loss) receives
   1,053 of 1,080 telemetry frames (97.5%). All 19 commands are delivered and
   acknowledged; 18 are accepted and 1 is refused (node 102 had just opted out). The mean

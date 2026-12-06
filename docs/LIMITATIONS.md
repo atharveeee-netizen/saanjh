@@ -22,7 +22,7 @@ from `simulation/results/results.json` by `scripts/render_results.py`.
 | SAANJH raises essential-supply availability and cuts outage hours on two simulated DTs, against today's practice and against per-home rotation | **SIMULATED**, calibrated inputs, 30 seeds | `simulation/results/results.json` → `annual`; README results block |
 | Most of the gain comes from the community battery, not from coordination | **SIMULATED** (`saanjh_no_battery` policy) | same |
 | 11 kV feeder-open events are outside any DT-level scheme | **SIMULATED**: regime B opens the feeder for every shortfall event (share 1.0); intermediate shares are assumed and appear only in the sensitivity sweep | `annual.scenarios.*.regimes`, `feeder_trip_model` |
-| The 70% reserve is enforced by the node and by the gateway | **TESTED**: 82 native C++ tests and Python safety tests; firmware-enforced on an *estimated* SoC (OCV + coulomb counting) | `firmware/rak4631_node/test/`, `tests/test_gateway_safety.py` |
+| The 70% reserve is enforced by the node and by the gateway | **TESTED**: 95 native C++ tests and Python safety tests; firmware-enforced on an *estimated* SoC (OCV + coulomb counting) | `firmware/rak4631_node/test/`, `tests/test_gateway_safety.py` |
 | Commands are authenticated and replays refused | **TESTED** (protocol v2, HMAC-SHA256 truncated to 4 bytes, sequence window). Authenticated, **not encrypted**; see the security limits below | `tests/test_remediation.py -k GW03`, native HMAC/replay tests |
 | A three-node LoRa control path delivers telemetry and commands | **SEEDED SOFTWARE REPLAY** (no hardware); latency and loss are seeded draws | `gateway/data/replay_summary.json` |
 | The production decoder, anti-replay, reserve stop, opt-out and heartbeat run on the real MCU | **BENCH-PENDING**: `env:bench1` builds and passes 7/7 in loopback on the host; it has not yet been flashed and run on the board | [`firmware/rak4631_node/BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md) |
@@ -38,7 +38,7 @@ evidence.
 ## Hardware: what exists and what is pending
 
 * **Firmware.** Three node images (`node101..103`) and the bench image (`bench1`) build.
-  82 native tests pass (`pio test -e native`).
+  95 native tests pass (`pio test -e native`).
 * **One-board bench demonstrator** ([`BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md)).
   One RAK4631 on a USB-C WisBlock base with a TMP117 sensor. `scripts/bench_demo.py` plays
   the gateway over USB serial.

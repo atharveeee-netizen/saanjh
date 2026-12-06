@@ -155,7 +155,7 @@ Open `#/operator` once while online. Then, in DevTools → Network, select **Off
 
 ### 4:30–5:00: limits (`docs/LIMITATIONS.md`)
 
-> "The control logic is tested: 82 firmware tests and the Python safety tests. The
+> "The control logic is tested: 95 firmware tests and the Python safety tests. The
 > annual benefit is simulated on calibrated data. The gateway evidence is a seeded
 > software replay, not radio. A one-board bench demonstrator exists; the full bench,
 > with radio link, battery, relay and current sensor, is still pending. As a DISCOM
@@ -192,7 +192,7 @@ Firmware tests:
 
 ```bash
 cd firmware/rak4631_node
-pio test -e native            # 82 test cases, 82 succeeded
+pio test -e native            # 95 test cases, 95 succeeded
 ```
 
 ## One-board bench insert (only if it has been run on the board)

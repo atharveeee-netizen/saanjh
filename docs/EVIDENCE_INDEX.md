@@ -95,7 +95,7 @@ headline.
 | SQLite backup and restore | `gateway/backup.py`, `tests/test_backup.py` | `pytest tests/test_backup.py -q` | TESTED |
 | Fault injection and soak invariants | `tests/test_fault_injection.py`, `tests/test_soak.py` | `pytest tests/test_fault_injection.py tests/test_soak.py -q` | TESTED |
 | Python suite | `tests/` | `pytest -q` | 261 collected |
-| Native firmware suite | `firmware/rak4631_node/test/` | `pio test -e native` | 82 passed |
+| Native firmware suite | `firmware/rak4631_node/test/` | `pio test -e native` | 95 passed |
 | Firmware images build | `platformio.ini` | `export SAANJH_LORA_KEY_HEX=<64 hex>; pio run -e node101 -e node102 -e node103 -e bench1` | TESTED |
 
 ## 5. Hardware evidence status
@@ -103,7 +103,7 @@ headline.
 | Check | Status | Where |
 |---|---|---|
 | Node images and the `bench1` image build | TESTED | CI firmware job; `pio run` |
-| Protocol, controller, HMAC and battery logic | TESTED (82 native tests) | `firmware/rak4631_node/test/` |
+| Protocol, controller, HMAC and battery logic | TESTED (95 native tests) | `firmware/rak4631_node/test/` |
 | One-board demonstrator: decoder, anti-replay, reserve stop, opt-out, heartbeat on the real MCU | BENCH-PENDING (passes 7/7 in loopback on the host; not yet flashed and run) | [`BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md) |
 | Control-path bench build: second radio, INA226, relay, LiFePO4 pack, dummy load | BENCH-PENDING (parts not assembled) | [`HARDWARE.md`](HARDWARE.md) |
 | Physical relay transfer | BENCH-PENDING | same |

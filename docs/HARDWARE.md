@@ -76,6 +76,42 @@ Use a common ground between the 12 V adapter, the battery and the RAK4631. Do
 **not** connect the 12 V pack to the RAK4631 3V3 pin. Fuse the battery positive
 close to the pack.
 
+## Wired bench sensor kit (`env:bench1`)
+
+The team's bench board is a RAK4631 on a USB-C WisBlock base (likely RAK19007) with
+a wired I²C kit. Only the TMP117 has a role in SAANJH; the rest is listed so the
+wiring can be checked, in line with [`BOM.md`](BOM.md#planned-add-on-battery-enclosure-safety-monitor-wired-not-yet-integrated),
+which keeps CO₂, the microphone and the accelerometer out of the node.
+
+| Part | Bus / address | What the firmware does with it |
+|---|---|---|
+| TMP117 | I²C 0x48, ID 0x0117 | `temp_c` in telemetry (`R_TEMP_VALID`) and the reading for the battery-temperature interlock (below) |
+| BME680/688 | I²C 0x77 / 0x76, chip ID 0x61 | boot inventory only (planned: off-gas early warning) |
+| LIS3DH | I²C 0x18 / 0x19, WHO_AM_I 0x33 | boot inventory only (possible later use: enclosure tamper/tilt alert) |
+| SCD41 | I²C 0x62, CRC-checked status word | boot inventory only |
+| INA226 | I²C 0x40, manufacturer ID 0x5449 | node images: battery V/I for SoC; expected absent on the bench |
+| INMP441 mic (I²S), DS18B20 probes (1-Wire) | — | not read; a DS18B20 on the pack is the intended long-term interlock source |
+
+At boot `bench1` prints one `#` line per part (`ok`, `absent` or `unexpected-id`)
+and `#SENSORS` reprints them. The lines start with `#`, so
+`gateway/lora_driver.SerialDriver` skips them; no frame changes.
+
+**3V3_S rail.** On RAK19007/RAK19003 bases the WisBlock sensor slots are powered
+from the switched 3V3_S rail, enabled by **WB_IO2 (GPIO 34)**. `bench1` drives
+WB_IO2 high at boot and waits 50 ms before the I²C scan (the SCD41 needs about
+30 ms after power-up). Breakouts wired to the always-on 3V3 pin work either way.
+If a sensor on 3V3_S shows `absent`, check WB_IO2 first.
+
+**Battery-temperature interlock.** LiFePO4 must not be discharged outside its
+temperature band. `NodeController` refuses a discharge (`ACK_REFUSED_RESERVE`) and
+stops a running one (`ACK_DONE`) while the battery reading is outside
+−10…55 °C, and allows discharge again only inside −7…52 °C (3 °C hysteresis;
+`SAANJH_BATT_DISCHARGE_MIN_C`, `SAANJH_BATT_DISCHARGE_MAX_C`,
+`SAANJH_BATT_TEMP_HYST_C` in `config.h`). With no reading it has no effect. The
+node images have no temperature source yet, so there it is inactive; on the bench
+the board-mounted TMP117 stands in and reads air, not cells. Existing ACK codes are
+reused on purpose (see [`BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md#battery-temperature-interlock)).
+
 ## Radio configuration
 
 Both ends must match exactly. The firmware and `gateway/lora_driver.py` share
@@ -228,6 +264,7 @@ TX seq=1 soc=82.0 mv=13320 w=0 a=0.00 flags=0x01
 | No valid command | grid | `F_RESERVE_OK` if applicable |
 | Discharge accepted, SoC > 70% | battery | `F_RESERVE_OK \| F_RELAY_ENERGISED` |
 | SoC at or below 70.0% | grid, command refused | no `F_RESERVE_OK` |
+| Battery reading outside −10…55 °C (only when a temperature source exists) | grid; new command `ACK_REFUSED_RESERVE`, running one `ACK_DONE`; clears inside −7…52 °C | unchanged |
 | Push-button opt-out | grid immediately | `F_OPTED_OUT` |
 | INA226 missing / implausible battery | grid, discharge refused | `F_FAULT` |
 | Command duration expires | grid, `ACK_DONE` | relay bit cleared |
@@ -300,7 +337,7 @@ cd firmware/rak4631_node
 pio test -e native
 ```
 
-All 82 tests build as one native binary in `test/test_native/`, because
+All 95 tests build as one native binary in `test/test_native/`, because
 PlatformIO compiles every file under `test/` into the same program. The
 coverage is the CRC check value and v2 golden frames, SHA-256 (FIPS 180-4) and
 HMAC-SHA256 (RFC 4231) known-answer tests, rejection of bad magic / CRC / MAC /
@@ -311,7 +348,8 @@ detection, the gateway heartbeat timeout, the
 power-limit overrun stop, the coulomb-counter plausibility fault, the exact
 70.0% boundary, opt-out refusal, command expiry and keepalive/duplicate
 handling, coulomb counting, OCV interpolation and implausible battery
-handling. The watchdog lives in `main.cpp` and is compiled only for the nRF52
+handling, the battery-temperature interlock (band, hysteresis, mid-discharge
+stop, no-sensor no-op) and the bench I²C inventory decoders. The watchdog lives in `main.cpp` and is compiled only for the nRF52
 targets.
 
 On the Python side, `tests/test_gateway_live.py` replaces the radio with a fake
@@ -326,8 +364,9 @@ real cancels with fresh sequence numbers.
 
 * SoC is estimated from OCV plus coulomb counting, not a certified BMS. The
   pack's own protection board remains the last line of defence.
-* No temperature sensor is fitted; telemetry carries a placeholder 25 °C and
-  leaves `R_TEMP_VALID` clear.
+* The node images have no temperature sensor; their telemetry carries a
+  placeholder 25 °C, leaves `R_TEMP_VALID` clear, and the temperature interlock
+  is inactive. Only `bench1` reads a TMP117.
 * One relay, one load. This demonstrates the control and safety path, not a
   whole-home transfer switch.
 * LoRa P2P is deliberate for three nodes. A larger deployment needs an SX130x

@@ -169,7 +169,18 @@ The tests cover:
 * coulomb counting, OCV interpolation and implausible-battery handling;
 * the `bench1` glue (`BenchNode`): injected-SoC drain, LED mapping, hex/`#`
   line parser, TMP117 conversion and the reserve/replay/opt-out/heartbeat steps
-  over text lines.
+  over text lines;
+* the battery-temperature interlock (`BatteryTempInterlock` in
+  `node_controller.h`): in band, hot and cold refusal (`ACK_REFUSED_RESERVE`),
+  3 °C hysteresis, a stop mid-discharge (`temp_stop`, `ACK_DONE`), no effect
+  without a reading, and a lost reading holding the block;
+* the `bench1` I²C inventory (`sensor_scan.h`): TMP117 / BME68x / LIS3DH /
+  INA226 ID decoding, the Sensirion CRC-8 for the SCD41, and `#SENSORS`.
+
+The interlock and the inventory compile and are unit-tested; their first run on
+the board is pending. The node images have no temperature source yet, so the
+interlock is inactive there (see
+[`BENCH_ONE_BOARD.md`](BENCH_ONE_BOARD.md#battery-temperature-interlock)).
 
 ## Network key and protocol v2
 
