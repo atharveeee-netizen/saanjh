@@ -50,11 +50,18 @@ export function ReplayProvider({ children }: { children: React.ReactNode }) {
   const [playing, setPlaying] = useState(false);
   const [staleMeter, setStaleMeter] = useState(false);
 
+  const featuredEvent = days.find((d) => d.date === activeDate)?.featured_event ?? null;
   const defaultBlock = useMemo(() => {
     const blocks = dayQ.data?.blocks ?? [];
-    const b = blocks.find((x) => x.event_id && x.t >= 68) ?? blocks.find((x) => x.event_id);
-    return b ? Math.max(0, b.t - 4) : 68;
-  }, [dayQ.data]);
+    // Start one hour before the day's featured event (the export picks it), or the first evening event,
+    // but never inside an earlier event: the "next window" panel then opens on that event.
+    const b = (featuredEvent ? blocks.find((x) => x.event_id === featuredEvent) : undefined)
+      ?? blocks.find((x) => x.event_id && x.t >= 68) ?? blocks.find((x) => x.event_id);
+    if (!b) return 68;
+    const prior = blocks.filter((x) => x.t < b.t && x.event_id && x.event_id !== b.event_id);
+    const afterPrior = prior.length ? prior[prior.length - 1].t + 1 : 0;
+    return Math.max(0, b.t - 4, afterPrior);
+  }, [dayQ.data, featuredEvent]);
   const current = block ?? defaultBlock;
 
   useEffect(() => {

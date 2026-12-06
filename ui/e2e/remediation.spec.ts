@@ -15,14 +15,18 @@ const toBlock = (hhmm: string) => (hhmm === "24:00" ? 96 : Number(hhmm.slice(0, 
 // The event the UI opens by default: the first event on the featured day starting at or after 17:00
 // (same rule as the replay clock's default block and pickEvent()).
 const DAY_EVENTS = EVENTS.filter((e) => e.date === FEATURED_DAY.date);
-const EVO = DAY_EVENTS.find((e) => (e.start_block ?? toBlock(e.start)) >= 68) ?? DAY_EVENTS[0];
+const EVO = (FEATURED_DAY.featured_event ? DAY_EVENTS.find((e) => e.id === FEATURED_DAY.featured_event) : undefined)
+  ?? DAY_EVENTS.find((e) => (e.start_block ?? toBlock(e.start)) >= 68) ?? DAY_EVENTS[0];
 const EV = EVO.id;
 const hhmm = (b: number) => (b >= 96 ? "24:00" : `${String(Math.floor(b / 4)).padStart(2, "0")}:${String((b % 4) * 15).padStart(2, "0")}`);
 const START_B = EVO.start_block ?? toBlock(EVO.start);
 const END_B = EVO.end_block ?? START_B + EVO.duration_min / 15;
 const WINDOW = `${hhmm(START_B)}-${hhmm(Math.min(END_B, 96))}`;
 const X_FROM = hhmm(Math.max(0, START_B - 8));
-const DEFAULT_B = Math.max(0, START_B - 4); // replay clock starts one hour before the event
+// Replay clock: one hour before the event, but never inside an earlier event that day (same rule as replay.tsx).
+const PRIOR_END = Math.max(0, ...DAY_EVENTS.filter((e) => e.id !== EV && (e.start_block ?? toBlock(e.start)) < START_B)
+  .map((e) => e.end_block ?? (e.start_block ?? toBlock(e.start)) + e.duration_min / 15));
+const DEFAULT_B = Math.max(0, START_B - 4, PRIOR_END);
 const DAY_LABEL = new Date(`${FEATURED_DAY.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const END_LABEL = END_B >= 96 ? "24:00" : hhmm(END_B);
 // A past event (earlier date) and, if any, an earlier event on the featured day.
@@ -120,7 +124,8 @@ test.describe("charts use the block offset", () => {
     await expect(page.getByRole("button", { name: "Reset zoom" })).toBeVisible();
     const from = (await fig.getAttribute("data-x-from"))!;
     expect(from > "12:00").toBeTruthy();
-    await expect(fig).toHaveAttribute("data-windows", new RegExp(`^${hhmm(START_B)}-`));
+    // The featured window's shading survives the zoom (earlier events may appear clipped to the zoom start).
+    await expect(fig).toHaveAttribute("data-windows", new RegExp(`(^|,)${hhmm(START_B)}-`));
   });
 });
 
@@ -238,7 +243,7 @@ test("language switch to Marathi changes the household text", async ({ page }) =
   await expect(chat).toContainText("भारनियमन");
   await expect(chat).toContainText("चालतील");
   await expect(page.getByTestId("sms-dayahead")).toContainText("STOP");
-  await expect(page.getByTestId("sms-dayahead")).toHaveAttribute("data-parts", "1");
+  await expect(page.getByTestId("sms-dayahead")).toHaveAttribute("data-parts", /^[12]$/); // the no-inverter full-cut warning may need a second UCS-2 part
 });
 
 test("SLDC instruction: per-DT cuts add up to the requested MW", async ({ page }) => {

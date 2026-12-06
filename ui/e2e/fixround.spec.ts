@@ -18,7 +18,9 @@ const toBlock = (hhmm: string) => (hhmm === "24:00" ? 96 : Number(hhmm.slice(0, 
 const startB = (e: Ev) => e.start_block ?? toBlock(e.start);
 const endB = (e: Ev) => e.end_block ?? startB(e) + e.duration_min / 15;
 const DAY_EVENTS = EVENTS.filter((e) => e.date === FEATURED);
-const EVO = DAY_EVENTS.find((e) => startB(e) >= 68) ?? DAY_EVENTS[0];
+const FEATURED_ID = (JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "public/data/dt_DT-0423/days.json"), "utf8")) as { date: string; featured_event?: string | null }[])
+  .find((d) => d.date === FEATURED)?.featured_event;
+const EVO = (FEATURED_ID ? DAY_EVENTS.find((e) => e.id === FEATURED_ID) : undefined) ?? DAY_EVENTS.find((e) => startB(e) >= 68) ?? DAY_EVENTS[0];
 const EV = EVO.id;
 const PAST = [...EVENTS].filter((e) => e.date < FEATURED).pop()!.id;
 const hhmm = (b: number) => `${String(Math.floor((b % 96) / 4)).padStart(2, "0")}:${String((b % 4) * 15).padStart(2, "0")}`;
@@ -104,8 +106,15 @@ test.describe("D1/J7: SLDC intake into plans", () => {
     // DTs without a gateway are not offered caps.
     await expect(page.getByTestId("sldc-result")).not.toContainText("DT-0431", { timeout: 20_000 });
     // A cut close to the whole load: below the essential floor → disconnection warning with a count.
-    await page.getByLabel("Reduce by (MW)").fill("0.06");
+    // The cut that pushes a cap below the essential floor depends on the data, so sweep for it
+    // (below the combined peak; above it the intake shows "feeder would have to be opened" instead).
     const res = page.getByTestId("sldc-result");
+    let found = false;
+    for (let kw = 5; kw <= 500 && !found; kw += 2.5) {
+      await page.getByLabel("Reduce by (MW)").fill((kw / 1000).toFixed(4));
+      found = (await page.getByTestId("sldc-floor-warning").count()) > 0;
+    }
+    expect(found, "some cut below the combined peak must trigger the essential-floor warning").toBe(true);
     await expect(page.getByTestId("sldc-floor-warning")).toContainText(/Cap below essential floor → disconnections/);
     expect(Number(await res.getAttribute("data-homes-off"))).toBeGreaterThan(0);
     // A modest cut holds without disconnections, and is applied to the pending plan.
@@ -266,4 +275,13 @@ test.describe("F1: service worker picks up a deploy", () => {
       fs.writeFileSync(dtsPath, dts0);
     }
   });
+});
+
+test("reports: feeder and sub-division roll-up (SAIDI = customer minutes / homes)", async ({ page }) => {
+  await page.goto("/#/reports");
+  await page.getByRole("tab", { name: "Feeder & sub-division" }).click();
+  const panel = page.getByTestId("rollup");
+  await expect(panel).toBeVisible({ timeout: 20_000 });
+  await expect(panel.getByRole("row", { name: /Sub-division/ })).toBeVisible();
+  await expect(panel.getByRole("row", { name: /Feeder/ }).first()).toBeVisible();
 });

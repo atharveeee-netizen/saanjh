@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { useState } from "react";
-import { api, ReliabilityBlock, SYNC_HINT } from "../data/api";
+import { api, ReliabilityBlock, Rollup, SYNC_HINT } from "../data/api";
 import { useMeta } from "../data/hooks";
 import { downloadCsv } from "../design/csv";
 import { useReplay } from "../data/replay";
@@ -115,6 +115,44 @@ function ReliabilityIndices({ raw, dtId }: { raw: unknown; dtId: string }) {
   );
 }
 
+/** Feeder and sub-division roll-up for standards-of-performance returns (SAIFI/SAIDI/CAIDI across DTs). */
+function RollupPanel() {
+  const q = useQuery({ queryKey: ["rollup"], queryFn: () => api.rollup() });
+  if (q.isLoading) return <Skeleton className="h-40" />;
+  const r = q.data as Rollup | null | undefined;
+  if (!r) return <EmptyState title="Roll-up not in this data bundle" body={`The 11 kV feeder and sub-division roll-up comes from rollup.json. ${SYNC_HINT}`} />;
+  const rows = [
+    ...r.by_feeder_11kv.map((f) => ({ level: `Feeder ${f.feeder_11kv}`, dts: f.dt_ids.join(", "), homes: f.homes, b: f.baseline, s: f.saanjh })),
+    { level: `Sub-division: ${r.subdivision.name}`, dts: r.subdivision.dt_ids.join(", "), homes: r.subdivision.homes, b: r.subdivision.baseline, s: r.subdivision.saanjh },
+  ];
+  const csvRows = rows.map((x) => ({
+    level: x.level, dts: x.dts, homes: x.homes,
+    baseline_saifi: Number(x.b.saifi.toFixed(2)), baseline_saidi_min: Number(x.b.saidi_min.toFixed(1)), baseline_caidi_min: Number(x.b.caidi_min.toFixed(1)),
+    saanjh_saifi: Number(x.s.saifi.toFixed(2)), saanjh_saidi_min: Number(x.s.saidi_min.toFixed(1)), saanjh_caidi_min: Number(x.s.caidi_min.toFixed(1)),
+  }));
+  const csv = () => downloadCsv("saanjh-reliability-rollup.csv",
+    ["level", "dts", "homes", "baseline_saifi", "baseline_saidi_min", "baseline_caidi_min", "saanjh_saifi", "saanjh_saidi_min", "saanjh_caidi_min"], csvRows);
+  return (
+    <div className="flex flex-col gap-3" data-testid="rollup">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="max-w-prose text-sm text-muted">{r.label}. Interruptions are counted per outage spell. {r.note}</p>
+        <div className="flex items-center gap-2"><Basis basis={r.basis} fallback="mean_30_seeds" /><Button size="sm" icon={<Download size={14} />} onClick={csv}>Export CSV</Button></div>
+      </div>
+      <Table caption="Reliability roll-up by 11 kV feeder and sub-division" density="compact" data={rows}
+        columns={[
+          { header: "Level", accessorKey: "level" },
+          { header: "DTs", accessorKey: "dts" },
+          { header: "Homes", accessorKey: "homes", meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
+          { header: "SAIFI, baseline", id: "bs", accessorFn: (x) => x.b.saifi, meta: { align: "right" }, cell: (c) => fmt.num1(c.getValue() as number) },
+          { header: "SAIFI, SAANJH", id: "ss", accessorFn: (x) => x.s.saifi, meta: { align: "right" }, cell: (c) => fmt.num1(c.getValue() as number) },
+          { header: "SAIDI min, baseline", id: "bd", accessorFn: (x) => x.b.saidi_min, meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
+          { header: "SAIDI min, SAANJH", id: "sd", accessorFn: (x) => x.s.saidi_min, meta: { align: "right" }, cell: (c) => fmt.int(c.getValue() as number) },
+          { header: "CAIDI min, SAANJH", id: "sc", accessorFn: (x) => x.s.caidi_min, meta: { align: "right" }, cell: (c) => fmt.num1(c.getValue() as number) },
+        ]} />
+    </div>
+  );
+}
+
 export default function Reports() {
   const { dt } = useReplay();
   const [tab, setTab] = useState("reliability");
@@ -134,7 +172,7 @@ export default function Reports() {
       <div>
         <h1 className="text-lg">Reports, {dt.id}, {r.year}</h1>
         <p className="text-sm text-muted">{r.label}. Every figure is labelled: <Basis basis={annualBasis} fallback="mean_30_seeds" /> = the mean of {meta.data.annual?.seeds ?? 30} simulated years;
-          <Basis basis={r.basis} fallback="seed0_replay" /> = the one simulated year the replay days, events, monthly table and SAIFI/SAIDI come from.</p>
+          <Basis basis={r.basis} section="months" fallback="seed0_replay" /> = the one simulated year the replay days, events, monthly table and SAIFI/SAIDI come from.</p>
       </div>
       {ann && (
         <Panel title={<>Year at a glance <Basis basis={annualBasis} fallback="mean_30_seeds" /></>}>
@@ -142,7 +180,7 @@ export default function Reports() {
             <Reading label="Essential supply in deficit windows" value={fmt.frac(ann.saanjh.essential_supply_availability.mean)}
               delta={`Baseline ${fmt.frac(ann.baseline.essential_supply_availability.mean)}`} />
             <Reading label="Outage hours per home" value={fmt.num1(ann.saanjh.outage_hours_per_home.mean)} unit="h"
-              delta={<>Baseline {fmt.hours(ann.baseline.outage_hours_per_home.mean)}. Replay year: {fmt.hours(replayYear)} (baseline {fmt.hours(replayYearBase)}) <Basis basis={r.basis} fallback="seed0_replay" /></>} />
+              delta={<>Baseline {fmt.hours(ann.baseline.outage_hours_per_home.mean)}. Replay year: {fmt.hours(replayYear)} (baseline {fmt.hours(replayYearBase)}) <Basis basis={r.basis} section="months" fallback="seed0_replay" /></>} />
             <Reading label="Household-hours preserved" value={fmt.int(ann.essential_household_hours_preserved.mean)} unit="h" />
             <Reading label="Demand flexibility for DFPO" value={fmt.num1(ann.saanjh.flexibility.demand_flexibility_mwh.mean)} unit="MWh"
               delta={`+ ${fmt.num1(ann.saanjh.flexibility.community_battery_kwh.mean / 1000)} MWh from the battery`} />
@@ -154,7 +192,7 @@ export default function Reports() {
           <Tabs label="Report" value={tab} onValueChange={setTab} items={[
             { value: "reliability", label: "Monthly reliability", content: (
               <div className="flex flex-col gap-4">
-                <p className="text-sm text-muted">One simulated year <Basis basis={r.basis} fallback="seed0_replay" />: these months add up to {fmt.hours(replayYear)} per home with SAANJH, not the {fmt.hours(ann?.saanjh.outage_hours_per_home.mean)} 30-seed mean above.</p>
+                <p className="text-sm text-muted">One simulated year <Basis basis={r.basis} section="months" fallback="seed0_replay" />: these months add up to {fmt.hours(replayYear)} per home with SAANJH, not the {fmt.hours(ann?.saanjh.outage_hours_per_home.mean)} 30-seed mean above.</p>
                 <MonthlyBars months={months} a={r.months.map((m) => m.baseline_outage_hours_per_home)} b={r.months.map((m) => m.saanjh_outage_hours_per_home)}
                   labelA="Baseline outage hours per home" labelB="SAANJH outage hours per home" unit="h"
                   summary="Outage hours per home each month, baseline against SAANJH." />
@@ -168,6 +206,7 @@ export default function Reports() {
                   ]} />
               </div>) },
             { value: "indices", label: "SAIFI / SAIDI", content: <ReliabilityIndices raw={r.reliability_indices} dtId={dt.id} /> },
+            { value: "rollup", label: "Feeder & sub-division", content: <RollupPanel /> },
             { value: "dfpo", label: "Demand flexibility (DFPO)", content: (
               <div className="flex flex-col gap-4">
                 <MonthlyBars months={months} a={r.months.map((m) => m.community_battery_kwh)} b={r.months.map((m) => m.demand_flexibility_kwh)}

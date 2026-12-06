@@ -25,7 +25,7 @@ export interface Day {
   forecast: { model: string | null; available: boolean; evening_deficit_kwh: Record<string, number> | null;
     plan: { step: string; detail: string }[] | null };
 }
-export interface DayInfo { date: string; day_type: string; season: string; deficit_kwh: number; featured: boolean; events: string[] }
+export interface DayInfo { date: string; day_type: string; season: string; deficit_kwh: number; featured: boolean; events: string[]; featured_event?: string | null }
 export interface LogEntry { time: string; by: string; kind: "automatic" | "operator"; text: string }
 export interface PlanModification {
   battery_reserve_kwh?: number; band_floor_w?: number; note?: string;
@@ -80,6 +80,16 @@ export interface Report {
     community_battery_kwh: number }[];
   reliability_indices?: unknown;
   basis?: string;
+}
+
+export interface RollupCase {
+  homes: number; saifi: number; saidi_min: number; caidi_min: number; outage_hours_per_home: number;
+  customer_interruptions: number; customer_minutes: number; energy_not_served_kwh: number; essential_supply_availability: number;
+}
+export interface Rollup {
+  label: string; regime: string; basis: string; note?: string; cases?: Record<string, string>;
+  by_feeder_11kv: { feeder_11kv: string; dt_ids: string[]; homes: number; baseline: RollupCase; saanjh: RollupCase }[];
+  subdivision: { name: string; dt_ids: string[]; feeders: string[]; homes: number; baseline: RollupCase; saanjh: RollupCase };
 }
 
 export const SYNC_HINT = "Run python scripts/sync_ui_data.py from the repository root to rebuild ui/public/data.";
@@ -225,6 +235,8 @@ export interface ActContext { by: string; time: string }
 const ensureEvents = (dt: string) => staticJson(`dt_${dt}/events.json`).then((d) => checkList(`dt_${dt}/events.json`, d, guards.event));
 
 export const api = {
+  /** 11 kV feeder and sub-division roll-up (newer exports only; bundled data only, the API has no route for it). */
+  rollup: () => (API ? Promise.resolve(null) : optionalStaticJson("rollup.json")) as Promise<Rollup | null>,
   meta: () => (API ? apiJson<Record<string, any>>("/api/meta") : staticJson("meta.json").then((d) => check("meta.json", d, guards.any))),
   dts: () => (API ? apiJson<DT[]>("/api/dts") : staticJson("dts.json").then((d) => checkList("dts.json", d, guards.dt))),
   days: (dt: string) => (API ? apiJson<DayInfo[]>(`/api/dts/${dt}/days`)
