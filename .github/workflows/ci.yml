@@ -160,6 +160,9 @@ jobs:
         working-directory: ui
         run: npx playwright install --with-deps chromium
 
+      - name: Install the API backend for the API-mode e2e (e2e/api.spec.ts)
+        run: pip install $(grep -E '^(pydantic|fastapi|uvicorn)==' requirements.txt)
+
       - name: Run Playwright e2e tests
         working-directory: ui
         run: npm run test:e2e -- --workers=1 --retries=1

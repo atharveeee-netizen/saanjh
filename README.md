@@ -307,6 +307,8 @@ for what the bench proves and does not prove.
 | `SAANJH_API_TOKEN` | FastAPI | Comma-separated `token` or `token:Operator name` entries. The operator name in the decision log comes from the token |
 | `SAANJH_API_INSECURE_DEV` | FastAPI | `1` allows unauthenticated writes for a local demo |
 | `PW_CHROMIUM_PATH` | Playwright | Path to an installed Chromium, instead of `npx playwright install` |
+| `SAANJH_PYTHON` | Playwright | Python with `requirements.txt` installed; the e2e run starts the FastAPI backend with it on port 8765 for `ui/e2e/api.spec.ts` (default `python3`) |
+| `SAANJH_CORS_ORIGINS` | FastAPI | Comma-separated allowed origins. Default: the local Vite dev and preview origins (`localhost`/`127.0.0.1` on 5173, 4173, 8000) |
 | `bench1` | PlatformIO env | One-board bench demonstrator (USB serial, injected SoC, TMP117) |
 | `SAANJH_RADIO_BACKEND`, `SAANJH_SERIAL` | gateway | Radio backend (`auto`, `lorarf`, `custom`) and serial port |
 
