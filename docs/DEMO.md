@@ -76,14 +76,32 @@ shows **"Approved by Asha, SDO"**, and the button is disabled.
 ### 1:20–2:00: SLDC intake (`#/fleet`)
 
 Open `#/fleet` (the transformer list for the sub-division). Below the list, in
-**SLDC / ALDC instruction intake**, enter a feeder, "Reduce by 0.2 MW" and a window
-such as 19:00–22:00.
+**SLDC / ALDC instruction intake**, keep feeder **FDR-11kV-07**, enter an instruction
+reference, **"Reduce by 0.05 MW"** and the window **19:00–22:00**.
+
+With the current data bundle and DT-0423 selected, the two SAANJH transformers on that
+feeder forecast about 137 kW together at 21:00, and can give about 80 kW with every
+home on its band (the battery helping). 0.05 MW therefore splits into about 17 kW on
+DT-0423 and 33 kW on DT-0187, with no disconnections. DT-0431 and DT-0192 have no SAANJH
+gateway: they are listed as "not capped", not as shed.
 
 > "The despatch centre gives us megawatts. Instead of opening the feeder, the console
-> splits the cut across the transformers on it, pro-rata to their forecast load, and
-> exports the caps for the meter head-end."
+> splits the cut across the SAANJH transformers on it, first from the headroom each one
+> has above its essential floor, and exports the caps for the meter head-end."
 
-Click **Export caps (CSV)**. Then tick **Whole feeder open**:
+Click **Export caps (CSV)**. Optionally show what happens when the instruction is too
+big, honestly:
+
+* **0.1 MW**: the caps go below the essential floor (about 100 homes off, mostly at
+  DT-0423). **Apply caps** stays disabled until the operator ticks "I accept about N
+  homes off at …". After applying, the event shows the SLDC estimate and "Projection not
+  recalculated for this cap".
+* **0.2 MW** (the infeasible instruction): even caps of 0 kW on both SAANJH
+  transformers give only about 137 kW. The page says "63 of 200 kW could not be met by
+  SAANJH caps; it needs a manual cut or opening the feeder".
+
+These figures come from the bundled forecast and battery state; re-check them after a
+new export. Then tick **Whole feeder open**:
 
 > "This is today's practice. Every transformer goes to zero and the batteries are locked
 > out, because a battery must never feed a dead feeder. SAANJH cannot help in this case,
