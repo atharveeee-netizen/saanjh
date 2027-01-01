@@ -15,8 +15,8 @@ practice, SAANJH adds **+0** points. Most of the gain comes from the community b
 **Cost.** With the smaller 75 kWh battery used for costing, the peri-urban DT keeps 96% of essential supply at about Rs 8 per
 household-hour, against Rs 19 for the same hour from a home inverter. It never pays back as a DISCOM asset.
 
-> **Updated in January 2027.** The entry as submitted in December 2026 is commit
-> [`68c8fc5`](https://github.com/atharveeee-netizen/saanjh/tree/68c8fc542d6dfaa37f26615f97ee5afa2277f97a); its results are
+> **Updated in January 2027.** [See the entry exactly as submitted in December
+> 2026](https://github.com/atharveeee-netizen/saanjh/tree/68c8fc542d6dfaa37f26615f97ee5afa2277f97a). Its results are
 > the ones above and have not changed. Added since: a simulated [islanding study](docs/ISLANDING.md) for feeder openings, a [CO2 range](docs/CARBON.md), a
 > technical-loss estimate, and a clearer demo.
 
