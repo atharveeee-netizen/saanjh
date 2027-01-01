@@ -81,9 +81,13 @@ class DeficitDispatcher:
         self.charge_window = cfg["community_battery"]["charge_window_h"]
 
     def plan(self, loads, t, hour, limit_kw, pv_kw, temp_c, event_energy_kwh=None,
-             charge_target_soc=None, day_plan=None, offline=None):
+             charge_target_soc=None, day_plan=None, offline=None, island=None):
         """``offline``: homes whose meter is locked out after repeated load-limit trips;
-        they draw nothing and cannot be dispatched until the event ends."""
+        they draw nothing and cannot be dispatched until the event ends.
+
+        ``island``: {"ladder_w", "headroom"} while the DT runs as an island (11 kV feeder
+        open, isolator open). There is no grid supply (``limit_kw`` is 0) and the battery
+        is never spent above the essential band: band first, then battery, then rotation."""
         n = self.fleet.n
         eligible = ~self.fleet.opted_out
         if offline is not None:
@@ -160,13 +164,15 @@ class DeficitDispatcher:
                 dec.covered["appliance_kw"] = got
 
         cb_max = self.cb.max_discharge_kw(self.step_h, temp_c) if self.cb is not None else 0.0
+        if island is not None:
+            cb_max = min(cb_max, self.cb.power_limit_kw(temp_c) * (1.0 - island["headroom"]))
         dec.covered["battery_max_kw"] = cb_max
         if remaining > 0 and cb_max > 0:
             need = event_energy_kwh
             if need is None:
                 need = remaining * max(1, self.assumed_blocks - self.event_age + 1) * self.step_h
             have = self.cb.usable_kwh() * self.cb.eta
-            full = self.mode == "full" or (self.mode == "auto" and have >= need)
+            full = island is None and (self.mode == "full" or (self.mode == "auto" and have >= need))
             dec.battery_mode = "full support" if full else "essential only"
             if full:
                 dec.cb_kw = min(remaining, cb_max)
@@ -174,13 +180,14 @@ class DeficitDispatcher:
 
         if remaining > 0:
             chosen = None
-            for level in self.band.ladder_w:
+            ladder = self.band.ladder_w if island is None else island["ladder_w"]
+            for level in ladder:
                 cut = self.band.reduction_kw(draw, level)
                 if cut.sum() >= remaining - 1e-9:
                     chosen = level
                     break
             if chosen is None:
-                chosen = self.band.ladder_w[-1]
+                chosen = ladder[-1]
                 cut = self.band.reduction_kw(draw, chosen)
             dec.band_level_w = chosen
             dec.banded = cut > 1e-9

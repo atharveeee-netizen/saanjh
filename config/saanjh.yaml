@@ -129,6 +129,22 @@ community_battery:                # DT battery as simulated [ASSUMPTION sizes; v
   derate_per_c: 0.03
   charge_window_h: [9, 16]        # solar hours, cheapest under Time-of-Day tariffs
 
+# PHASE 2, OFF BY DEFAULT (added after the December 2026 submission; not part of its results).
+# Lets the community battery keep the LT side of the DT alive while the 11 kV feeder is open:
+# an interlocked isolator opens first, so the dead feeder stays dead, then a grid-forming
+# PCS picks up homes held at the essential band. See docs/ISLANDING.md.
+# This is a separate top-level section on purpose: the outage calibration is keyed on the
+# ``grid`` section, and islanding must not change the outages SAANJH is tested against.
+islanding:
+  enabled: false
+  band_w: 500                     # floor of the essential band on the island; 250 W is a sensitivity case
+  power_headroom: 0.10            # [ASSUMPTION] share of PCS power kept free for motor inrush and phase imbalance
+  transfer_min: 2                 # [ASSUMPTION] dark time per changeover (break-before-make); charged twice per event
+  rooftop_pv_on_island: false     # conservative: rooftop PV stays off while islanded
+  # [ASSUMPTION, no quote yet] extra hardware per DT: interlocked 4-pole isolator, grid-forming PCS premium,
+  # island earthing, protection relay with sync check, commissioning tests.
+  kit_cost_rs: {low: 100000, base: 200000, high: 400000}
+
 dispatch:
   assumed_event_blocks: 8         # without a forecast, assume a deficit lasts 2 h when planning battery energy
   battery_mode: auto              # auto: full support if energy suffices for the event, else essential-only

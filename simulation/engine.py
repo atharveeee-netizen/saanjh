@@ -11,6 +11,12 @@ During an 11 kV feeder-open event (a share of shortfall events, see simulation/d
 every policy loses the whole DT: nothing is dispatched and the community battery is locked
 out (anti-islanding); inverter homes ride through on their own batteries.
 
+Phase 2 (config ``islanding.enabled``, off by default): with a battery, SAANJH instead
+isolates the DT from the dead feeder and runs its LT side as an island. Supply from the
+grid is zero, homes are held at the essential band, the battery follows the load exactly
+(there is nowhere to export to), and homes it cannot carry are rotated. Every event pays
+two changeovers of dark time, counted as outage. See docs/ISLANDING.md.
+
 IS 16444 meter behaviour: while an essential band is active, a home whose highest
 sustained demand exceeds its band trips and reconnects after a delay; after reconnecting
 it trips again if it is still over the band (a fresh peak-to-average draw), and after
@@ -281,6 +287,15 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
         cb_cfg = {**cfg["community_battery"], **scenario.sc.get("community_battery", {}), **(cb_override or {})}
         cb = CommunityBattery(cb_cfg) if cb_cfg.get("capacity_kwh", 0) > 0 else None
         disp = DeficitDispatcher(cfg, fleet, inv, flex, band, cb, step_h)
+    isl = cfg.get("islanding") or {}
+    island_cfg = None
+    if saanjh and cb is not None and isl.get("enabled"):
+        floor_w = isl["band_w"]
+        island_cfg = {"ladder_w": [w for w in band.ladder_w if w > floor_w] + [floor_w],
+                      "headroom": isl.get("power_headroom", 0.0)}
+    was_island = False
+    island_blocks = island_short_blocks = 0
+    island_kwh = 0.0
 
     feeder_cum = np.zeros(fleet.n_lt_feeders)
     home_cum = np.zeros(n)
@@ -290,7 +305,7 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                                     "window_ess_ok_blocks", "window_deficit_blocks",
                                     "window_deficit_ess_ok_blocks", "open_blocks", "interruptions_open",
                                     "trip_count", "trip_minutes", "trip_unserved_kwh", "lockout_blocks",
-                                    "affected_events", "lockouts")}
+                                    "affected_events", "lockouts", "transfer_minutes")}
     prev_out = np.zeros(n, dtype=bool)        # off supply at the end of the previous block
     feeder_spell = np.zeros(fleet.n_lt_feeders)
     home_spell = np.zeros(n)
@@ -336,13 +351,16 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
             pv = fleet.pv_kwp * pvk[t]
             unmanaged_gap = float((d - pv).sum() - alloc[t])
             is_open = bool(open_mask[t])
+            on_island = is_open and island_cfg is not None
+            if on_island and not isl.get("rooftop_pv_on_island"):
+                pv = np.zeros(n)
             in_deficit = unmanaged_gap > 0 or is_open
 
             inv.process_releases(t)
             hold = curtail = no_flags
             control_ok = np.ones(n, dtype=bool)
             lock_shed = no_flags
-            if is_open:
+            if is_open and not on_island:
                 # 11 kV feeder open: no supply to the DT, for every policy. Nothing to
                 # dispatch; the community battery may not backfeed (anti-islanding).
                 feeder_spell[:] = 0
@@ -364,11 +382,15 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                                           "out (anti-islanding); homes with inverters run on their own "
                                           "batteries.")
             elif saanjh:
-                limit = min(alloc[t], scenario.dt_limit_kw)
+                limit = 0.0 if on_island else min(alloc[t], scenario.dt_limit_kw)
                 ev_need = plan["event_energy_kwh"][t] if plan and plan.get("event_energy_kwh") is not None else None
                 target = plan.get("charge_target_soc") if plan else None
                 dec = disp.plan(loads, t, hour, limit, pv, temp[t], ev_need, target, plan,
-                                offline=locked if locked.any() else None)
+                                offline=locked if locked.any() else None,
+                                island=island_cfg if on_island else None)
+                if on_island:
+                    dec.battery_mode = "islanded (feeder open)"
+                    dec.reason = "11 kV feeder open; DT isolated and running on its battery. " + dec.reason
                 if dec.gap_kw <= 0 and locked.any():
                     # Locked-out meters reconnect only when the DT can take their load back;
                     # until then they stay off (outage) even though the event has ended.
@@ -473,8 +495,40 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
             rech = inv.recharge(step_h, grid_on, cap_room)
             draw = served_grid + rech
 
+            # Island changeovers: homes without an inverter are dark for both transfers.
+            xfer_frac = np.zeros(n)
+            if on_island and not was_island:
+                xfer_frac = np.where(grid_on & ~fleet.has_inverter,
+                                     min(1.0, 2 * isl.get("transfer_min", 0.0) / blk_min), 0.0)
+            xfer_cut = np.maximum(served_grid, 0.0) * xfer_frac
+            if xfer_cut.any():
+                served_grid = served_grid - xfer_cut
+                draw = served_grid + rech
+            was_island = on_island
+
             cb_kw = 0.0
-            if cb is not None and not is_open:
+            if on_island:
+                # The island must balance: drop homes the battery cannot carry, then let the
+                # battery follow the load. It never delivers more than the load (no export).
+                cap = min(cb.max_discharge_kw(step_h, temp[t]),
+                          cb.power_limit_kw(temp[t]) * (1.0 - island_cfg["headroom"]))
+                excess = float(draw.sum()) - cap
+                if excess > 1e-9:
+                    cand = np.where(grid_on & (draw > 0))[0]
+                    order = cand[np.lexsort((-draw[cand], disp.cum_shed[cand], fleet.critical[cand]))]
+                    k = int(np.searchsorted(np.cumsum(draw[order]), excess - 1e-9)) + 1
+                    extra = order[:k]
+                    shed = shed.copy()
+                    shed[extra] = True
+                    grid_on = ~shed
+                    draw[extra] = 0.0
+                    xfer_cut[extra] = 0.0
+                    xfer_frac[extra] = 0.0
+                cb_kw = cb.discharge(max(0.0, float(draw.sum())), step_h, temp[t])
+                island_blocks += 1
+                island_short_blocks += bool(shed.any())
+                island_kwh += cb_kw * step_h
+            elif cb is not None and not is_open:
                 if dec.cb_kw > 0:
                     cb_kw = cb.discharge(dec.cb_kw, step_h, temp[t])
                 elif dec.cb_kw < 0:
@@ -509,12 +563,12 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                 min_tail_v = min(min_tail_v, tail_v)
                 low_v_blocks += tail_v < v_low
             if saanjh:
-                if not is_open:
+                if not is_open or on_island:
                     disp.cum_shed += shed
                     disp.spell = np.where(shed & ~lock_shed, disp.spell + 1, 0)
                 if limits is not None and (banded & grid_on).any():
                     band_excess_max = max(band_excess_max, float((draw - limits)[banded & grid_on].max()))
-                if dec.shed.any() and not is_open:
+                if dec.shed.any() and not is_open:  # (an island has its own balance step)
                     lowest = dec.band_level_w == band.ladder_w[-1]
                     cb_full = cb is None or dec.cb_kw >= dec.covered.get("battery_max_kw", 0.0) - 1e-6
                     shed_with_slack += int(not (lowest and cb_full))
@@ -523,7 +577,8 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
 
             unserved = np.where(shed, np.maximum(0.0, d - served_batt), 0.0)
             acc["demand_kwh"] += d * step_h
-            acc["unserved_kwh"] += (unserved + trip_cut) * step_h
+            acc["unserved_kwh"] += (unserved + trip_cut + xfer_cut) * step_h
+            acc["transfer_minutes"] += xfer_frac * blk_min
             acc["trip_unserved_kwh"] += trip_cut * step_h
             acc["band_curtailed_kwh"] += band_cut * step_h
             acc["shed_blocks"] += shed
@@ -532,10 +587,10 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
             acc["blocks"] += 1
             # one interruption per contiguous spell off supply: a disconnection that
             # continues a trip, a lockout or an earlier disconnection is not a new one
-            onset = shed & ~prev_out
+            onset = (shed | (xfer_frac > 0)) & ~prev_out
             acc["interruptions"] += onset
             if is_open:
-                acc["open_blocks"] += 1
+                acc["open_blocks"] += shed & ~lock_shed  # every home, unless islanded
                 acc["interruptions_open"] += onset
             acc["trip_count"] += new_trips
             acc["trip_minutes"] += trip_min
@@ -544,6 +599,7 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
             # A meter trip is lost essential supply, except where an inverter carries the
             # backed-up circuits through the few minutes until reconnection.
             ess_now -= np.where(tripped & ~fleet.has_inverter, trip_frac, 0.0)
+            ess_now = np.maximum(ess_now - xfer_frac, 0.0)
             if win_lo <= hour < win_hi:
                 acc["window_blocks"] += 1
                 acc["window_supply_blocks"] += grid_on
@@ -557,7 +613,7 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
                 acc["shed_deficit_blocks"] += shed
 
             lhs = d + np.where(grid_on, reb, 0.0)
-            rhs = np.where(grid_on, served_grid + trip_cut + pv_on + served_batt + red + band_cut,
+            rhs = np.where(grid_on, served_grid + trip_cut + xfer_cut + pv_on + served_batt + red + band_cut,
                            served_batt + unserved)
             rhs = np.where(shed & (draw == 0) & grid_on, lhs, rhs)
             max_balance_err = max(max_balance_err, float(np.abs(lhs - rhs).max()))
@@ -690,6 +746,9 @@ def run(scenario, policy="saanjh", forecaster=None, cb_override=None, record_day
         },
         "comms": comms_stats if comms is not None else None,
     }
+    if island_cfg is not None:
+        ledger["islanding"] = {"hours": island_blocks * step_h, "battery_kwh": island_kwh,
+                               "hours_with_rotation": island_short_blocks * step_h}
     if flex is not None:
         ledger["appliance"] = {
             "deferred_kwh": float(flex.deferred_kwh.sum()), "rebound_kwh": float(flex.rebound_kwh.sum()),

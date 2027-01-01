@@ -1,6 +1,7 @@
 """Tests for SQLite backup, integrity verification, and atomic restore (gateway/backup.py)."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import sqlite3
 import pytest
@@ -85,9 +86,10 @@ def test_backup_cli(tmp_path: Path):
 
 def test_paths_with_uri_special_characters(tmp_path: Path):
     """A '?', '#' or '%' in the path must not be parsed as URI syntax."""
-    odd = tmp_path / "dir ?#%20 x"
+    q = "" if os.name == "nt" else "?"  # Windows does not allow '?' in file names
+    odd = tmp_path / f"dir {q}#%20 x"
     odd.mkdir()
-    src = odd / "gate#way?.sqlite"
+    src = odd / f"gate#way{q}.sqlite"
     _make_sample_db(src)
     assert verify_database(src) == (True, "ok")
     bak = backup_database(src, odd / "bak%41.sqlite")

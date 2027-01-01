@@ -31,8 +31,8 @@ def _col(h, name):
 def outage_hours(h, step_h=STEP_H):
     """Per-home hours off supply: disconnection (DT-level rotation or shedding, an open
     11 kV feeder, a meter locked out after repeated trips) plus partial-block meter-trip
-    minutes. This is what SAIDI counts too: saidi_min / 60 == outage hours per home."""
-    return h["shed_blocks"] * step_h + _col(h, "trip_minutes") / 60.0
+    and island-changeover minutes. This is what SAIDI counts too: saidi_min / 60 == outage hours per home."""
+    return h["shed_blocks"] * step_h + (_col(h, "trip_minutes") + _col(h, "transfer_minutes")) / 60.0
 
 
 def availability(homes, mask=None):
@@ -121,7 +121,7 @@ def reliability_indices(h, step_h=STEP_H, label="SIMULATED", basis=None):
     lock_min = col("lockout_blocks") * step_h * 60
     trip_min = col("trip_minutes")
     cust_int = h["interruptions"] + col("trip_count")
-    cust_min = shed_min + trip_min
+    cust_min = shed_min + trip_min + col("transfer_minutes")
 
     def block(mask=None):
         m = slice(None) if mask is None else mask

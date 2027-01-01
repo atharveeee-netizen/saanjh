@@ -1,0 +1,4072 @@
+{
+ "label": "SIMULATED. Phase-2 islanding study, added after the December 2026 submission. Nothing here was tested on hardware, and islanding needs a protection study and DISCOM approval.",
+ "seeds": 10,
+ "settings": {
+  "enabled": false,
+  "band_w": 500,
+  "power_headroom": 0.1,
+  "transfer_min": 2,
+  "rooftop_pv_on_island": false,
+  "kit_cost_rs": {
+   "low": 100000,
+   "base": 200000,
+   "high": 400000
+  }
+ },
+ "scenarios": {
+  "peri_urban_low_income": {
+   "published_feeder_opening": {
+    "label": "11 kV feeder opening (today's practice)",
+    "feeder_open_share": 1.0,
+    "seeds": 10,
+    "summary": {
+     "baseline": {
+      "essential_supply_availability": 0.08909049880432617,
+      "outage_hours_per_home": 248.7,
+      "feeder_open_hours_per_home": 248.7,
+      "meter_trip_hours_per_home": 0.0,
+      "meter_trips_per_affected_home_event": 0.0,
+      "energy_not_served_kwh": 12115.050997395398,
+      "banded_hours_per_home": 0.0
+     },
+     "baseline_per_home": {
+      "essential_supply_availability": 0.08909049880432617,
+      "outage_hours_per_home": 248.7,
+      "feeder_open_hours_per_home": 248.7,
+      "meter_trip_hours_per_home": 0.0,
+      "meter_trips_per_affected_home_event": 0.0,
+      "energy_not_served_kwh": 12115.050997395398,
+      "banded_hours_per_home": 0.0
+     },
+     "saanjh_no_battery": {
+      "essential_supply_availability": 0.08909049880432617,
+      "outage_hours_per_home": 248.7,
+      "feeder_open_hours_per_home": 248.7,
+      "meter_trip_hours_per_home": 0.0,
+      "meter_trips_per_affected_home_event": 0.0,
+      "energy_not_served_kwh": 12115.050997395398,
+      "banded_hours_per_home": 0.0
+     },
+     "saanjh": {
+      "essential_supply_availability": 0.08909049880432617,
+      "outage_hours_per_home": 248.7,
+      "feeder_open_hours_per_home": 248.7,
+      "meter_trip_hours_per_home": 0.0,
+      "meter_trips_per_affected_home_event": 0.0,
+      "energy_not_served_kwh": 12115.050997395398,
+      "banded_hours_per_home": 0.0
+     }
+    },
+    "baseline": {
+     "label": "Today's practice (LT-feeder rotation)",
+     "essential_supply_availability": {
+      "mean": 0.08909049880432617,
+      "p10": 0.07110927347446569,
+      "p90": 0.10846019525778902
+     },
+     "outage_hours_per_home": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "outage_hours_in_deficit_per_home": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "outage_hours_dt_level_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "banded_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "energy_not_served_kwh": {
+      "mean": 12115.050997395398,
+      "p10": 11679.250469458304,
+      "p90": 12757.08204451313
+     },
+     "energy_curtailed_above_band_kwh": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_peak_loading_pct": {
+      "mean": 88.53592896184043,
+      "p10": 86.59843246166999,
+      "p90": 92.56885545415314
+     },
+     "min_tail_voltage_v": {
+      "mean": 219.44690246340156,
+      "p10": 218.9661951716799,
+      "p90": 219.67784361670363
+     },
+     "low_voltage_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_outage_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_curtailment_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_with_outage": {
+      "mean": 1.0,
+      "p10": 1.0,
+      "p90": 1.0
+     },
+     "essential_household_hours": {
+      "mean": 5520.575,
+      "p10": 4574.95,
+      "p90": 6616.95
+     },
+     "meter_trips_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockout_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockouts_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trips_per_affected_home_event": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_capped": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "reliability_indices": {
+      "saifi": {
+       "mean": 121.7,
+       "p10": 111.1,
+       "p90": 132.6
+      },
+      "saidi_min": {
+       "mean": 14922.0,
+       "p10": 14281.5,
+       "p90": 15795.0
+      },
+      "caidi_min": {
+       "mean": 123.15427748535963,
+       "p10": 116.08222300140253,
+       "p90": 134.25663141470181
+      },
+      "planned_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "unplanned_min": {
+       "mean": 14922.0,
+       "p10": 14281.5,
+       "p90": 15795.0
+      },
+      "meter_trip_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "meter_lockout_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "feeder_open_min": {
+       "mean": 14922.0,
+       "p10": 14281.5,
+       "p90": 15795.0
+      },
+      "outage_hours_per_home": {
+       "mean": 248.7,
+       "p10": 238.025,
+       "p90": 263.25
+      },
+      "note": "mean over seeds of per-run indices; saidi_min / 60 = outage_hours_per_home (same runs)"
+     },
+     "by_segment": {
+      "affluent": {
+       "essential_supply_availability": {
+        "mean": 0.46042146348040225,
+        "p10": 0.33139208062096787,
+        "p90": 0.5103251589868769
+       },
+       "outage_hours_per_home": {
+        "mean": 248.7,
+        "p10": 238.025,
+        "p90": 263.25
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "low_income": {
+       "essential_supply_availability": {
+        "mean": 0.017702555532934774,
+        "p10": 0.0051428571428571435,
+        "p90": 0.02911916859407792
+       },
+       "outage_hours_per_home": {
+        "mean": 248.7,
+        "p10": 238.025,
+        "p90": 263.25
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "middle": {
+       "essential_supply_availability": {
+        "mean": 0.21666063366750996,
+        "p10": 0.15861278013689883,
+        "p90": 0.2686132898561474
+       },
+       "outage_hours_per_home": {
+        "mean": 248.7,
+        "p10": 238.025,
+        "p90": 263.25
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      }
+     }
+    },
+    "baseline_per_home": {
+     "label": "Per-home rotation (smart-meter granularity, no SAANJH flexibility)",
+     "essential_supply_availability": {
+      "mean": 0.08909049880432617,
+      "p10": 0.07110927347446569,
+      "p90": 0.10846019525778902
+     },
+     "outage_hours_per_home": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "outage_hours_in_deficit_per_home": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "outage_hours_dt_level_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "banded_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "energy_not_served_kwh": {
+      "mean": 12115.050997395398,
+      "p10": 11679.250469458304,
+      "p90": 12757.08204451313
+     },
+     "energy_curtailed_above_band_kwh": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_peak_loading_pct": {
+      "mean": 88.53592896184043,
+      "p10": 86.59843246166999,
+      "p90": 92.56885545415314
+     },
+     "min_tail_voltage_v": {
+      "mean": 219.44690246340156,
+      "p10": 218.9661951716799,
+      "p90": 219.67784361670363
+     },
+     "low_voltage_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_outage_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_curtailment_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_with_outage": {
+      "mean": 1.0,
+      "p10": 1.0,
+      "p90": 1.0
+     },
+     "essential_household_hours": {
+      "mean": 5520.575,
+      "p10": 4574.95,
+      "p90": 6616.95
+     },
+     "meter_trips_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockout_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockouts_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trips_per_affected_home_event": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_capped": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "reliability_indices": {
+      "saifi": {
+       "mean": 121.7,
+       "p10": 111.1,
+       "p90": 132.6
+      },
+      "saidi_min": {
+       "mean": 14922.0,
+       "p10": 14281.5,
+       "p90": 15795.0
+      },
+      "caidi_min": {
+       "mean": 123.15427748535963,
+       "p10": 116.08222300140253,
+       "p90": 134.25663141470181
+      },
+      "planned_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "unplanned_min": {
+       "mean": 14922.0,
+       "p10": 14281.5,
+       "p90": 15795.0
+      },
+      "meter_trip_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "meter_lockout_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "feeder_open_min": {
+       "mean": 14922.0,
+       "p10": 14281.5,
+       "p90": 15795.0
+      },
+      "outage_hours_per_home": {
+       "mean": 248.7,
+       "p10": 238.025,
+       "p90": 263.25
+      },
+      "note": "mean over seeds of per-run indices; saidi_min / 60 = outage_hours_per_home (same runs)"
+     },
+     "by_segment": {
+      "affluent": {
+       "essential_supply_availability": {
+        "mean": 0.46042146348040225,
+        "p10": 0.33139208062096787,
+        "p90": 0.5103251589868769
+       },
+       "outage_hours_per_home": {
+        "mean": 248.7,
+        "p10": 238.025,
+        "p90": 263.25
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "low_income": {
+       "essential_supply_availability": {
+        "mean": 0.017702555532934774,
+        "p10": 0.0051428571428571435,
+        "p90": 0.02911916859407792
+       },
+       "outage_hours_per_home": {
+        "mean": 248.7,
+        "p10": 238.025,
+        "p90": 263.25
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "middle": {
+       "essential_supply_availability": {
+        "mean": 0.21666063366750996,
+        "p10": 0.15861278013689883,
+        "p90": 0.2686132898561474
+       },
+       "outage_hours_per_home": {
+        "mean": 248.7,
+        "p10": 238.025,
+        "p90": 263.25
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      }
+     }
+    },
+    "saanjh_no_battery": {
+     "label": "SAANJH without the community battery",
+     "essential_supply_availability": {
+      "mean": 0.08909049880432617,
+      "p10": 0.07110927347446569,
+      "p90": 0.10846019525778902
+     },
+     "outage_hours_per_home": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "outage_hours_in_deficit_per_home": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "outage_hours_dt_level_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "banded_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "energy_not_served_kwh": {
+      "mean": 12115.050997395398,
+      "p10": 11679.250469458304,
+      "p90": 12757.08204451313
+     },
+     "energy_curtailed_above_band_kwh": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_peak_loading_pct": {
+      "mean": 87.8939575542828,
+      "p10": 86.59843246166999,
+      "p90": 89.96352504472324
+     },
+     "min_tail_voltage_v": {
+      "mean": 219.52342266214018,
+      "p10": 219.27673922140272,
+      "p90": 219.67784361670363
+     },
+     "low_voltage_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_outage_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_curtailment_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_with_outage": {
+      "mean": 1.0,
+      "p10": 1.0,
+      "p90": 1.0
+     },
+     "essential_household_hours": {
+      "mean": 5520.575,
+      "p10": 4574.95,
+      "p90": 6616.95
+     },
+     "meter_trips_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockout_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockouts_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trips_per_affected_home_event": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_capped": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "reliability_indices": {
+      "saifi": {
+       "mean": 121.7,
+       "p10": 111.1,
+       "p90": 132.6
+      },
+      "saidi_min": {
+       "mean": 14922.0,
+       "p10": 14281.5,
+       "p90": 15795.0
+      },
+      "caidi_min": {
+       "mean": 123.15427748535963,
+       "p10": 116.08222300140253,
+       "p90": 134.25663141470181
+      },
+      "planned_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "unplanned_min": {
+       "mean": 14922.0,
+       "p10": 14281.5,
+       "p90": 15795.0
+      },
+      "meter_trip_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "meter_lockout_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "feeder_open_min": {
+       "mean": 14922.0,
+       "p10": 14281.5,
+       "p90": 15795.0
+      },
+      "outage_hours_per_home": {
+       "mean": 248.7,
+       "p10": 238.025,
+       "p90": 263.25
+      },
+      "note": "mean over seeds of per-run indices; saidi_min / 60 = outage_hours_per_home (same runs)"
+     },
+     "by_segment": {
+      "affluent": {
+       "essential_supply_availability": {
+        "mean": 0.46042146348040225,
+        "p10": 0.33139208062096787,
+        "p90": 0.5103251589868769
+       },
+       "outage_hours_per_home": {
+        "mean": 248.7,
+        "p10": 238.025,
+        "p90": 263.25
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "low_income": {
+       "essential_supply_availability": {
+        "mean": 0.017702555532934774,
+        "p10": 0.0051428571428571435,
+        "p90": 0.02911916859407792
+       },
+       "outage_hours_per_home": {
+        "mean": 248.7,
+        "p10": 238.025,
+        "p90": 263.25
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "middle": {
+       "essential_supply_availability": {
+        "mean": 0.21666063366750996,
+        "p10": 0.15861278013689883,
+        "p90": 0.2686132898561474
+       },
+       "outage_hours_per_home": {
+        "mean": 248.7,
+        "p10": 238.025,
+        "p90": 263.25
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      }
+     },
+     "flexibility": {
+      "inverter_relay_kwh": {
+       "mean": 0.34204993048099525,
+       "p10": 0.0,
+       "p90": 1.1738939534125679
+      },
+      "appliance_deferred_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "ac_setpoint_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "community_battery_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "essential_band_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "demand_flexibility_mwh": {
+       "mean": 0.00034204993048099524,
+       "p10": 0.0,
+       "p90": 0.001173893953412568
+      },
+      "total_mwh": {
+       "mean": 0.00034204993048099524,
+       "p10": 0.0,
+       "p90": 0.001173893953412568
+      },
+      "inverter_ridethrough_kwh": {
+       "mean": 955.5685507850967,
+       "p10": 793.953789446481,
+       "p90": 1112.5305579624937
+      }
+     },
+     "household_battery_cycles_added_per_year": {
+      "mean": 0.00864219324138532,
+      "p10": 0.0,
+      "p90": 0.02766190585439039
+     }
+    },
+    "saanjh": {
+     "label": "SAANJH with the community battery",
+     "essential_supply_availability": {
+      "mean": 0.08909049880432617,
+      "p10": 0.07110927347446569,
+      "p90": 0.10846019525778902
+     },
+     "outage_hours_per_home": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "outage_hours_in_deficit_per_home": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "outage_hours_dt_level_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "banded_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "energy_not_served_kwh": {
+      "mean": 12115.050997395398,
+      "p10": 11679.250469458304,
+      "p90": 12757.08204451313
+     },
+     "energy_curtailed_above_band_kwh": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_peak_loading_pct": {
+      "mean": 87.8939575542828,
+      "p10": 86.59843246166999,
+      "p90": 89.96352504472324
+     },
+     "min_tail_voltage_v": {
+      "mean": 219.52342266214018,
+      "p10": 219.27673922140272,
+      "p90": 219.67784361670363
+     },
+     "low_voltage_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_outage_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_curtailment_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_with_outage": {
+      "mean": 1.0,
+      "p10": 1.0,
+      "p90": 1.0
+     },
+     "essential_household_hours": {
+      "mean": 5520.575,
+      "p10": 4574.95,
+      "p90": 6616.95
+     },
+     "meter_trips_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockout_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockouts_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trips_per_affected_home_event": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_capped": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "reliability_indices": {
+      "saifi": {
+       "mean": 121.7,
+       "p10": 111.1,
+       "p90": 132.6
+      },
+      "saidi_min": {
+       "mean": 14922.0,
+       "p10": 14281.5,
+       "p90": 15795.0
+      },
+      "caidi_min": {
+       "mean": 123.15427748535963,
+       "p10": 116.08222300140253,
+       "p90": 134.25663141470181
+      },
+      "planned_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "unplanned_min": {
+       "mean": 14922.0,
+       "p10": 14281.5,
+       "p90": 15795.0
+      },
+      "meter_trip_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "meter_lockout_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "feeder_open_min": {
+       "mean": 14922.0,
+       "p10": 14281.5,
+       "p90": 15795.0
+      },
+      "outage_hours_per_home": {
+       "mean": 248.7,
+       "p10": 238.025,
+       "p90": 263.25
+      },
+      "note": "mean over seeds of per-run indices; saidi_min / 60 = outage_hours_per_home (same runs)"
+     },
+     "by_segment": {
+      "affluent": {
+       "essential_supply_availability": {
+        "mean": 0.46042146348040225,
+        "p10": 0.33139208062096787,
+        "p90": 0.5103251589868769
+       },
+       "outage_hours_per_home": {
+        "mean": 248.7,
+        "p10": 238.025,
+        "p90": 263.25
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "low_income": {
+       "essential_supply_availability": {
+        "mean": 0.017702555532934774,
+        "p10": 0.0051428571428571435,
+        "p90": 0.02911916859407792
+       },
+       "outage_hours_per_home": {
+        "mean": 248.7,
+        "p10": 238.025,
+        "p90": 263.25
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "middle": {
+       "essential_supply_availability": {
+        "mean": 0.21666063366750996,
+        "p10": 0.15861278013689883,
+        "p90": 0.2686132898561474
+       },
+       "outage_hours_per_home": {
+        "mean": 248.7,
+        "p10": 238.025,
+        "p90": 263.25
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      }
+     },
+     "flexibility": {
+      "inverter_relay_kwh": {
+       "mean": 0.34204993048099525,
+       "p10": 0.0,
+       "p90": 1.1738939534125679
+      },
+      "appliance_deferred_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "ac_setpoint_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "community_battery_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "essential_band_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "demand_flexibility_mwh": {
+       "mean": 0.00034204993048099524,
+       "p10": 0.0,
+       "p90": 0.001173893953412568
+      },
+      "total_mwh": {
+       "mean": 0.00034204993048099524,
+       "p10": 0.0,
+       "p90": 0.001173893953412568
+      },
+      "inverter_ridethrough_kwh": {
+       "mean": 955.5685507850967,
+       "p10": 793.953789446481,
+       "p90": 1112.5305579624937
+      }
+     },
+     "household_battery_cycles_added_per_year": {
+      "mean": 0.00864219324138532,
+      "p10": 0.0,
+      "p90": 0.02766190585439039
+     },
+     "community_battery": {
+      "equivalent_full_cycles": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "capacity_end_kwh": {
+       "mean": 100.0,
+       "p10": 100.0,
+       "p90": 100.0
+      },
+      "nameplate_kwh": {
+       "mean": 100.0,
+       "p10": 100.0,
+       "p90": 100.0
+      },
+      "discharged_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "charged_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "losses_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      }
+     }
+    },
+    "essential_household_hours_preserved": {
+     "mean": 0.0,
+     "p10": 0.0,
+     "p90": 0.0
+    }
+   },
+   "variants": {
+    "locked_out": {
+     "label": "Battery locked out (as submitted)",
+     "feeder_open_share": 1.0,
+     "capacity_kwh": 100,
+     "power_kw": 40,
+     "essential_supply_availability": {
+      "mean": 0.08909049880432617,
+      "p10": 0.07110927347446569,
+      "p90": 0.10846019525778902
+     },
+     "outage_hours_per_home": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "energy_not_served_kwh": {
+      "mean": 12115.050997395398,
+      "p10": 11679.250469458304,
+      "p90": 12757.08204451313
+     },
+     "essential_household_hours": {
+      "mean": 5520.575,
+      "p10": 4574.95,
+      "p90": 6616.95
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trips_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "banded_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_capped": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 121.7,
+      "p10": 111.1,
+      "p90": 132.6
+     },
+     "gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "relay_kwh": {
+      "mean": 0.34204993048099525,
+      "p10": 0.0,
+      "p90": 1.1738939534125679
+     },
+     "cb_out": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "cb_in": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "efc": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "low_income_availability": {
+      "mean": 0.017702555532934774,
+      "p10": 0.0051428571428571435,
+      "p90": 0.02911916859407792
+     }
+    },
+    "island_75_30": {
+     "label": "Islanding, 75 kWh / 30 kW",
+     "feeder_open_share": 1.0,
+     "capacity_kwh": 75,
+     "power_kw": 30,
+     "essential_supply_availability": {
+      "mean": 0.4452613448739992,
+      "p10": 0.4340652450670777,
+      "p90": 0.4590374178680457
+     },
+     "outage_hours_per_home": {
+      "mean": 150.998973947578,
+      "p10": 144.548632832358,
+      "p90": 160.41372915508333
+     },
+     "energy_not_served_kwh": {
+      "mean": 7816.488344861116,
+      "p10": 7465.825397844285,
+      "p90": 8194.515393736441
+     },
+     "essential_household_hours": {
+      "mean": 27684.613087402464,
+      "p10": 26253.76647834774,
+      "p90": 29463.438876725268
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 135.2092,
+      "p10": 129.856,
+      "p90": 143.5642
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 11.821080614244638,
+      "p10": 9.71500563059875,
+      "p90": 13.84014847081014
+     },
+     "meter_trips_per_home": {
+      "mean": 27.180400000000002,
+      "p10": 24.0288,
+      "p90": 28.9272
+     },
+     "banded_hours_per_home": {
+      "mean": 2.2847,
+      "p10": 1.864,
+      "p90": 2.7986
+     },
+     "share_of_homes_capped": {
+      "mean": 0.6552,
+      "p10": 0.628,
+      "p90": 0.6852
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 214.99439999999998,
+      "p10": 201.4264,
+      "p90": 233.98839999999998
+     },
+     "gini": {
+      "mean": 0.02709472255939489,
+      "p10": 0.023471166258128427,
+      "p90": 0.030937471500493755
+     },
+     "relay_kwh": {
+      "mean": 301.62753897972317,
+      "p10": 222.79085150997486,
+      "p90": 351.55970777209427
+     },
+     "cb_out": {
+      "mean": 4329.403867075537,
+      "p10": 4098.452228687462,
+      "p90": 4541.872732908451
+     },
+     "cb_in": {
+      "mean": 5092.823541029835,
+      "p10": 4821.149664110998,
+      "p90": 5342.775085281436
+     },
+     "efc": {
+      "mean": 62.61197086443708,
+      "p10": 59.27194122113739,
+      "p90": 65.68470208692668
+     },
+     "low_income_availability": {
+      "mean": 0.40647972176797076,
+      "p10": 0.3940712954487379,
+      "p90": 0.41955212673468556
+     },
+     "island_hours": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "island_battery_kwh": {
+      "mean": 4329.403867075537,
+      "p10": 4098.452228687462,
+      "p90": 4541.872732908451
+     },
+     "island_hours_with_rotation": {
+      "mean": 243.225,
+      "p10": 231.975,
+      "p90": 255.9
+     },
+     "economics": {
+      "low": {
+       "kit_rs": 100000,
+       "upfront_rs": 1534132.5,
+       "npv_rs": -2158165.590630699,
+       "annualised_cost_rs": 366693.6292026342,
+       "household_hours_preserved": 22164.038087402463,
+       "cost_per_household_hour_rs": 16.544531630770592,
+       "net_cost_per_home_month_rs": 112.91765732038711,
+       "voll_breakeven_rs_per_kwh": 79.79866009423124,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      },
+      "base": {
+       "kit_rs": 200000,
+       "upfront_rs": 1634132.5,
+       "npv_rs": -2247322.127476337,
+       "annualised_cost_rs": 379710.43642163626,
+       "household_hours_preserved": 22164.038087402463,
+       "cost_per_household_hour_rs": 17.131825659398007,
+       "net_cost_per_home_month_rs": 117.25659306005447,
+       "voll_breakeven_rs_per_kwh": 83.17416417970642,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      },
+      "high": {
+       "kit_rs": 400000,
+       "upfront_rs": 1834132.5,
+       "npv_rs": -2425635.201167611,
+       "annualised_cost_rs": 405744.05085964047,
+       "household_hours_preserved": 22164.038087402463,
+       "cost_per_household_hour_rs": 18.30641371665284,
+       "net_cost_per_home_month_rs": 125.9344645393892,
+       "voll_breakeven_rs_per_kwh": 89.92517235065674,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      }
+     }
+    },
+    "island_100_40": {
+     "label": "Islanding, 100 kWh / 40 kW",
+     "feeder_open_share": 1.0,
+     "capacity_kwh": 100,
+     "power_kw": 40,
+     "essential_supply_availability": {
+      "mean": 0.5568384941907574,
+      "p10": 0.5406514454761645,
+      "p90": 0.5728911062029117
+     },
+     "outage_hours_per_home": {
+      "mean": 120.63794528575379,
+      "p10": 115.7229780374784,
+      "p90": 128.04365823776635
+     },
+     "energy_not_served_kwh": {
+      "mean": 6419.037053517998,
+      "p10": 6126.187080381437,
+      "p90": 6859.799592346224
+     },
+     "essential_household_hours": {
+      "mean": 34629.596427166114,
+      "p10": 32650.852736308807,
+      "p90": 36807.78193080562
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 99.29220000000001,
+      "p10": 93.9406,
+      "p90": 105.45639999999999
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 16.181371952420474,
+      "p10": 13.96992317346717,
+      "p90": 18.37063459458118
+     },
+     "meter_trips_per_home": {
+      "mean": 34.867200000000004,
+      "p10": 31.2624,
+      "p90": 37.391200000000005
+     },
+     "banded_hours_per_home": {
+      "mean": 2.8808999999999996,
+      "p10": 2.5436,
+      "p90": 3.2802000000000002
+     },
+     "share_of_homes_capped": {
+      "mean": 0.6735999999999999,
+      "p10": 0.6148,
+      "p90": 0.704
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 205.3964,
+      "p10": 191.166,
+      "p90": 222.76000000000002
+     },
+     "gini": {
+      "mean": 0.041261044998863315,
+      "p10": 0.03674624792423048,
+      "p90": 0.046871946823036206
+     },
+     "relay_kwh": {
+      "mean": 375.0346135259931,
+      "p10": 285.1035201360851,
+      "p90": 428.95427156353486
+     },
+     "cb_out": {
+      "mean": 5710.848722161283,
+      "p10": 5413.177027036074,
+      "p90": 6005.231218200917
+     },
+     "cb_in": {
+      "mean": 6717.862633340852,
+      "p10": 6367.7018476476,
+      "p90": 7064.178433511849
+     },
+     "efc": {
+      "mean": 61.942851391576724,
+      "p10": 58.71414853641832,
+      "p90": 65.13587787356057
+     },
+     "low_income_availability": {
+      "mean": 0.530321483963814,
+      "p10": 0.5129642236435188,
+      "p90": 0.5496289626874048
+     },
+     "island_hours": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "island_battery_kwh": {
+      "mean": 5710.848722161283,
+      "p10": 5413.177027036074,
+      "p90": 6005.231218200917
+     },
+     "island_hours_with_rotation": {
+      "mean": 237.0,
+      "p10": 226.525,
+      "p90": 251.04999999999998
+     },
+     "economics": {
+      "low": {
+       "kit_rs": 100000,
+       "upfront_rs": 1836632.5,
+       "npv_rs": -2527692.9473590557,
+       "annualised_cost_rs": 434244.77271154866,
+       "household_hours_preserved": 29109.021427166113,
+       "cost_per_household_hour_rs": 14.917876019916216,
+       "net_cost_per_home_month_rs": 132.4068940254485,
+       "voll_breakeven_rs_per_kwh": 70.59031437974544,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      },
+      "base": {
+       "kit_rs": 200000,
+       "upfront_rs": 1936632.5,
+       "npv_rs": -2616849.4842046923,
+       "annualised_cost_rs": 447261.57993055077,
+       "household_hours_preserved": 29109.021427166113,
+       "cost_per_household_hour_rs": 15.365050352161344,
+       "net_cost_per_home_month_rs": 136.74582976511587,
+       "voll_breakeven_rs_per_kwh": 73.13767748985454,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      },
+      "high": {
+       "kit_rs": 400000,
+       "upfront_rs": 2136632.5,
+       "npv_rs": -2795162.5578959673,
+       "annualised_cost_rs": 473295.19436855486,
+       "household_hours_preserved": 29109.021427166113,
+       "cost_per_household_hour_rs": 16.259399016651592,
+       "net_cost_per_home_month_rs": 145.4237012444506,
+       "voll_breakeven_rs_per_kwh": 78.23240371007279,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      }
+     }
+    },
+    "island_100_60": {
+     "label": "Islanding, 100 kWh / 60 kW",
+     "feeder_open_share": 1.0,
+     "capacity_kwh": 100,
+     "power_kw": 60,
+     "essential_supply_availability": {
+      "mean": 0.5868832600566721,
+      "p10": 0.5684612200583471,
+      "p90": 0.605895489749278
+     },
+     "outage_hours_per_home": {
+      "mean": 112.45068353928798,
+      "p10": 106.8968153217125,
+      "p90": 120.447712051626
+     },
+     "energy_not_served_kwh": {
+      "mean": 5890.228488564486,
+      "p10": 5552.888515409715,
+      "p90": 6363.736788652849
+     },
+     "essential_household_hours": {
+      "mean": 36495.29258445608,
+      "p10": 34402.59396041494,
+      "p90": 38598.06063087662
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 87.9074,
+      "p10": 82.0112,
+      "p90": 95.0692
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 17.751390205954664,
+      "p10": 15.173185595036967,
+      "p90": 19.903002319244454
+     },
+     "meter_trips_per_home": {
+      "mean": 38.4668,
+      "p10": 34.9416,
+      "p90": 41.055600000000005
+     },
+     "banded_hours_per_home": {
+      "mean": 3.098,
+      "p10": 2.7759,
+      "p90": 3.6039
+     },
+     "share_of_homes_capped": {
+      "mean": 0.6912,
+      "p10": 0.662,
+      "p90": 0.7172
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 200.7352,
+      "p10": 187.0172,
+      "p90": 219.0016
+     },
+     "gini": {
+      "mean": 0.05279310585182349,
+      "p10": 0.04759286220743511,
+      "p90": 0.06024261338574771
+     },
+     "relay_kwh": {
+      "mean": 414.1520961498806,
+      "p10": 316.9214287677006,
+      "p90": 473.8709303994947
+     },
+     "cb_out": {
+      "mean": 6180.895757075197,
+      "p10": 5846.199342138304,
+      "p90": 6439.7113437475655
+     },
+     "cb_in": {
+      "mean": 7270.761158804949,
+      "p10": 6877.0491577161765,
+      "p90": 7575.250205310668
+     },
+     "efc": {
+      "mean": 67.04122731558563,
+      "p10": 63.4109349894594,
+      "p90": 69.84847650095779
+     },
+     "low_income_availability": {
+      "mean": 0.5661747788776516,
+      "p10": 0.5475478968372551,
+      "p90": 0.5815749651925033
+     },
+     "island_hours": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "island_battery_kwh": {
+      "mean": 6180.895358517508,
+      "p10": 5846.199342138304,
+      "p90": 6439.707756728355
+     },
+     "island_hours_with_rotation": {
+      "mean": 220.925,
+      "p10": 209.9,
+      "p90": 233.17499999999998
+     },
+     "economics": {
+      "low": {
+       "kit_rs": 100000,
+       "upfront_rs": 1996632.5,
+       "npv_rs": -2723805.7141858735,
+       "annualised_cost_rs": 468714.55582752335,
+       "household_hours_preserved": 30974.71758445608,
+       "cost_per_household_hour_rs": 15.132165597620704,
+       "net_cost_per_home_month_rs": 142.7510698400408,
+       "voll_breakeven_rs_per_kwh": 69.5111983283477,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      },
+      "base": {
+       "kit_rs": 200000,
+       "upfront_rs": 2096632.5,
+       "npv_rs": -2812962.2510315105,
+       "annualised_cost_rs": 481731.3630465254,
+       "household_hours_preserved": 30974.71758445608,
+       "cost_per_household_hour_rs": 15.552405336159408,
+       "net_cost_per_home_month_rs": 147.09000557970816,
+       "voll_breakeven_rs_per_kwh": 71.84215889384429,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      },
+      "high": {
+       "kit_rs": 400000,
+       "upfront_rs": 2296632.5,
+       "npv_rs": -2991275.3247227855,
+       "annualised_cost_rs": 507764.9774845296,
+       "household_hours_preserved": 30974.71758445608,
+       "cost_per_household_hour_rs": 16.392884813236822,
+       "net_cost_per_home_month_rs": 155.7678770590429,
+       "voll_breakeven_rs_per_kwh": 76.50408002483749,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      }
+     }
+    },
+    "island_150_60": {
+     "label": "Islanding, 150 kWh / 60 kW",
+     "feeder_open_share": 1.0,
+     "capacity_kwh": 150,
+     "power_kw": 60,
+     "essential_supply_availability": {
+      "mean": 0.7295536129983453,
+      "p10": 0.7111193944718381,
+      "p90": 0.7473957687668216
+     },
+     "outage_hours_per_home": {
+      "mean": 73.88837040488845,
+      "p10": 68.09027434938103,
+      "p90": 77.65331020999253
+     },
+     "energy_not_served_kwh": {
+      "mean": 4240.115501820335,
+      "p10": 3950.3233936711486,
+      "p90": 4586.283788709671
+     },
+     "essential_household_hours": {
+      "mean": 45371.90842443913,
+      "p10": 42959.845883054586,
+      "p90": 48167.96386215245
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 46.47529999999999,
+      "p10": 41.604600000000005,
+      "p90": 49.3076
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 20.579843738221786,
+      "p10": 18.009628903242003,
+      "p90": 23.039921066877138
+     },
+     "meter_trips_per_home": {
+      "mean": 43.9448,
+      "p10": 39.095200000000006,
+      "p90": 46.9316
+     },
+     "banded_hours_per_home": {
+      "mean": 3.5854,
+      "p10": 3.2062,
+      "p90": 3.9356
+     },
+     "share_of_homes_capped": {
+      "mean": 0.6991999999999999,
+      "p10": 0.658,
+      "p90": 0.732
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 186.7828,
+      "p10": 172.838,
+      "p90": 202.3644
+     },
+     "gini": {
+      "mean": 0.12599424679026439,
+      "p10": 0.10706289042922204,
+      "p90": 0.14737723550437243
+     },
+     "relay_kwh": {
+      "mean": 480.59279698713664,
+      "p10": 362.55120272447897,
+      "p90": 543.1721988224296
+     },
+     "cb_out": {
+      "mean": 7879.9413812148805,
+      "p10": 7580.593601138781,
+      "p90": 8322.672048874821
+     },
+     "cb_in": {
+      "mean": 9269.467943797203,
+      "p10": 8917.330390063644,
+      "p90": 9790.299492601423
+     },
+     "efc": {
+      "mean": 56.9799763803706,
+      "p10": 54.815388014407056,
+      "p90": 60.181368594564944
+     },
+     "low_income_availability": {
+      "mean": 0.7281426922713308,
+      "p10": 0.7055912745366493,
+      "p90": 0.7515430501468598
+     },
+     "island_hours": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "island_battery_kwh": {
+      "mean": 7879.9413812148805,
+      "p10": 7580.593601138781,
+      "p90": 8322.672048874821
+     },
+     "island_hours_with_rotation": {
+      "mean": 219.525,
+      "p10": 207.95,
+      "p90": 230.125
+     },
+     "economics": {
+      "low": {
+       "kit_rs": 100000,
+       "upfront_rs": 2441632.5,
+       "npv_rs": -3221253.6729414957,
+       "annualised_cost_rs": 557939.2460065731,
+       "household_hours_preserved": 39851.33342443913,
+       "cost_per_household_hour_rs": 14.00051637078755,
+       "net_cost_per_home_month_rs": 168.91738842844504,
+       "voll_breakeven_rs_per_kwh": 65.65880271240488,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      },
+      "base": {
+       "kit_rs": 200000,
+       "upfront_rs": 2541632.5,
+       "npv_rs": -3310410.2097871327,
+       "annualised_cost_rs": 570956.0532255752,
+       "household_hours_preserved": 39851.33342443913,
+       "cost_per_household_hour_rs": 14.327150540850715,
+       "net_cost_per_home_month_rs": 173.25632416811243,
+       "voll_breakeven_rs_per_kwh": 67.50133409611634,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      },
+      "high": {
+       "kit_rs": 400000,
+       "upfront_rs": 2741632.5,
+       "npv_rs": -3488723.283478409,
+       "annualised_cost_rs": 596989.6676635793,
+       "household_hours_preserved": 39851.33342443913,
+       "cost_per_household_hour_rs": 14.980418880977039,
+       "net_cost_per_home_month_rs": 181.93419564744715,
+       "voll_breakeven_rs_per_kwh": 71.1863968635393,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      }
+     }
+    },
+    "island_100_40_band250": {
+     "label": "Islanding, 100 kWh / 40 kW, 250 W band",
+     "feeder_open_share": 1.0,
+     "capacity_kwh": 100,
+     "power_kw": 40,
+     "essential_supply_availability": {
+      "mean": 0.507626331622398,
+      "p10": 0.4872922044600936,
+      "p90": 0.5220660753417696
+     },
+     "outage_hours_per_home": {
+      "mean": 132.6492317160623,
+      "p10": 127.33198172697679,
+      "p90": 139.73020552550605
+     },
+     "energy_not_served_kwh": {
+      "mean": 7314.682329614788,
+      "p10": 6924.0182662420675,
+      "p90": 7771.939194687177
+     },
+     "essential_household_hours": {
+      "mean": 31571.053699923494,
+      "p10": 29254.00881853507,
+      "p90": 33487.42202324815
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 17.956799999999998,
+      "p10": 13.8061,
+      "p90": 20.2708
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 109.18541838272897,
+      "p10": 102.64916408277492,
+      "p90": 114.47714167956052
+     },
+     "meter_trips_per_home": {
+      "mean": 188.52360000000002,
+      "p10": 175.6756,
+      "p90": 201.0364
+     },
+     "banded_hours_per_home": {
+      "mean": 26.639400000000002,
+      "p10": 24.2515,
+      "p90": 28.1742
+     },
+     "share_of_homes_capped": {
+      "mean": 0.976,
+      "p10": 0.9672,
+      "p90": 0.9843999999999999
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 307.4384,
+      "p10": 290.7156,
+      "p90": 332.1628
+     },
+     "gini": {
+      "mean": 0.21082403515759068,
+      "p10": 0.19097921850992083,
+      "p90": 0.22943173890931512
+     },
+     "relay_kwh": {
+      "mean": 427.01841625665094,
+      "p10": 310.72166699345865,
+      "p90": 479.1440498202565
+     },
+     "cb_out": {
+      "mean": 3929.8655576389547,
+      "p10": 3664.479247616686,
+      "p90": 4156.154269279176
+     },
+     "cb_in": {
+      "mean": 4623.004633303943,
+      "p10": 4310.798250168822,
+      "p90": 4889.206822653142
+     },
+     "efc": {
+      "mean": 42.62537672921937,
+      "p10": 39.74685804262261,
+      "p90": 45.079822419984765
+     },
+     "low_income_availability": {
+      "mean": 0.5066262059258801,
+      "p10": 0.48208068474444243,
+      "p90": 0.5283442335816043
+     },
+     "island_hours": {
+      "mean": 248.7,
+      "p10": 238.025,
+      "p90": 263.25
+     },
+     "island_battery_kwh": {
+      "mean": 3929.8655576389547,
+      "p10": 3664.479247616686,
+      "p90": 4156.154269279176
+     },
+     "island_hours_with_rotation": {
+      "mean": 242.5,
+      "p10": 230.7,
+      "p90": 256.425
+     },
+     "economics": {
+      "low": {
+       "kit_rs": 100000,
+       "upfront_rs": 1836632.5,
+       "npv_rs": -3831659.1943695946,
+       "annualised_cost_rs": 640637.5802001166,
+       "household_hours_preserved": 26050.478699923493,
+       "cost_per_household_hour_rs": 24.5921615329855,
+       "net_cost_per_home_month_rs": 203.14506128651422,
+       "voll_breakeven_rs_per_kwh": 84.23272507818007,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      },
+      "base": {
+       "kit_rs": 200000,
+       "upfront_rs": 1936632.5,
+       "npv_rs": -3920815.731215233,
+       "annualised_cost_rs": 653654.3874191187,
+       "household_hours_preserved": 26050.478699923493,
+       "cost_per_household_hour_rs": 25.09183784868561,
+       "net_cost_per_home_month_rs": 207.48399702618156,
+       "voll_breakeven_rs_per_kwh": 87.25537121215066,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      },
+      "high": {
+       "kit_rs": 400000,
+       "upfront_rs": 2136632.5,
+       "npv_rs": -4099128.8049065075,
+       "annualised_cost_rs": 679688.0018571229,
+       "household_hours_preserved": 26050.478699923493,
+       "cost_per_household_hour_rs": 26.091190480085842,
+       "net_cost_per_home_month_rs": 216.1618685055163,
+       "voll_breakeven_rs_per_kwh": 93.30066348009177,
+       "blended_voll_rs_per_kwh": 32.23580547398622
+      }
+     }
+    },
+    "half_open_locked_out": {
+     "label": "Half the events open the feeder, battery locked out",
+     "feeder_open_share": 0.5,
+     "capacity_kwh": 100,
+     "power_kw": 40,
+     "essential_supply_availability": {
+      "mean": 0.5440948054687024,
+      "p10": 0.5002656304393588,
+      "p90": 0.5874385197379272
+     },
+     "outage_hours_per_home": {
+      "mean": 182.4810782759582,
+      "p10": 165.53057569077745,
+      "p90": 209.39183877004717
+     },
+     "energy_not_served_kwh": {
+      "mean": 8737.812868713585,
+      "p10": 7920.680334028037,
+      "p90": 9802.804139538477
+     },
+     "essential_household_hours": {
+      "mean": 49568.0898573984,
+      "p10": 44994.74198551354,
+      "p90": 55130.56732629091
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 180.85,
+      "p10": 163.2,
+      "p90": 208.95
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 0.42357827595819453,
+      "p10": 0.17907613421105134,
+      "p90": 0.6025527815358844
+     },
+     "meter_trips_per_home": {
+      "mean": 1.7304,
+      "p10": 1.1908,
+      "p90": 2.7652
+     },
+     "banded_hours_per_home": {
+      "mean": 0.15589999999999998,
+      "p10": 0.09709999999999999,
+      "p90": 0.24469999999999997
+     },
+     "share_of_homes_capped": {
+      "mean": 0.36360000000000003,
+      "p10": 0.2856,
+      "p90": 0.438
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 92.47,
+      "p10": 87.8584,
+      "p90": 98.4984
+     },
+     "gini": {
+      "mean": 0.0018276915074405438,
+      "p10": 0.0011832737706430846,
+      "p90": 0.0029145671776819
+     },
+     "relay_kwh": {
+      "mean": 414.72317573181135,
+      "p10": 275.54073466496806,
+      "p90": 486.7084167965587
+     },
+     "cb_out": {
+      "mean": 2487.9172496498436,
+      "p10": 2241.0822750950133,
+      "p90": 2746.982565786547
+     },
+     "cb_in": {
+      "mean": 2926.716028693938,
+      "p10": 2636.343945433201,
+      "p90": 3231.4598163976834
+     },
+     "efc": {
+      "mean": 26.985251399073633,
+      "p10": 24.307950197281826,
+      "p90": 29.795209280797135
+     },
+     "low_income_availability": {
+      "mean": 0.5089236224502569,
+      "p10": 0.45920604999932796,
+      "p90": 0.5590229797025239
+     }
+    },
+    "half_open_island_100_40": {
+     "label": "Half the events open the feeder, islanding, 100 kWh / 40 kW",
+     "feeder_open_share": 0.5,
+     "capacity_kwh": 100,
+     "power_kw": 40,
+     "essential_supply_availability": {
+      "mean": 0.7696582213084008,
+      "p10": 0.7486748730614253,
+      "p90": 0.7859231776571842
+     },
+     "outage_hours_per_home": {
+      "mean": 91.9912543562308,
+      "p10": 82.5410250669492,
+      "p90": 105.46071766435128
+     },
+     "energy_not_served_kwh": {
+      "mean": 4799.087955607227,
+      "p10": 4176.745125460733,
+      "p90": 5391.8504018816275
+     },
+     "essential_household_hours": {
+      "mean": 70114.52831183602,
+      "p10": 65225.31644594753,
+      "p90": 76303.01838200893
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 73.5511,
+      "p10": 65.2218,
+      "p90": 85.1455
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 12.308787689564129,
+      "p10": 9.718031733615867,
+      "p90": 13.741624360663328
+     },
+     "meter_trips_per_home": {
+      "mean": 27.2656,
+      "p10": 23.855999999999998,
+      "p90": 31.457600000000003
+     },
+     "banded_hours_per_home": {
+      "mean": 2.3383000000000003,
+      "p10": 1.9728,
+      "p90": 2.8059
+     },
+     "share_of_homes_capped": {
+      "mean": 0.6572,
+      "p10": 0.6228,
+      "p90": 0.708
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 155.8844,
+      "p10": 143.1956,
+      "p90": 168.42079999999999
+     },
+     "gini": {
+      "mean": 0.04245252715988027,
+      "p10": 0.038484075313723255,
+      "p90": 0.04839361050930932
+     },
+     "relay_kwh": {
+      "mean": 670.9261402376744,
+      "p10": 455.7068321981876,
+      "p90": 758.924994337566
+     },
+     "cb_out": {
+      "mean": 6444.91646240322,
+      "p10": 6208.895359303402,
+      "p90": 6705.773202674397
+     },
+     "cb_in": {
+      "mean": 7570.237672690813,
+      "p10": 7303.781230540777,
+      "p90": 7888.295664179141
+     },
+     "efc": {
+      "mean": 69.90493393960621,
+      "p10": 67.34492564209081,
+      "p90": 72.73432254421165
+     },
+     "low_income_availability": {
+      "mean": 0.7561857950835718,
+      "p10": 0.7318352621425804,
+      "p90": 0.7706427112581816
+     },
+     "island_hours": {
+      "mean": 180.85,
+      "p10": 163.2,
+      "p90": 208.95
+     },
+     "island_battery_kwh": {
+      "mean": 4070.1424504436354,
+      "p10": 3724.328516512528,
+      "p90": 4519.606947516227
+     },
+     "island_hours_with_rotation": {
+      "mean": 171.575,
+      "p10": 154.475,
+      "p90": 201.525
+     }
+    }
+   }
+  },
+  "mixed_urban": {
+   "published_feeder_opening": {
+    "label": "11 kV feeder opening (today's practice)",
+    "feeder_open_share": 1.0,
+    "seeds": 10,
+    "summary": {
+     "baseline": {
+      "essential_supply_availability": 0.16437289282258635,
+      "outage_hours_per_home": 58.05,
+      "feeder_open_hours_per_home": 58.05,
+      "meter_trip_hours_per_home": 0.0,
+      "meter_trips_per_affected_home_event": 0.0,
+      "energy_not_served_kwh": 2484.1671066143836,
+      "banded_hours_per_home": 0.0
+     },
+     "baseline_per_home": {
+      "essential_supply_availability": 0.16437289282258635,
+      "outage_hours_per_home": 58.05,
+      "feeder_open_hours_per_home": 58.05,
+      "meter_trip_hours_per_home": 0.0,
+      "meter_trips_per_affected_home_event": 0.0,
+      "energy_not_served_kwh": 2484.1671066143836,
+      "banded_hours_per_home": 0.0
+     },
+     "saanjh_no_battery": {
+      "essential_supply_availability": 0.16437289282258635,
+      "outage_hours_per_home": 58.05,
+      "feeder_open_hours_per_home": 58.05,
+      "meter_trip_hours_per_home": 0.0,
+      "meter_trips_per_affected_home_event": 0.0,
+      "energy_not_served_kwh": 2484.1671066143836,
+      "banded_hours_per_home": 0.0
+     },
+     "saanjh": {
+      "essential_supply_availability": 0.16437289282258635,
+      "outage_hours_per_home": 58.05,
+      "feeder_open_hours_per_home": 58.05,
+      "meter_trip_hours_per_home": 0.0,
+      "meter_trips_per_affected_home_event": 0.0,
+      "energy_not_served_kwh": 2484.1671066143836,
+      "banded_hours_per_home": 0.0
+     }
+    },
+    "baseline": {
+     "label": "Today's practice (LT-feeder rotation)",
+     "essential_supply_availability": {
+      "mean": 0.16437289282258635,
+      "p10": 0.13977602301790282,
+      "p90": 0.18983097021580167
+     },
+     "outage_hours_per_home": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "outage_hours_in_deficit_per_home": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "outage_hours_dt_level_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "banded_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "energy_not_served_kwh": {
+      "mean": 2484.1671066143836,
+      "p10": 2111.5776935866706,
+      "p90": 2791.898052895964
+     },
+     "energy_curtailed_above_band_kwh": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_peak_loading_pct": {
+      "mean": 83.26448233655776,
+      "p10": 81.05518545424366,
+      "p90": 86.58778210681818
+     },
+     "min_tail_voltage_v": {
+      "mean": 220.07523596651032,
+      "p10": 219.6791130926652,
+      "p90": 220.33857454283466
+     },
+     "low_voltage_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_outage_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_curtailment_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_with_outage": {
+      "mean": 1.0,
+      "p10": 1.0,
+      "p90": 1.0
+     },
+     "essential_household_hours": {
+      "mean": 1915.025,
+      "p10": 1584.425,
+      "p90": 2492.825
+     },
+     "meter_trips_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockout_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockouts_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trips_per_affected_home_event": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_capped": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "reliability_indices": {
+      "saifi": {
+       "mean": 29.9,
+       "p10": 25.6,
+       "p90": 36.3
+      },
+      "saidi_min": {
+       "mean": 3483.0,
+       "p10": 3114.0,
+       "p90": 3802.5
+      },
+      "caidi_min": {
+       "mean": 118.86935461156,
+       "p10": 102.46266968325791,
+       "p90": 145.50524475524475
+      },
+      "planned_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "unplanned_min": {
+       "mean": 3483.0,
+       "p10": 3114.0,
+       "p90": 3802.5
+      },
+      "meter_trip_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "meter_lockout_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "feeder_open_min": {
+       "mean": 3483.0,
+       "p10": 3114.0,
+       "p90": 3802.5
+      },
+      "outage_hours_per_home": {
+       "mean": 58.05,
+       "p10": 51.9,
+       "p90": 63.375
+      },
+      "note": "mean over seeds of per-run indices; saidi_min / 60 = outage_hours_per_home (same runs)"
+     },
+     "by_segment": {
+      "affluent": {
+       "essential_supply_availability": {
+        "mean": 0.48327183066625085,
+        "p10": 0.39648377342568825,
+        "p90": 0.5798257470350493
+       },
+       "outage_hours_per_home": {
+        "mean": 58.05,
+        "p10": 51.9,
+        "p90": 63.375
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "low_income": {
+       "essential_supply_availability": {
+        "mean": 0.0225,
+        "p10": 0.0,
+        "p90": 0.03874999999999999
+       },
+       "outage_hours_per_home": {
+        "mean": 58.05,
+        "p10": 51.9,
+        "p90": 63.375
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "middle": {
+       "essential_supply_availability": {
+        "mean": 0.18418248493921938,
+        "p10": 0.14268115942028986,
+        "p90": 0.22545345104333867
+       },
+       "outage_hours_per_home": {
+        "mean": 58.05,
+        "p10": 51.9,
+        "p90": 63.375
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      }
+     }
+    },
+    "baseline_per_home": {
+     "label": "Per-home rotation (smart-meter granularity, no SAANJH flexibility)",
+     "essential_supply_availability": {
+      "mean": 0.16437289282258635,
+      "p10": 0.13977602301790282,
+      "p90": 0.18983097021580167
+     },
+     "outage_hours_per_home": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "outage_hours_in_deficit_per_home": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "outage_hours_dt_level_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "banded_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "energy_not_served_kwh": {
+      "mean": 2484.1671066143836,
+      "p10": 2111.5776935866706,
+      "p90": 2791.898052895964
+     },
+     "energy_curtailed_above_band_kwh": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_peak_loading_pct": {
+      "mean": 83.26448233655776,
+      "p10": 81.05518545424366,
+      "p90": 86.58778210681818
+     },
+     "min_tail_voltage_v": {
+      "mean": 220.07523596651032,
+      "p10": 219.6791130926652,
+      "p90": 220.33857454283466
+     },
+     "low_voltage_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_outage_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_curtailment_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_with_outage": {
+      "mean": 1.0,
+      "p10": 1.0,
+      "p90": 1.0
+     },
+     "essential_household_hours": {
+      "mean": 1915.025,
+      "p10": 1584.425,
+      "p90": 2492.825
+     },
+     "meter_trips_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockout_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockouts_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trips_per_affected_home_event": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_capped": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "reliability_indices": {
+      "saifi": {
+       "mean": 29.9,
+       "p10": 25.6,
+       "p90": 36.3
+      },
+      "saidi_min": {
+       "mean": 3483.0,
+       "p10": 3114.0,
+       "p90": 3802.5
+      },
+      "caidi_min": {
+       "mean": 118.86935461156,
+       "p10": 102.46266968325791,
+       "p90": 145.50524475524475
+      },
+      "planned_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "unplanned_min": {
+       "mean": 3483.0,
+       "p10": 3114.0,
+       "p90": 3802.5
+      },
+      "meter_trip_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "meter_lockout_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "feeder_open_min": {
+       "mean": 3483.0,
+       "p10": 3114.0,
+       "p90": 3802.5
+      },
+      "outage_hours_per_home": {
+       "mean": 58.05,
+       "p10": 51.9,
+       "p90": 63.375
+      },
+      "note": "mean over seeds of per-run indices; saidi_min / 60 = outage_hours_per_home (same runs)"
+     },
+     "by_segment": {
+      "affluent": {
+       "essential_supply_availability": {
+        "mean": 0.48327183066625085,
+        "p10": 0.39648377342568825,
+        "p90": 0.5798257470350493
+       },
+       "outage_hours_per_home": {
+        "mean": 58.05,
+        "p10": 51.9,
+        "p90": 63.375
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "low_income": {
+       "essential_supply_availability": {
+        "mean": 0.0225,
+        "p10": 0.0,
+        "p90": 0.03874999999999999
+       },
+       "outage_hours_per_home": {
+        "mean": 58.05,
+        "p10": 51.9,
+        "p90": 63.375
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "middle": {
+       "essential_supply_availability": {
+        "mean": 0.18418248493921938,
+        "p10": 0.14268115942028986,
+        "p90": 0.22545345104333867
+       },
+       "outage_hours_per_home": {
+        "mean": 58.05,
+        "p10": 51.9,
+        "p90": 63.375
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      }
+     }
+    },
+    "saanjh_no_battery": {
+     "label": "SAANJH without the community battery",
+     "essential_supply_availability": {
+      "mean": 0.16437289282258635,
+      "p10": 0.13977602301790282,
+      "p90": 0.18983097021580167
+     },
+     "outage_hours_per_home": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "outage_hours_in_deficit_per_home": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "outage_hours_dt_level_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "banded_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "energy_not_served_kwh": {
+      "mean": 2484.1671066143836,
+      "p10": 2111.5776935866706,
+      "p90": 2791.898052895964
+     },
+     "energy_curtailed_above_band_kwh": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_peak_loading_pct": {
+      "mean": 83.26448233655776,
+      "p10": 81.05518545424366,
+      "p90": 86.58778210681818
+     },
+     "min_tail_voltage_v": {
+      "mean": 220.07523596651032,
+      "p10": 219.6791130926652,
+      "p90": 220.33857454283466
+     },
+     "low_voltage_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_outage_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_curtailment_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_with_outage": {
+      "mean": 1.0,
+      "p10": 1.0,
+      "p90": 1.0
+     },
+     "essential_household_hours": {
+      "mean": 1915.025,
+      "p10": 1584.425,
+      "p90": 2492.825
+     },
+     "meter_trips_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockout_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockouts_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trips_per_affected_home_event": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_capped": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "reliability_indices": {
+      "saifi": {
+       "mean": 29.9,
+       "p10": 25.6,
+       "p90": 36.3
+      },
+      "saidi_min": {
+       "mean": 3483.0,
+       "p10": 3114.0,
+       "p90": 3802.5
+      },
+      "caidi_min": {
+       "mean": 118.86935461156,
+       "p10": 102.46266968325791,
+       "p90": 145.50524475524475
+      },
+      "planned_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "unplanned_min": {
+       "mean": 3483.0,
+       "p10": 3114.0,
+       "p90": 3802.5
+      },
+      "meter_trip_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "meter_lockout_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "feeder_open_min": {
+       "mean": 3483.0,
+       "p10": 3114.0,
+       "p90": 3802.5
+      },
+      "outage_hours_per_home": {
+       "mean": 58.05,
+       "p10": 51.9,
+       "p90": 63.375
+      },
+      "note": "mean over seeds of per-run indices; saidi_min / 60 = outage_hours_per_home (same runs)"
+     },
+     "by_segment": {
+      "affluent": {
+       "essential_supply_availability": {
+        "mean": 0.48327183066625085,
+        "p10": 0.39648377342568825,
+        "p90": 0.5798257470350493
+       },
+       "outage_hours_per_home": {
+        "mean": 58.05,
+        "p10": 51.9,
+        "p90": 63.375
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "low_income": {
+       "essential_supply_availability": {
+        "mean": 0.0225,
+        "p10": 0.0,
+        "p90": 0.03874999999999999
+       },
+       "outage_hours_per_home": {
+        "mean": 58.05,
+        "p10": 51.9,
+        "p90": 63.375
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "middle": {
+       "essential_supply_availability": {
+        "mean": 0.18418248493921938,
+        "p10": 0.14268115942028986,
+        "p90": 0.22545345104333867
+       },
+       "outage_hours_per_home": {
+        "mean": 58.05,
+        "p10": 51.9,
+        "p90": 63.375
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      }
+     },
+     "flexibility": {
+      "inverter_relay_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "appliance_deferred_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "ac_setpoint_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "community_battery_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "essential_band_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "demand_flexibility_mwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "total_mwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "inverter_ridethrough_kwh": {
+       "mean": 344.7231340235773,
+       "p10": 275.65828246245735,
+       "p90": 440.6258895169761
+      }
+     },
+     "household_battery_cycles_added_per_year": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     }
+    },
+    "saanjh": {
+     "label": "SAANJH with the community battery",
+     "essential_supply_availability": {
+      "mean": 0.16437289282258635,
+      "p10": 0.13977602301790282,
+      "p90": 0.18983097021580167
+     },
+     "outage_hours_per_home": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "outage_hours_in_deficit_per_home": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "outage_hours_dt_level_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "banded_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "energy_not_served_kwh": {
+      "mean": 2484.1671066143836,
+      "p10": 2111.5776935866706,
+      "p90": 2791.898052895964
+     },
+     "energy_curtailed_above_band_kwh": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_peak_loading_pct": {
+      "mean": 83.26448233655776,
+      "p10": 81.05518545424366,
+      "p90": 86.58778210681818
+     },
+     "min_tail_voltage_v": {
+      "mean": 220.07523596651032,
+      "p10": 219.6791130926652,
+      "p90": 220.33857454283466
+     },
+     "low_voltage_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_outage_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "fairness_curtailment_gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_with_outage": {
+      "mean": 1.0,
+      "p10": 1.0,
+      "p90": 1.0
+     },
+     "essential_household_hours": {
+      "mean": 1915.025,
+      "p10": 1584.425,
+      "p90": 2492.825
+     },
+     "meter_trips_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockout_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_lockouts_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trips_per_affected_home_event": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_capped": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "reliability_indices": {
+      "saifi": {
+       "mean": 29.9,
+       "p10": 25.6,
+       "p90": 36.3
+      },
+      "saidi_min": {
+       "mean": 3483.0,
+       "p10": 3114.0,
+       "p90": 3802.5
+      },
+      "caidi_min": {
+       "mean": 118.86935461156,
+       "p10": 102.46266968325791,
+       "p90": 145.50524475524475
+      },
+      "planned_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "unplanned_min": {
+       "mean": 3483.0,
+       "p10": 3114.0,
+       "p90": 3802.5
+      },
+      "meter_trip_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "meter_lockout_min": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "feeder_open_min": {
+       "mean": 3483.0,
+       "p10": 3114.0,
+       "p90": 3802.5
+      },
+      "outage_hours_per_home": {
+       "mean": 58.05,
+       "p10": 51.9,
+       "p90": 63.375
+      },
+      "note": "mean over seeds of per-run indices; saidi_min / 60 = outage_hours_per_home (same runs)"
+     },
+     "by_segment": {
+      "affluent": {
+       "essential_supply_availability": {
+        "mean": 0.48327183066625085,
+        "p10": 0.39648377342568825,
+        "p90": 0.5798257470350493
+       },
+       "outage_hours_per_home": {
+        "mean": 58.05,
+        "p10": 51.9,
+        "p90": 63.375
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "low_income": {
+       "essential_supply_availability": {
+        "mean": 0.0225,
+        "p10": 0.0,
+        "p90": 0.03874999999999999
+       },
+       "outage_hours_per_home": {
+        "mean": 58.05,
+        "p10": 51.9,
+        "p90": 63.375
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      },
+      "middle": {
+       "essential_supply_availability": {
+        "mean": 0.18418248493921938,
+        "p10": 0.14268115942028986,
+        "p90": 0.22545345104333867
+       },
+       "outage_hours_per_home": {
+        "mean": 58.05,
+        "p10": 51.9,
+        "p90": 63.375
+       },
+       "banded_hours_per_home": {
+        "mean": 0.0,
+        "p10": 0.0,
+        "p90": 0.0
+       }
+      }
+     },
+     "flexibility": {
+      "inverter_relay_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "appliance_deferred_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "ac_setpoint_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "community_battery_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "essential_band_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "demand_flexibility_mwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "total_mwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "inverter_ridethrough_kwh": {
+       "mean": 344.7231340235773,
+       "p10": 275.65828246245735,
+       "p90": 440.6258895169761
+      }
+     },
+     "household_battery_cycles_added_per_year": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "community_battery": {
+      "equivalent_full_cycles": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "capacity_end_kwh": {
+       "mean": 100.0,
+       "p10": 100.0,
+       "p90": 100.0
+      },
+      "nameplate_kwh": {
+       "mean": 100.0,
+       "p10": 100.0,
+       "p90": 100.0
+      },
+      "discharged_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "charged_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      },
+      "losses_kwh": {
+       "mean": 0.0,
+       "p10": 0.0,
+       "p90": 0.0
+      }
+     }
+    },
+    "essential_household_hours_preserved": {
+     "mean": 0.0,
+     "p10": 0.0,
+     "p90": 0.0
+    }
+   },
+   "variants": {
+    "locked_out": {
+     "label": "Battery locked out (as submitted)",
+     "feeder_open_share": 1.0,
+     "capacity_kwh": 100,
+     "power_kw": 40,
+     "essential_supply_availability": {
+      "mean": 0.16437289282258635,
+      "p10": 0.13977602301790282,
+      "p90": 0.18983097021580167
+     },
+     "outage_hours_per_home": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "energy_not_served_kwh": {
+      "mean": 2484.1671066143836,
+      "p10": 2111.5776935866706,
+      "p90": 2791.898052895964
+     },
+     "essential_household_hours": {
+      "mean": 1915.025,
+      "p10": 1584.425,
+      "p90": 2492.825
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "meter_trips_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "banded_hours_per_home": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "share_of_homes_capped": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 29.9,
+      "p10": 25.6,
+      "p90": 36.3
+     },
+     "gini": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "relay_kwh": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "cb_out": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "cb_in": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "efc": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "low_income_availability": {
+      "mean": 0.0225,
+      "p10": 0.0,
+      "p90": 0.03874999999999999
+     }
+    },
+    "island_75_30": {
+     "label": "Islanding, 75 kWh / 30 kW",
+     "feeder_open_share": 1.0,
+     "capacity_kwh": 75,
+     "power_kw": 30,
+     "essential_supply_availability": {
+      "mean": 0.5647022981557657,
+      "p10": 0.5202089693588969,
+      "p90": 0.6174397891699384
+     },
+     "outage_hours_per_home": {
+      "mean": 30.055521358513452,
+      "p10": 25.591427386785746,
+      "p90": 36.51252070782988
+     },
+     "energy_not_served_kwh": {
+      "mean": 1442.3003722001351,
+      "p10": 1147.6322423897511,
+      "p90": 1747.5453138140313
+     },
+     "essential_household_hours": {
+      "mean": 6554.020641391355,
+      "p10": 5620.859319428694,
+      "p90": 7426.574199181458
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 23.889374999999998,
+      "p10": 20.354000000000003,
+      "p90": 29.133999999999997
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 5.1466463585134505,
+      "p10": 4.223192495921397,
+      "p90": 6.134413635816987
+     },
+     "meter_trips_per_home": {
+      "mean": 11.476499999999998,
+      "p10": 8.9245,
+      "p90": 14.6105
+     },
+     "banded_hours_per_home": {
+      "mean": 1.266,
+      "p10": 1.0511249999999999,
+      "p90": 1.5995
+     },
+     "share_of_homes_capped": {
+      "mean": 0.7325,
+      "p10": 0.6895,
+      "p90": 0.779
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 51.334,
+      "p10": 44.581,
+      "p90": 59.38
+     },
+     "gini": {
+      "mean": 0.04935822904150567,
+      "p10": 0.04219573052904048,
+      "p90": 0.05854497463705726
+     },
+     "relay_kwh": {
+      "mean": 132.59437806846697,
+      "p10": 85.99740874352283,
+      "p90": 173.05164996250275
+     },
+     "cb_out": {
+      "mean": 1031.8759117282534,
+      "p10": 912.1889244850906,
+      "p90": 1211.364327981465
+     },
+     "cb_in": {
+      "mean": 1213.84712677668,
+      "p10": 1073.0573123729675,
+      "p90": 1425.0025036771228
+     },
+     "efc": {
+      "mean": 14.923020929550223,
+      "p10": 13.19210406704389,
+      "p90": 17.51878788361387
+     },
+     "low_income_availability": {
+      "mean": 0.5100256934149425,
+      "p10": 0.44265123568211207,
+      "p90": 0.5814415318974838
+     },
+     "island_hours": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "island_battery_kwh": {
+      "mean": 1031.8759117282534,
+      "p10": 912.1889244850906,
+      "p90": 1211.364327981465
+     },
+     "island_hours_with_rotation": {
+      "mean": 56.525,
+      "p10": 48.975,
+      "p90": 62.275
+     },
+     "economics": {
+      "low": {
+       "kit_rs": 100000,
+       "upfront_rs": 1557470.0,
+       "npv_rs": -2073171.7770647404,
+       "annualised_cost_rs": 331692.7539834915,
+       "household_hours_preserved": 4638.995641391355,
+       "cost_per_household_hour_rs": 71.50098418372478,
+       "net_cost_per_home_month_rs": 135.3835917540829,
+       "voll_breakeven_rs_per_kwh": 318.4030139698244,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      },
+      "base": {
+       "kit_rs": 200000,
+       "upfront_rs": 1657470.0,
+       "npv_rs": -2162328.313910379,
+       "annualised_cost_rs": 344709.5612024936,
+       "household_hours_preserved": 4638.995641391355,
+       "cost_per_household_hour_rs": 74.30693793432974,
+       "net_cost_per_home_month_rs": 140.8072614286671,
+       "voll_breakeven_rs_per_kwh": 332.3297622918718,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      },
+      "high": {
+       "kit_rs": 400000,
+       "upfront_rs": 1857470.0,
+       "npv_rs": -2340641.387601653,
+       "annualised_cost_rs": 370743.17564049776,
+       "household_hours_preserved": 4638.995641391355,
+       "cost_per_household_hour_rs": 79.91884543553964,
+       "net_cost_per_home_month_rs": 151.6546007778355,
+       "voll_breakeven_rs_per_kwh": 360.18325893596614,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      }
+     }
+    },
+    "island_100_40": {
+     "label": "Islanding, 100 kWh / 40 kW",
+     "feeder_open_share": 1.0,
+     "capacity_kwh": 100,
+     "power_kw": 40,
+     "essential_supply_availability": {
+      "mean": 0.677738362644525,
+      "p10": 0.613733471065286,
+      "p90": 0.7388971409750226
+     },
+     "outage_hours_per_home": {
+      "mean": 22.211213127506156,
+      "p10": 17.897375254379778,
+      "p90": 27.40199540677337
+     },
+     "energy_not_served_kwh": {
+      "mean": 1138.327212166515,
+      "p10": 854.4080699965695,
+      "p90": 1394.2099676246964
+     },
+     "essential_household_hours": {
+      "mean": 7864.915629723602,
+      "p10": 6736.934364437203,
+      "p90": 8923.078010229408
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 14.37425,
+      "p10": 9.864125000000001,
+      "p90": 17.565624999999997
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 6.539163127506154,
+      "p10": 5.1783085877131105,
+      "p90": 7.726666484893373
+     },
+     "meter_trips_per_home": {
+      "mean": 14.2125,
+      "p10": 11.113999999999999,
+      "p90": 17.9145
+     },
+     "banded_hours_per_home": {
+      "mean": 1.557125,
+      "p10": 1.3791250000000002,
+      "p90": 1.7591249999999998
+     },
+     "share_of_homes_capped": {
+      "mean": 0.752,
+      "p10": 0.7125,
+      "p90": 0.802
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 48.11399999999999,
+      "p10": 41.612500000000004,
+      "p90": 55.899
+     },
+     "gini": {
+      "mean": 0.10210923134782446,
+      "p10": 0.07743058863021525,
+      "p90": 0.12383403931627221
+     },
+     "relay_kwh": {
+      "mean": 164.43500163373878,
+      "p10": 109.38180749319288,
+      "p90": 211.29362966124248
+     },
+     "cb_out": {
+      "mean": 1328.353364196425,
+      "p10": 1187.1216275773193,
+      "p90": 1562.4743352827252
+     },
+     "cb_in": {
+      "mean": 1562.6106936460255,
+      "p10": 1396.4778742462665,
+      "p90": 1838.0376501614633
+     },
+     "efc": {
+      "mean": 14.408015172004133,
+      "p10": 12.876141907838802,
+      "p90": 16.947413644139107
+     },
+     "low_income_availability": {
+      "mean": 0.6566581856763614,
+      "p10": 0.5691941749837743,
+      "p90": 0.7419989239315679
+     },
+     "island_hours": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "island_battery_kwh": {
+      "mean": 1328.353364196425,
+      "p10": 1187.1216275773193,
+      "p90": 1562.4743352827252
+     },
+     "island_hours_with_rotation": {
+      "mean": 54.95,
+      "p10": 48.225,
+      "p90": 61.7
+     },
+     "economics": {
+      "low": {
+       "kit_rs": 100000,
+       "upfront_rs": 1859970.0,
+       "npv_rs": -2410783.3362604957,
+       "annualised_cost_rs": 386942.1405664607,
+       "household_hours_preserved": 5949.890629723603,
+       "cost_per_household_hour_rs": 65.03348794907777,
+       "net_cost_per_home_month_rs": 157.58090885522896,
+       "voll_breakeven_rs_per_kwh": 286.58117359109696,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      },
+      "base": {
+       "kit_rs": 200000,
+       "upfront_rs": 1959970.0,
+       "npv_rs": -2499939.8731061323,
+       "annualised_cost_rs": 399958.9477854627,
+       "household_hours_preserved": 5949.890629723603,
+       "cost_per_household_hour_rs": 67.22122685539894,
+       "net_cost_per_home_month_rs": 163.00457852981316,
+       "voll_breakeven_rs_per_kwh": 297.36240830940125,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      },
+      "high": {
+       "kit_rs": 400000,
+       "upfront_rs": 2159970.0,
+       "npv_rs": -2678252.9467974068,
+       "annualised_cost_rs": 425992.56222346687,
+       "household_hours_preserved": 5949.890629723603,
+       "cost_per_household_hour_rs": 71.59670466804127,
+       "net_cost_per_home_month_rs": 173.85191787898157,
+       "voll_breakeven_rs_per_kwh": 318.92487774600994,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      }
+     }
+    },
+    "island_100_60": {
+     "label": "Islanding, 100 kWh / 60 kW",
+     "feeder_open_share": 1.0,
+     "capacity_kwh": 100,
+     "power_kw": 60,
+     "essential_supply_availability": {
+      "mean": 0.7090617013456808,
+      "p10": 0.6398945329262988,
+      "p90": 0.7872251913073359
+     },
+     "outage_hours_per_home": {
+      "mean": 20.042372856412236,
+      "p10": 14.79864136156346,
+      "p90": 24.973396661791515
+     },
+     "energy_not_served_kwh": {
+      "mean": 1028.5214712013528,
+      "p10": 790.1835450976772,
+      "p90": 1264.7929841476073
+     },
+     "essential_household_hours": {
+      "mean": 8229.893969551598,
+      "p10": 7058.316753304768,
+      "p90": 9351.957971312228
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 11.465,
+      "p10": 7.398,
+      "p90": 15.259374999999999
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 6.9452395230789055,
+      "p10": 5.54746137195,
+      "p90": 8.19302931753276
+     },
+     "meter_trips_per_home": {
+      "mean": 15.285500000000003,
+      "p10": 12.312000000000001,
+      "p90": 19.255
+     },
+     "banded_hours_per_home": {
+      "mean": 1.7142499999999998,
+      "p10": 1.522875,
+      "p90": 1.9004999999999999
+     },
+     "share_of_homes_capped": {
+      "mean": 0.7685,
+      "p10": 0.7195,
+      "p90": 0.822
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 47.825,
+      "p10": 40.571,
+      "p90": 56.356
+     },
+     "gini": {
+      "mean": 0.1482289274097385,
+      "p10": 0.10075794084584647,
+      "p90": 0.19877526905104945
+     },
+     "relay_kwh": {
+      "mean": 177.7457782642805,
+      "p10": 119.59196520280234,
+      "p90": 224.5296557137173
+     },
+     "cb_out": {
+      "mean": 1419.8350230661094,
+      "p10": 1250.5518557163048,
+      "p90": 1681.7386752894595
+     },
+     "cb_in": {
+      "mean": 1670.2192449582042,
+      "p10": 1471.0783015129834,
+      "p90": 1978.3253634214682
+     },
+     "efc": {
+      "mean": 15.400273079034667,
+      "p10": 13.564139329325398,
+      "p90": 18.241017038094142
+     },
+     "low_income_availability": {
+      "mean": 0.7053345297140605,
+      "p10": 0.6046152209126935,
+      "p90": 0.7994707748435229
+     },
+     "island_hours": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "island_battery_kwh": {
+      "mean": 1419.8350230661094,
+      "p10": 1250.5518557163048,
+      "p90": 1681.7386752894595
+     },
+     "island_hours_with_rotation": {
+      "mean": 50.45,
+      "p10": 45.225,
+      "p90": 57.325
+     },
+     "economics": {
+      "low": {
+       "kit_rs": 100000,
+       "upfront_rs": 2019970.0,
+       "npv_rs": -2587882.1954858024,
+       "annualised_cost_rs": 415593.97942564357,
+       "household_hours_preserved": 6314.868969551599,
+       "cost_per_household_hour_rs": 65.81197193948329,
+       "net_cost_per_home_month_rs": 169.22178449810787,
+       "voll_breakeven_rs_per_kwh": 284.44190867773375,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      },
+      "base": {
+       "kit_rs": 200000,
+       "upfront_rs": 2119970.0,
+       "npv_rs": -2677038.73233144,
+       "annualised_cost_rs": 428610.7866446457,
+       "household_hours_preserved": 6314.868969551599,
+       "cost_per_household_hour_rs": 67.87326684231742,
+       "net_cost_per_home_month_rs": 174.64545417269207,
+       "voll_breakeven_rs_per_kwh": 294.4098675286415,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      },
+      "high": {
+       "kit_rs": 400000,
+       "upfront_rs": 2319970.0,
+       "npv_rs": -2855351.806022715,
+       "annualised_cost_rs": 454644.4010826499,
+       "household_hours_preserved": 6314.868969551599,
+       "cost_per_household_hour_rs": 71.99585664798568,
+       "net_cost_per_home_month_rs": 185.49279352186048,
+       "voll_breakeven_rs_per_kwh": 314.34578523045684,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      }
+     }
+    },
+    "island_150_60": {
+     "label": "Islanding, 150 kWh / 60 kW",
+     "feeder_open_share": 1.0,
+     "capacity_kwh": 150,
+     "power_kw": 60,
+     "essential_supply_availability": {
+      "mean": 0.8097476718522335,
+      "p10": 0.7566959536902428,
+      "p90": 0.8419025390110004
+     },
+     "outage_hours_per_home": {
+      "mean": 13.18696160849016,
+      "p10": 9.92990581019709,
+      "p90": 16.868482943089134
+     },
+     "energy_not_served_kwh": {
+      "mean": 791.4715025836557,
+      "p10": 574.4930535500722,
+      "p90": 1004.7112001689114
+     },
+     "essential_household_hours": {
+      "mean": 9393.760830975836,
+      "p10": 8356.035081662856,
+      "p90": 10308.688955887563
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 3.8317499999999995,
+      "p10": 1.9145,
+      "p90": 6.299374999999999
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 7.718044941823491,
+      "p10": 5.964455810197088,
+      "p90": 9.413733678847354
+     },
+     "meter_trips_per_home": {
+      "mean": 16.633,
+      "p10": 13.116999999999999,
+      "p90": 20.413999999999998
+     },
+     "banded_hours_per_home": {
+      "mean": 1.871375,
+      "p10": 1.66375,
+      "p90": 2.1676249999999997
+     },
+     "share_of_homes_capped": {
+      "mean": 0.7749999999999999,
+      "p10": 0.7385,
+      "p90": 0.831
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 45.519499999999994,
+      "p10": 39.455,
+      "p90": 53.284499999999994
+     },
+     "gini": {
+      "mean": 0.3160448715631358,
+      "p10": 0.2427554226702717,
+      "p90": 0.3745792412780542
+     },
+     "relay_kwh": {
+      "mean": 192.06587231532362,
+      "p10": 131.03831740115126,
+      "p90": 235.9166214945945
+     },
+     "cb_out": {
+      "mean": 1680.4812526744422,
+      "p10": 1500.245579862409,
+      "p90": 1884.0119437793942
+     },
+     "cb_in": {
+      "mean": 1976.851043269057,
+      "p10": 1764.8176769062807,
+      "p90": 2216.305934369756
+     },
+     "efc": {
+      "mean": 12.151585583277853,
+      "p10": 10.848298682665586,
+      "p90": 13.623319116662689
+     },
+     "low_income_availability": {
+      "mean": 0.8441970309237933,
+      "p10": 0.7837529172756081,
+      "p90": 0.8860693451127785
+     },
+     "island_hours": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "island_battery_kwh": {
+      "mean": 1680.4812526744422,
+      "p10": 1500.245579862409,
+      "p90": 1884.0119437793942
+     },
+     "island_hours_with_rotation": {
+      "mean": 50.525,
+      "p10": 44.75,
+      "p90": 57.3
+     },
+     "economics": {
+      "low": {
+       "kit_rs": 100000,
+       "upfront_rs": 2464970.0,
+       "npv_rs": -3065128.395054692,
+       "annualised_cost_rs": 492346.0167107053,
+       "household_hours_preserved": 7478.7358309758365,
+       "cost_per_household_hour_rs": 65.83278616039354,
+       "net_cost_per_home_month_rs": 200.55978970187732,
+       "voll_breakeven_rs_per_kwh": 290.5410698149309,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      },
+      "base": {
+       "kit_rs": 200000,
+       "upfront_rs": 2564970.0,
+       "npv_rs": -3154284.93190033,
+       "annualised_cost_rs": 505362.8239297074,
+       "household_hours_preserved": 7478.7358309758365,
+       "cost_per_household_hour_rs": 67.57329518667687,
+       "net_cost_per_home_month_rs": 205.98345937646152,
+       "voll_breakeven_rs_per_kwh": 299.1130869931814,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      },
+      "high": {
+       "kit_rs": 400000,
+       "upfront_rs": 2764970.0,
+       "npv_rs": -3332598.005591605,
+       "annualised_cost_rs": 531396.4383677116,
+       "household_hours_preserved": 7478.7358309758365,
+       "cost_per_household_hour_rs": 71.05431323924357,
+       "net_cost_per_home_month_rs": 216.83079872562996,
+       "voll_breakeven_rs_per_kwh": 316.2571213496824,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      }
+     }
+    },
+    "island_100_40_band250": {
+     "label": "Islanding, 100 kWh / 40 kW, 250 W band",
+     "feeder_open_share": 1.0,
+     "capacity_kwh": 100,
+     "power_kw": 40,
+     "essential_supply_availability": {
+      "mean": 0.5517837269450288,
+      "p10": 0.51513905703728,
+      "p90": 0.5922223586257628
+     },
+     "outage_hours_per_home": {
+      "mean": 29.72661687606699,
+      "p10": 24.31269913784953,
+      "p90": 36.506991707265335
+     },
+     "energy_not_served_kwh": {
+      "mean": 1455.4498197129142,
+      "p10": 1142.3394531785539,
+      "p90": 1756.6770775128105
+     },
+     "essential_household_hours": {
+      "mean": 6395.431868150199,
+      "p10": 5738.01704895666,
+      "p90": 7104.206072807337
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 0.9321250000000001,
+      "p10": 0.587,
+      "p90": 1.2036249999999997
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 27.283225209400324,
+      "p10": 22.29199913784953,
+      "p90": 33.638300338604274
+     },
+     "meter_trips_per_home": {
+      "mean": 50.0745,
+      "p10": 42.2705,
+      "p90": 62.803
+     },
+     "banded_hours_per_home": {
+      "mean": 8.169125,
+      "p10": 6.5845,
+      "p90": 10.302
+     },
+     "share_of_homes_capped": {
+      "mean": 0.9744999999999999,
+      "p10": 0.965,
+      "p90": 0.986
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 76.053,
+      "p10": 65.3515,
+      "p90": 94.1545
+     },
+     "gini": {
+      "mean": 0.2528437265845585,
+      "p10": 0.21321612821106117,
+      "p90": 0.3148432930792903
+     },
+     "relay_kwh": {
+      "mean": 180.94449980063828,
+      "p10": 121.26225107830155,
+      "p90": 230.08538288961654
+     },
+     "cb_out": {
+      "mean": 768.8277815934223,
+      "p10": 683.6600769650254,
+      "p90": 834.4970531990352
+     },
+     "cb_in": {
+      "mean": 904.4537116360973,
+      "p10": 804.2666966150816,
+      "p90": 981.7231457074787
+     },
+     "efc": {
+      "mean": 8.339108132238149,
+      "p10": 7.415334674418033,
+      "p90": 9.051391389939312
+     },
+     "low_income_availability": {
+      "mean": 0.5774119415244405,
+      "p10": 0.5055857552223537,
+      "p90": 0.6462491729554583
+     },
+     "island_hours": {
+      "mean": 58.05,
+      "p10": 51.9,
+      "p90": 63.375
+     },
+     "island_battery_kwh": {
+      "mean": 768.8277815934223,
+      "p10": 683.6600769650254,
+      "p90": 834.4970531990352
+     },
+     "island_hours_with_rotation": {
+      "mean": 55.0,
+      "p10": 48.225,
+      "p90": 61.35
+     },
+     "economics": {
+      "low": {
+       "kit_rs": 100000,
+       "upfront_rs": 1859970.0,
+       "npv_rs": -2662885.137042164,
+       "annualised_cost_rs": 425909.250736214,
+       "household_hours_preserved": 4480.406868150199,
+       "cost_per_household_hour_rs": 95.06039591267228,
+       "net_cost_per_home_month_rs": 174.67607848806435,
+       "voll_breakeven_rs_per_kwh": 375.31793544551516,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      },
+      "base": {
+       "kit_rs": 200000,
+       "upfront_rs": 1959970.0,
+       "npv_rs": -2752041.673887802,
+       "annualised_cost_rs": 438926.0579552161,
+       "household_hours_preserved": 4480.406868150199,
+       "cost_per_household_hour_rs": 97.96566938493982,
+       "net_cost_per_home_month_rs": 180.09974816264855,
+       "voll_breakeven_rs_per_kwh": 389.4227006517115,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      },
+      "high": {
+       "kit_rs": 400000,
+       "upfront_rs": 2159970.0,
+       "npv_rs": -2930354.747579076,
+       "annualised_cost_rs": 464959.67239322024,
+       "household_hours_preserved": 4480.406868150199,
+       "cost_per_household_hour_rs": 103.7762163294749,
+       "net_cost_per_home_month_rs": 190.94708751181693,
+       "voll_breakeven_rs_per_kwh": 417.6322310641039,
+       "blended_voll_rs_per_kwh": 39.312964288767795
+      }
+     }
+    },
+    "half_open_locked_out": {
+     "label": "Half the events open the feeder, battery locked out",
+     "feeder_open_share": 0.5,
+     "capacity_kwh": 100,
+     "power_kw": 40,
+     "essential_supply_availability": {
+      "mean": 0.6155838783393275,
+      "p10": 0.5349703394895895,
+      "p90": 0.695601253826035
+     },
+     "outage_hours_per_home": {
+      "mean": 41.39791464456623,
+      "p10": 34.83391758355274,
+      "p90": 49.67535971360473
+     },
+     "energy_not_served_kwh": {
+      "mean": 1725.9647401462303,
+      "p10": 1512.6451205342184,
+      "p90": 2012.4198205433893
+     },
+     "essential_household_hours": {
+      "mean": 11187.656268071778,
+      "p10": 8986.704233843408,
+      "p90": 13203.25
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 41.25,
+      "p10": 34.75,
+      "p90": 49.625
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 0.06503964456623183,
+      "p10": 0.0,
+      "p90": 0.20774180803904138
+     },
+     "meter_trips_per_home": {
+      "mean": 0.27349999999999997,
+      "p10": 0.0,
+      "p90": 0.7954999999999997
+     },
+     "banded_hours_per_home": {
+      "mean": 0.022000000000000002,
+      "p10": 0.0,
+      "p90": 0.06862499999999998
+     },
+     "share_of_homes_capped": {
+      "mean": 0.124,
+      "p10": 0.0,
+      "p90": 0.37249999999999994
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 21.9205,
+      "p10": 17.8245,
+      "p90": 26.0225
+     },
+     "gini": {
+      "mean": 0.0023646691482954165,
+      "p10": 0.0,
+      "p90": 0.0053254243477414255
+     },
+     "relay_kwh": {
+      "mean": 177.8709816121514,
+      "p10": 105.72312822237383,
+      "p90": 228.26054751123326
+     },
+     "cb_out": {
+      "mean": 533.5904424216147,
+      "p10": 357.18303291588467,
+      "p90": 683.5887963191326
+     },
+     "cb_in": {
+      "mean": 627.7070848977977,
+      "p10": 420.1950599183864,
+      "p90": 804.1595801925434
+     },
+     "efc": {
+      "mean": 5.7876009481090085,
+      "p10": 3.874193942774951,
+      "p90": 7.414561527260675
+     },
+     "low_income_availability": {
+      "mean": 0.5510565237799654,
+      "p10": 0.4625779579062543,
+      "p90": 0.6351048928657371
+     }
+    },
+    "half_open_island_100_40": {
+     "label": "Half the events open the feeder, islanding, 100 kWh / 40 kW",
+     "feeder_open_share": 0.5,
+     "capacity_kwh": 100,
+     "power_kw": 40,
+     "essential_supply_availability": {
+      "mean": 0.849243642655664,
+      "p10": 0.7989687233238614,
+      "p90": 0.8819500594759665
+     },
+     "outage_hours_per_home": {
+      "mean": 15.976293051153778,
+      "p10": 13.176736929102066,
+      "p90": 20.818643075508252
+     },
+     "energy_not_served_kwh": {
+      "mean": 797.2392262003917,
+      "p10": 613.0833166109883,
+      "p90": 978.3082121394291
+     },
+     "essential_household_hours": {
+      "mean": 15395.13317105113,
+      "p10": 13318.080380621628,
+      "p90": 18416.731916737597
+     },
+     "feeder_open_hours_per_home": {
+      "mean": 10.517625,
+      "p10": 8.43425,
+      "p90": 15.092125
+     },
+     "meter_trip_hours_per_home": {
+      "mean": 4.36737638448711,
+      "p10": 3.665653941923528,
+      "p90": 6.07589796558952
+     },
+     "meter_trips_per_home": {
+      "mean": 9.9545,
+      "p10": 8.786,
+      "p90": 11.3445
+     },
+     "banded_hours_per_home": {
+      "mean": 1.127625,
+      "p10": 0.873125,
+      "p90": 1.354375
+     },
+     "share_of_homes_capped": {
+      "mean": 0.724,
+      "p10": 0.7035,
+      "p90": 0.7404999999999999
+     },
+     "dt_overload_hours": {
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "saifi": {
+      "mean": 34.730000000000004,
+      "p10": 28.8335,
+      "p90": 39.326
+     },
+     "gini": {
+      "mean": 0.10183242520028699,
+      "p10": 0.08464625633088663,
+      "p90": 0.13576069402774651
+     },
+     "relay_kwh": {
+      "mean": 290.37420578850254,
+      "p10": 182.32477641805474,
+      "p90": 378.9867539814727
+     },
+     "cb_out": {
+      "mean": 1438.9136089060862,
+      "p10": 1216.6741106550971,
+      "p90": 1581.1063879146209
+     },
+     "cb_in": {
+      "mean": 1692.6965388680571,
+      "p10": 1431.2660523944423,
+      "p90": 1859.9697986186375
+     },
+     "efc": {
+      "mean": 15.607209397074604,
+      "p10": 13.196683592025831,
+      "p90": 17.149506629516047
+     },
+     "low_income_availability": {
+      "mean": 0.8395592314457204,
+      "p10": 0.7934485249232406,
+      "p90": 0.8784556373596205
+     },
+     "island_hours": {
+      "mean": 41.25,
+      "p10": 34.75,
+      "p90": 49.625
+     },
+     "island_battery_kwh": {
+      "mean": 915.9695341198228,
+      "p10": 777.0438075581507,
+      "p90": 1039.721797678234
+     },
+     "island_hours_with_rotation": {
+      "mean": 38.75,
+      "p10": 33.375,
+      "p90": 45.75
+     }
+    }
+   }
+  }
+ }
+}

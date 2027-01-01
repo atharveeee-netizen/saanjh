@@ -1,0 +1,165 @@
+{
+ "label": "SIMULATED range, added after the December 2026 submission. Not a carbon-saving claim: no emissions, generator use or losses were measured.",
+ "seeds": 3,
+ "regime": "dt_allocation",
+ "inputs": {
+  "ef_average_kg_per_kwh": 0.716,
+  "ef_operating_margin_kg_per_kwh": 0.971,
+  "ef_curtailed_midday_kg_per_kwh": 0.0,
+  "midday_hours": [
+   9,
+   16
+  ],
+  "genset_kg_per_kwh": {
+   "low": 0.8891999928864,
+   "base": 1.06703999146368,
+   "high": 1.3337999893295998
+  },
+  "embodied_kg_per_kwh": {
+   "low": 61,
+   "high": 106
+  },
+  "battery_life_years": 10,
+  "dt_full_load_copper_kw": 1.5,
+  "lt_feeder_r_ohm": 0.08,
+  "source_grid": "CEA CO2 Baseline Database User Guide v19.0, FY 2022-23, Tables S-1 and S-2"
+ },
+ "scenarios": {
+  "peri_urban_low_income": {
+   "battery": {
+    "capacity_kwh": 75,
+    "power_kw": 30
+   },
+   "energy": {
+    "baseline": {
+     "import_kwh": 286006.90359760413,
+     "import_midday_kwh": 68925.27353778538,
+     "export_kwh": 0.0,
+     "dt_copper_loss_kwh": 1887.686076987312,
+     "lt_line_loss_kwh": 6343.8305464812,
+     "energy_not_served_kwh": 12636.699866333875,
+     "cb_out_kwh": 0.0,
+     "cb_in_kwh": 0.0
+    },
+    "saanjh": {
+     "import_kwh": 298419.93811842566,
+     "import_midday_kwh": 76900.04386613442,
+     "export_kwh": 0.0,
+     "dt_copper_loss_kwh": 2048.8259333576225,
+     "lt_line_loss_kwh": 6885.363355119084,
+     "energy_not_served_kwh": 1411.49082427727,
+     "cb_out_kwh": 7086.807158402008,
+     "cb_in_kwh": 8317.74317724299
+    }
+   },
+   "co2": {
+    "extra_grid_kwh": 12413.03452082151,
+    "extra_grid_midday_kwh": 7974.770328349051,
+    "extra_energy_served_kwh": 11225.209042056604,
+    "vs_homes_in_the_dark_kg": {
+     "low": 3177.7971618102806,
+     "average_grid": 8887.7327169082,
+     "high": 12053.056519717686
+    },
+    "vs_home_inverters_kg": {
+     "average_grid": -1158.8293757324598,
+     "high": -1571.5409550785173
+    },
+    "vs_gensets_kg": {
+     "average_grid": -3090.014243505901,
+     "high": 2071.600719372602
+    },
+    "genset_share_to_break_even": {
+     "average_grid": 0.7420679277476031,
+     "high": 1.2076222757143953
+    },
+    "embodied_kg_per_year": {
+     "low": 457.5,
+     "high": 795.0
+    }
+   },
+   "losses": {
+    "baseline": {
+     "dt_copper_kwh": 1887.686076987312,
+     "lt_line_kwh": 6343.8305464812,
+     "total_kwh": 8231.516623468511,
+     "pct_of_import": 2.8779735060642437
+    },
+    "saanjh": {
+     "dt_copper_kwh": 2048.8259333576225,
+     "lt_line_kwh": 6885.363355119084,
+     "total_kwh": 8934.18928847671,
+     "pct_of_import": 2.9936744102523867
+    }
+   }
+  },
+  "mixed_urban": {
+   "battery": {
+    "capacity_kwh": 50,
+    "power_kw": 20
+   },
+   "energy": {
+    "baseline": {
+     "import_kwh": 278859.21444443974,
+     "import_midday_kwh": 61407.403471911886,
+     "export_kwh": 0.0,
+     "dt_copper_loss_kwh": 1801.9890239445415,
+     "lt_line_loss_kwh": 6055.833728862143,
+     "energy_not_served_kwh": 2816.5981524915464,
+     "cb_out_kwh": 0.0,
+     "cb_in_kwh": 0.0
+    },
+    "saanjh": {
+     "import_kwh": 281473.2853813896,
+     "import_midday_kwh": 62962.89427369961,
+     "export_kwh": 0.1319361945906651,
+     "dt_copper_loss_kwh": 1831.0225842034945,
+     "lt_line_loss_kwh": 6153.405029879417,
+     "energy_not_served_kwh": 374.2862155335094,
+     "cb_out_kwh": 1349.8335775145272,
+     "cb_in_kwh": 1587.876666617636
+    }
+   },
+   "co2": {
+    "extra_grid_kwh": 2614.070936949846,
+    "extra_grid_midday_kwh": 1555.490801787734,
+    "extra_energy_served_kwh": 2442.3119369580368,
+    "vs_homes_in_the_dark_kg": {
+     "low": 757.9433767760723,
+     "average_grid": 1871.6747908560894,
+     "high": 2538.2628797783004
+    },
+    "vs_home_inverters_kg": {
+     "average_grid": -314.19439272135315,
+     "high": -426.09323370451665
+    },
+    "vs_gensets_kg": {
+     "average_grid": -734.3697175072575,
+     "high": 366.55912280884445
+    },
+    "genset_share_to_break_even": {
+     "average_grid": 0.7186611374085577,
+     "high": 1.1695306666319156
+    },
+    "embodied_kg_per_year": {
+     "low": 305.0,
+     "high": 530.0
+    }
+   },
+   "losses": {
+    "baseline": {
+     "dt_copper_kwh": 1801.9890239445415,
+     "lt_line_kwh": 6055.833728862143,
+     "total_kwh": 7857.8227528066855,
+     "pct_of_import": 2.815249991995586
+    },
+    "saanjh": {
+     "dt_copper_kwh": 1831.0225842034945,
+     "lt_line_kwh": 6153.405029879417,
+     "total_kwh": 7984.427614082912,
+     "pct_of_import": 2.833979750129638
+    }
+   }
+  }
+ }
+}
