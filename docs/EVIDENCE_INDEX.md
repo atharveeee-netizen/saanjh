@@ -90,12 +90,14 @@ headline.
 | Result bundles meet versioned contracts | `tests/test_contracts.py`, `simulation/contracts.py` | `python -m simulation.contracts` | TESTED |
 | Docs match `results.json` | `scripts/render_results.py --check` | same | TESTED |
 | UI replay data sync | `scripts/sync_ui_data.py`, `tests/test_ui_data_sync.py` | `python scripts/sync_ui_data.py --check` | TESTED |
-| UI: hash routes, chart offsets, approvals, SLDC split, Marathi, offline operator app, axe, API mode against the FastAPI backend | `ui/e2e/*.spec.ts` | `cd ui && npm run build && npm run test:e2e` (starts `vite preview` and the backend) | TESTED (93 tests) |
+| UI: hash routes, chart offsets, approvals, SLDC split, Marathi, offline operator app, axe, API mode against the FastAPI backend | `ui/e2e/*.spec.ts` | `cd ui && npm run build && npm run test:e2e` (starts `vite preview` and the backend) | TESTED (97 tests) |
 | OpenAPI parity | `scripts/export_openapi.py`, `tests/test_openapi.py` | `python scripts/export_openapi.py --check` | TESTED |
 | SQLite backup and restore | `gateway/backup.py`, `tests/test_backup.py` | `pytest tests/test_backup.py -q` | TESTED |
 | Fault injection and soak invariants | `tests/test_fault_injection.py`, `tests/test_soak.py` | `pytest tests/test_fault_injection.py tests/test_soak.py -q` | TESTED |
-| Python suite | `tests/` | `pytest -q` | 261 collected |
-| Native firmware suite | `firmware/rak4631_node/test/` | `pio test -e native` | 82 passed |
+| Planned islanding (post-submission): off by default, balances, never exports, keeps reserves, locked-out case equals the submitted result | `simulation/islanding_study.py`, `tests/test_islanding.py` | `pytest -q tests/test_islanding.py` | SIMULATED only; no hardware, no protection study |
+| CO2 range and technical-loss estimate (post-submission) | `simulation/footprint.py`, `simulation/results/footprint.json` | `python -m simulation.footprint` | SIMULATED range, no claim made |
+| Python suite | `tests/` | `pytest -q` | 270 collected |
+| Native firmware suite | `firmware/rak4631_node/test/` | `pio test -e native` | 95 passed |
 | Firmware images build | `platformio.ini` | `export SAANJH_LORA_KEY_HEX=<64 hex>; pio run -e node101 -e node102 -e node103 -e bench1` | TESTED |
 
 ## 5. Hardware evidence status

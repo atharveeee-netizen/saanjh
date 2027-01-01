@@ -1,5 +1,7 @@
 # SAANJH: before vs after remediation
 
+> **Who scored this:** every persona in this file is a simulated reviewer role played during our own self-review. No Schneider Electric employee, hackathon judge, DISCOM, household or investor scored SAANJH, and none of these numbers is an official score.
+
 **Baseline:** upstream `f633251` (evaluated 5 Dec 2026). **After:** the `remediation` branch, delivered as one squashed patch plus a git bundle.
 
 **How it was checked:**
@@ -12,7 +14,7 @@
 ## 1. Scorecards
 | Reviewer | Before | After |
 |---|---|---|
-| Hackathon judge (Schneider Electric) | 31/50 | **33/50** (after one interim re-score of 32) |
+| Simulated hackathon judge (our own self-review role, not a Schneider Electric score) | 31/50 | **33/50** (after one interim re-score of 32) |
 | DISCOM sub-division AE | "Pilot only, no battery first" | "Decision support for the SDO; pilot on one battery DT with a SERC order" |
 | Household / SHG operator | Offline-first false; no-inverter homes misled; translation errors | Offline queue real and verified; opt-out consistent across USSD/SMS; screens fit; native-speaker review still pending |
 | Impact investor | No equity; conditional ₹40–60L grant | Same verdict, stronger: tranched grant, tranche 1 with no battery; every number recomputed and matching |

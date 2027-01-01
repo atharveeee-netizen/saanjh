@@ -5,9 +5,8 @@ name: Deploy UI demo to GitHub Pages
 # Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
 # Separate from ci.yml: it does not run on pull requests and adds no step to the CI jobs.
 
+# Finale copy: manual only. The submitted demo is published by the original repository.
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
 permissions:

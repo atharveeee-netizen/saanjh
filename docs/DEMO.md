@@ -9,6 +9,13 @@ one-board bench demonstrator has been run on the board, show that clip at the en
 (see [`BENCH_ONE_BOARD.md`](../firmware/rak4631_node/BENCH_ONE_BOARD.md)). Otherwise say
 that the control-path bench is in progress.
 
+## Short finale demo (added January 2027)
+
+On Windows, double-click `start_demo.bat` in the repository root. It builds the demo if needed and opens it; after the
+first build it works without internet. The site opens on Home. **See it in three steps** leads to an evening the battery
+covers, a harder evening it only softens, and the feeder-open case where SAANJH adds nothing. To jump to any moment, use a
+link such as `#/?dt=DT-0423&date=2023-07-21&t=19:15`.
+
 ## Setup (10 minutes before)
 
 ```bash

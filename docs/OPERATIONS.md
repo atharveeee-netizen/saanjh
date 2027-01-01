@@ -125,6 +125,9 @@ The simulation reports both operating regimes:
   they do so under every policy, so SAANJH's gain over the baselines in regime B is zero.
   Intermediate feeder-open shares appear only in the sensitivity sweep.
 
+A later study asks what changes if the transformer may run as an island while its feeder is open. It was added after
+the submission, is off by default, and needs a protection study and approval first: [`ISLANDING.md`](ISLANDING.md).
+
 See the generated results blocks in the [README](../README.md) and
 [`WRITEUP.md`](WRITEUP.md).
 

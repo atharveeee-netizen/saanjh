@@ -22,6 +22,15 @@ through the meter head-end. The results are reported for both regimes: A, DT-lev
 allocation, and B, feeder opening. See
 [`OPERATIONS.md`](OPERATIONS.md#8-operating-model-from-sldc-instruction-to-per-dt-caps).
 
+After the submission we simulated the next step: isolate the transformer from the dead feeder first, then run it on its
+battery.
+
+<!-- finale:islanding_headline:start -->
+With every shortfall delivered as an 11 kV feeder opening, and a 100 kWh / 40 kW battery (SIMULATED, mean of 10 seeds): Peri-urban low-income DT: 9% with the battery locked out, 56% as an island; Mixed urban DT: 16% with the battery locked out, 68% as an island.
+<!-- finale:islanding_headline:end -->
+
+It needs a protection study, its own earthing and DISCOM approval. See [`ISLANDING.md`](ISLANDING.md).
+
 **3. How does an SLDC instruction become a DT cap?**
 The operator enters the MW, feeder and window in the console (`#/fleet`). The cut is
 split across the feeder's DTs in proportion to their forecast load, and the caps are
@@ -155,6 +164,11 @@ No. As a DISCOM asset the NPV is negative, and the scheme never pays back, with 
 a DFPO credit. UP, the modelled state, has no DFPO. We argue for it as a public-good
 reliability service, judged by its cost per household-hour of essential supply. See
 [`OWNERSHIP_MODEL.md`](OWNERSHIP_MODEL.md).
+
+**Does it cut CO2 emissions or technical losses?**
+We do not claim either. Compared with homes sitting in the dark, emissions rise, because homes get more electricity.
+Compared with the same supply from home inverters, they fall slightly. Technical losses rise slightly. The ranges are in
+[`CARBON.md`](CARBON.md) and [`RELIABILITY_METRICS.md`](RELIABILITY_METRICS.md).
 
 **23. Is it legal today?**
 Not without approval. Remote load limiting of a paying consumer is not a disconnection

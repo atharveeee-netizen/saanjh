@@ -1,5 +1,7 @@
 # SAANJH: Evaluation Report
 
+> **Who scored this:** every persona in this file is a simulated reviewer role played during our own self-review. No Schneider Electric employee, hackathon judge, DISCOM, household or investor scored SAANJH, and none of these numbers is an official score.
+
 **Repo:** github.com/atharveeee-netizen/saanjh (one commit, `f633251`) · **Evaluated:** 2026-12-05
 **Method:**
 - Ran the repo's CI workflow locally.
@@ -27,7 +29,7 @@
 
 | Persona | Verdict |
 |---|---|
-| Hackathon judge (Schneider Electric) | **31/50**. Innovation 7, Feasibility 6, Impact 7, Business 4, Presentation 7 |
+| Simulated hackathon judge (our own self-review role, not a Schneider Electric score) | **31/50**. Innovation 7, Feasibility 6, Impact 7, Business 4, Presentation 7 |
 | DISCOM sub-division operator | **Pilot only**, on 1–2 transformers, with no battery at first |
 | Household / SHG operator | Usable for literate inverter owners; excludes the no-inverter majority in places |
 | Impact investor | **No to equity; conditional yes to a ₹40–60L pilot grant** |

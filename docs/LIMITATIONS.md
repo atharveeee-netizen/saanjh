@@ -63,7 +63,8 @@ These are covered in [`OPERATIONS.md`](OPERATIONS.md#8-operating-model-from-sldc
 * **Today's practice opens whole 11 kV feeders.** SAANJH only helps if the DISCOM keeps
   the feeder energised and trims per DT through the meter head-end. The results are
   reported for both regimes. When the feeder is open, the DT is dead, the meter band
-  cannot act and the battery must not island.
+  cannot act and the battery must not island. A post-submission simulation of planned islanding
+  ([`ISLANDING.md`](ISLANDING.md)) shows partial help, but nothing about it is built, approved or tested.
 * **Protection coordination has not been studied.** The fault contribution of a 40 kW
   battery inverter has not been checked against LT fuses, MCCBs or the 11 kV drop-out fuse.
 * **Meter behaviour.** An IS 16444 load limit is modelled as trip-and-reconnect, not as a

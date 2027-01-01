@@ -185,7 +185,23 @@ Gini when the data show a higher one.
 | Consumer Rights Rules (reliability and grievance) | complaints, restoration time, local operator log | Pilot must collect these; the simulation does not |
 | Demand-flexibility obligation | kW, kWh, response time, availability | DFPO value is a policy assumption, not an observed price |
 | Energy not served | `energy_not_served_kwh` | Unserved while disconnected; band curtailment reported separately |
-| AT&C loss reduction | not claimed | SAANJH is not a loss-reduction programme; any loss effect is incidental |
+| AT&C loss reduction | not claimed | SAANJH is not a loss-reduction programme; any loss effect is incidental (estimate below) |
+
+**Technical losses, estimated (added January 2027, after the submission).** The challenge brief mentions technical losses,
+so we checked. SAANJH does **not** reduce them. They rise slightly, because homes receive more energy:
+
+<!-- finale:losses:start -->
+| | Today's rotation | SAANJH |
+|---|---:|---:|
+| Peri-urban low-income DT: transformer copper and LT line loss, kWh a year | 8,232 | 8,934 |
+| Peri-urban low-income DT: same, share of energy drawn | 2.88% | 2.99% |
+| Mixed urban DT: transformer copper and LT line loss, kWh a year | 7,858 | 7,984 |
+| Mixed urban DT: same, share of energy drawn | 2.82% | 2.83% |
+<!-- finale:losses:end -->
+
+The estimate covers only current-related (I²R) loss in the transformer windings and the lumped LT line. It assumes 1.5 kW of
+copper loss at full load, and the simplified line resistance used elsewhere probably overstates line loss. SIMULATED;
+reproduce with `python -m simulation.footprint`.
 
 ## 6. Caveats
 

@@ -5,6 +5,43 @@
 
 > **No fabricated carbon result:** SAANJH **does not claim a net CO₂ reduction figure in this submission**. Neither marginal grid emission factors nor household diesel/kerosene displacement were measured or simulated in `simulation/results/results.json`. Making up an annual "tonnes of CO₂ saved" headline without metered data would violate the repository's ground rules.
 
+## 0. A simulated range (added January 2027, after the submission)
+
+The submission made no carbon claim, and this section does not make one either. It answers a fair question from
+judges: could emissions go up? **Yes.** Against homes that simply sit in the dark, they do, because those homes now
+receive electricity they did not get before. Against other ways of giving homes the same supply, SAANJH is a little
+cleaner than home inverters, and cleaner than diesel sets only if the grid is at its average mix.
+
+<!-- finale:carbon_range:start -->
+| Compared with | Peri-urban low-income DT, 75 kWh | Mixed urban DT, 50 kWh |
+|---|---:|---:|
+| Extra energy served to homes, MWh a year | 11.2 | 2.4 |
+| Extra energy drawn from the grid, MWh a year | 12.4 | 2.6 |
+| **Homes sitting in the dark (today)**, midday solar would have been switched off | +3.2 t | +0.8 t |
+| Same, average grid mix | +8.9 t | +1.9 t |
+| Same, coal-heavy marginal mix | +12.1 t | +2.5 t |
+| **Homes buying their own inverters** for the same energy, average to coal-heavy mix | -1.2 t to -1.6 t | -0.3 t to -0.4 t |
+| **Small diesel sets** for the same energy, average to coal-heavy mix | -3.1 t to +2.1 t | -0.7 t to +0.4 t |
+| Making the battery, per year of a 10-year life | +0.5 t to +0.8 t | +0.3 t to +0.5 t |
+| Share of the extra energy that must replace diesel to break even | 74% to 121% | 72% to 117% |
+
+Tonnes of CO2 per transformer per year; + means emissions rise, - means they fall. SIMULATED, mean of 3 seeds, right-sized battery, DT-level allocation.
+<!-- finale:carbon_range:end -->
+
+How to read it:
+
+* **Average grid mix:** 0.716 kg of CO2 per kWh, including renewables. **Coal-heavy marginal mix:** 0.971, the stations that
+  follow load. Both are for 2022-23, from Tables S-1 and S-2 of the
+  [CEA CO2 Baseline Database user guide, version 19](https://cea.nic.in/wp-content/uploads/baseline/2024/01/User_Guide__Version_19.0.pdf).
+  Newer versions exist; check them before quoting. Transmission and distribution losses upstream of the transformer are not added.
+* **Diesel sets** are an assumption: the IPCC default of 74,100 kg of CO2 per TJ of fuel, and 20 to 30% efficiency. Nobody has
+  surveyed how many homes or shops here run one. A break-even share above 100% means diesel savings cannot cover the rise.
+* **Making the battery:** 61 to 106 kg of CO2e per kWh of capacity, from Emilsson and Dahllöf, IVL Swedish Environmental
+  Research Institute, 2019 (vehicle batteries). It is not specific to LFP cells.
+
+The lever that makes SAANJH cleaner is the charging window. The more midday solar would otherwise be switched off, the
+closer the result moves to the best case. Reproduce with `python -m simulation.footprint`.
+
 ## 1. Why carbon accounting is non-trivial for batteries
 
 A community battery does not generate zero-emission electricity; it **shifts energy across hours and loses part of it in conversion** (`round_trip_efficiency = 0.85` in `config/saanjh.yaml`). Whether net grid emissions fall or rise depends on:

@@ -1,10 +1,8 @@
 name: SAANJH CI Verification Suite
 
+# Finale copy: manual only (Actions, this workflow, Run workflow).
 on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   python:

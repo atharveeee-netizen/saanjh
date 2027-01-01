@@ -12,6 +12,14 @@ time goes from **59.4% → 97.9%** on a peri-urban low-income DT and **62.2% →
 mixed urban DT (today's LT-feeder rotation → SAANJH). Under 11 kV feeder opening, today's
 practice, SAANJH adds **+0** points. Most of the gain comes from the community battery.
 
+**Cost.** With the smaller 75 kWh battery used for costing, the peri-urban DT keeps 96% of essential supply at about Rs 8 per
+household-hour, against Rs 19 for the same hour from a home inverter. It never pays back as a DISCOM asset.
+
+> **This is the finale copy, updated in January 2027.** The entry as submitted in December 2026 is unchanged at
+> [atharveeee-netizen/saanjh](https://github.com/atharveeee-netizen/saanjh), and its results are the ones above.
+> New here: a simulated [islanding study](docs/ISLANDING.md) for feeder openings, a [CO2 range](docs/CARBON.md), a
+> technical-loss estimate, and a clearer demo.
+
 **Run it** (Python 3.11+, Node 22):
 
 ```bash
@@ -30,7 +38,7 @@ python scripts/sync_ui_data.py && cd ui && npm ci && npm run dev   # console on 
   <img src="https://img.shields.io/badge/PlatformIO-RAK4631%20SX1262-FF7F00?style=for-the-badge&logo=platformio&logoColor=white" alt="PlatformIO RAK4631 firmware" />
   <img src="https://img.shields.io/badge/FastAPI-OpenAPI%203.1-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
   <img src="https://img.shields.io/badge/OpenADR-2.0b%20XML-1B5E8C?style=for-the-badge" alt="OpenADR 2.0b" />
-  <img src="https://img.shields.io/badge/Tests-261%20Py%20%7C%2095%20C%2B%2B%20%7C%2093%20E2E-brightgreen?style=for-the-badge" alt="Tests: 261 Python collected, 95 native C++, 93 end-to-end" />
+  <img src="https://img.shields.io/badge/Tests-270%20Py%20%7C%2095%20C%2B%2B%20%7C%2097%20E2E-brightgreen?style=for-the-badge" alt="Tests: 270 Python collected, 95 native C++, 97 end-to-end" />
   <img src="https://img.shields.io/badge/Hardware-RAK4631%20sensor%20kit%20wired-2E7D32?style=for-the-badge" alt="Hardware: RAK4631 sensor kit wired; control path in progress" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License MIT" />
 </p>
@@ -258,10 +266,10 @@ More diagrams (event sequence, data model, failure propagation, cash flows) are 
 
 | Gate | Command | Result | Label |
 |---|---|---|---|
-| Python suite | `pytest -q` | 261 tests collected (contracts, physics, gateway, API, remediation regressions) | `TESTED` |
+| Python suite | `pytest -q` | 270 tests collected (contracts, physics, gateway, API, remediation regressions) | `TESTED` |
 | Native firmware tests | `cd firmware/rak4631_node && pio test -e native` | 95 test cases, 95 succeeded (CRC, golden v2 frames, HMAC, anti-replay, 70% reserve, heartbeat, plausibility, OCV, battery-temperature interlock) | `TESTED` |
 | Firmware images | `export SAANJH_LORA_KEY_HEX=<64 hex>; pio run -e node101 -e node102 -e node103 -e bench1` | Build in CI | `TESTED` |
-| React UI | `python scripts/sync_ui_data.py && cd ui && npm run typecheck && npm run build && npm run test:e2e` | 93 Playwright tests (routing, charts, approvals, SLDC split, Marathi, offline operator app, axe, API mode against the FastAPI backend) | `TESTED` |
+| React UI | `python scripts/sync_ui_data.py && cd ui && npm run typecheck && npm run build && npm run test:e2e` | 97 Playwright tests (routing, charts, approvals, SLDC split, Marathi, offline operator app, axe, API mode against the FastAPI backend) | `TESTED` |
 | Gateway replay | `python -m gateway.service --mode replay --nodes 3 --hours 6 --duration-min 45 --packet-loss 0.02` | 97.5% telemetry (1,053 / 1,080), 19 / 19 commands acknowledged (18 accepted, 1 refused after an opt-out), 150.6 ms mean latency (seeded), minimum SoC 70.0%, 0 reserve breaches | `SEEDED SOFTWARE REPLAY (no hardware)` |
 | One-board bench script | `python scripts/bench_demo.py --loopback --auto` | 7 / 7 on the host. **Not yet run on the board** | `BENCH: control path in progress` |
 | Containers | `docker compose config -q` | Exit 0; ports bound to 127.0.0.1 | `TESTED` |
@@ -367,6 +375,8 @@ for what the bench proves and does not prove.
 | Full annual rebuild | `python simulation/run_year.py && python ai_forecasting/evaluate.py && python simulation/economics_engine.py` |
 | Regenerate docs, figures, API schema | `python scripts/make_figures.py && python backend/export.py && python scripts/render_results.py && python scripts/export_openapi.py` |
 | Check doc links | `python scripts/check_doc_links.py` |
+| Post-submission studies | `python -m simulation.islanding_study && python -m simulation.footprint && python scripts/render_finale.py` |
+| Finale demo on Windows, offline after the first build | `start_demo.bat` |
 
 ---
 
@@ -436,7 +446,8 @@ See [`docs/HARDWARE.md`](docs/HARDWARE.md) and [`docs/BOM.md`](docs/BOM.md).
 | [`docs/RELIABILITY_METRICS.md`](docs/RELIABILITY_METRICS.md) | SAIDI, SAIFI, Gini and availability definitions |
 | [`docs/PILOT_PROTOCOL.md`](docs/PILOT_PROTOCOL.md) | One-DT pilot design |
 | [`docs/FMEA.md`](docs/FMEA.md), [`docs/SECURITY.md`](docs/SECURITY.md) | Failure modes, threat model |
-| [`docs/CARBON.md`](docs/CARBON.md) | Carbon accounting boundary |
+| [`docs/CARBON.md`](docs/CARBON.md) | Carbon accounting boundary and a simulated range |
+| [`docs/ISLANDING.md`](docs/ISLANDING.md) | Post-submission study: running the DT as an island when the 11 kV feeder is open |
 | [`docs/API.md`](docs/API.md) | REST endpoints and OpenADR adapter |
 | [`docs/HARDWARE.md`](docs/HARDWARE.md), [`docs/BOM.md`](docs/BOM.md) | Pinouts, radio, interlocks, parts |
 | [`docs/DEMO.md`](docs/DEMO.md), [`docs/FAQ.md`](docs/FAQ.md) | Five-minute demo, reviewer Q&A |
