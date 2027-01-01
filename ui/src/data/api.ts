@@ -1,3 +1,4 @@
+import type { Finale } from "../pages/homeFigures";
 export interface DT {
   id: string; name: string; location_label: string; rating_kva: number; homes: number;
   homes_by_segment: Record<string, number>; lt_feeders: number; feeder_11kv: string;
@@ -249,6 +250,8 @@ export const api = {
   /** 11 kV feeder and sub-division roll-up (newer exports only; bundled data only, the API has no route for it). */
   rollup: () => (API ? Promise.resolve(null) : optionalStaticJson("rollup.json")) as Promise<Rollup | null>,
   meta: () => (API ? apiJson<Record<string, any>>("/api/meta") : staticJson("meta.json").then((d) => check("meta.json", d, guards.any))),
+  /** Post-submission studies and the guided demo (static in both modes; null if the bundle has none). */
+  finale: () => optionalStaticJson("finale.json").then((d) => (d && guards.any(d) && isObj(d.demo) && isObj(d.islanding) ? d : null)) as Promise<Finale | null>,
   dts: () => (API ? apiJson<DT[]>("/api/dts") : staticJson("dts.json").then((d) => checkList("dts.json", d, guards.dt))),
   days: (dt: string) => (API ? apiJson<DayInfo[]>(`/api/dts/${dt}/days`)
     : staticJson(`dt_${dt}/days.json`).then((d) => checkList(`dt_${dt}/days.json`, d, guards.dayInfo))),

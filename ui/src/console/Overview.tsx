@@ -255,6 +255,10 @@ export default function Overview() {
   }
   const b = day.blocks[block] ?? day.blocks[0];
   if (!b) return <Skeleton className="h-96" />;
+  // Events and homes load separately from the day. Until they arrive, show a placeholder: an empty list
+  // would read as "No shortfall expected" and "0 homes", which is wrong.
+  const evReady = evQ.data != null;
+  const hhReady = hhQ.data != null;
   const homesTotal = day.homes;
   const ls = loadingStatus(b.loading_pct, dt);
   const vLow = (b.tail_voltage_v ?? 230) < 216.2;
@@ -280,10 +284,14 @@ export default function Overview() {
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
         <Panel title="Single-line diagram" actions={<StatusBadge status={ls.status} label={ls.word} />}>
           <div className="p-3">
-            <SingleLineDiagram dt={dt} block={b} homes={hhQ.data ?? []} onSelect={setSel} />
+            {hhReady ? <SingleLineDiagram dt={dt} block={b} homes={hhQ.data!} onSelect={setSel} />
+              : hhQ.error ? <ErrorState title="Homes did not load" body={`${(hhQ.error as Error).message} ${SYNC_HINT}`} />
+              : <div aria-busy="true" data-testid="diagram-loading"><Skeleton className="h-[420px]" /></div>}
           </div>
         </Panel>
-        <NextWindow events={evQ.data ?? []} />
+        {evReady ? <NextWindow events={evQ.data!} />
+          : evQ.error ? <ErrorState title="Shortfall events did not load" body={`${(evQ.error as Error).message} ${SYNC_HINT}`} />
+          : <div aria-busy="true" data-testid="next-window-loading"><Skeleton className="h-[420px]" /></div>}
       </div>
 
       <Panel title="Today, 24 hours" actions={zoom && <Button size="sm" variant="quiet" icon={<RotateCcw size={14} />} onClick={() => setZoom(null)}>Reset zoom</Button>}>

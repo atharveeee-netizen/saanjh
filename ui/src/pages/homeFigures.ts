@@ -13,6 +13,28 @@ export interface RegimeFigures {
   seeds: number | null;
 }
 
+/** Cost of the right-sized battery case: rupees per household-hour kept, against a home inverter. */
+export function costFigures(meta: Record<string, any> | undefined, scenario = "peri_urban_low_income") {
+  const e = meta?.economics?.scenarios?.[scenario]?.reliability_only;
+  const r = meta?.annual?.scenarios?.[scenario]?.right_sized;
+  if (!e?.cost_per_household_hour_preserved || !r?.capacity_kwh) return null;
+  return {
+    perHour: e.cost_per_household_hour_preserved as number,
+    inverterPerHour: e.home_inverter_cost_per_backup_hour as number,
+    capacityKwh: r.capacity_kwh as number,
+    availability: r.saanjh.essential_supply_availability.mean as number,
+  };
+}
+
+/** One step of the guided demo, built by scripts/render_finale.py from the replay data. */
+export interface DemoStep { dt: string; date: string; open_at: string; start: string; end: string; hours: number; baseline_homes_off: number; baseline_homes_off_avg: number; homes_off: number; homes_off_avg: number; meter_trips: number }
+/** Work added after the December 2026 submission (backend/data/finale.json; absent in older bundles). */
+export interface Finale {
+  label: string;
+  demo: { calm: DemoStep; hard: DemoStep };
+  islanding: { seeds: number; battery: string; peri_locked_out: number; peri_island: number; mixed_locked_out: number; mixed_island: number };
+}
+
 export const HOME_DTS = { periUrban: "DT-0423", mixedUrban: "DT-0187" } as const;
 
 /** Percent with one decimal ("97.9%"), so 99.6% is never rounded to 100%. */

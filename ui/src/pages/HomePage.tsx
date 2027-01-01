@@ -4,11 +4,11 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useMeta } from "../data/hooks";
-import { fmt } from "../design/format";
+import { useFinale, useMeta } from "../data/hooks";
+import { fmt, fmtDate } from "../design/format";
 import { LiveLabel, SimulatedNote } from "../design/LiveTag";
 import { Button, IconButton, SegmentedControl, cx } from "../design/primitives";
-import { HOME_DTS, lakh1, pct1, regimeFigures, RegimeFigures } from "./homeFigures";
+import { costFigures, DemoStep, HOME_DTS, lakh1, pct1, regimeFigures, RegimeFigures } from "./homeFigures";
 
 function readTheme(): "light" | "dark" {
   const attr = document.documentElement.getAttribute("data-theme");
@@ -167,12 +167,47 @@ const DESTINATIONS = [
 
 const SECTIONS = [["problem", "Problem"], ["solution", "Solution"], ["impact", "Impact"], ["platform", "Platform"]] as const;
 
+const demoLink = (s: DemoStep) => `/?dt=${s.dt}&date=${s.date}&t=${s.open_at}`;
+
+/** Three stops for a short demo: an evening that works, one that does not fully, and today's practice. */
+function GuidedDemo({ calm, hard }: { calm: DemoStep; hard: DemoStep }) {
+  const steps = [
+    { to: demoLink(calm), title: "An evening the battery covers", when: `${fmtDate(calm.date)}, ${calm.start} to ${calm.end}`,
+      text: `Today's rotation keeps up to ${calm.baseline_homes_off} homes off at a time. With SAANJH the battery carries the gap and ${calm.homes_off === 0 ? "no home is switched off" : `${calm.homes_off} homes are switched off`}.` },
+    { to: demoLink(hard), title: "An evening it only softens", when: `${fmtDate(hard.date)}, ${hard.start} to ${hard.end}`,
+      text: `A deep, long shortfall drains the battery. On average ${hard.homes_off_avg} homes are off, against ${hard.baseline_homes_off_avg} today, and at the worst moment ${hard.homes_off} are. Some smart meters trip too.` },
+    { to: "/city", title: "When the 11 kV feeder opens", when: "City Grid, feeder-open scenario",
+      text: "Today's usual practice. The battery must lock out, so SAANJH as submitted adds nothing here." },
+  ];
+  return (
+    <section aria-labelledby="demo-h" className="border-b border-rule" data-testid="guided-demo">
+      <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
+        <h2 id="demo-h" className="text-lg font-semibold text-ink">See it in three steps</h2>
+        <p className="text-sm text-muted">Simulated days, chosen to show where SAANJH works and where it does not.</p>
+        <ol className="mt-4 grid gap-4 md:grid-cols-3">
+          {steps.map((s, i) => (
+            <li key={s.to}>
+              <Link to={s.to} className="flex h-full flex-col gap-1.5 rounded-panel border border-rule bg-raised p-5 no-underline transition-colors hover:border-accent">
+                <span className="text-xs font-semibold text-muted">{i + 1}. {s.when}</span>
+                <span className="text-base font-semibold text-ink">{s.title}</span>
+                <span className="text-sm text-muted">{s.text}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 export default function HomePage() {
   const nav = useNavigate();
   const [theme, setTheme] = useState(readTheme);
   const meta = useMeta();
   const peri = regimeFigures(meta.data, HOME_DTS.periUrban);
   const mixed = regimeFigures(meta.data, HOME_DTS.mixedUrban);
+  const cost = costFigures(meta.data);
+  const finale = useFinale().data;
 
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
@@ -238,7 +273,8 @@ export default function HomePage() {
               </h1>
 
               <p className="max-w-xl text-md leading-relaxed text-muted">
-                When evening supply runs short, DISCOMs switch feeders off in rotation and every home on them goes dark.
+                Solar output falls just as evening demand peaks. When supply then runs short, DISCOMs switch feeders off in
+                rotation and every home on them goes dark.
                 If the DISCOM instead keeps the 11 kV feeder on and trims supply per transformer,{" "}
                 <strong className="font-semibold text-ink">SAANJH</strong> uses smart-meter essential bands, a shared
                 community battery and LoRa inverter sharing to keep lights, fans, fridges and phone charging running.
@@ -264,6 +300,8 @@ export default function HomePage() {
             <GridHeroSchematic fig={peri} />
           </div>
         </section>
+
+        {finale && <GuidedDemo calm={finale.demo.calm} hard={finale.demo.hard} />}
 
         <section id="impact" tabIndex={-1} aria-labelledby="impact-h" className="border-b border-rule bg-raised outline-none">
           <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
@@ -303,8 +341,18 @@ export default function HomePage() {
               </p>
               <p className="pl-6 text-muted" data-testid="home-npv">
                 As a DISCOM asset it does not pay back (NPV {lakh1(peri?.noDfpoNpv)} without DFPO credit, peri-urban DT). It is a
-                public-good case, judged on cost per household-hour of essential supply kept.
+                public-good case, judged on cost per household-hour of essential supply kept
+                {cost ? `: ₹${cost.perHour.toFixed(0)} with the ${cost.capacityKwh} kWh battery (${pct1(cost.availability)} essential supply), against ₹${cost.inverterPerHour.toFixed(0)} for the same hour from a home inverter.` : "."}
               </p>
+              {finale && (
+                <p className="pl-6 text-muted" data-testid="home-islanding">
+                  <b className="font-semibold text-ink">Studied after the submission:</b> if the transformer may run as an island on
+                  a {finale.islanding.battery} battery while the 11 kV feeder is open, simulated essential supply rises
+                  from {pct1(finale.islanding.peri_locked_out)} to {pct1(finale.islanding.peri_island)} (peri-urban) and
+                  from {pct1(finale.islanding.mixed_locked_out)} to {pct1(finale.islanding.mixed_island)} (mixed urban), mean
+                  of {finale.islanding.seeds} seeds. It needs a protection study and DISCOM approval, and has not been built.
+                </p>
+              )}
             </div>
           </div>
         </section>

@@ -1,0 +1,41 @@
+{
+ "label": "SIMULATED. Phase-2 islanding study, added after the December 2026 submission. Nothing here was tested on hardware, and islanding needs a protection study and DISCOM approval.",
+ "demo": {
+  "calm": {
+   "dt": "DT-0423",
+   "event": "EV-0423-0721-1945",
+   "date": "2023-07-21",
+   "open_at": "19:15",
+   "start": "19:45",
+   "end": "22:45",
+   "hours": 3.0,
+   "baseline_homes_off": 125,
+   "baseline_homes_off_avg": 125,
+   "homes_off": 0,
+   "homes_off_avg": 0,
+   "meter_trips": 0
+  },
+  "hard": {
+   "dt": "DT-0423",
+   "event": "EV-0423-0413-1830",
+   "date": "2023-04-13",
+   "open_at": "18:00",
+   "start": "18:30",
+   "end": "22:45",
+   "hours": 4.25,
+   "baseline_homes_off": 126,
+   "baseline_homes_off_avg": 125,
+   "homes_off": 116,
+   "homes_off_avg": 25,
+   "meter_trips": 211
+  }
+ },
+ "islanding": {
+  "seeds": 10,
+  "battery": "100 kWh / 40 kW",
+  "peri_locked_out": 0.08909049880432617,
+  "peri_island": 0.5568384941907574,
+  "mixed_locked_out": 0.16437289282258635,
+  "mixed_island": 0.677738362644525
+ }
+}

@@ -457,7 +457,7 @@ with tab_cal:
                 st.write(f"- {note}")
 
 with tab_hil:
-    st.subheader("Hardware-in-the-loop gateway evidence")
+    st.subheader("Live radio gateway run" if data.live_summary else "Seeded software replay of the gateway (no hardware)")
     summary = data.live_summary or data.replay_summary
     if not summary:
         st.markdown(

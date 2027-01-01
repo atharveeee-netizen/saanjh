@@ -30,6 +30,11 @@ export function useMeta() {
   return useQuery({ queryKey: ["meta"], queryFn: api.meta });
 }
 
+/** Post-submission studies and the guided demo; null when the data bundle predates them. */
+export function useFinale() {
+  return useQuery({ queryKey: ["finale"], queryFn: api.finale });
+}
+
 // ---------------------------------------------------------------- operator identity (Settings)
 const OP_KEY = "saanjh.operator";
 const listeners = new Set<() => void>();

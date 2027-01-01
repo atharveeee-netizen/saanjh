@@ -39,6 +39,16 @@ export function withDtParam(search: string, id: string) {
   return `?${p.toString()}`;
 }
 
+/**
+ * A demo link can also name the day and time: `#/?dt=DT-0423&date=2023-07-21&t=18:45`. Both are applied
+ * once and then dropped from the URL, because moving the replay slider would make them wrong.
+ */
+export function replayLinkTarget(search: string): { date: string | null; block: number | null } {
+  const p = new URLSearchParams(search);
+  const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(p.get("t") ?? "");
+  return { date: p.get("date"), block: m ? Number(m[1]) * 4 + Math.floor(Number(m[2]) / 15) : null };
+}
+
 function readPref(key: string) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
@@ -68,6 +78,16 @@ export function ReplayProvider({ children }: { children: React.ReactNode }) {
   }, [dt, loc.pathname, loc.search, urlDt, urlKnown, navigate]);
   const daysQ = useQuery({ queryKey: ["days", dt?.id], queryFn: () => api.days(dt!.id), enabled: !!dt });
   const days = daysQ.data ?? [];
+  // A demo link names a day and time: apply them once this transformer's days are known, then clean the URL.
+  useEffect(() => {
+    const link = replayLinkTarget(loc.search);
+    const p = new URLSearchParams(loc.search);
+    if ((!p.has("date") && !p.has("t")) || !days.length || !dt || (urlKnown && urlDt !== dt.id)) return;
+    if (link.date && days.some((d) => d.date === link.date)) setDateState(link.date);
+    if (link.block != null) setBlock(link.block);
+    p.delete("date"); p.delete("t");
+    navigate({ pathname: loc.pathname, search: p.toString() ? `?${p.toString()}` : "" }, { replace: true });
+  }, [days, dt, loc.pathname, loc.search, urlDt, urlKnown, navigate]);
   const activeDate = date && days.some((d) => d.date === date) ? date : (days.find((d) => d.featured) ?? days[0])?.date ?? null;
   const dayQ = useQuery({ queryKey: ["day", dt?.id, activeDate], queryFn: () => api.day(dt!.id, activeDate!), enabled: !!dt && !!activeDate });
   const [playing, setPlaying] = useState(false);

@@ -13,6 +13,8 @@ import "./index.css";
 // Old short links (#overview, #ussd, #whatif …) become real routes (#/, #/household/ussd, #/what-if …).
 const legacy = legacyHashTarget(window.location.hash);
 if (legacy) window.history.replaceState(window.history.state, "", `#${legacy}`);
+// The bare site address (no hash) opens the Home page, which explains the project. `#/` stays the operator console.
+else if (!window.location.hash) window.history.replaceState(window.history.state, "", "#/home");
 
 try {
   const t = localStorage.getItem("saanjh.theme");
